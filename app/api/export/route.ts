@@ -1,0 +1,35 @@
+import { NextRequest, NextResponse } from 'next/server'
+import { createServiceClient } from '@/lib/database'
+import { getUserFromRequest, isApprovedStudyResearcher } from '@/lib/server-auth'
+import { applyRateLimit } from '@/lib/rate-limit'
+import { loadStudyRecords, recordsCsv } from '@/lib/study-records'
+
+// Both formats include consent, screen-outs, declines, and exact bank responses.
+export async function GET(req: NextRequest) {
+  const limited = await applyRateLimit(req, { name: 'exports:participants', limit: 10, windowMs: 60 * 1000 })
+  if (limited) return limited
+  const studyId = req.nextUrl.searchParams.get('studyId')
+  if (!studyId) return NextResponse.json({ error: 'Missing studyId' }, { status: 400 })
+  const db = createServiceClient()
+  const { user, error: authError } = await getUserFromRequest(req, db)
+  if (!user) return NextResponse.json({ error: authError }, { status: 401 })
+  const access = await isApprovedStudyResearcher(db, studyId, user)
+  if (!access.allowed) return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
+  const { data: study, error } = await db.from('studies').select('id,title,status').eq('id', studyId).maybeSingle()
+  if (error) return NextResponse.json({ error: 'Could not load study.' }, { status: 500 })
+  if (!study) return NextResponse.json({ error: 'Study not found' }, { status: 404 })
+  try {
+    const records = await loadStudyRecords(db, {id:study.id,title:study.title,status:study.status})
+    const json = req.nextUrl.searchParams.get('format') === 'json'
+    const name = study.title.replace(/[^a-z0-9]/gi, '_').toLowerCase()
+    return new NextResponse(json ? JSON.stringify(records, null, 2) : recordsCsv(records), {
+      headers: {
+        'Content-Type': json ? 'application/json' : 'text/csv; charset=utf-8',
+        'Content-Disposition': `attachment; filename="${name}_records.${json ? 'json' : 'csv'}"`,
+        'Cache-Control': 'private, no-store',
+      },
+    })
+  } catch {
+    return NextResponse.json({ error: 'Could not load all study records. No partial export was produced.' }, { status: 500 })
+  }
+}

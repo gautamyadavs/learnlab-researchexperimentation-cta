@@ -1,0 +1,15 @@
+[Unit]
+Description=Encrypted LearnLab MySQL backup
+[Service]
+Type=oneshot
+User=learnlab-backup
+Group=learnlab-backup
+WorkingDirectory=/opt/learnlab/tools
+EnvironmentFile=/etc/learnlab/mysql-backup.env
+Environment=PATH=/opt/learnlab/runtime/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin
+ExecStart=/opt/learnlab/tools/deploy/scripts/backup-mysql.sh
+PrivateTmp=true
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/backups/learnlab-mysql

@@ -1,0 +1,169 @@
+{
+  "key": "survey-index",
+  "id": "1YUf4c2L3gOxHAD2TqZ9ayglMUwiYGLLDRaGehB1SjG8",
+  "title": "LearnLab Family of Digital Learning Experiments - Participant Survey Materials Index v1.1",
+  "revisionId": "AHj4eMT1zJ-6fOnFFOvP5fB4-BD7iYaziKmuSS8DsLkTYKtCAj9KbZ_fxAC-6EOyeEQXxBBLAyw1VjOMOAv11V9xFL3-3-R_sSxR7mlhn1s",
+  "tabs": [
+    {
+      "tabId": "t.0",
+      "title": "Tab 1",
+      "paragraphs": [
+        {
+          "start": 1,
+          "end": 49,
+          "style": "TITLE",
+          "text": "LearnLab Family of Digital Learning Experiments\n",
+          "links": []
+        },
+        {
+          "start": 49,
+          "end": 84,
+          "style": "SUBTITLE",
+          "text": "Participant Survey Materials Index\n",
+          "links": []
+        },
+        {
+          "start": 84,
+          "end": 124,
+          "style": "NORMAL_TEXT",
+          "text": "SPARCS Study Number: STUDY2026_00000371\n",
+          "links": []
+        },
+        {
+          "start": 124,
+          "end": 155,
+          "style": "NORMAL_TEXT",
+          "text": "Version 1.1 - October 26, 2026\n",
+          "links": []
+        },
+        {
+          "start": 155,
+          "end": 174,
+          "style": "HEADING_1",
+          "text": "Purpose and timing\n",
+          "links": []
+        },
+        {
+          "start": 174,
+          "end": 410,
+          "style": "NORMAL_TEXT",
+          "text": "Three stand-alone survey documents group the participant-facing questions by purpose and timing. Each study selects relevant items. Content-specific practice and performance assessments remain separate learning or assessment materials.\n",
+          "links": []
+        },
+        {
+          "start": 410,
+          "end": 439,
+          "style": "HEADING_1",
+          "text": "Eligibility Screening Survey\n",
+          "links": []
+        },
+        {
+          "start": 439,
+          "end": 711,
+          "style": "NORMAL_TEXT",
+          "text": "Age confirmation is part of consent. Other screening questions are asked after consent and before OLI access. Prior knowledge items are used here only as predefined entry criteria. People found ineligible are withdrawn from that course/study and may browse other studies.\n",
+          "links": []
+        },
+        {
+          "start": 711,
+          "end": 745,
+          "style": "NORMAL_TEXT",
+          "text": "Open Eligibility Screening Survey\n",
+          "links": [
+            {
+              "text": "Open Eligibility Screening Survey",
+              "link": {
+                "url": "https://docs.google.com/document/d/1_zR0IrnQpX2BhkuYJ1DJxh7g2FWb_HUqUbdqAja1I50"
+              }
+            }
+          ]
+        },
+        {
+          "start": 745,
+          "end": 776,
+          "style": "HEADING_1",
+          "text": "Pre-Learning Background Survey\n",
+          "links": []
+        },
+        {
+          "start": 776,
+          "end": 981,
+          "style": "NORMAL_TEXT",
+          "text": "Selected background, knowledge, experience, confidence, interest and relevance questions are asked after successful screening and before learning. Items already collected for eligibility are not repeated.\n",
+          "links": []
+        },
+        {
+          "start": 981,
+          "end": 1017,
+          "style": "NORMAL_TEXT",
+          "text": "Open Pre-Learning Background Survey\n",
+          "links": [
+            {
+              "text": "Open Pre-Learning Background Survey",
+              "link": {
+                "url": "https://docs.google.com/document/d/1Vl5JoBzITblzytEz9Qa_m3SpzGVSzTPIhQYMPktWLIE"
+              }
+            }
+          ]
+        },
+        {
+          "start": 1017,
+          "end": 1052,
+          "style": "HEADING_1",
+          "text": "Post-Participation Course Feedback\n",
+          "links": []
+        },
+        {
+          "start": 1052,
+          "end": 1299,
+          "style": "NORMAL_TEXT",
+          "text": "Selected experience, self-reported outcome, technical and open-ended questions are asked after learning. Comparisons follow completion of all relevant versions. Feature-specific questions and conditional follow-ups are shown only when applicable.\n",
+          "links": []
+        },
+        {
+          "start": 1299,
+          "end": 1339,
+          "style": "NORMAL_TEXT",
+          "text": "Open Post-Participation Course Feedback\n",
+          "links": [
+            {
+              "text": "Open Post-Participation Course Feedback",
+              "link": {
+                "url": "https://docs.google.com/document/d/1s9iWfJLykILux-iszxgPZ1tT7PBr4qNOveKUQKOkvgc"
+              }
+            }
+          ]
+        },
+        {
+          "start": 1339,
+          "end": 1376,
+          "style": "HEADING_1",
+          "text": "Administration and question coverage\n",
+          "links": []
+        },
+        {
+          "start": 1376,
+          "end": 1699,
+          "style": "NORMAL_TEXT",
+          "text": "All 41 original items and response options are retained, with the country question revised to \"In what country are you currently living?\" Prior knowledge items appear in both relevant source documents but are asked only once. Questions are numbered within each document. These documents replace the combined question bank.\n",
+          "links": []
+        },
+        {
+          "start": 1699,
+          "end": 1866,
+          "style": "NORMAL_TEXT",
+          "text": "Eligibility items may be required to determine eligibility; other questions may be required when scientifically necessary. No sensitive survey questions are included.\n",
+          "links": []
+        },
+        {
+          "start": 1866,
+          "end": 2152,
+          "style": "NORMAL_TEXT",
+          "text": "Country is self-reported. International adult participation remains planned. All prospective participants see the same common consent, including the GDPR/data-protection information, before the country question. The separate account privacy notice is shown before account registration.\n",
+          "links": []
+        }
+      ]
+    }
+  ]
+}
+

@@ -1,0 +1,8 @@
+{
+  "verified": true,
+  "macosUnixSocketBindPassed": true,
+  "longTmpdirIgnored": true,
+  "privateDirectoryPermissions": "0700",
+  "controlPathWithOpenSshSuffixBytes": 43,
+  "payloadUnchanged": true
+}

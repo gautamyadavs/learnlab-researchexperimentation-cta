@@ -1,0 +1,64 @@
+import { NextRequest, NextResponse } from 'next/server'
+import { createServiceClient } from '@/lib/database'
+import { getUserFromRequest, isApprovedStudyResearcher } from '@/lib/server-auth'
+import { applyRateLimit } from '@/lib/rate-limit'
+import { exportStudyCourseTelemetry } from '@/lib/courses/engine'
+
+export async function GET(req: NextRequest) {
+  const limited = await applyRateLimit(req, { name: 'exports:course-telemetry', limit: 20, windowMs: 60 * 1000 })
+  if (limited) return limited
+
+  const studyId = req.nextUrl.searchParams.get('studyId')
+  if (!studyId) {
+    return NextResponse.json({ error: 'Missing studyId' }, { status: 400 })
+  }
+
+  const db = createServiceClient()
+  const { user, error: authError } = await getUserFromRequest(req, db)
+  if (!user) return NextResponse.json({ error: authError }, { status: 401 })
+
+  const access = await isApprovedStudyResearcher(db, studyId, user)
+  if (!access.allowed) {
+    return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
+  }
+
+  const { data: study, error } = await db
+    .from('studies')
+    .select('id, title')
+    .eq('id', studyId)
+    .maybeSingle()
+  if (error) return NextResponse.json({ error: 'Could not load study.' }, { status: 500 })
+  if (!study) return NextResponse.json({ error: 'Study not found' }, { status: 404 })
+
+  const rawKind = req.nextUrl.searchParams.get('kind')
+  const kind =
+    rawKind === 'quiz_attempts'
+      ? 'quiz_attempts'
+      : rawKind === 'item_interactions'
+        ? 'item_interactions'
+        : 'page_views'
+  const format = req.nextUrl.searchParams.get('format') === 'json' ? 'json' : 'csv'
+
+  try {
+    const out = await exportStudyCourseTelemetry({
+      studyId: String(study.id),
+      kind,
+    })
+    const safeName = String(study.title).replace(/[^a-z0-9]/gi, '_').toLowerCase()
+    return new NextResponse(
+      format === 'json' ? JSON.stringify(out.records, null, 2) : out.csv,
+      {
+        headers: {
+          'Content-Type': format === 'json' ? 'application/json' : 'text/csv; charset=utf-8',
+          'Content-Disposition': `attachment; filename="${safeName}_${kind}.${format}"`,
+          'Cache-Control': 'private, no-store',
+        },
+      }
+    )
+  } catch {
+    return NextResponse.json(
+      { error: 'Could not export course telemetry. No partial output was produced.' },
+      { status: 500 }
+    )
+  }
+}

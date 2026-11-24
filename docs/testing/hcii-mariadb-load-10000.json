@@ -1,0 +1,25 @@
+{
+  "environment": "isolated HCII MariaDB staging; synthetic records only",
+  "mysqlVersion": "10.11.18-MariaDB",
+  "learners": 10000,
+  "concurrency": 10,
+  "poolSize": 4,
+  "operations": 26500,
+  "seedMs": 689,
+  "durationMs": 134676,
+  "operationsPerSecond": 196.8,
+  "learnerFlowLatencyMs": {
+    "p50": 104,
+    "p95": 359,
+    "p99": 561
+  },
+  "exportMs": 29018,
+  "errors": 0,
+  "assignments": 10000,
+  "conditionCounts": [
+    5000,
+    5000
+  ],
+  "ceilingRace": null,
+  "limitations": "Bounded staging workload on the shared HCII server, not an availability guarantee. Uses preverified synthetic accounts; the ceiling-fill race is omitted so staging remains usable."
+}

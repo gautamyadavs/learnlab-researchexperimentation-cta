@@ -1,0 +1,12 @@
+[Unit]
+Description=LearnLab application and database health check
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/opt/learnlab/deploy/scripts/check-health.sh
+User=root
+Group=root
+PrivateTmp=true
+NoNewPrivileges=true

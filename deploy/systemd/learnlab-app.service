@@ -1,0 +1,25 @@
+[Unit]
+Description=LearnLab study application, authentication and API
+After=network.target mariadb.service
+
+[Service]
+Type=simple
+User=learnlab
+Group=learnlab
+WorkingDirectory=/opt/learnlab/current
+EnvironmentFile=/etc/learnlab/studies.env
+Environment=NODE_ENV=production HOSTNAME=127.0.0.1 PORT=3000
+ExecStart=/opt/learnlab/runtime/bin/node server.js
+Restart=on-failure
+RestartSec=5
+UMask=0077
+PrivateTmp=true
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/opt/learnlab/current/.next/cache
+# Socket permissions are granted separately to the service identity.
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,1492 @@
+{
+  "key": "protocol",
+  "id": "1AvVivs1_F5n2RyEYodWXGgsfC0o2WxAWFzotySx180M",
+  "title": "CURRENT APPROVED - LearnLab Family of Digital Learning Experiments - SBE Protocol v1.2",
+  "revisionId": "AHj4eMTSJHexuHHy-B1MAFZ24ZAloC5G4oi9InH00Pk3v8CPxtynPv-k26Ovti-zpTxdu5XJjyyJmWhXVRolzZvNks0kZcXL5RsGYv0kSgk",
+  "tabs": [
+    {
+      "tabId": "t.0",
+      "title": "Tab 1",
+      "paragraphs": [
+        {
+          "start": 1,
+          "end": 17,
+          "style": "HEADING_2",
+          "text": "PROTOCOL TITLE:\n",
+          "links": []
+        },
+        {
+          "start": 17,
+          "end": 77,
+          "style": "TITLE",
+          "text": "     Title: LearnLab Family of Digital Learning Experiments\n",
+          "links": []
+        },
+        {
+          "start": 77,
+          "end": 105,
+          "style": "HEADING_2",
+          "text": "PRINCIPAL INVESTIGATOR     \n",
+          "links": []
+        },
+        {
+          "start": 105,
+          "end": 124,
+          "style": "NORMAL_TEXT",
+          "text": "Name: Gautam Yadav\n",
+          "links": []
+        },
+        {
+          "start": 124,
+          "end": 180,
+          "style": "NORMAL_TEXT",
+          "text": "Department: Human-Computer Interaction Institute (HCII)\n",
+          "links": []
+        },
+        {
+          "start": 180,
+          "end": 211,
+          "style": "NORMAL_TEXT",
+          "text": "Telephone Number: 412-608-8018\n",
+          "links": []
+        },
+        {
+          "start": 211,
+          "end": 248,
+          "style": "NORMAL_TEXT",
+          "text": "Email Address: gyadav@andrew.cmu.edu\n",
+          "links": []
+        },
+        {
+          "start": 248,
+          "end": 273,
+          "style": "HEADING_2",
+          "text": "VERSION NUMBER/DATE     \n",
+          "links": []
+        },
+        {
+          "start": 273,
+          "end": 293,
+          "style": "NORMAL_TEXT",
+          "text": "Version Number: 1.2\n",
+          "links": []
+        },
+        {
+          "start": 293,
+          "end": 333,
+          "style": "NORMAL_TEXT",
+          "text": "Date of this protocol: October 27, 2026\n",
+          "links": []
+        },
+        {
+          "start": 333,
+          "end": 350,
+          "style": "HEADING_2",
+          "text": "REVISION HISTORY\n",
+          "links": []
+        },
+        {
+          "start": 350,
+          "end": 351,
+          "style": "NORMAL_TEXT",
+          "text": "\n",
+          "links": []
+        },
+        {
+          "start": 354,
+          "end": 365,
+          "style": "NORMAL_TEXT",
+          "text": "Revision #\n",
+          "links": []
+        },
+        {
+          "start": 366,
+          "end": 381,
+          "style": "NORMAL_TEXT",
+          "text": "Version & Date\n",
+          "links": []
+        },
+        {
+          "start": 382,
+          "end": 401,
+          "style": "NORMAL_TEXT",
+          "text": "Summary of Changes\n",
+          "links": []
+        },
+        {
+          "start": 402,
+          "end": 437,
+          "style": "NORMAL_TEXT",
+          "text": "Includes Consent Change? Yes or No\n",
+          "links": []
+        },
+        {
+          "start": 439,
+          "end": 441,
+          "style": "NORMAL_TEXT",
+          "text": "0\n",
+          "links": []
+        },
+        {
+          "start": 442,
+          "end": 464,
+          "style": "NORMAL_TEXT",
+          "text": "1.1, October 18, 2026\n",
+          "links": []
+        },
+        {
+          "start": 465,
+          "end": 663,
+          "style": "NORMAL_TEXT",
+          "text": "Revised after October 13, 2026 IRB meeting: enumerated course topics and instructional variation parameters; reviewed pre-consent study-information screen; updated recruitment and informed consent.\n",
+          "links": []
+        },
+        {
+          "start": 664,
+          "end": 668,
+          "style": "NORMAL_TEXT",
+          "text": "Yes\n",
+          "links": []
+        },
+        {
+          "start": 670,
+          "end": 672,
+          "style": "NORMAL_TEXT",
+          "text": "1\n",
+          "links": []
+        },
+        {
+          "start": 673,
+          "end": 695,
+          "style": "NORMAL_TEXT",
+          "text": "1.2, October 27, 2026\n",
+          "links": []
+        },
+        {
+          "start": 696,
+          "end": 900,
+          "style": "NORMAL_TEXT",
+          "text": "Revised in response to IRB comments: account/OLI data flow, consent and survey timing, GDPR information, withdrawal and benefits; production hosting, authentication and storage moved to CMU HCII MariaDB.\n",
+          "links": []
+        },
+        {
+          "start": 901,
+          "end": 905,
+          "style": "NORMAL_TEXT",
+          "text": "Yes\n",
+          "links": []
+        },
+        {
+          "start": 906,
+          "end": 908,
+          "style": "NORMAL_TEXT",
+          "text": "\n",
+          "links": []
+        },
+        {
+          "start": 908,
+          "end": 922,
+          "style": "HEADING_1",
+          "text": "Study Summary\n",
+          "links": []
+        },
+        {
+          "start": 922,
+          "end": 923,
+          "style": "NORMAL_TEXT",
+          "text": "\n",
+          "links": []
+        },
+        {
+          "start": 926,
+          "end": 947,
+          "style": "NORMAL_TEXT",
+          "text": "Protocol Information\n",
+          "links": []
+        },
+        {
+          "start": 948,
+          "end": 960,
+          "style": "NORMAL_TEXT",
+          "text": "Description\n",
+          "links": []
+        },
+        {
+          "start": 962,
+          "end": 974,
+          "style": "NORMAL_TEXT",
+          "text": "Study Title\n",
+          "links": []
+        },
+        {
+          "start": 974,
+          "end": 975,
+          "style": "NORMAL_TEXT",
+          "text": "\n",
+          "links": []
+        },
+        {
+          "start": 976,
+          "end": 1024,
+          "style": "NORMAL_TEXT",
+          "text": "LearnLab Family of Digital Learning Experiments\n",
+          "links": []
+        },
+        {
+          "start": 1026,
+          "end": 1039,
+          "style": "NORMAL_TEXT",
+          "text": "Study Design\n",
+          "links": []
+        },
+        {
+          "start": 1039,
+          "end": 1040,
+          "style": "NORMAL_TEXT",
+          "text": "\n",
+          "links": []
+        },
+        {
+          "start": 1041,
+          "end": 1721,
+          "style": "NORMAL_TEXT",
+          "text": "Family protocol for related minimal-risk online human subjects research conducted by one or more listed study team members (Gautam Yadav, Ken Koedinger, Elizabeth McLaughlin, and Yue Wang) using the LearnLab Research Experimentation platform. Studies will use content adapted only from the six courses listed in Appendix A, including four CMU MSLE core courses and Learnvia Calculus I and II. Within each experiment, two or more instructional versions will address the same selected learning topic and comparable objectives, with differences drawn from the predefined instructional-design parameters in Appendix B. This protocol does not cover studies run by outside researchers.\n",
+          "links": []
+        },
+        {
+          "start": 1723,
+          "end": 1759,
+          "style": "NORMAL_TEXT",
+          "text": "Research Question/Primary Objective\n",
+          "links": []
+        },
+        {
+          "start": 1759,
+          "end": 1760,
+          "style": "NORMAL_TEXT",
+          "text": "\n",
+          "links": []
+        },
+        {
+          "start": 1761,
+          "end": 2262,
+          "style": "NORMAL_TEXT",
+          "text": "Across the listed digital learning topics, how do predefined variations in instructional design affect adult learners' learning performance, transfer, and interactions with online learning activities? Outcomes may also include retention, engagement, motivation, usability, completion, persistence, and behavioral interaction with the learning experience. The purpose is to investigate generalizable learning-science hypotheses through controlled comparisons, not solely to improve particular courses.\n",
+          "links": []
+        },
+        {
+          "start": 2264,
+          "end": 2315,
+          "style": "NORMAL_TEXT",
+          "text": "Research Intervention(s)/ Independent Variable(s) \n",
+          "links": []
+        },
+        {
+          "start": 2315,
+          "end": 2316,
+          "style": "NORMAL_TEXT",
+          "text": "\n",
+          "links": []
+        },
+        {
+          "start": 2317,
+          "end": 2907,
+          "style": "NORMAL_TEXT",
+          "text": "The independent variables are experimental versions of a digital learning experience addressing a common study-specific topic and comparable learning objectives. Conditions may differ only along the instructional-design dimensions and variation types specified in Appendix B. Learning content is drawn from the six topics listed in Appendix A. The study team will decide the exact combination of approved variations for each experiment before launch. New course topics or manipulations outside these approved boundaries will be submitted for IRB review when required before implementation.\n",
+          "links": []
+        },
+        {
+          "start": 2909,
+          "end": 2929,
+          "style": "NORMAL_TEXT",
+          "text": "Study Population(s)\n",
+          "links": []
+        },
+        {
+          "start": 2929,
+          "end": 2930,
+          "style": "NORMAL_TEXT",
+          "text": "\n",
+          "links": []
+        },
+        {
+          "start": 2931,
+          "end": 3146,
+          "style": "NORMAL_TEXT",
+          "text": "English-speaking adults age 18 or older who participate remotely through the LearnLab Research Experimentation platform and meet any non-sensitive, study-specific background or prior-knowledge eligibility criteria.\n",
+          "links": []
+        },
+        {
+          "start": 3148,
+          "end": 3160,
+          "style": "NORMAL_TEXT",
+          "text": "Sample Size\n",
+          "links": []
+        },
+        {
+          "start": 3160,
+          "end": 3161,
+          "style": "NORMAL_TEXT",
+          "text": "\n",
+          "links": []
+        },
+        {
+          "start": 3162,
+          "end": 3245,
+          "style": "NORMAL_TEXT",
+          "text": "Up to 100,000 total participants across all studies conducted under this protocol.\n",
+          "links": []
+        },
+        {
+          "start": 3247,
+          "end": 3278,
+          "style": "NORMAL_TEXT",
+          "text": "Study Duration for individual \n",
+          "links": []
+        },
+        {
+          "start": 3278,
+          "end": 3291,
+          "style": "NORMAL_TEXT",
+          "text": "Participants\n",
+          "links": []
+        },
+        {
+          "start": 3291,
+          "end": 3292,
+          "style": "NORMAL_TEXT",
+          "text": "\n",
+          "links": []
+        },
+        {
+          "start": 3293,
+          "end": 3821,
+          "style": "NORMAL_TEXT",
+          "text": "The pre-consent study-information screen, submitted for IRB review as part of the consent materials, will state each study's specific learning topic from one of the listed courses; expected total active time of 30, 60, 90, or 120 minutes; 1, 2, or 3 sessions; and learning-content access of 3 weeks, 1 month, 2 months, or 3 months after enrollment. The selected values will appear immediately before the shared online consent. The maximum study participation and learning-content access period is three months after enrollment.\n",
+          "links": []
+        },
+        {
+          "start": 3823,
+          "end": 3866,
+          "style": "NORMAL_TEXT",
+          "text": "Study Specific Abbreviations/ Definitions \n",
+          "links": []
+        },
+        {
+          "start": 3866,
+          "end": 3867,
+          "style": "NORMAL_TEXT",
+          "text": "\n",
+          "links": []
+        },
+        {
+          "start": 3868,
+          "end": 4068,
+          "style": "NORMAL_TEXT",
+          "text": "CMU = Carnegie Mellon University; HCII = Human-Computer Interaction Institute; AI = artificial intelligence; A/B experiment = a controlled comparison of two versions of a digital learning experience.\n",
+          "links": []
+        },
+        {
+          "start": 4069,
+          "end": 4081,
+          "style": "HEADING_1",
+          "text": "Objectives\n",
+          "links": []
+        },
+        {
+          "start": 4081,
+          "end": 4740,
+          "style": "NORMAL_TEXT",
+          "text": "Purpose: To systematically test how predefined instructional-design variations influence learning performance, transfer, and interaction in online learning, with the aim of contributing generalizable findings to learning science. Studies will draw only from the four named MSLE core courses and Learnvia Calculus I and II, as described in Appendix A. Each experiment compares two or more versions of the same study-specific learning topic with comparable intended learning objectives, using the manipulations listed in Appendix B. One or more of the listed research team members will conduct each study through the LearnLab Research Experimentation platform.\n",
+          "links": []
+        },
+        {
+          "start": 4740,
+          "end": 5338,
+          "style": "NORMAL_TEXT",
+          "text": "Dependent variable(s)/Study Endpoints: Depending on the study research question, outcomes may include learning performance, transfer or retention, response accuracy, completion, persistence, time on task, learning activity responses, interaction behavior, engagement, motivation, confidence, usability, and satisfaction. Studies will use only non-sensitive measures relevant to the research question. The complete set of participant-facing survey questions that may be used across studies will be submitted with the protocol, and an individual study may use the subset relevant to that experiment.\n",
+          "links": []
+        },
+        {
+          "start": 5338,
+          "end": 5349,
+          "style": "HEADING_1",
+          "text": "Background\n",
+          "links": []
+        },
+        {
+          "start": 5349,
+          "end": 5881,
+          "style": "NORMAL_TEXT",
+          "text": "Rationale: Controlled comparisons in online learning can test generalizable hypotheses about instructional design. The LearnLab Research Experimentation platform enables the named CMU study team to recruit adults who are interested in an approved learning topic, assign them to alternative instructional conditions, and assess learning and interaction. Materials adapted from the approved MSLE and Learnvia calculus courses provide educational contexts for these studies; MSLE program improvement alone is not the research purpose.\n",
+          "links": []
+        },
+        {
+          "start": 5881,
+          "end": 6570,
+          "style": "NORMAL_TEXT",
+          "text": "Preliminary data: The study team has developed the LearnLab Research Experimentation platform for learner accounts, study listings, study-information and consent screens, eligibility screening, controlled study conditions, learning activities, and research-data export. The Theoretical Cognitive Task Analysis (CTA) A/B study, using content from 05-823 E-Learning Design Principles and Methods, is attached as a concrete representative example. Additional approved topics and possible instructional variations are defined in Appendices A and B. The Eligibility Screening Survey, Pre-Learning Background Survey and Post-Participation Course Feedback are submitted as stand-alone documents.\n",
+          "links": []
+        },
+        {
+          "start": 6570,
+          "end": 6615,
+          "style": "HEADING_1",
+          "text": "Research Interventions/Independent Variables\n",
+          "links": []
+        },
+        {
+          "start": 6615,
+          "end": 7414,
+          "style": "NORMAL_TEXT",
+          "text": "Research Interventions/Independent Variables: Each experiment will compare two or more versions of the same study-specific learning experience using materials adapted from one of the six listed courses in Appendix A. Conditions may vary feedback availability, source, timing, length or specificity; use of generative AI for defined hints, explanations, or feedback; sequencing of instruction and practice; instructional presentation; worked examples; scaffolding; practice quantity and structure; self-explanation; instructional length; and adaptive support, only as described in Appendix B. Studies may use randomized between-subject, within-subject, or factorial comparisons, with specific conditions documented before launch. New dimensions outside Appendix B require IRB review when applicable.\n",
+          "links": []
+        },
+        {
+          "start": 7414,
+          "end": 7434,
+          "style": "HEADING_1",
+          "text": "Procedures Involved\n",
+          "links": []
+        },
+        {
+          "start": 7434,
+          "end": 8211,
+          "style": "NORMAL_TEXT",
+          "text": "Design: Related minimal-risk online experiments conducted only by the listed CMU study team through the LearnLab Research Experimentation platform. All experiments use one of the listed course topics in Appendix A and compare versions of learning activities differing within Appendix B. Studies may involve between-subject, within-subject, or factorial comparison designs. The common participant flow is study-information screen, online consent, eligibility/background screening as applicable, baseline learning measures as applicable, presentation or assignment of a study condition, digital instruction and learning tasks, and learning-performance measures and any selected non-sensitive questionnaires. The platform collects only the types of research data described below.\n",
+          "links": []
+        },
+        {
+          "start": 8211,
+          "end": 10489,
+          "style": "NORMAL_TEXT",
+          "text": "Procedures: Adults learn about a study through a recruitment email sent to a LearnLab-managed mailing list or by independently visiting the LearnLab Research Experimentation website. Recruitment emails direct interested adults to the platform and explain that a LearnLab account is required before consent and an OLI account is required after consent and successful eligibility screening. Adults create an account or sign in to an existing account before viewing the submitted pre-consent study-information screen identifying the selected learning topic from an approved course, expected active study time (30, 60, 90, or 120 minutes), number of sessions (1, 2, or 3), and how long learning content will remain available (3 weeks, 1 month, 2 months, or 3 months). They then review the common informed consent and agree before study-specific screening or other research activities; age 18 or older is confirmed as part of consent. Participants complete selected questions from the Eligibility Screening Survey after consent. Prior knowledge, experience or prior participation items are used in screening only when they are predefined entry criteria. If eligible, participants create or sign in to an OLI Torus account using the same email address as their LearnLab account. They answer other selected background questions through the Pre-Learning Background Survey before learning. They may receive an assigned instructional condition or experience multiple versions in a controlled sequence while completing the assigned OLI course accessed through LearnLab. Conditions address the same topic and comparable learning objectives while differing only within Appendix B. Selected Post-Participation Course Feedback questions are asked after learning; comparison questions are asked only after all compared versions are completed. The study team will collect the consent, screening, assignment, OLI learning, assessment and applicable survey records described in Section 5.4, including valid timing measures when supported by the source records. Participants may stop research participation at any time. Learning content will remain available for the access period displayed before consent, including after formal research withdrawal, never exceeding three months after enrollment.\n",
+          "links": []
+        },
+        {
+          "start": 10489,
+          "end": 11173,
+          "style": "NORMAL_TEXT",
+          "text": "Sources of data: LearnLab Research Experimentation will supply account, consent, eligibility-screening, assignment and study-administration records. Carnegie Mellon University's OLI Torus courseware, accessed through LearnLab after consent and successful screening, will supply the course-generated learning records. The research team will obtain authorized OLI exports for the study's assigned courses and match them to LearnLab records using the same email address on both accounts. Research copies of OLI exports will be stored in an access-controlled CMU folder or drive. Only an anonymized OLI performance dataset will be transferred to CMU DataShop for learning-curve analysis.\n",
+          "links": []
+        },
+        {
+          "start": 11173,
+          "end": 12327,
+          "style": "NORMAL_TEXT",
+          "text": "Account information collected before consent: Creating a LearnLab Research Experimentation account requires full name, email address, and a password. The HCII-administered MariaDB database stores the name and email address, a generated account identifier, account type, account-creation and email-verification information, authentication/session timestamps, password hashes, and verification/recovery records. Passwords are not available to researchers in plaintext. The account allows a person to browse multiple studies and decide whether to participate in any of them. Account creation does not enroll the person in research or provide consent to a study. If the person consents, the account identifier and email address link the account to study-specific consent and participation records. Before account information is entered, the registration page provides the account privacy information included in the submitted Pre-Consent Study Information materials, with access to CMU's Privacy Notice, international-transfer notice and privacy contact. This account notice is separate from research consent and is provided to everyone before registration.\n",
+          "links": []
+        },
+        {
+          "start": 12327,
+          "end": 12995,
+          "style": "NORMAL_TEXT",
+          "text": "Operational security records: HCII-hosted authentication/session records may include IP addresses, browser information, security tokens and timestamps. The application database stores rate-limit keys, request counts and timing information to limit automated requests; application rate-limit keys can be derived from an IP address or account identity. Necessary security and operational logs are processed on CMU systems. Verification and recovery messages are queued in encrypted form in the HCII database and delivered through CMU's mail relay and the recipient's email provider. These operational records are separate from research learning and assessment measures.\n",
+          "links": []
+        },
+        {
+          "start": 12995,
+          "end": 13843,
+          "style": "NORMAL_TEXT",
+          "text": "OLI account after eligibility: After study consent and successful eligibility screening, participants create or sign in to an OLI Torus account to complete the course accessed through LearnLab. OLI credential registration requires first name, last name, email address and a password, with password confirmation. OLI manages its own authentication and password hashes; the study team does not collect OLI plaintext passwords. Participants use the same email address on LearnLab and OLI so the team can link consent and assignment to the OLI course records. OLI account creation and sign-in take place in OLI after LearnLab provides the eligible participant's course link. LearnLab does not create the OLI account or receive its password. Researchers verify the same-email linkage against authorized OLI records before using linked research exports.\n",
+          "links": []
+        },
+        {
+          "start": 13843,
+          "end": 14697,
+          "style": "NORMAL_TEXT",
+          "text": "Consent and study-administration records: LearnLab will record the account and study identifiers, consent responses and affirmations, consent version and timestamp, the study-information and consent text shown, eligibility responses and outcomes, condition assignment, completion indicators, access period and withdrawal status. Non-sensitive study-specific screening, background and survey responses will be collected only for the items from the submitted survey documents selected for that study. A conditional follow-up will be collected only when its triggering answer is given. Country information, when selected for enrollment administration or compliance, will be self-reported and not independently verified. LearnLab's course-finished indicator is participant-reported. OLI-generated progress, completion and scores are separate source records.\n",
+          "links": []
+        },
+        {
+          "start": 14697,
+          "end": 15336,
+          "style": "NORMAL_TEXT",
+          "text": "OLI learning records: For participants who proceed to the course, the team will collect the records generated by the assigned OLI learning activities: OLI learner, section, project, publication, page, activity, activity-revision and part identifiers; page, activity and part attempt identifiers and attempt numbers; event timestamps; submitted selected or written responses; earned and possible scores; correctness and completion/progress records; page views, revisits and available first/last-access and access-count summaries; and the content hierarchy, titles and learning-objective or skill mappings needed to interpret these records.\n",
+          "links": []
+        },
+        {
+          "start": 15336,
+          "end": 16036,
+          "style": "NORMAL_TEXT",
+          "text": "Feature-specific records and omissions: The team will collect system feedback and hints requested when those supports are present and used. For instrumented course videos, the team will collect play, pause, seek and completion events, video and content-element identifiers, playback positions, played segments and progress when the source generates them. An activity without hints or videos will not generate those records. Survey responses will be collected only for administered questions. Export-format fields that the source leaves blank will remain missing rather than being treated as participant-provided information. This collection does not claim a complete record of every click or scroll.\n",
+          "links": []
+        },
+        {
+          "start": 16036,
+          "end": 16625,
+          "style": "NORMAL_TEXT",
+          "text": "Timing and derived measures: Available event timestamps and source duration fields will be retained. Time-on-task or elapsed-time measures will be calculated only when the source records support the stated calculation, with idle-time handling and coverage documented. A page view or grading timestamp alone will not be treated as active learning time. Derived performance measures can include first-attempt correctness, errors, hints, retakes, skill opportunities and learning-curve model results. Missing timing or condition fields will not be replaced with zero or inferred assignments.\n",
+          "links": []
+        },
+        {
+          "start": 16625,
+          "end": 17097,
+          "style": "NORMAL_TEXT",
+          "text": "DataShop learning-curve dataset: DataShop will receive only anonymized OLI performance records needed for learning-curve analysis. Names, email addresses, account/authentication records and the identifying email or account linkage key will be excluded. The identifying linkage will remain separately access-controlled in the CMU research storage. No sensitive health, political, religious, sexual, biometric, financial or precise-location research data will be collected.\n",
+          "links": []
+        },
+        {
+          "start": 17097,
+          "end": 17622,
+          "style": "NORMAL_TEXT",
+          "text": "Long-term follow-up: No follow-up is planned after the specific study participation period. The approved pre-consent information screen will state the study's content-access window of 3 weeks, 1 month, 2 months, or 3 months after enrollment. Study interaction data described in this protocol may be collected during that stated period for people still participating in research; none will be used from activity after formal withdrawal. New post-period contact or research data collection would require IRB review before use.\n",
+          "links": []
+        },
+        {
+          "start": 17622,
+          "end": 17928,
+          "style": "NORMAL_TEXT",
+          "text": "Incomplete Disclosure: No deception or incomplete disclosure is planned under this protocol. If a future study requires deception or incomplete disclosure, the research team will seek IRB approval for the modification and submit appropriate consent and debriefing materials before implementing that study.\n",
+          "links": []
+        },
+        {
+          "start": 17928,
+          "end": 17977,
+          "style": "HEADING_1",
+          "text": "Data and Specimen Banking/Storage for Future Use\n",
+          "links": []
+        },
+        {
+          "start": 17977,
+          "end": 19491,
+          "style": "NORMAL_TEXT",
+          "text": "Storage: LearnLab's application, authentication service and API are hosted on a CMU-managed HCII server. Participant accounts and LearnLab study records, including consent snapshots and timestamps, eligibility responses, assignments, surveys, access/completion information, withdrawal status and OLI linkage, are stored in an HCII-administered MariaDB database at Carnegie Mellon University. Passwords are stored as hashes and permissions are enforced by the server. Encrypted database backups currently reside on the same HCII server; an off-server backup copy is not represented as configured. The current production application does not use Supabase or Vercel to store or process these records. Verification and recovery emails pass through CMU's mail relay and participants' email providers. OLI maintains its own account and course records. Authorized OLI research exports and identifying linkage will be kept in access-controlled CMU storage; only anonymized performance data will be supplied to DataShop for learning curves. Access to identifiable research records is limited to listed study personnel and authorized CMU operators as necessary. Identifiable study records will be retained as needed to administer the studies and for at least three years after final study closure, or longer if required by CMU policy or applicable law. Direct identifiers will be removed from analytic datasets when no longer needed. De-identified research datasets may be retained indefinitely for permitted research uses.\n",
+          "links": []
+        },
+        {
+          "start": 19491,
+          "end": 20272,
+          "style": "NORMAL_TEXT",
+          "text": "Data to be stored: The team will store the account, consent, screening, assignment, OLI learning and applicable survey records specified in Section 5.4, subject to its feature-specific collection and missing-data rules. Names and email addresses can identify linked source records. OLI exports will be reviewed for direct identifiers in all fields, including lookup files, session identifiers and free-text responses. The same-email linkage between LearnLab consent/assignment and OLI performance will be kept separately access-controlled in the CMU research storage. DataShop will receive only the anonymized OLI performance copy for learning curves. Analytic and shared datasets will use study-specific identifiers and exclude direct contact information and account credentials.\n",
+          "links": []
+        },
+        {
+          "start": 20272,
+          "end": 20848,
+          "style": "NORMAL_TEXT",
+          "text": "Release procedures: Identifiable participant data will not be released outside the listed study team except as required by law, institutional oversight, or as technically necessary for authorized service providers to operate the study systems. De-identified research data may be shared with other researchers, used in future research, included in public research repositories, or used for replication when permitted by the consent language and applicable IRB requirements. Any release will exclude direct identifiers and will be reviewed by the PI or designee before sharing.\n",
+          "links": []
+        },
+        {
+          "start": 20848,
+          "end": 20881,
+          "style": "HEADING_1",
+          "text": "Sharing of Results with Subjects\n",
+          "links": []
+        },
+        {
+          "start": 20881,
+          "end": 21271,
+          "style": "NORMAL_TEXT",
+          "text": "Sharing Protocol: Individual research results are not routinely returned to participants. Participants may receive ordinary feedback that is part of the learning experience, such as correctness feedback or instructional explanations. Aggregate study findings may be shared through publications, presentations, reports, or the LearnLab website. No health-related findings will be generated.\n",
+          "links": []
+        },
+        {
+          "start": 21271,
+          "end": 21287,
+          "style": "HEADING_1",
+          "text": "Study Timelines\n",
+          "links": []
+        },
+        {
+          "start": 21287,
+          "end": 21810,
+          "style": "NORMAL_TEXT",
+          "text": "Subject Participation Duration: For each study, the pre-consent screen will show an expected total active study time of 30, 60, 90, or 120 minutes and 1, 2, or 3 sessions. The same screen will state whether study-provided content remains available for 3 weeks, 1 month, 2 months, or 3 months after enrollment. Active participation time and the content-access window are separate; the maximum period during which participants can access study content and generate research interaction data is three months after enrollment.\n",
+          "links": []
+        },
+        {
+          "start": 21810,
+          "end": 22092,
+          "style": "NORMAL_TEXT",
+          "text": "Enrollment Duration: Enrollment is expected to occur on a rolling basis throughout the active protocol period. The requested maximum enrollment is 100,000 participants across studies conducted under the protocol. The research team will not exceed the IRB-approved enrollment limit.\n",
+          "links": []
+        },
+        {
+          "start": 22092,
+          "end": 22111,
+          "style": "HEADING_1",
+          "text": "Subject Population\n",
+          "links": []
+        },
+        {
+          "start": 22111,
+          "end": 22636,
+          "style": "NORMAL_TEXT",
+          "text": "Population: English-speaking adults age 18 or older who voluntarily enroll through the LearnLab Research Experimentation platform. Participants are recruited from the general adult public, not specifically from students enrolled in CMU's MSLE program or students using Learnvia courses. Research learning topics are restricted to the six listed courses in Appendix A. Applicable non-sensitive prior-knowledge and background questions from the submitted survey documents may be used for eligibility, description, or analysis.\n",
+          "links": []
+        },
+        {
+          "start": 22636,
+          "end": 23401,
+          "style": "NORMAL_TEXT",
+          "text": "Inclusion and Exclusion Criteria: General inclusion criteria are age 18 or older, ability to understand the English-language consent and study instructions, ability to access the study remotely through an internet-connected device, and satisfaction of any study-specific non-sensitive eligibility criteria selected from the participant-facing survey documents submitted with this protocol. Individuals under 18 will be excluded. Individuals who do not meet the eligibility criteria for one study may browse other available studies. Sensitive health status, political views, religion, sexual information, biometric characteristics, financial information, precise location, and other sensitive categories will not be used as eligibility criteria under this protocol.\n",
+          "links": []
+        },
+        {
+          "start": 23401,
+          "end": 23493,
+          "style": "NORMAL_TEXT",
+          "text": "Special Populations: The following inclusion and exclusion rules apply under this protocol:\n",
+          "links": []
+        },
+        {
+          "start": 23493,
+          "end": 23529,
+          "style": "NORMAL_TEXT",
+          "text": "Adults unable to consent: Excluded.\n",
+          "links": []
+        },
+        {
+          "start": 23529,
+          "end": 23565,
+          "style": "NORMAL_TEXT",
+          "text": "Individuals under age 18: Excluded.\n",
+          "links": []
+        },
+        {
+          "start": 23565,
+          "end": 23755,
+          "style": "NORMAL_TEXT",
+          "text": "Pregnant adults: Not specifically targeted or excluded. Pregnancy status will not be collected because the study procedures are unrelated to pregnancy and involve no more than minimal risk.\n",
+          "links": []
+        },
+        {
+          "start": 23755,
+          "end": 23855,
+          "style": "NORMAL_TEXT",
+          "text": "Prisoners: Excluded. Individuals known to be incarcerated will not be enrolled under this protocol.\n",
+          "links": []
+        },
+        {
+          "start": 23855,
+          "end": 24229,
+          "style": "NORMAL_TEXT",
+          "text": "Students and employees: Not specifically targeted based on student or employee status. They may incidentally participate through open recruitment. Any future study specifically recruiting a classroom, course, or employee group will be submitted as an IRB modification when required and will include additional safeguards against coercion or effects on grades or employment.\n",
+          "links": []
+        },
+        {
+          "start": 24229,
+          "end": 24252,
+          "style": "HEADING_1",
+          "text": "Vulnerable Populations\n",
+          "links": []
+        },
+        {
+          "start": 24252,
+          "end": 24858,
+          "style": "NORMAL_TEXT",
+          "text": "Safeguards: The studies do not specifically target vulnerable populations. Participation is voluntary and takes place online. Recruitment and consent materials will state that declining or withdrawing will not affect a participant’s relationship with Carnegie Mellon University or benefits to which they are otherwise entitled. CMU students or employees are not specifically targeted on the basis of that status. Study-provided learning content will remain available for the access period displayed before consent, including after formal research withdrawal, never exceeding three months after enrollment.\n",
+          "links": []
+        },
+        {
+          "start": 24858,
+          "end": 24877,
+          "style": "HEADING_1",
+          "text": "Number of Subjects\n",
+          "links": []
+        },
+        {
+          "start": 24877,
+          "end": 25353,
+          "style": "NORMAL_TEXT",
+          "text": "Total number of subjects: Up to 100,000 participants may be enrolled by the CMU research team across studies conducted under this protocol. This intentionally high ceiling reflects the platform-based nature of the project, planned online recruitment, the possibility of multiple sequential experiments, and uncertainty in long-term uptake. The ceiling includes individuals who consent and are later found ineligible, withdraw, are withdrawn, or do not complete a study.      \n",
+          "links": []
+        },
+        {
+          "start": 25353,
+          "end": 25373,
+          "style": "HEADING_1",
+          "text": "Recruitment Methods\n",
+          "links": []
+        },
+        {
+          "start": 25373,
+          "end": 26775,
+          "style": "NORMAL_TEXT",
+          "text": "Recruitment procedures: Recruitment will occur through email announcements sent to LearnLab-managed mailing lists when a new learning study or course opens for enrollment. Each email will identify the opportunity as CMU research, describe the study-specific learning topic or course, state the enrollment capacity for that study, note that participation is voluntary and uncompensated, and direct interested adults to the LearnLab Research Experimentation platform. A specific enrollment capacity will be set before each recruitment email is distributed, and enrollment will close when that capacity is reached. Study-specific enrollment capacities may vary, but total enrollment across all studies will not exceed the protocol-wide participant ceiling. No social media, paid advertising, direct individual outreach, or other external recruitment methods are planned under this protocol. After following the email link, individuals create an account or sign in to an existing account, review the selected study's pre-consent information screen and common informed consent form, and consent before answering any applicable eligibility or background questions. Only eligible participants then create or sign in to an OLI account, using the same email address as LearnLab, and proceed to the OLI course accessed through LearnLab. Recruitment emails will disclose both account requirements and this order.\n",
+          "links": []
+        },
+        {
+          "start": 26775,
+          "end": 27382,
+          "style": "NORMAL_TEXT",
+          "text": "Source of subjects: Adults who voluntarily respond to online recruitment or independently visit the LearnLab Research Experimentation website. Recruitment is not restricted to individuals physically located near CMU. Participants may take part remotely from the United States or other countries. The country where participants are currently living, when collected, will be self-reported and will not be independently verified by the platform. No non-US country will be specifically targeted without prior consideration of applicable institutional, ethical, legal, privacy, and data-protection requirements.\n",
+          "links": []
+        },
+        {
+          "start": 27382,
+          "end": 28291,
+          "style": "NORMAL_TEXT",
+          "text": "Identification of subjects: The research team will not access private records to identify prospective subjects. Individuals self-select into available studies. Age 18 or older is confirmed as part of the consent process. After informed consent, participants may answer questions confirming ability to understand English study instructions, together with any applicable study-specific non-sensitive eligibility or background questions selected from the participant-facing survey documents submitted with this protocol. The country where participants are currently living may be collected when needed for enrollment administration or compliance and will be self-reported by the participant rather than independently verified by the platform. Individuals who do not meet the eligibility criteria for a study will not proceed to that study's experimental learning activity but may browse other available studies.\n",
+          "links": []
+        },
+        {
+          "start": 28291,
+          "end": 29008,
+          "style": "NORMAL_TEXT",
+          "text": "Recruitment materials: The submitted reusable email recruitment template is the planned email announcement for each new study. It identifies the research opportunity and uses bracketed fields for the selected approved learning topic or course, brief description, study-specific enrollment capacity, and enrollment link. Actual recruitment emails will substitute one set of study-specific values for these fields, within the course and participant-count boundaries stated in the protocol. An illustrative completed Theoretical CTA email is included in the same attachment. All invited adults will see the submitted pre-consent study-information screen and then the informed consent form before research participation.\n",
+          "links": []
+        },
+        {
+          "start": 29008,
+          "end": 29344,
+          "style": "NORMAL_TEXT",
+          "text": "Compensation: No monetary compensation, cash, or gift cards will be provided. Before consent, the approved study-information screen will disclose the chosen learning topic, active study time, number of sessions, and learning-material access period. Any proposal to add compensation will be submitted for required IRB review before use.\n",
+          "links": []
+        },
+        {
+          "start": 29344,
+          "end": 29367,
+          "style": "HEADING_1",
+          "text": "Withdrawal of Subjects\n",
+          "links": []
+        },
+        {
+          "start": 29367,
+          "end": 29905,
+          "style": "NORMAL_TEXT",
+          "text": "Circumstances for withdrawal: Participants may be withdrawn if they are later found to be ineligible, if the research team confirms duplicate, automated, or fraudulent participation, or if a study is stopped by the research team. Participants may also voluntarily withdraw from the research at any time. Formal research withdrawal ends research participation. Learning content will remain available for the access period displayed before consent, including after formal research withdrawal, never exceeding three months after enrollment.\n",
+          "links": []
+        },
+        {
+          "start": 29905,
+          "end": 30583,
+          "style": "NORMAL_TEXT",
+          "text": "Fraud and Attention Checks: The platform will prevent duplicate enrollment in the same study using the same email address and may flag technically duplicated or automated submissions for review. Studies may also use non-sensitive data-quality checks appropriate to the study design. Any participant-facing question used for this purpose will be included in the participant-facing materials submitted under this protocol before use. A participant may be withdrawn from the research if the research team confirms duplicate, automated, or fraudulent participation. No monetary compensation is provided under this protocol, so no compensation decision will depend on these checks. \n",
+          "links": []
+        },
+        {
+          "start": 30583,
+          "end": 31843,
+          "style": "NORMAL_TEXT",
+          "text": "Procedures for withdrawal: A participant may stop completing research activities at any time. A participant who wishes to formally withdraw from the study may contact the research team using the contact information provided in the consent form. Upon withdrawal, the participant will not be expected to complete any additional research procedures. Study-provided learning content will remain available for the remainder of the access period displayed before consent, never exceeding three months after enrollment, so the participant can continue learning or revisit the material. Account and learning-progress records needed to preserve that continued access may remain in the platform and may continue to be generated for operational purposes after withdrawal, but post-withdrawal activity will be excluded from research datasets and analyses. Research use that depends on the participant's consent will stop when consent is withdrawn. Any continued use or retention of previously collected identifiable data must have a lawful basis and will be subject to applicable data-protection rights and lawful research or record-retention requirements. Requests to remove identifiable data will be handled consistent with the consent form and applicable requirements.\n",
+          "links": []
+        },
+        {
+          "start": 31843,
+          "end": 31861,
+          "style": "HEADING_1",
+          "text": "Risks to Subjects\n",
+          "links": []
+        },
+        {
+          "start": 31861,
+          "end": 32367,
+          "style": "NORMAL_TEXT",
+          "text": "Foreseeable risks: The research is expected to involve no more than minimal risk. Possible risks include temporary frustration, boredom, fatigue, inconvenience, or minor eye strain associated with online learning and assessments. Because account information and research data may initially be identifiable, there is a risk of breach of confidentiality. Participants may also be disappointed if they do not qualify for a study. No physical, medical, legal, or sensitive psychological risks are anticipated.\n",
+          "links": []
+        },
+        {
+          "start": 32367,
+          "end": 32636,
+          "style": "NORMAL_TEXT",
+          "text": "Unforeseeable risks: No specific unforeseeable risks are anticipated beyond those associated with ordinary minimal-risk online research. Any unanticipated problems involving risk to participants or others will be handled and reported according to CMU IRB requirements.\n",
+          "links": []
+        },
+        {
+          "start": 32636,
+          "end": 32751,
+          "style": "NORMAL_TEXT",
+          "text": "Embryo/fetus risks: NA. The research does not involve pregnancy-related procedures or risks to an embryo or fetus.\n",
+          "links": []
+        },
+        {
+          "start": 32751,
+          "end": 32843,
+          "style": "NORMAL_TEXT",
+          "text": "Risks to others: No risks to individuals who are not research participants are anticipated.\n",
+          "links": []
+        },
+        {
+          "start": 32843,
+          "end": 33419,
+          "style": "NORMAL_TEXT",
+          "text": "Risk mitigation: Participants may stop research participation at any time. Studies use only the approved nonsensitive topics and ordinary low-risk learning activities. Research data will be access controlled and minimized before analysis or sharing. The submitted pre-consent study-information screen will state the actual study topic, expected active time, number of sessions, and content-access period, and the shared online consent will describe the study procedures, potential risks, data protection, and withdrawal. Both screens are part of the informed-consent process.\n",
+          "links": []
+        },
+        {
+          "start": 33419,
+          "end": 33439,
+          "style": "HEADING_1",
+          "text": "Potential Benefits \n",
+          "links": []
+        },
+        {
+          "start": 33439,
+          "end": 33617,
+          "style": "NORMAL_TEXT",
+          "text": "Direct benefits: Participants may gain knowledge or skills related to the learning topic by completing the course activities. Learning or other direct benefit is not guaranteed.\n",
+          "links": []
+        },
+        {
+          "start": 33617,
+          "end": 33996,
+          "style": "NORMAL_TEXT",
+          "text": "Indirect benefits: Findings may generate generalizable evidence about how feedback, practice, instructional support, examples, sequencing, and related approved online instructional designs influence learning performance, transfer, and interaction. Findings may inform improvements to future learning experiences beyond the six instructional content sources listed in Appendix A.\n",
+          "links": []
+        },
+        {
+          "start": 33996,
+          "end": 34032,
+          "style": "HEADING_1",
+          "text": "Data Management and Confidentiality\n",
+          "links": []
+        },
+        {
+          "start": 34032,
+          "end": 35051,
+          "style": "NORMAL_TEXT",
+          "text": "Data security: LearnLab's application, authentication service, API and MariaDB database run on CMU-managed HCII systems. Server-enforced permissions restrict access to account and study records. Passwords are stored as hashes, and verification/recovery messages are queued encrypted before delivery through CMU's mail relay. Web connections use encrypted transmission. Encrypted database backups are currently stored on the same HCII server. OLI maintains its own accounts and course-generated records; authorized OLI exports and identifying linkage are kept in access-controlled CMU research storage. Only anonymized performance data are supplied to DataShop for learning curves. Listed study personnel and necessary authorized CMU operators have access according to their duties. Operational security records described in Section 5.4 are not research learning measures. Source exports will be checked for identifying information, including email-bearing session or lookup fields, before de-identification or sharing.\n",
+          "links": []
+        },
+        {
+          "start": 35051,
+          "end": 35493,
+          "style": "NORMAL_TEXT",
+          "text": "Deidentification process: For analysis and sharing, the research team will remove direct identifiers such as name and email address and use study-specific participant identifiers. Variables that could reasonably permit re-identification will be reduced or generalized when appropriate before external sharing. De-identified datasets intended for long-term research use will not include the account credentials or direct contact information. \n",
+          "links": []
+        },
+        {
+          "start": 35493,
+          "end": 35523,
+          "style": "NORMAL_TEXT",
+          "text": "External Collaborators: None.\n",
+          "links": []
+        },
+        {
+          "start": 35523,
+          "end": 36307,
+          "style": "NORMAL_TEXT",
+          "text": "Other Third-parties: CMU-managed HCII systems host the production LearnLab application, authentication service, API and database. Supabase and Vercel are not used by that production application to store or process participant records. Verification and recovery emails pass through CMU's mail relay and each recipient's email provider. CMU's OLI Torus courseware delivers the assigned course and maintains its separate account and course records. CMU DataShop receives only anonymized OLI performance data for learning curves. Authorized exports may be kept in an access-controlled CMU-managed folder or drive under applicable institutional arrangements. A materially new provider or identifiable-data disclosure will be evaluated for required institutional and IRB review before use.\n",
+          "links": []
+        },
+        {
+          "start": 36307,
+          "end": 36814,
+          "style": "NORMAL_TEXT",
+          "text": "Quality control: The platform records study and condition identifiers, consent status, and completion indicators and supports controlled assignment or presentation of experimental conditions. The platform prevents duplicate enrollment in the same study using the same email address and may flag technically duplicated or automated submissions for review. Researchers may review enrollment and data exports for duplicate records, missingness, implausible values, technical failures, and protocol deviations.\n",
+          "links": []
+        },
+        {
+          "start": 36814,
+          "end": 36885,
+          "style": "NORMAL_TEXT",
+          "text": "Specimen and data handling: No biological specimens will be collected.\n",
+          "links": []
+        },
+        {
+          "start": 36885,
+          "end": 37340,
+          "style": "NORMAL_TEXT",
+          "text": "Information: The research records consist of the account, consent, eligibility, assignment, OLI course and applicable survey records specified in Section 5.4. That section identifies the fields generated by each source, the features or questions that trigger additional records, and the conditions under which records are absent or timing measures cannot be calculated. The DataShop copy is limited to anonymized OLI performance data for learning curves.\n",
+          "links": []
+        },
+        {
+          "start": 37340,
+          "end": 37942,
+          "style": "NORMAL_TEXT",
+          "text": "Storage: LearnLab accounts, operational records, consent snapshots, screening, assignments, surveys, access/completion information, withdrawal status and OLI linkage are stored in the HCII-administered MariaDB database. The application, authentication service and API run on the CMU-managed HCII server. Encrypted database backups currently reside on that same server. OLI maintains its source account and learning records. Authorized OLI exports and identifying linkage are kept in access-controlled CMU research storage; only anonymized performance data are supplied to DataShop for learning curves.\n",
+          "links": []
+        },
+        {
+          "start": 37942,
+          "end": 38291,
+          "style": "NORMAL_TEXT",
+          "text": "Duration: Identifiable records will be retained for the duration needed to administer the research and for at least three years after final study closure, or longer if required by CMU policy or applicable law. Direct identifiers will be removed from analytic datasets when no longer needed. De-identified research data may be retained indefinitely.\n",
+          "links": []
+        },
+        {
+          "start": 38291,
+          "end": 38930,
+          "style": "NORMAL_TEXT",
+          "text": "Access: Identifiable research data are accessible to listed CMU study personnel and authorized CMU operators according to their duties. Server-enforced permissions control LearnLab researcher access. CMU system administrators maintain the application, authentication, database and encrypted backups. OLI operators maintain its separate account/course services. Email providers process verification and recovery messages addressed to their users. The research team accesses only authorized study-course exports. DataShop receives the anonymized performance copy without names, emails, authentication records or the identifying linkage key.\n",
+          "links": []
+        },
+        {
+          "start": 38930,
+          "end": 39048,
+          "style": "NORMAL_TEXT",
+          "text": "Responsible Party: The PI is responsible for oversight of research-data access, transmission, retention, and release.\n",
+          "links": []
+        },
+        {
+          "start": 39048,
+          "end": 39367,
+          "style": "NORMAL_TEXT",
+          "text": "Sharing: Identifiable participant data will not be shared outside the listed study team except as required by law, institutional oversight, or technically necessary service operation. De-identified data may be shared with other researchers or public research repositories as described in the consent and this protocol.\n",
+          "links": []
+        },
+        {
+          "start": 39367,
+          "end": 39432,
+          "style": "HEADING_1",
+          "text": "Provisions to Monitor the Data to Ensure the Safety of Subjects*\n",
+          "links": []
+        },
+        {
+          "start": 39432,
+          "end": 39809,
+          "style": "NORMAL_TEXT",
+          "text": "Monitoring plan: NA. This protocol is limited to minimal-risk online research, so a formal data and safety monitoring plan is not required. The PI will review research operations and any participant complaints, unanticipated problems, or protocol deviations. A study will be paused if unexpected risk emerges, and reportable events will be reported to the CMU IRB as required.\n",
+          "links": []
+        },
+        {
+          "start": 39809,
+          "end": 39865,
+          "style": "HEADING_1",
+          "text": "Provisions to Protect the Privacy Interests of Subjects\n",
+          "links": []
+        },
+        {
+          "start": 39865,
+          "end": 40289,
+          "style": "NORMAL_TEXT",
+          "text": "Privacy interest protection: Participation occurs remotely on a participant-selected device and location. The platform will request only information needed for account administration, study eligibility, or the research questions described in this protocol. Sensitive personal information will not be collected under this protocol. Participants choose which available studies to enter and may stop participation at any time.\n",
+          "links": []
+        },
+        {
+          "start": 40289,
+          "end": 40632,
+          "style": "NORMAL_TEXT",
+          "text": "At-ease steps: Study pages will describe the purpose and expected activities in plain language. Eligibility and survey questions will be limited to non-sensitive topics. Participants may decline to enroll or stop participating. Where a question is not required for scientific or eligibility purposes, participants may be permitted to skip it.\n",
+          "links": []
+        },
+        {
+          "start": 40632,
+          "end": 41082,
+          "style": "NORMAL_TEXT",
+          "text": "Information access: The team will access information provided through LearnLab, study-specific consent and screening records, and authorized OLI records generated by the assigned study course. The same email on both accounts will be used to match LearnLab consent and assignment to OLI records. The team will not access a participant's unrelated OLI courses or unrelated private educational, employment, medical, financial or other personal records.\n",
+          "links": []
+        },
+        {
+          "start": 41082,
+          "end": 41123,
+          "style": "HEADING_1",
+          "text": "Compensation for Research-Related Injury\n",
+          "links": []
+        },
+        {
+          "start": 41123,
+          "end": 41268,
+          "style": "NORMAL_TEXT",
+          "text": "Available compensation: NA. This protocol is limited to minimal-risk online research and no research-related injury compensation is anticipated.\n",
+          "links": []
+        },
+        {
+          "start": 41268,
+          "end": 41373,
+          "style": "NORMAL_TEXT",
+          "text": "Contract language: NA. No contract language related to compensation for research-related injury applies.\n",
+          "links": []
+        },
+        {
+          "start": 41373,
+          "end": 41401,
+          "style": "HEADING_1",
+          "text": "Economic Burden to Subjects\n",
+          "links": []
+        },
+        {
+          "start": 41401,
+          "end": 41673,
+          "style": "NORMAL_TEXT",
+          "text": "Costs: There is no fee to participate in the research. Participants are responsible for ordinary costs associated with their own internet connection, device, or data plan. The study will not require participants to purchase software or educational content to participate.\n",
+          "links": []
+        },
+        {
+          "start": 41673,
+          "end": 41689,
+          "style": "HEADING_1",
+          "text": "Consent Process\n",
+          "links": []
+        },
+        {
+          "start": 41689,
+          "end": 43809,
+          "style": "NORMAL_TEXT",
+          "text": "Consent used: Yes. The informed-consent process consists of the submitted participant-facing pre-consent study-information screen immediately followed by the shared online informed consent form, both submitted as consent materials. Before consent, the study-information screen displays the selected learning topic from one of the listed courses, expected total active time of 30, 60, 90, or 120 minutes, 1, 2, or 3 sessions, and study content-access duration of 3 weeks, 1 month, 2 months, or 3 months. Brackets in the IRB-submitted screen template show all allowable duration and session values; participants see only the single values applicable to their study. The common consent describes the research learning and assessment activities, condition variations, data collection, risks, benefits, confidentiality, and withdrawal. The participant provides affirmative online consent before eligibility screening or other research activities. For each consent, LearnLab stores the full study-specific information text shown and the full common-consent text in the same consent record, together with the study identifier, participant account identifier and email address, consent version, consent timestamp, and the participant's consent affirmations. The study-information snapshot contains the actual learning topic, active time, session count and content-access period shown to that person. The platform checks that the submitted study-information snapshot and consent version match the current study information before accepting consent; if they have changed, the person must review the updated information. These linked text snapshots and identifiers are retained with the consent records so the team can retrieve the exact information associated with a person's consent, rather than relying on the current study page. The same common consent, including the international participation and data-protection section, will be shown to all prospective participants before consent, regardless of country. The country question is asked after consent; GDPR information does not depend on a prior country-screening response.\n",
+          "links": []
+        },
+        {
+          "start": 43809,
+          "end": 44052,
+          "style": "NORMAL_TEXT",
+          "text": "Where the consent process will take place: The consent process will take place remotely through the LearnLab Research Experimentation platform at https://learnlab.org/researchexperimentation on the participant’s own internet-connected device.\n",
+          "links": []
+        },
+        {
+          "start": 44052,
+          "end": 44350,
+          "style": "NORMAL_TEXT",
+          "text": "Ongoing consent: Participants may discontinue participation at any time. If a study is materially changed in a way that affects participation or consent information, the research team will obtain IRB approval as required and provide updated information or re-consent participants when appropriate.\n",
+          "links": []
+        },
+        {
+          "start": 44350,
+          "end": 44495,
+          "style": "NORMAL_TEXT",
+          "text": "Adherence to SOP HRP-090: The study team will follow HRP-090 for the informed consent process, adapted to the online setting as described below.\n",
+          "links": []
+        },
+        {
+          "start": 44495,
+          "end": 44743,
+          "style": "NORMAL_TEXT",
+          "text": "Role of study personnel: The online platform will present the consent information. One or more of the listed study team members may answer participant questions and administer the research. No researcher will pressure an individual to participate.\n",
+          "links": []
+        },
+        {
+          "start": 44743,
+          "end": 44952,
+          "style": "NORMAL_TEXT",
+          "text": "Time for consent: Participants may review the online consent information for as long as they wish before deciding. The study team can be contacted using the information in the consent form if questions arise.\n",
+          "links": []
+        },
+        {
+          "start": 44952,
+          "end": 45264,
+          "style": "NORMAL_TEXT",
+          "text": "Coercion and undue influence: Participation will be presented as optional. The consent form will explain that participants may decline to participate or may withdraw from the research at any time and that doing so will not affect any other relationship with CMU or benefits to which they are otherwise entitled.\n",
+          "links": []
+        },
+        {
+          "start": 45264,
+          "end": 45855,
+          "style": "NORMAL_TEXT",
+          "text": "Ensuring understanding: Participants first see the approved pre-consent screen identifying the specific learning topic, expected active study time, number of sessions, and learning-content availability; then they review the shared consent. The consent explains that the activity is research, the core learning and assessment activities, possible experimental assignment to instructional versions, research data collection, risks, benefits, confidentiality and withdrawal. Participants must affirm age 18+, understanding, and agreement before eligibility screening or other study activities.\n",
+          "links": []
+        },
+        {
+          "start": 45855,
+          "end": 46141,
+          "style": "NORMAL_TEXT",
+          "text": "Age and ability to consent: Participants will be required to confirm that they are at least 18 years old. Only individuals able to read and understand the English-language consent and study instructions will be eligible. Adults unable to provide informed consent will not be enrolled. \n",
+          "links": []
+        },
+        {
+          "start": 46141,
+          "end": 46308,
+          "style": "NORMAL_TEXT",
+          "text": "Special populations and Waivers: Eligibility screening will occur only after informed consent. Participation is English-only and limited to adults capable of consent.\n",
+          "links": []
+        },
+        {
+          "start": 46308,
+          "end": 46492,
+          "style": "NORMAL_TEXT",
+          "text": "Waiver or Alteration of Consent Process: NA. No waiver or alteration of the consent information is requested, and no deception or incomplete disclosure is planned under this protocol.\n",
+          "links": []
+        },
+        {
+          "start": 46492,
+          "end": 46855,
+          "style": "NORMAL_TEXT",
+          "text": "Waiver of Written Documentation of Consent: A waiver of signed written documentation is requested under 45 CFR 46.117(c) because the research is minimal risk and involves no procedures for which written consent is normally required outside the research context. Consent will be obtained online and documented electronically as described in the following section.\n",
+          "links": []
+        },
+        {
+          "start": 46855,
+          "end": 47005,
+          "style": "NORMAL_TEXT",
+          "text": "Non-English Speaking Subjects: NA. Only individuals able to read and understand the English-language consent and study instructions will be enrolled.\n",
+          "links": []
+        },
+        {
+          "start": 47005,
+          "end": 47131,
+          "style": "NORMAL_TEXT",
+          "text": "Subjects who are not yet adults (infants, children, teenagers): NA. Individuals under age 18 are excluded from this protocol.\n",
+          "links": []
+        },
+        {
+          "start": 47131,
+          "end": 47263,
+          "style": "NORMAL_TEXT",
+          "text": "Adults with Impaired Decision-Making Capacity/Adults Unable to Consent: NA. Adults unable to provide informed consent are excluded.\n",
+          "links": []
+        },
+        {
+          "start": 47263,
+          "end": 47551,
+          "style": "NORMAL_TEXT",
+          "text": "Students and Employees: CMU students and employees are not specifically targeted on the basis of that status. They may incidentally participate through open online recruitment. Participation or non-participation will have no effect on grades, employment, or other relationships with CMU.\n",
+          "links": []
+        },
+        {
+          "start": 47551,
+          "end": 47590,
+          "style": "HEADING_1",
+          "text": "Process to Document Consent in Writing\n",
+          "links": []
+        },
+        {
+          "start": 47590,
+          "end": 48164,
+          "style": "NORMAL_TEXT",
+          "text": "Adherence to SOP HRP-091: The team requests a waiver of signed written documentation under 45 CFR 46.117(c) for minimal-risk online research. Participants review the submitted pre-consent study-information screen and full consent form and affirmatively agree before eligibility screening or research activity. Each study's configured pre-consent values will be linked to its study identifier; the platform will record the account identifier, study identifier, consent version, and consent timestamp. Participants may save or print the consent information for their records.\n",
+          "links": []
+        },
+        {
+          "start": 48164,
+          "end": 48172,
+          "style": "HEADING_1",
+          "text": "Setting\n",
+          "links": []
+        },
+        {
+          "start": 48172,
+          "end": 48398,
+          "style": "NORMAL_TEXT",
+          "text": "Sites or locations: The research team will administer the studies from Carnegie Mellon University. Participants will complete study activities remotely over the internet through the LearnLab Research Experimentation platform.\n",
+          "links": []
+        },
+        {
+          "start": 48398,
+          "end": 48555,
+          "style": "NORMAL_TEXT",
+          "text": "Recruitment: Potential participants will be identified through online recruitment and self-directed visits to the LearnLab Research Experimentation website.\n",
+          "links": []
+        },
+        {
+          "start": 48555,
+          "end": 48879,
+          "style": "NORMAL_TEXT",
+          "text": "Performance Site(s): Research procedures will be performed online. The research team will manage the studies through Carnegie Mellon University using the LearnLab Research Experimentation platform and the CMU-managed services described in Section 16. Participants may complete the research remotely from their own location.\n",
+          "links": []
+        },
+        {
+          "start": 48879,
+          "end": 48972,
+          "style": "NORMAL_TEXT",
+          "text": "Community Engagement: NA. No community advisory board is planned for this family of studies.\n",
+          "links": []
+        },
+        {
+          "start": 48972,
+          "end": 49153,
+          "style": "NORMAL_TEXT",
+          "text": "Outside Research: Participation may occur remotely outside the United States through open online recruitment; no non-US country is specifically targeted under this family protocol.\n",
+          "links": []
+        },
+        {
+          "start": 49153,
+          "end": 50187,
+          "style": "NORMAL_TEXT",
+          "text": "Applicable international requirements: The country where participants are currently living, when collected, will be self-reported by participants and will not be independently verified by the platform. Before specifically targeting recruitment to a foreign jurisdiction, the study team will determine whether additional local ethics, legal-age, privacy, or data-protection requirements apply. If CMU determines that additional requirements apply to enrollment from a particular jurisdiction, the study team will satisfy those requirements or restrict enrollment from that jurisdiction before enrolling participants there. International adult participation remains planned. The common consent includes GDPR/data-management information for everyone, rather than providing that information only after the country response. The account privacy notice is presented before account registration. The team will use CMU-managed hosting and satisfy applicable international data-protection and transfer requirements before research enrollment.\n",
+          "links": []
+        },
+        {
+          "start": 50187,
+          "end": 50499,
+          "style": "NORMAL_TEXT",
+          "text": "Site-specific considerations: The studies involve ordinary online educational activities and non-sensitive research questions. The team will not specifically target a country or cultural group without first considering relevant local requirements and whether study materials are appropriate for that population.\n",
+          "links": []
+        },
+        {
+          "start": 50499,
+          "end": 50783,
+          "style": "NORMAL_TEXT",
+          "text": "Local scientific and ethical review: If local review or permission is required before specifically targeted recruitment in a foreign jurisdiction, targeted recruitment in that jurisdiction will not begin until the required review, permission, or CMU determination has been completed.\n",
+          "links": []
+        },
+        {
+          "start": 50783,
+          "end": 50803,
+          "style": "HEADING_1",
+          "text": "Resources Available\n",
+          "links": []
+        },
+        {
+          "start": 50803,
+          "end": 51256,
+          "style": "NORMAL_TEXT",
+          "text": "Study-specific resources: The research uses the CMU-managed HCII server for LearnLab application/authentication/API hosting and MariaDB storage, CMU's mail relay for verification and recovery messages, CMU OLI Torus for the assigned course accessed through LearnLab, access-controlled CMU research storage for exports and linkage, and CMU DataShop for anonymized performance learning curves. No specialized physical or clinical facilities are required.\n",
+          "links": []
+        },
+        {
+          "start": 51256,
+          "end": 51640,
+          "style": "NORMAL_TEXT",
+          "text": "Feasibility: Recruitment will occur online for a bounded family of studies conducted by the listed CMU study team. The enrollment ceiling applies across the family and includes consented participants who later prove ineligible or withdraw. Individual studies will set a target sample before launch based on the study-specific comparison, research objective, and available population.\n",
+          "links": []
+        },
+        {
+          "start": 51640,
+          "end": 51838,
+          "style": "NORMAL_TEXT",
+          "text": "Study-team time: The PI and study team will oversee study creation, recruitment, monitoring, data quality, participant questions, analysis, and reporting throughout the active life of the protocol.\n",
+          "links": []
+        },
+        {
+          "start": 51838,
+          "end": 52656,
+          "style": "NORMAL_TEXT",
+          "text": "Facilities: Research is conducted remotely through LearnLab Research Experimentation at https://learnlab.org/researchexperimentation. The production application, authentication service and API run on a CMU-managed HCII server, with participant accounts and study records stored in its HCII-administered MariaDB database. Encrypted database backups currently reside on that same server. CMU's mail relay delivers verification and recovery messages. OLI Torus supplies the course through LearnLab and maintains its own account and course records. Authorized OLI exports are kept in access-controlled CMU research storage, and only anonymized performance data go to DataShop for learning curves. Only the named team conducts these studies. The CTA example and surveys supplement the six courses and Appendix B framework.\n",
+          "links": []
+        },
+        {
+          "start": 52656,
+          "end": 52806,
+          "style": "NORMAL_TEXT",
+          "text": "Medical or psychological resources: NA. The research is minimal risk and does not involve health interventions or sensitive psychological procedures.\n",
+          "links": []
+        },
+        {
+          "start": 52806,
+          "end": 53076,
+          "style": "NORMAL_TEXT",
+          "text": "Study team preparation: All study personnel will complete required human-subjects research training and will be informed of the approved protocol, consent process, data-access rules, study-specific procedures, and responsibilities before conducting research activities.\n",
+          "links": []
+        },
+        {
+          "start": 53076,
+          "end": 53130,
+          "style": "HEADING_1",
+          "text": "APPENDIX A. COURSE TOPICS INCLUDED IN THIS SUBMISSION\n",
+          "links": []
+        },
+        {
+          "start": 53130,
+          "end": 53771,
+          "style": "NORMAL_TEXT",
+          "text": "The studies will use learning content adapted from the following six specifically identified courses. The course or learning topic for each experiment will be selected from this list, and the learning topic shown on the pre-consent screen will be a specific concept within one of these courses. Any additional course or substantially different subject matter will be submitted for IRB review before use, as required. The course materials will be adapted for delivery in OLI courseware accessed through LearnLab Research Experimentation; participants will not conduct study procedures directly on Learnvia or through the MSLE degree program.\n",
+          "links": []
+        },
+        {
+          "start": 53771,
+          "end": 53833,
+          "style": "HEADING_2",
+          "text": "1. 05-823 E-Learning Design Principles and Methods (CMU MSLE)\n",
+          "links": []
+        },
+        {
+          "start": 53833,
+          "end": 54186,
+          "style": "NORMAL_TEXT",
+          "text": "Digital learning design principles and methods, including cognitive task analysis, learning objectives and assessments, practice and self-explanation, feedback, multimedia learning, and data-driven iterative improvement of online instruction. The attached Theoretical Cognitive Task Analysis A/B materials are a representative example from this course.\n",
+          "links": []
+        },
+        {
+          "start": 54186,
+          "end": 54241,
+          "style": "HEADING_2",
+          "text": "2. 05-738 Evidence-Based Educational Design (CMU MSLE)\n",
+          "links": []
+        },
+        {
+          "start": 54241,
+          "end": 54467,
+          "style": "NORMAL_TEXT",
+          "text": "Principles of educational design informed by learning science research, including inclusive learning environments, measurement of learning outcomes, learner engagement, assessment, and evaluation of educational effectiveness.\n",
+          "links": []
+        },
+        {
+          "start": 54467,
+          "end": 54514,
+          "style": "HEADING_2",
+          "text": "3. 05-840 Tools for Online Learning (CMU MSLE)\n",
+          "links": []
+        },
+        {
+          "start": 54514,
+          "end": 54687,
+          "style": "NORMAL_TEXT",
+          "text": "Design, prototyping, and evaluation of online learning tools, emphasizing feedback and active learning, collaboration, and data-driven improvements to learning experiences.\n",
+          "links": []
+        },
+        {
+          "start": 54687,
+          "end": 54740,
+          "style": "HEADING_2",
+          "text": "4. 05-660 Interaction Design Fundamentals (CMU MSLE)\n",
+          "links": []
+        },
+        {
+          "start": 54740,
+          "end": 54953,
+          "style": "NORMAL_TEXT",
+          "text": "Human-centered design and interaction design principles, processes, and methods, including research and reframing, concept generation, interface and visual design, prototyping, critique, and usability evaluation.\n",
+          "links": []
+        },
+        {
+          "start": 54953,
+          "end": 54976,
+          "style": "HEADING_2",
+          "text": "5. Learnvia Calculus I\n",
+          "links": []
+        },
+        {
+          "start": 54976,
+          "end": 55193,
+          "style": "NORMAL_TEXT",
+          "text": "Foundational calculus topics including functions, limits and continuity, derivatives and their applications (such as optimization and related rates), antiderivatives, definite integrals, and introductory integration.\n",
+          "links": []
+        },
+        {
+          "start": 55193,
+          "end": 55217,
+          "style": "HEADING_2",
+          "text": "6. Learnvia Calculus II\n",
+          "links": []
+        },
+        {
+          "start": 55217,
+          "end": 55399,
+          "style": "NORMAL_TEXT",
+          "text": "Calculus topics including techniques and applications of integration, introductory differential equations, sequences and series, Taylor series, and parametric and polar coordinates.\n",
+          "links": []
+        },
+        {
+          "start": 55399,
+          "end": 55598,
+          "style": "NORMAL_TEXT",
+          "text": "Course descriptions were adapted from publicly available institutional course outlines: https://msle.hcii.cmu.edu/curriculum/ ; https://learnvia.org/calculus-i/ ; https://learnvia.org/calculus-ii/ .\n",
+          "links": []
+        },
+        {
+          "start": 55598,
+          "end": 55653,
+          "style": "HEADING_1",
+          "text": "APPENDIX B. PREDEFINED INSTRUCTIONAL-DESIGN PARAMETERS\n",
+          "links": []
+        },
+        {
+          "start": 55653,
+          "end": 56221,
+          "style": "NORMAL_TEXT",
+          "text": "Each study will compare two or more versions of the same approved study-specific learning topic. Variations may be tested individually or in combination, but only among the types below. Their implementation details, individual lesson examples, and particular combination for each study need not be identical across studies. Each experiment's planned conditions will be documented by the study team before launch. These are the types of instructional variation proposed for prospective IRB approval, not a claim that every listed combination has already been approved.\n",
+          "links": []
+        },
+        {
+          "start": 56221,
+          "end": 56355,
+          "style": "NORMAL_TEXT",
+          "text": "1. Feedback availability and function: No feedback; correctness or answer-specific feedback; explanatory feedback; hints or guidance.\n",
+          "links": []
+        },
+        {
+          "start": 56355,
+          "end": 56501,
+          "style": "NORMAL_TEXT",
+          "text": "2. Feedback timing: Immediate after a response; after an item or activity; delayed until later practice or a lesson; provided on learner request.\n",
+          "links": []
+        },
+        {
+          "start": 56501,
+          "end": 56639,
+          "style": "NORMAL_TEXT",
+          "text": "3. Feedback source: Instructor-authored/pre-authored feedback; rule- or answer-based automated feedback; generative AI-produced feedback.\n",
+          "links": []
+        },
+        {
+          "start": 56639,
+          "end": 56797,
+          "style": "NORMAL_TEXT",
+          "text": "4. Feedback length and specificity: Brief, medium-length, or detailed explanations; general feedback or feedback targeted to a learner's particular response.\n",
+          "links": []
+        },
+        {
+          "start": 56797,
+          "end": 57065,
+          "style": "NORMAL_TEXT",
+          "text": "5. AI-supported learning functions: No generative AI; AI-produced hints, explanations, worked-solution guidance, response-specific feedback, or guided dialogue related to the selected learning topic. Unrelated sensitive-topic conversation is not part of the research.\n",
+          "links": []
+        },
+        {
+          "start": 57065,
+          "end": 57268,
+          "style": "NORMAL_TEXT",
+          "text": "6. Instruction and practice ordering: Explanations before practice; practice before explanations; interleaved instruction and practice; alternative sequences of otherwise comparable learning activities.\n",
+          "links": []
+        },
+        {
+          "start": 57268,
+          "end": 57455,
+          "style": "NORMAL_TEXT",
+          "text": "7. Instructional presentation and activity format: Expository text, slides, diagrams, or demonstrations; worked examples; guided interactive tasks; independent learn-by-doing activities.\n",
+          "links": []
+        },
+        {
+          "start": 57455,
+          "end": 57597,
+          "style": "NORMAL_TEXT",
+          "text": "8. Worked-example presence and completion: No worked example; full worked example; partially completed example; progressively faded examples.\n",
+          "links": []
+        },
+        {
+          "start": 57597,
+          "end": 57854,
+          "style": "NORMAL_TEXT",
+          "text": "9. Scaffolding and support: No, low, medium, or high support; progressively removed hints, prompts, step labels, model steps, or guided completion. The CTA example uses a representative progression from complete worked solutions to independent performance.\n",
+          "links": []
+        },
+        {
+          "start": 57854,
+          "end": 58027,
+          "style": "NORMAL_TEXT",
+          "text": "10. Practice structure and amount: More or fewer practice items within the disclosed active time; repeated or varied examples; blocked, interleaved, or cumulative practice.\n",
+          "links": []
+        },
+        {
+          "start": 58027,
+          "end": 58221,
+          "style": "NORMAL_TEXT",
+          "text": "11. Self-explanation and reflection: With or without prompts to explain decisions, compare examples, justify answers, or reflect on instructional implications; prompts before or after feedback.\n",
+          "links": []
+        },
+        {
+          "start": 58221,
+          "end": 58430,
+          "style": "NORMAL_TEXT",
+          "text": "12. Personalization and adaptive sequencing: Fixed learning sequence and support for everyone; selection of practice, explanations, hints, or next steps based on learner responses or demonstrated performance.\n",
+          "links": []
+        },
+        {
+          "start": 58430,
+          "end": 58640,
+          "style": "NORMAL_TEXT",
+          "text": "13. Learning task response format: Selected-response questions; short-answer or written explanation prompts; classification, ordering, matching, or interactive problem-solving tasks common to digital learning.\n",
+          "links": []
+        },
+        {
+          "start": 58640,
+          "end": 58889,
+          "style": "NORMAL_TEXT",
+          "text": "14. Learning material presentation: Equivalent content presented in text, image/diagram, recorded demonstration, or interactive form; differences in visual organization or explanatory detail. No audio or video recording of participants is involved.\n",
+          "links": []
+        },
+        {
+          "start": 58889,
+          "end": 59134,
+          "style": "NORMAL_TEXT",
+          "text": "15. Instruction and practice length or pacing: Different amounts of explanatory content or guided activity and different timing or pacing within the approved pre-consent active-time options of 30, 60, 90, or 120 minutes and 1, 2, or 3 sessions.\n",
+          "links": []
+        },
+        {
+          "start": 59134,
+          "end": 59669,
+          "style": "NORMAL_TEXT",
+          "text": "GenAI data-handling boundary: Including AI-assisted feedback or hints as an instructional parameter does not itself authorize a new external data processor or disclosure of personally identifying information. Before using any additional AI provider to process participant inputs, the study team will ensure the processing is consistent with the protocol, consent, and institutional requirements and submit a modification if required. The team will not intentionally include participant names or email addresses in AI-learning prompts.\n",
+          "links": []
+        },
+        {
+          "start": 59669,
+          "end": 59987,
+          "style": "NORMAL_TEXT",
+          "text": "Changes that introduce a new course/topic outside Appendix A, a new instructional manipulation outside Appendix B, new risks, additional participant-facing survey questions, materially different procedures, or a new identifiable-data sharing arrangement will be submitted for any required IRB modification before use.\n",
+          "links": []
+        },
+        {
+          "start": 59987,
+          "end": 59988,
+          "style": "NORMAL_TEXT",
+          "text": "\n",
+          "links": []
+        }
+      ]
+    }
+  ]
+}
+

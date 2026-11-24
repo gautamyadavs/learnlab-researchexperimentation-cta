@@ -1,0 +1,13 @@
+{
+  "verified": true,
+  "sha256": "9c17e40928c36e1abadac1388bcfe778efd77f2fa9c7f7325d0f8c44973e3457",
+  "buildId": "uKafdLoqLj-oUvkCnQKv_",
+  "currentBuildIdMatches": true,
+  "productionBasePathVerified": true,
+  "flatUtilities": 10,
+  "linuxNativeLibrariesVerified": true,
+  "noEnvironmentFiles": true,
+  "noObsoletePublicConsentPdf": true,
+  "pdfMatchesReviewedArtifact": true,
+  "faviconMatchesLearnLab": true
+}

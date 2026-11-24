@@ -1,0 +1,386 @@
+{
+  "key": "background",
+  "id": "1Vl5JoBzITblzytEz9Qa_m3SpzGVSzTPIhQYMPktWLIE",
+  "title": "LearnLab Family of Digital Learning Experiments - Pre Learning Background Survey",
+  "revisionId": "AHj4eMTToIzhDVgrssyi_aSn5d-dOBkRaIfU_5UbP6YnIEIRIS7hK5UwsPsvaxSbsRIssHFGUunQkG14q8fUuGM9uKAP_3GH1xqoZOxgbGE",
+  "tabs": [
+    {
+      "tabId": "t.0",
+      "title": "Tab 1",
+      "paragraphs": [
+        {
+          "start": 1,
+          "end": 32,
+          "style": "TITLE",
+          "text": "Pre Learning Background Survey\n",
+          "links": []
+        },
+        {
+          "start": 32,
+          "end": 80,
+          "style": "NORMAL_TEXT",
+          "text": "LearnLab Family of Digital Learning Experiments\n",
+          "links": []
+        },
+        {
+          "start": 80,
+          "end": 120,
+          "style": "NORMAL_TEXT",
+          "text": "SPARCS Study Number: STUDY2026_00000371\n",
+          "links": []
+        },
+        {
+          "start": 120,
+          "end": 151,
+          "style": "NORMAL_TEXT",
+          "text": "Version 1.1 - October 26, 2026\n",
+          "links": []
+        },
+        {
+          "start": 151,
+          "end": 187,
+          "style": "HEADING_1",
+          "text": "Administration notes for IRB review\n",
+          "links": []
+        },
+        {
+          "start": 187,
+          "end": 547,
+          "style": "NORMAL_TEXT",
+          "text": "Selected questions are asked after consent and successful eligibility screening, before the participant starts the study learning activities. They describe prior knowledge, experience, confidence, interest and relevance for analysis. Items used to decide eligibility are administered earlier through the Eligibility Screening Survey and are not repeated here.\n",
+          "links": []
+        },
+        {
+          "start": 547,
+          "end": 793,
+          "style": "NORMAL_TEXT",
+          "text": "A study administers only the relevant subset. Questions may be optional unless completion is scientifically necessary for the study design. The wording and response options remain as shown. These notes are not displayed as participant questions.\n",
+          "links": []
+        },
+        {
+          "start": 793,
+          "end": 833,
+          "style": "HEADING_1",
+          "text": "Participant facing background questions\n",
+          "links": []
+        },
+        {
+          "start": 833,
+          "end": 922,
+          "style": "NORMAL_TEXT",
+          "text": "1. Before today, how familiar were you with the topic covered in this learning activity?\n",
+          "links": []
+        },
+        {
+          "start": 922,
+          "end": 940,
+          "style": "NORMAL_TEXT",
+          "text": "Response options:\n",
+          "links": []
+        },
+        {
+          "start": 940,
+          "end": 962,
+          "style": "NORMAL_TEXT",
+          "text": "- Not at all familiar\n",
+          "links": []
+        },
+        {
+          "start": 962,
+          "end": 982,
+          "style": "NORMAL_TEXT",
+          "text": "- Slightly familiar\n",
+          "links": []
+        },
+        {
+          "start": 982,
+          "end": 1004,
+          "style": "NORMAL_TEXT",
+          "text": "- Moderately familiar\n",
+          "links": []
+        },
+        {
+          "start": 1004,
+          "end": 1020,
+          "style": "NORMAL_TEXT",
+          "text": "- Very familiar\n",
+          "links": []
+        },
+        {
+          "start": 1020,
+          "end": 1041,
+          "style": "NORMAL_TEXT",
+          "text": "- Extremely familiar\n",
+          "links": []
+        },
+        {
+          "start": 1041,
+          "end": 1143,
+          "style": "NORMAL_TEXT",
+          "text": "2. Before today, had you studied or received training on the topic covered in this learning activity?\n",
+          "links": []
+        },
+        {
+          "start": 1143,
+          "end": 1161,
+          "style": "NORMAL_TEXT",
+          "text": "Response options:\n",
+          "links": []
+        },
+        {
+          "start": 1161,
+          "end": 1167,
+          "style": "NORMAL_TEXT",
+          "text": "- Yes\n",
+          "links": []
+        },
+        {
+          "start": 1167,
+          "end": 1172,
+          "style": "NORMAL_TEXT",
+          "text": "- No\n",
+          "links": []
+        },
+        {
+          "start": 1172,
+          "end": 1183,
+          "style": "NORMAL_TEXT",
+          "text": "- Not sure\n",
+          "links": []
+        },
+        {
+          "start": 1183,
+          "end": 1358,
+          "style": "NORMAL_TEXT",
+          "text": "3. Before today, how much experience did you have applying or using the knowledge or skills covered in this learning activity in school, work, self-study, or another setting?\n",
+          "links": []
+        },
+        {
+          "start": 1358,
+          "end": 1376,
+          "style": "NORMAL_TEXT",
+          "text": "Response options:\n",
+          "links": []
+        },
+        {
+          "start": 1376,
+          "end": 1383,
+          "style": "NORMAL_TEXT",
+          "text": "- None\n",
+          "links": []
+        },
+        {
+          "start": 1383,
+          "end": 1394,
+          "style": "NORMAL_TEXT",
+          "text": "- A little\n",
+          "links": []
+        },
+        {
+          "start": 1394,
+          "end": 1401,
+          "style": "NORMAL_TEXT",
+          "text": "- Some\n",
+          "links": []
+        },
+        {
+          "start": 1401,
+          "end": 1409,
+          "style": "NORMAL_TEXT",
+          "text": "- A lot\n",
+          "links": []
+        },
+        {
+          "start": 1409,
+          "end": 1432,
+          "style": "NORMAL_TEXT",
+          "text": "- Extensive experience\n",
+          "links": []
+        },
+        {
+          "start": 1432,
+          "end": 1514,
+          "style": "NORMAL_TEXT",
+          "text": "4. Have you previously completed a LearnLab learning activity on this same topic?\n",
+          "links": []
+        },
+        {
+          "start": 1514,
+          "end": 1532,
+          "style": "NORMAL_TEXT",
+          "text": "Response options:\n",
+          "links": []
+        },
+        {
+          "start": 1532,
+          "end": 1538,
+          "style": "NORMAL_TEXT",
+          "text": "- Yes\n",
+          "links": []
+        },
+        {
+          "start": 1538,
+          "end": 1543,
+          "style": "NORMAL_TEXT",
+          "text": "- No\n",
+          "links": []
+        },
+        {
+          "start": 1543,
+          "end": 1554,
+          "style": "NORMAL_TEXT",
+          "text": "- Not sure\n",
+          "links": []
+        },
+        {
+          "start": 1554,
+          "end": 1669,
+          "style": "NORMAL_TEXT",
+          "text": "5. Before this activity, how confident were you that you could use the knowledge or skill taught in this activity?\n",
+          "links": []
+        },
+        {
+          "start": 1669,
+          "end": 1687,
+          "style": "NORMAL_TEXT",
+          "text": "Response options:\n",
+          "links": []
+        },
+        {
+          "start": 1687,
+          "end": 1710,
+          "style": "NORMAL_TEXT",
+          "text": "- Not at all confident\n",
+          "links": []
+        },
+        {
+          "start": 1710,
+          "end": 1731,
+          "style": "NORMAL_TEXT",
+          "text": "- Slightly confident\n",
+          "links": []
+        },
+        {
+          "start": 1731,
+          "end": 1754,
+          "style": "NORMAL_TEXT",
+          "text": "- Moderately confident\n",
+          "links": []
+        },
+        {
+          "start": 1754,
+          "end": 1771,
+          "style": "NORMAL_TEXT",
+          "text": "- Very confident\n",
+          "links": []
+        },
+        {
+          "start": 1771,
+          "end": 1793,
+          "style": "NORMAL_TEXT",
+          "text": "- Extremely confident\n",
+          "links": []
+        },
+        {
+          "start": 1793,
+          "end": 1878,
+          "style": "NORMAL_TEXT",
+          "text": "6. How interested are you in learning more about the topic covered in this activity?\n",
+          "links": []
+        },
+        {
+          "start": 1878,
+          "end": 1896,
+          "style": "NORMAL_TEXT",
+          "text": "Response options:\n",
+          "links": []
+        },
+        {
+          "start": 1896,
+          "end": 1920,
+          "style": "NORMAL_TEXT",
+          "text": "- Not at all interested\n",
+          "links": []
+        },
+        {
+          "start": 1920,
+          "end": 1942,
+          "style": "NORMAL_TEXT",
+          "text": "- Slightly interested\n",
+          "links": []
+        },
+        {
+          "start": 1942,
+          "end": 1966,
+          "style": "NORMAL_TEXT",
+          "text": "- Moderately interested\n",
+          "links": []
+        },
+        {
+          "start": 1966,
+          "end": 1984,
+          "style": "NORMAL_TEXT",
+          "text": "- Very interested\n",
+          "links": []
+        },
+        {
+          "start": 1984,
+          "end": 2007,
+          "style": "NORMAL_TEXT",
+          "text": "- Extremely interested\n",
+          "links": []
+        },
+        {
+          "start": 2007,
+          "end": 2084,
+          "style": "NORMAL_TEXT",
+          "text": "7. How relevant is the topic covered in this activity to your current goals?\n",
+          "links": []
+        },
+        {
+          "start": 2084,
+          "end": 2102,
+          "style": "NORMAL_TEXT",
+          "text": "Response options:\n",
+          "links": []
+        },
+        {
+          "start": 2102,
+          "end": 2124,
+          "style": "NORMAL_TEXT",
+          "text": "- Not at all relevant\n",
+          "links": []
+        },
+        {
+          "start": 2124,
+          "end": 2144,
+          "style": "NORMAL_TEXT",
+          "text": "- Slightly relevant\n",
+          "links": []
+        },
+        {
+          "start": 2144,
+          "end": 2166,
+          "style": "NORMAL_TEXT",
+          "text": "- Moderately relevant\n",
+          "links": []
+        },
+        {
+          "start": 2166,
+          "end": 2182,
+          "style": "NORMAL_TEXT",
+          "text": "- Very relevant\n",
+          "links": []
+        },
+        {
+          "start": 2182,
+          "end": 2203,
+          "style": "NORMAL_TEXT",
+          "text": "- Extremely relevant\n",
+          "links": []
+        }
+      ]
+    }
+  ]
+}
+

@@ -1,0 +1,806 @@
+{
+  "key": "consent",
+  "id": "1qu4OeM49hyflrBrqvv-GuC1SpAx9qIbyaGO5ttk_Jho",
+  "title": "CURRENT APPROVED - LearnLab Family of Digital Learning Experiments - Online Informed Consent v1.3",
+  "revisionId": "AHj4eMQhBfhlq3uFZEGSn75t-XcVMIieRh3YTs_LUNvBN6JtffqtrT0H-lWPDJAIMwo2qljr-UZ8fpTrErc79F2HSPSCPssPyBv_2yyegWc",
+  "tabs": [
+    {
+      "tabId": "t.0",
+      "title": "Tab 1",
+      "paragraphs": [
+        {
+          "start": 1,
+          "end": 53,
+          "style": "TITLE",
+          "text": "Informed Consent Form for Participation in Research\n",
+          "links": []
+        },
+        {
+          "start": 53,
+          "end": 114,
+          "style": "NORMAL_TEXT",
+          "text": "Study Title: LearnLab Family of Digital Learning Experiments\n",
+          "links": []
+        },
+        {
+          "start": 114,
+          "end": 147,
+          "style": "NORMAL_TEXT",
+          "text": "Study Number: STUDY2026_00000371\n",
+          "links": []
+        },
+        {
+          "start": 147,
+          "end": 178,
+          "style": "NORMAL_TEXT",
+          "text": "Version 1.3 - November 2, 2026\n",
+          "links": []
+        },
+        {
+          "start": 178,
+          "end": 239,
+          "style": "NORMAL_TEXT",
+          "text": "Principal Investigator: Gautam Yadav, Principal Investigator\n",
+          "links": []
+        },
+        {
+          "start": 239,
+          "end": 304,
+          "style": "NORMAL_TEXT",
+          "text": "Human-Computer Interaction Institute, Carnegie Mellon University\n",
+          "links": []
+        },
+        {
+          "start": 304,
+          "end": 345,
+          "style": "NORMAL_TEXT",
+          "text": "5000 Forbes Avenue, Pittsburgh, PA 15213\n",
+          "links": []
+        },
+        {
+          "start": 345,
+          "end": 374,
+          "style": "NORMAL_TEXT",
+          "text": "Email: gyadav@andrew.cmu.edu\n",
+          "links": []
+        },
+        {
+          "start": 374,
+          "end": 549,
+          "style": "NORMAL_TEXT",
+          "text": "Throughout this document, “you” and “your” refer to the person who may be participating in the research. This research is being conducted by Carnegie Mellon University (CMU).\n",
+          "links": []
+        },
+        {
+          "start": 549,
+          "end": 581,
+          "style": "HEADING_1",
+          "text": "Concise Summary of the Research\n",
+          "links": []
+        },
+        {
+          "start": 581,
+          "end": 1031,
+          "style": "NORMAL_TEXT",
+          "text": "You are invited to join a Carnegie Mellon University digital learning research study through the LearnLab Research Experimentation platform. The study-information screen shown immediately before this consent identifies the selected learning topic, expected active study time, number of sessions, and length of access to learning materials. That screen and this document together make up your informed consent information. Participation is voluntary.\n",
+          "links": []
+        },
+        {
+          "start": 1031,
+          "end": 1648,
+          "style": "NORMAL_TEXT",
+          "text": "If you agree, you will answer any applicable eligibility questions. The study's courses are hosted on Carnegie Mellon University's Open Learning Initiative (OLI) platform. If eligible, you will follow a course link from your LearnLab account to OLI, where you will create or sign into a separate OLI account and complete the assigned course and learning measures. Use the same email address for both accounts. Some studies also involve background or experience surveys. You will receive one of the instructional versions being compared or, in some studies, encounter multiple versions in a study-controlled sequence.\n",
+          "links": []
+        },
+        {
+          "start": 1648,
+          "end": 1858,
+          "style": "NORMAL_TEXT",
+          "text": "The preceding study-information screen states how many sessions you will complete and the expected total active time for this particular study. It also tells you how long you can access its learning materials.\n",
+          "links": []
+        },
+        {
+          "start": 1858,
+          "end": 2124,
+          "style": "NORMAL_TEXT",
+          "text": "Possible risks include temporary frustration, boredom, fatigue, inconvenience, eye strain, disappointment if you are not eligible for a study, and a risk of breach of confidentiality because identifiable information such as your name and email address is collected.\n",
+          "links": []
+        },
+        {
+          "start": 2124,
+          "end": 2496,
+          "style": "NORMAL_TEXT",
+          "text": "You may gain knowledge or skills related to the learning topic by completing the course activities, but learning or other direct benefit is not guaranteed. The research may help researchers understand how alternative designs of digital learning experiences affect learning outcomes and learner interaction and may inform the design of future digital learning experiences.\n",
+          "links": []
+        },
+        {
+          "start": 2496,
+          "end": 2552,
+          "style": "NORMAL_TEXT",
+          "text": "Your alternative is not to participate in the research.\n",
+          "links": []
+        },
+        {
+          "start": 2552,
+          "end": 2682,
+          "style": "NORMAL_TEXT",
+          "text": "If you think you may want to participate, please read the rest of this document. It provides more information to help you decide.\n",
+          "links": []
+        },
+        {
+          "start": 2682,
+          "end": 2717,
+          "style": "HEADING_1",
+          "text": "What is the purpose of this study?\n",
+          "links": []
+        },
+        {
+          "start": 2717,
+          "end": 3240,
+          "style": "NORMAL_TEXT",
+          "text": "The purpose of this research is to study how variations in the design of online instruction affect learning outcomes, transfer, and learner interaction. The learning content will come from specified topics within four CMU Master of Science in Learning Engineering courses or Learnvia Calculus I and II, adapted for delivery on the OLI platform, which you reach through a course link in LearnLab Research Experimentation. Researchers compare versions of the same selected learning topic that differ in instructional design.\n",
+          "links": []
+        },
+        {
+          "start": 3240,
+          "end": 3315,
+          "style": "NORMAL_TEXT",
+          "text": "Across this family of studies, up to 100,000 participants may be enrolled.\n",
+          "links": []
+        },
+        {
+          "start": 3315,
+          "end": 3359,
+          "style": "HEADING_1",
+          "text": "What will happen if I agree to participate?\n",
+          "links": []
+        },
+        {
+          "start": 3359,
+          "end": 3822,
+          "style": "NORMAL_TEXT",
+          "text": "To participate, you need a LearnLab Research Experimentation account. Creating an account requires your full name, email address, and a password. The account lets you browse multiple studies and decide whether to participate in any of them. You create an account or sign in before seeing the study-information screen and this consent form. Creating an account does not enroll you in a research study; you decide separately whether to give consent for each study.\n",
+          "links": []
+        },
+        {
+          "start": 3822,
+          "end": 3851,
+          "style": "NORMAL_TEXT",
+          "text": "If you agree to participate:\n",
+          "links": []
+        },
+        {
+          "start": 3851,
+          "end": 4258,
+          "style": "NORMAL_TEXT",
+          "text": "1. After consent, you will complete any applicable eligibility questions from the Eligibility Screening Survey. These may include your ability to understand English study instructions, the self-reported country where you are currently living when needed for enrollment administration or compliance, and non-sensitive prior knowledge or experience questions only when they are used to determine eligibility.\n",
+          "links": []
+        },
+        {
+          "start": 4258,
+          "end": 4493,
+          "style": "NORMAL_TEXT",
+          "text": "2. If your answers show that you are not eligible, you will be withdrawn from that selected course/study and will not complete its research activities. You may browse other available studies and may be eligible for a different course.\n",
+          "links": []
+        },
+        {
+          "start": 4493,
+          "end": 4978,
+          "style": "NORMAL_TEXT",
+          "text": "3. If eligible, you will follow the course link in your LearnLab account to the OLI platform, where the study course is hosted. You will create a separate OLI account or sign in to an existing OLI account, using the same email address as your LearnLab account. OLI credential registration asks for your first name, last name, email address and a password, with password confirmation. LearnLab and OLI have separate sign-ins; creating a LearnLab account does not create an OLI account.\n",
+          "links": []
+        },
+        {
+          "start": 4978,
+          "end": 5265,
+          "style": "NORMAL_TEXT",
+          "text": "4. If eligible, you will answer learning-related questions or complete tasks that measure learning. Some studies include an assessment before instruction or selected questions from the Pre-Learning Background Survey. A question already answered during screening will not be asked again.\n",
+          "links": []
+        },
+        {
+          "start": 5265,
+          "end": 5476,
+          "style": "NORMAL_TEXT",
+          "text": "5. You will experience one instructional version of the study's learning topic, or multiple versions in a controlled order, depending on the study design. Assignment to instructional versions may be randomized.\n",
+          "links": []
+        },
+        {
+          "start": 5476,
+          "end": 5839,
+          "style": "NORMAL_TEXT",
+          "text": "6. You will complete OLI online learning activities related to the topic shown on the preceding study-information screen. They may include explanations, worked examples, practice tasks, self-explanation prompts, feedback, hints, guided or independent work, and, in some study versions, instructional hints or explanations generated using artificial intelligence.\n",
+          "links": []
+        },
+        {
+          "start": 5839,
+          "end": 6117,
+          "style": "NORMAL_TEXT",
+          "text": "7. You will complete learning-performance questions or tasks during or after the learning activities. Some studies also ask selected Post-Participation Course Feedback questions after learning. Comparison questions are asked only after you complete all versions being compared.\n",
+          "links": []
+        },
+        {
+          "start": 6117,
+          "end": 6268,
+          "style": "NORMAL_TEXT",
+          "text": "8. You can revisit the learning materials for the access period shown on the preceding study-information screen (up to three months after enrollment).\n",
+          "links": []
+        },
+        {
+          "start": 6268,
+          "end": 6535,
+          "style": "NORMAL_TEXT",
+          "text": "The study-information screen shown immediately before this consent specifies the expected total active study time, number of sessions, and learning-material access period for the study you selected. You can review that information before deciding whether to consent.\n",
+          "links": []
+        },
+        {
+          "start": 6535,
+          "end": 6895,
+          "style": "NORMAL_TEXT",
+          "text": "You will complete the study remotely using your own internet-connected device. LearnLab handles study selection, study information, consent and eligibility screening. After you consent and are found eligible, LearnLab provides the link to the assigned course on CMU's OLI Torus platform. You sign in to OLI separately and complete the course activities there.\n",
+          "links": []
+        },
+        {
+          "start": 6895,
+          "end": 7468,
+          "style": "NORMAL_TEXT",
+          "text": "The study team will collect the learning records generated by your assigned OLI activities, including your answers and scores, attempts and retakes, completion/progress, page visits and timestamps, and feedback and hints when those supports are used. If the course includes instrumented videos, recorded interactions include play, pause, seek and completion. Responses to surveys are collected only when those questions are asked. Time-on-task measures will be calculated only when the available records support them; a page visit alone does not measure active study time.\n",
+          "links": []
+        },
+        {
+          "start": 7468,
+          "end": 7514,
+          "style": "HEADING_1",
+          "text": "How do I know if I’m eligible to participate?\n",
+          "links": []
+        },
+        {
+          "start": 7514,
+          "end": 7540,
+          "style": "NORMAL_TEXT",
+          "text": "To participate, you must:\n",
+          "links": []
+        },
+        {
+          "start": 7540,
+          "end": 7571,
+          "style": "NORMAL_TEXT",
+          "text": "- be 18 years of age or older;\n",
+          "links": []
+        },
+        {
+          "start": 7571,
+          "end": 7657,
+          "style": "NORMAL_TEXT",
+          "text": "- be able to read and understand the English-language consent and study instructions;\n",
+          "links": []
+        },
+        {
+          "start": 7657,
+          "end": 7731,
+          "style": "NORMAL_TEXT",
+          "text": "- be able to participate remotely using an internet-connected device; and\n",
+          "links": []
+        },
+        {
+          "start": 7731,
+          "end": 7824,
+          "style": "NORMAL_TEXT",
+          "text": "- meet any applicable non-sensitive study-specific eligibility criteria asked after consent.\n",
+          "links": []
+        },
+        {
+          "start": 7824,
+          "end": 7963,
+          "style": "NORMAL_TEXT",
+          "text": "Individuals under age 18, people who are incarcerated, and adults unable to provide informed consent are not eligible under this protocol.\n",
+          "links": []
+        },
+        {
+          "start": 7963,
+          "end": 8010,
+          "style": "HEADING_1",
+          "text": "Are there any possible risks to participation?\n",
+          "links": []
+        },
+        {
+          "start": 8010,
+          "end": 8049,
+          "style": "NORMAL_TEXT",
+          "text": "Possible risks or discomforts include:\n",
+          "links": []
+        },
+        {
+          "start": 8049,
+          "end": 8124,
+          "style": "NORMAL_TEXT",
+          "text": "- temporary frustration or boredom from learning or assessment activities;\n",
+          "links": []
+        },
+        {
+          "start": 8124,
+          "end": 8191,
+          "style": "NORMAL_TEXT",
+          "text": "- fatigue, inconvenience, or minor eye strain from using a screen;\n",
+          "links": []
+        },
+        {
+          "start": 8191,
+          "end": 8280,
+          "style": "NORMAL_TEXT",
+          "text": "- disappointment if you do not meet the eligibility criteria for a particular study; and\n",
+          "links": []
+        },
+        {
+          "start": 8280,
+          "end": 8407,
+          "style": "NORMAL_TEXT",
+          "text": "- a risk of breach of confidentiality because the study collects identifiable information such as your name and email address.\n",
+          "links": []
+        },
+        {
+          "start": 8407,
+          "end": 8823,
+          "style": "NORMAL_TEXT",
+          "text": "There is a potential risk of a breach of confidentiality, meaning that someone who is not part of the research team may discover that you are participating in the research and/or access your data. We will do our best to keep information about you private and confidential by using access controls, secure electronic services, and de-identified analytic datasets when feasible, but we cannot reduce the risk to zero.\n",
+          "links": []
+        },
+        {
+          "start": 8823,
+          "end": 9075,
+          "style": "NORMAL_TEXT",
+          "text": "There may be other risks to participation in this research that are not known at this time. If additional risks are identified during your participation and are relevant to your decision about continued participation, you will be informed as required.\n",
+          "links": []
+        },
+        {
+          "start": 9075,
+          "end": 9133,
+          "style": "HEADING_1",
+          "text": "What are the expected, possible benefits of the research?\n",
+          "links": []
+        },
+        {
+          "start": 9133,
+          "end": 9285,
+          "style": "NORMAL_TEXT",
+          "text": "You may gain knowledge or skills related to the learning topic by completing the course activities. Learning or other direct benefit is not guaranteed.\n",
+          "links": []
+        },
+        {
+          "start": 9285,
+          "end": 9563,
+          "style": "NORMAL_TEXT",
+          "text": "The findings may help researchers understand how variations in feedback, practice, examples, instructional sequencing, or support affect learning and contribute to generalizable learning-science knowledge. They may also inform the design of future digital learning experiences.\n",
+          "links": []
+        },
+        {
+          "start": 9563,
+          "end": 9710,
+          "style": "NORMAL_TEXT",
+          "text": "If de-identified data from this study are shared with others for future research, you will not receive a direct benefit from that future research.\n",
+          "links": []
+        },
+        {
+          "start": 9710,
+          "end": 9760,
+          "style": "HEADING_1",
+          "text": "Will I receive any compensation if I participate?\n",
+          "links": []
+        },
+        {
+          "start": 9760,
+          "end": 9818,
+          "style": "NORMAL_TEXT",
+          "text": "There is no compensation for participation in this study.\n",
+          "links": []
+        },
+        {
+          "start": 9818,
+          "end": 9943,
+          "style": "NORMAL_TEXT",
+          "text": "You will not receive any financial benefit from or ownership in any products or data generated as a result of this research.\n",
+          "links": []
+        },
+        {
+          "start": 9943,
+          "end": 9984,
+          "style": "HEADING_1",
+          "text": "Will it cost me anything to participate?\n",
+          "links": []
+        },
+        {
+          "start": 9984,
+          "end": 10344,
+          "style": "NORMAL_TEXT",
+          "text": "There is no fee to participate and you will not be required to purchase educational content or software. You are responsible for ordinary costs associated with your own internet connection, device, or data plan. Depending on your service plan, participating online could result in data or internet charges. CMU will not reimburse you for these ordinary costs.\n",
+          "links": []
+        },
+        {
+          "start": 10344,
+          "end": 10423,
+          "style": "HEADING_1",
+          "text": "What will happen to my research data in the future after the research is over?\n",
+          "links": []
+        },
+        {
+          "start": 10423,
+          "end": 10757,
+          "style": "NORMAL_TEXT",
+          "text": "CMU researchers may retain de-identified research data indefinitely for future research, replication, secondary analysis, or scientific publication. De-identified data may also be shared with researchers at CMU or other institutions or placed in public research databases or repositories so that others can use the data for research.\n",
+          "links": []
+        },
+        {
+          "start": 10757,
+          "end": 11060,
+          "style": "NORMAL_TEXT",
+          "text": "We may use and share de-identified data for these research purposes without obtaining additional informed consent from you. Information that directly identifies you, such as your name, email address, account credentials, or direct contact information, will not be included in a public research dataset.\n",
+          "links": []
+        },
+        {
+          "start": 11060,
+          "end": 11219,
+          "style": "NORMAL_TEXT",
+          "text": "If you do not want your de-identified research data to be retained or shared for future research as described above, you should not participate in this study.\n",
+          "links": []
+        },
+        {
+          "start": 11219,
+          "end": 11265,
+          "style": "HEADING_1",
+          "text": "How will my information be kept confidential?\n",
+          "links": []
+        },
+        {
+          "start": 11265,
+          "end": 11913,
+          "style": "NORMAL_TEXT",
+          "text": "By participating in the study, you understand and agree that Carnegie Mellon University may be required to disclose your consent information, data, and other personally identifiable information as required by law, regulation, subpoena, or court order. As part of their responsibilities for human-subjects protection oversight and data-security purposes, select CMU staff or consultants may also have access to research data for compliance, auditing, or operations purposes. Data may also be shared with government agencies that have oversight of the research or to whom access is required by law, such as the Office for Human Research Protections.\n",
+          "links": []
+        },
+        {
+          "start": 11913,
+          "end": 12768,
+          "style": "NORMAL_TEXT",
+          "text": "LearnLab's application, authentication service and API run on a CMU-managed HCII server. Your account information and LearnLab study records are stored in an HCII-administered MariaDB database at Carnegie Mellon University. Before study consent, the database stores your name, email address, generated account identifier, account type, account-creation and email-verification information, authentication/session timestamps, password hash, and verification/recovery records. Researchers do not receive your plaintext password. Authentication/session records may include IP addresses, browser information, security tokens and timestamps. Rate-limit records and necessary operational/security logs help protect the service. Your account identifier and email link your account to study-specific consent and participation records if you choose to participate.\n",
+          "links": []
+        },
+        {
+          "start": 12768,
+          "end": 13170,
+          "style": "NORMAL_TEXT",
+          "text": "After consent and successful eligibility screening, OLI collects the account information required for its separate account and the course-generated learning records described above. OLI account and course records are maintained in OLI's systems. OLI manages its own authentication. Your same-email accounts allow the study team to match your LearnLab consent and assignment to your OLI course records.\n",
+          "links": []
+        },
+        {
+          "start": 13170,
+          "end": 13595,
+          "style": "NORMAL_TEXT",
+          "text": "The study team's OLI research exports will be kept in an access-controlled CMU folder or drive. The identifying linkage between your accounts and learning records will be separately access-controlled there. Only anonymized OLI performance data will be supplied to CMU DataShop for learning-curve analysis. The DataShop copy will exclude names, email addresses, account/authentication records and the identifying linkage key.\n",
+          "links": []
+        },
+        {
+          "start": 13595,
+          "end": 14017,
+          "style": "NORMAL_TEXT",
+          "text": "The current production application does not use Supabase or Vercel to store or process your LearnLab account or study records. Encrypted database backups currently reside on the same HCII server. Verification and recovery messages are queued encrypted in the HCII database and pass through CMU's mail relay and your email provider for delivery. Those messages include information needed to verify or recover your account.\n",
+          "links": []
+        },
+        {
+          "start": 14017,
+          "end": 14393,
+          "style": "NORMAL_TEXT",
+          "text": "Access to identifiable research information will be limited to the listed CMU study personnel and service providers that need access to operate the systems. Researchers will remove direct identifiers such as name and email address from analytic or shared research datasets when they are no longer needed. Research findings will be reported in aggregate or de-identified form.\n",
+          "links": []
+        },
+        {
+          "start": 14393,
+          "end": 14690,
+          "style": "NORMAL_TEXT",
+          "text": "Identifiable account, consent, study-administration, and research records will be retained as needed to administer the research and for at least three years after final study closure, or longer if required by CMU policy or applicable law. De-identified research data may be retained indefinitely.\n",
+          "links": []
+        },
+        {
+          "start": 14690,
+          "end": 14793,
+          "style": "HEADING_1",
+          "text": "Additional information for participants residing in countries that follow GDPR including the EU and UK\n",
+          "links": []
+        },
+        {
+          "start": 14793,
+          "end": 14848,
+          "style": "NORMAL_TEXT",
+          "text": "Consent with respect to EU and UK Personal Information\n",
+          "links": []
+        },
+        {
+          "start": 14848,
+          "end": 14892,
+          "style": "NORMAL_TEXT",
+          "text": "Data Controller: Carnegie Mellon University\n",
+          "links": []
+        },
+        {
+          "start": 14892,
+          "end": 15007,
+          "style": "NORMAL_TEXT",
+          "text": "Contact Information. Carnegie Mellon University ATTN: Data Protection Officer, E-mail at GDPR-info@andrew.cmu.edu.\n",
+          "links": []
+        },
+        {
+          "start": 15007,
+          "end": 15255,
+          "style": "NORMAL_TEXT",
+          "text": "We wish to inform you about the manner in which we collect, use, disclose, retain and transfer Personal Information in connection with LearnLab Family of Digital Learning Experiments (STUDY2026_00000371) and obtain your consent as set forth below.\n",
+          "links": []
+        },
+        {
+          "start": 15255,
+          "end": 16138,
+          "style": "NORMAL_TEXT",
+          "text": "Personal Information. By “Personal Information” we mean information related to you, including your name, address, telephone number, e-mail address, account identifiers and registration, verification, authentication and session records; consent responses and the information shown when you consent; eligibility and background responses, including age confirmation and country of residence when asked; study assignment, access, completion and withdrawal records; OLI course identifiers, assessment responses, scores, attempts, progress, page visits, interaction records and timestamps; applicable survey responses; and necessary operational and security records, including IP addresses and browser information, and any other information related to you that we acquire in connection with the LearnLab research study. This study does not request your postal address or telephone number.\n",
+          "links": []
+        },
+        {
+          "start": 16138,
+          "end": 16477,
+          "style": "NORMAL_TEXT",
+          "text": "Collection of Personal Information. We may obtain information directly from you, from your responses to assessments and questionnaires, and from the observations and conclusions of our researchers and personnel. This information will be processed by the Data Controller directly or through its affiliates or third-party service providers.\n",
+          "links": []
+        },
+        {
+          "start": 16477,
+          "end": 17448,
+          "style": "NORMAL_TEXT",
+          "text": "Use of Personal Information. We process personal information to enable us to administer your participation in LearnLab Family of Digital Learning Experiments and study how variations in online instructional design affect learning outcomes, transfer and learner interaction, on the lawful basis of your consent. This may include disclosure of Personal Information to third-parties engaged in the research study. We may also disclose Personal Information to third parties who provide services to us, such as providers of assessment services, website hosting, software development, data analysis, and other administrative, back-up, and security services. We may also use your Personal Information to develop and refine our research methodology. We will not use Personal Information for any purpose incompatible with this Consent, unless required or authorized by applicable law, authorized by you, or in your own vital interest (such as in the case of a medical emergency).\n",
+          "links": []
+        },
+        {
+          "start": 17448,
+          "end": 17910,
+          "style": "NORMAL_TEXT",
+          "text": "You may have the right to access and delete Personal Information, and request that we correct inaccurate Personal Information by contacting us and demonstrating its inaccuracy or incompleteness to our satisfaction. If you would like to exercise any rights including your right to withdrawal consent for continued processing or have any other inquiries with respect to your Personal Information, please contact the Data Controller at the address set forth above.\n",
+          "links": []
+        },
+        {
+          "start": 17910,
+          "end": 18239,
+          "style": "NORMAL_TEXT",
+          "text": "If you are not satisfied with our answer or how we manage your personal data, you may also have the right to make a complaint to a data protection regulator. If you reside within the EU, a list of National Data Protection Authorities can be found here: http://ec.europa.eu/justice/data-protection/bodies/authorities/index_en.htm\n",
+          "links": []
+        },
+        {
+          "start": 18239,
+          "end": 18839,
+          "style": "NORMAL_TEXT",
+          "text": "Storage and Transfer of Personal Information. We retain Personal Information electronically or in tangible form. We may transfer Personal Information to offices of our affiliates or other locations where our employees, researchers, consultants, or service providers are located. This may include countries outside your country of residence; the laws of such countries may provide differing levels of data protection than the country where you reside. In addition, your information may be stored outside of your country of residence and may be maintained in locations in the United States of America.\n",
+          "links": []
+        },
+        {
+          "start": 18839,
+          "end": 19228,
+          "style": "NORMAL_TEXT",
+          "text": "Protecting Personal Information. We will take commercially reasonable technical, organizational, and legal measures to secure Personal Information. We require all third-party service providers who process Personal Information for us to use appropriate measures to protect the confidentiality and security of that information in order to comply with the purposes described in this Consent.\n",
+          "links": []
+        },
+        {
+          "start": 19228,
+          "end": 19459,
+          "style": "NORMAL_TEXT",
+          "text": "Data Integrity. We will take commercially reasonable measures to ensure that Personal Information we process is reliable for its intended use, accurate and complete as necessary to carry out the purposes described in this Consent.\n",
+          "links": []
+        },
+        {
+          "start": 19459,
+          "end": 19633,
+          "style": "NORMAL_TEXT",
+          "text": "Privacy Practices. For more information on our Privacy Practices and your rights please review our Privacy Notice available at https://www.cmu.edu/legal/privacy-notice.html.\n",
+          "links": []
+        },
+        {
+          "start": 19633,
+          "end": 19814,
+          "style": "NORMAL_TEXT",
+          "text": "Consent. By selecting \"Yes\" to agree to participate below, you consent to the collection, use, disclosure, retention and transfer of Personal Information described in this Consent.\n",
+          "links": []
+        },
+        {
+          "start": 19814,
+          "end": 19860,
+          "style": "HEADING_1",
+          "text": "What are my rights as a research participant?\n",
+          "links": []
+        },
+        {
+          "start": 19860,
+          "end": 20132,
+          "style": "NORMAL_TEXT",
+          "text": "Your participation is voluntary. You are free to stop your participation at any point. Refusal to participate, withdrawal of your consent, or discontinued participation will not result in any penalty or loss of benefits or rights to which you might otherwise be entitled.\n",
+          "links": []
+        },
+        {
+          "start": 20132,
+          "end": 20330,
+          "style": "NORMAL_TEXT",
+          "text": "To formally withdraw from the research, contact the research team using the contact information below. If you formally withdraw, you will not be expected to complete additional research procedures.\n",
+          "links": []
+        },
+        {
+          "start": 20330,
+          "end": 20903,
+          "style": "NORMAL_TEXT",
+          "text": "The learning content will remain available during the access period specified on the study-information screen that preceded this consent, never longer than three months after enrollment. If you formally withdraw from research, you will still be able to access the material for the remainder of that period. Account and learning-progress records needed for that continued access may remain in the platform and may continue to be generated for operational purposes after withdrawal, but activity after formal withdrawal will not be included in research datasets or analyses.\n",
+          "links": []
+        },
+        {
+          "start": 20903,
+          "end": 21343,
+          "style": "NORMAL_TEXT",
+          "text": "Data collected before withdrawal may be retained or used only as allowed by applicable data-protection rights and lawful research or record-retention requirements. Data that have already been irreversibly anonymized, combined so that you can no longer be identified, or shared with others in a permitted form may not be able to be withdrawn or recalled. You may contact the research team or CMU's Data Protection Officer about your rights.\n",
+          "links": []
+        },
+        {
+          "start": 21343,
+          "end": 21731,
+          "style": "NORMAL_TEXT",
+          "text": "The study may use technical or non-sensitive data-quality checks to identify duplicate, automated, or fraudulent participation. The Principal Investigator may remove you from the research if you are found to be ineligible, if the research team confirms duplicate, automated, or fraudulent participation, or if the study is stopped. The research itself may also be terminated at any time.\n",
+          "links": []
+        },
+        {
+          "start": 21731,
+          "end": 21776,
+          "style": "HEADING_1",
+          "text": "What if I have questions? Who can I contact?\n",
+          "links": []
+        },
+        {
+          "start": 21776,
+          "end": 22001,
+          "style": "NORMAL_TEXT",
+          "text": "If you have any questions about this study, you may ask them now or at any time in the future. If you have questions later, want additional information, or wish to stop your participation, contact the Principal Investigator:\n",
+          "links": []
+        },
+        {
+          "start": 22001,
+          "end": 22014,
+          "style": "NORMAL_TEXT",
+          "text": "Gautam Yadav\n",
+          "links": []
+        },
+        {
+          "start": 22014,
+          "end": 22043,
+          "style": "NORMAL_TEXT",
+          "text": "Email: gyadav@andrew.cmu.edu\n",
+          "links": []
+        },
+        {
+          "start": 22043,
+          "end": 22238,
+          "style": "NORMAL_TEXT",
+          "text": "If you have questions pertaining to your rights as a research participant or want to report concerns about this study, contact the Institutional Review Board (IRB) of Carnegie Mellon University:\n",
+          "links": []
+        },
+        {
+          "start": 22238,
+          "end": 22271,
+          "style": "NORMAL_TEXT",
+          "text": "Email: irb-review@andrew.cmu.edu\n",
+          "links": []
+        },
+        {
+          "start": 22271,
+          "end": 22291,
+          "style": "NORMAL_TEXT",
+          "text": "Phone: 412-268-4721\n",
+          "links": []
+        },
+        {
+          "start": 22291,
+          "end": 22309,
+          "style": "HEADING_1",
+          "text": "Voluntary Consent\n",
+          "links": []
+        },
+        {
+          "start": 22309,
+          "end": 22513,
+          "style": "NORMAL_TEXT",
+          "text": "You should save or print a copy of this consent form and the preceding study-information screen for your records. You are encouraged to ask any questions you have about the research now or in the future.\n",
+          "links": []
+        },
+        {
+          "start": 22513,
+          "end": 22552,
+          "style": "HEADING_1",
+          "text": "Consent to Participate in the Research\n",
+          "links": []
+        },
+        {
+          "start": 22552,
+          "end": 22709,
+          "style": "NORMAL_TEXT",
+          "text": "Before proceeding, please answer each question. Your decision applies to this consent form and the study-specific information shown on the preceding screen:\n",
+          "links": []
+        },
+        {
+          "start": 22709,
+          "end": 22740,
+          "style": "NORMAL_TEXT",
+          "text": "I am 18 years of age or older.\n",
+          "links": []
+        },
+        {
+          "start": 22740,
+          "end": 22748,
+          "style": "NORMAL_TEXT",
+          "text": "[ ] Yes\n",
+          "links": []
+        },
+        {
+          "start": 22748,
+          "end": 22755,
+          "style": "NORMAL_TEXT",
+          "text": "[ ] No\n",
+          "links": []
+        },
+        {
+          "start": 22755,
+          "end": 22871,
+          "style": "NORMAL_TEXT",
+          "text": "I have read and understand the information above and have no further questions about my participation at this time.\n",
+          "links": []
+        },
+        {
+          "start": 22871,
+          "end": 22879,
+          "style": "NORMAL_TEXT",
+          "text": "[ ] Yes\n",
+          "links": []
+        },
+        {
+          "start": 22879,
+          "end": 22886,
+          "style": "NORMAL_TEXT",
+          "text": "[ ] No\n",
+          "links": []
+        },
+        {
+          "start": 22886,
+          "end": 22966,
+          "style": "NORMAL_TEXT",
+          "text": "I agree to participate in this research and continue with the study activities.\n",
+          "links": []
+        },
+        {
+          "start": 22966,
+          "end": 22974,
+          "style": "NORMAL_TEXT",
+          "text": "[ ] Yes\n",
+          "links": []
+        },
+        {
+          "start": 22974,
+          "end": 22981,
+          "style": "NORMAL_TEXT",
+          "text": "[ ] No\n",
+          "links": []
+        },
+        {
+          "start": 22981,
+          "end": 23331,
+          "style": "NORMAL_TEXT",
+          "text": "If you answer “No” to any of the questions above, you will not proceed to the research activities. The platform will record your consent response, study identifier, consent version, and consent timestamp. A handwritten or electronic signature is not collected because the study team is requesting a waiver of signed written documentation of consent.\n",
+          "links": []
+        },
+        {
+          "start": 23331,
+          "end": 23332,
+          "style": "NORMAL_TEXT",
+          "text": "\n",
+          "links": []
+        }
+      ]
+    }
+  ]
+}
+

@@ -1,0 +1,56 @@
+{
+  "name": "ab-platform",
+  "version": "0.1.0",
+  "private": true,
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build --webpack",
+    "start": "next start",
+    "lint": "eslint",
+    "test": "node --test tests/*.test.mjs",
+    "seed:staging": "node --env-file-if-exists=.env.local scripts/seed-staging.mjs",
+    "verify:production-env": "node scripts/verify-production-env.mjs",
+    "verify:production-bundle": "node scripts/check-production-bundle.mjs",
+    "verify:staging-env": "node scripts/verify-staging-env.mjs",
+    "verify:staging-bundle": "node scripts/check-production-bundle.mjs .next .env.staging",
+    "test:mysql": "tsx --test tests/mysql-integration.test.ts",
+    "test:mysql-transfer": "tsx --test tests/mysql-transfer.test.ts",
+    "test:mysql-load": "tsx scripts/mysql-load-test.ts",
+    "test:mysql-backup": "tsx scripts/mysql-backup-verify.ts",
+    "db:migrate": "tsx scripts/mysql-migrate.ts",
+    "db:import": "tsx scripts/mysql-transfer.ts import",
+    "db:reconcile": "tsx scripts/mysql-transfer.ts reconcile",
+    "mail:deliver": "tsx scripts/send-auth-mail.ts",
+    "test:mysql-http": "tsx scripts/mysql-http-smoke.ts",
+    "test:native-cta": "tsx --test tests/datashop-xml-v4.test.ts tests/native-cta-course.test.ts",
+    "seed:cta-preview": "tsx scripts/seed-local-cta-preview.ts"
+  },
+  "dependencies": {
+    "better-auth": "^1.7.14",
+    "kysely": "^0.29.7",
+    "mysql2": "^3.24.6",
+    "next": "^16.4.3",
+    "nodemailer": "^10.2.1",
+    "react": "19.2.4",
+    "react-dom": "19.2.4",
+    "uuid": "^14.0.0"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.5.10",
+    "@tailwindcss/postcss": "^4",
+    "@types/node": "^20",
+    "@types/nodemailer": "^8.0.2",
+    "@types/pg": "^8.23.1",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^9",
+    "eslint-config-next": "^16.4.3",
+    "pg": "^8.23.1",
+    "tailwindcss": "^4",
+    "tsx": "^4.23.15",
+    "typescript": "^5"
+  }
+}

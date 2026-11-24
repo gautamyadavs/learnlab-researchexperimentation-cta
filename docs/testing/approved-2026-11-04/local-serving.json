@@ -1,0 +1,20 @@
+{
+  "base": "http://127.0.0.1:33318/researchexperimentation",
+  "checkedAt": "2026-11-05T00:47:24.506Z",
+  "health": {
+    "status": "ok",
+    "database": "reachable",
+    "irbVersion": "1.3",
+    "protocolVersion": "1.2",
+    "consentDisplayVersion": "1.3",
+    "consentRevision": 13,
+    "researchCollectionEnabled": false
+  },
+  "/student/signup": "notice and protection headers verified",
+  "/account-privacy": "notice and protection headers verified",
+  "currentPdfExact": true,
+  "retiredPdfStatus": 410,
+  "researchConsentBlocked": true,
+  "faviconMatchesLearnLab": true,
+  "productionGoogleDisabled": true
+}

@@ -1,0 +1,28 @@
+
+> ab-platform@0.1.0 test:mysql
+> tsx --test tests/mysql-integration.test.ts
+
+▶ HCII MySQL integration
+  ✔ all pooled sessions use UTC and strict data validation (1.177625ms)
+  ✔ public registration, verification, password hashing and cookie sessions (517.777916ms)
+  ✔ Google sign-in uses the correct callback, basic scopes and protected OAuth state (19.923875ms)
+  ✔ server roles require named approval and study membership (23.139625ms)
+  ✔ declined and stale consent cannot expose OLI or create enrollment (10.959084ms)
+  ✔ consent precedes eligibility, keeps exact snapshots and is idempotent (38.66675ms)
+  ✔ concurrent enrollment commits one assignment, screening response and audit (34.2845ms)
+  ✔ surveys validate, finalize once and withdrawal keeps content access (51.062ms)
+  ✔ screen-out is permanent and consumes protocol capacity (9.718209ms)
+  ✔ study seats are atomically reserved at consent and retained for ineligible and withdrawn accounts (236.85925ms)
+  ✔ additive approval migration updates unused drafts and preserves full historical consent (14.528666ms)
+  ✔ protocol ceiling rejects new consent before any record is added (5.381166ms)
+  ✔ HTTP permission boundaries, withdrawal access, CSRF and restricted OLI linkage (250.205958ms)
+  ✔ logout and recovery revoke sessions and reject spent tokens (307.242583ms)
+✔ HCII MySQL integration (1548.729292ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 15
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2034.859791

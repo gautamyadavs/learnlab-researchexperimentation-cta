@@ -1,0 +1,54 @@
+Pre Learning Background Survey
+LearnLab Family of Digital Learning Experiments
+SPARCS Study Number: STUDY2026_00000371
+Version 1.1 - October 26, 2026
+Administration notes for IRB review
+Selected questions are asked after consent and successful eligibility screening, before the participant starts the study learning activities. They describe prior knowledge, experience, confidence, interest and relevance for analysis. Items used to decide eligibility are administered earlier through the Eligibility Screening Survey and are not repeated here.
+A study administers only the relevant subset. Questions may be optional unless completion is scientifically necessary for the study design. The wording and response options remain as shown. These notes are not displayed as participant questions.
+Participant facing background questions
+1. Before today, how familiar were you with the topic covered in this learning activity?
+Response options:
+- Not at all familiar
+- Slightly familiar
+- Moderately familiar
+- Very familiar
+- Extremely familiar
+2. Before today, had you studied or received training on the topic covered in this learning activity?
+Response options:
+- Yes
+- No
+- Not sure
+3. Before today, how much experience did you have applying or using the knowledge or skills covered in this learning activity in school, work, self-study, or another setting?
+Response options:
+- None
+- A little
+- Some
+- A lot
+- Extensive experience
+4. Have you previously completed a LearnLab learning activity on this same topic?
+Response options:
+- Yes
+- No
+- Not sure
+5. Before this activity, how confident were you that you could use the knowledge or skill taught in this activity?
+Response options:
+- Not at all confident
+- Slightly confident
+- Moderately confident
+- Very confident
+- Extremely confident
+6. How interested are you in learning more about the topic covered in this activity?
+Response options:
+- Not at all interested
+- Slightly interested
+- Moderately interested
+- Very interested
+- Extremely interested
+7. How relevant is the topic covered in this activity to your current goals?
+Response options:
+- Not at all relevant
+- Slightly relevant
+- Moderately relevant
+- Very relevant
+- Extremely relevant
+

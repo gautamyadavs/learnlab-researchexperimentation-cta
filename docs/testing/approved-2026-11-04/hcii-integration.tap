@@ -1,0 +1,24 @@
+▶ HCII MySQL integration
+  ✔ all pooled sessions use UTC and strict data validation (154.397042ms)
+  ✔ public registration, verification, password hashing and cookie sessions (5251.173958ms)
+  ✔ Google sign-in uses the correct callback, basic scopes and protected OAuth state (2245.477875ms)
+  ✔ server roles require named approval and study membership (7026.802209ms)
+  ✔ declined and stale consent cannot expose OLI or create enrollment (3521.6595ms)
+  ✔ consent precedes eligibility, keeps exact snapshots and is idempotent (10855.234708ms)
+  ✔ concurrent enrollment commits one assignment, screening response and audit (9736.664375ms)
+  ✔ surveys validate, finalize once and withdrawal keeps content access (17471.988375ms)
+  ✔ screen-out is permanent and consumes protocol capacity (3731.963166ms)
+  ✔ study seats are atomically reserved at consent and retained for ineligible and withdrawn accounts (15570.338959ms)
+  ✔ additive approval migration updates unused drafts and preserves full historical consent (2702.769208ms)
+  ✔ protocol ceiling rejects new consent before any record is added (1939.745167ms)
+  ✔ HTTP permission boundaries, withdrawal access, CSRF and restricted OLI linkage (16408.41025ms)
+  ✔ logout and recovery revoke sessions and reject spent tokens (6841.230917ms)
+✔ HCII MySQL integration (105384.982291ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 15
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 106235.669208

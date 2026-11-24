@@ -1,0 +1,16 @@
+{
+  "base": "https://learnlab.org/researchexperimentation",
+  "checkedAt": "2026-11-04T22:42:52.079Z",
+  "health": {
+    "status": "ok",
+    "database": "reachable",
+    "irbVersion": "1.2",
+    "consentRevision": 12,
+    "researchCollectionEnabled": false
+  },
+  "/student/signup": "notice and protection headers verified",
+  "/account-privacy": "notice and protection headers verified",
+  "currentPdfExact": true,
+  "retiredPdfStatus": 410,
+  "researchConsentBlocked": true
+}

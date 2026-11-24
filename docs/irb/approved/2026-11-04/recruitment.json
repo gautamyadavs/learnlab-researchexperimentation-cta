@@ -1,0 +1,267 @@
+{
+  "key": "recruitment",
+  "id": "1c9IFxozVX05NJJGSx82h5wS7lqXAT3aY6a5FNGhUrLo",
+  "title": "CURRENT APPROVED - LearnLab Family of Digital Learning Experiments - Recruitment Email Template and CTA Example v1.2",
+  "revisionId": "AHj4eMRPfVS3tklzYg1p_DNbTCoExYfmU0UdRGt9GzT95zA8lJPOlKp8leGgjuXmw3r25BTBTUOqLmD7oKKI0Kt8IsVAn8RyJCqzSh1gots",
+  "tabs": [
+    {
+      "tabId": "t.0",
+      "title": "Tab 1",
+      "paragraphs": [
+        {
+          "start": 1,
+          "end": 49,
+          "style": "TITLE",
+          "text": "LearnLab Family of Digital Learning Experiments\n",
+          "links": []
+        },
+        {
+          "start": 49,
+          "end": 102,
+          "style": "SUBTITLE",
+          "text": "Recruitment Email Template and Completed CTA Example\n",
+          "links": []
+        },
+        {
+          "start": 102,
+          "end": 142,
+          "style": "NORMAL_TEXT",
+          "text": "SPARCS Study Number: STUDY2026_00000371\n",
+          "links": []
+        },
+        {
+          "start": 142,
+          "end": 173,
+          "style": "NORMAL_TEXT",
+          "text": "Version 1.2 - November 2, 2026\n",
+          "links": []
+        },
+        {
+          "start": 173,
+          "end": 181,
+          "style": "HEADING_1",
+          "text": "Purpose\n",
+          "links": []
+        },
+        {
+          "start": 181,
+          "end": 519,
+          "style": "NORMAL_TEXT",
+          "text": "This template announces each study to LearnLab-managed mailing lists under STUDY2026_00000371. The study team fills in the listed course, specific learning topic, seat limit and enrollment link before use. A completed Theoretical CTA example follows. Each study's seat limit must stay within the remaining protocol-wide enrollment limit.\n",
+          "links": []
+        },
+        {
+          "start": 519,
+          "end": 584,
+          "style": "HEADING_1",
+          "text": "RECRUITMENT EMAIL TEMPLATE FOR IRB APPROVAL - PARTICIPANT-FACING\n",
+          "links": []
+        },
+        {
+          "start": 584,
+          "end": 717,
+          "style": "NORMAL_TEXT",
+          "text": "Subject: New LearnLab learning study: [specific learning topic within a listed course] - [study-specific seat limit] seats available\n",
+          "links": []
+        },
+        {
+          "start": 717,
+          "end": 724,
+          "style": "NORMAL_TEXT",
+          "text": "Hello,\n",
+          "links": []
+        },
+        {
+          "start": 724,
+          "end": 961,
+          "style": "NORMAL_TEXT",
+          "text": "We have opened enrollment in a new online learning study through Carnegie Mellon University's LearnLab using learning materials adapted from [listed course name]. The learning topic is [specific learning topic within the listed course].\n",
+          "links": []
+        },
+        {
+          "start": 961,
+          "end": 1248,
+          "style": "NORMAL_TEXT",
+          "text": "This course is offered as part of CMU human subjects research examining how alternative designs of online instruction influence learning performance and learner interaction. Completing this course does not enroll you as a Carnegie Mellon University student or award CMU academic credit.\n",
+          "links": []
+        },
+        {
+          "start": 1248,
+          "end": 1360,
+          "style": "NORMAL_TEXT",
+          "text": "Up to [study-specific seat limit] adults may enroll. Enrollment will close when the available seats are filled.\n",
+          "links": []
+        },
+        {
+          "start": 1360,
+          "end": 1536,
+          "style": "NORMAL_TEXT",
+          "text": "You may be eligible to participate if you are 18 years of age or older and can understand English study instructions. Participation is voluntary, and there is no compensation.\n",
+          "links": []
+        },
+        {
+          "start": 1536,
+          "end": 2235,
+          "style": "NORMAL_TEXT",
+          "text": "To participate, create or sign in to a LearnLab Research Experimentation account. LearnLab shows the selected study's topic, expected active time, number of sessions and learning-material access period, followed by the consent form. After consent, you answer eligibility questions. The study course is hosted on Carnegie Mellon University's Open Learning Initiative (OLI) platform. If eligible, you follow the course link in your LearnLab account to OLI, where you create or sign in to a separate OLI account using the same email address. You complete the assigned course activities on OLI. If ineligible, you will not proceed with that course/study but may be eligible for another available study.\n",
+          "links": []
+        },
+        {
+          "start": 2235,
+          "end": 2258,
+          "style": "NORMAL_TEXT",
+          "text": "Learn more and enroll:\n",
+          "links": []
+        },
+        {
+          "start": 2258,
+          "end": 2303,
+          "style": "NORMAL_TEXT",
+          "text": "https://learnlab.org/researchexperimentation\n",
+          "links": []
+        },
+        {
+          "start": 2303,
+          "end": 2312,
+          "style": "NORMAL_TEXT",
+          "text": "LearnLab\n",
+          "links": []
+        },
+        {
+          "start": 2312,
+          "end": 2339,
+          "style": "NORMAL_TEXT",
+          "text": "Carnegie Mellon University\n",
+          "links": []
+        },
+        {
+          "start": 2339,
+          "end": 2405,
+          "style": "HEADING_1",
+          "text": "SUBSTITUTION RULES FOR IRB REVIEW - NOT DISPLAYED TO PARTICIPANTS\n",
+          "links": []
+        },
+        {
+          "start": 2405,
+          "end": 2743,
+          "style": "NORMAL_TEXT",
+          "text": "The [listed course name] field contains exactly one of the six course names in Appendix A of the submitted protocol. The [specific learning topic] field identifies a lesson or concept within that listed course; the IRB does not need every subtopic or lesson title to be individually enumerated, consistent with the October 13 discussion.\n",
+          "links": []
+        },
+        {
+          "start": 2743,
+          "end": 3006,
+          "style": "NORMAL_TEXT",
+          "text": "The [study-specific seat limit] field contains the same positive integer in the subject and body. The cap must be established before recruitment begins and cannot exceed the remaining total enrollment allowed by the protocol-wide ceiling of 100,000 participants.\n",
+          "links": []
+        },
+        {
+          "start": 3006,
+          "end": 3163,
+          "style": "NORMAL_TEXT",
+          "text": "The email will use the template above with all fields filled. No unspecified advertising channels or other forms of outreach are covered by this attachment.\n",
+          "links": []
+        },
+        {
+          "start": 3163,
+          "end": 3237,
+          "style": "HEADING_1",
+          "text": "Completed Recruitment Email Example - Theoretical Cognitive Task Analysis\n",
+          "links": []
+        },
+        {
+          "start": 3237,
+          "end": 3327,
+          "style": "NORMAL_TEXT",
+          "text": "Subject: New LearnLab course: Theoretical Cognitive Task Analysis - 1,000 seats available\n",
+          "links": []
+        },
+        {
+          "start": 3327,
+          "end": 3334,
+          "style": "NORMAL_TEXT",
+          "text": "Hello,\n",
+          "links": []
+        },
+        {
+          "start": 3334,
+          "end": 3464,
+          "style": "NORMAL_TEXT",
+          "text": "We have released a new online learning course through Carnegie Mellon University's LearnLab: Theoretical Cognitive Task Analysis.\n",
+          "links": []
+        },
+        {
+          "start": 3464,
+          "end": 3896,
+          "style": "NORMAL_TEXT",
+          "text": "The course is offered as part of a CMU research study examining how different designs of digital learning experiences affect learning outcomes and learner interaction. Completing this course does not enroll you as a Carnegie Mellon University student or award CMU academic credit. The course introduces Theoretical Cognitive Task Analysis and how it can be used to analyze the knowledge and decisions involved in performing a task.\n",
+          "links": []
+        },
+        {
+          "start": 3896,
+          "end": 3986,
+          "style": "NORMAL_TEXT",
+          "text": "Up to 1,000 adults may enroll. Enrollment will close once the available seats are filled.\n",
+          "links": []
+        },
+        {
+          "start": 3986,
+          "end": 4157,
+          "style": "NORMAL_TEXT",
+          "text": "You may be eligible to participate if you are 18 years of age or older and can read and understand English study instructions. There is no compensation for participation.\n",
+          "links": []
+        },
+        {
+          "start": 4157,
+          "end": 4856,
+          "style": "NORMAL_TEXT",
+          "text": "To participate, create or sign in to a LearnLab Research Experimentation account. LearnLab shows the selected study's topic, expected active time, number of sessions and learning-material access period, followed by the consent form. After consent, you answer eligibility questions. The study course is hosted on Carnegie Mellon University's Open Learning Initiative (OLI) platform. If eligible, you follow the course link in your LearnLab account to OLI, where you create or sign in to a separate OLI account using the same email address. You complete the assigned course activities on OLI. If ineligible, you will not proceed with that course/study but may be eligible for another available study.\n",
+          "links": []
+        },
+        {
+          "start": 4856,
+          "end": 4879,
+          "style": "NORMAL_TEXT",
+          "text": "Learn more and enroll:\n",
+          "links": []
+        },
+        {
+          "start": 4879,
+          "end": 4924,
+          "style": "NORMAL_TEXT",
+          "text": "https://learnlab.org/researchexperimentation\n",
+          "links": []
+        },
+        {
+          "start": 4924,
+          "end": 4952,
+          "style": "NORMAL_TEXT",
+          "text": "Participation is voluntary.\n",
+          "links": []
+        },
+        {
+          "start": 4952,
+          "end": 4961,
+          "style": "NORMAL_TEXT",
+          "text": "LearnLab\n",
+          "links": []
+        },
+        {
+          "start": 4961,
+          "end": 4988,
+          "style": "NORMAL_TEXT",
+          "text": "Carnegie Mellon University\n",
+          "links": []
+        },
+        {
+          "start": 4988,
+          "end": 4989,
+          "style": "NORMAL_TEXT",
+          "text": "\n",
+          "links": []
+        }
+      ]
+    }
+  ]
+}
+

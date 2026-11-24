@@ -1,0 +1,11 @@
+quiz_attempt_id,student_id,condition_label,route_variant,assessment_phase,attempt_number,form_id,status,is_primary_study_outcome,raw_score,max_score,score_pct,reference_visited,started_at,submitted_at
+2db33dcb-620d-465f-94d4-ada0b1ab78cf,9f5bec13-2c04-4c74-9fd8-56f840bcc340,Passive Emphasis,passive_emphasis,post_test,1,Form_B,evaluated,true,7,10,70,false,2026-11-24T21:34:49.090000Z,2026-11-24T21:34:49.145000Z
+d725d3ec-549b-4cc7-85d0-9085ed8299c5,bc277ed1-d12b-40f4-b5be-9f9e72e71a85,Passive Emphasis,passive_emphasis,post_test,1,Form_B,evaluated,true,9,10,90,false,2026-11-24T21:34:48.848000Z,2026-11-24T21:34:48.869000Z
+d05c54b0-e0de-4d23-a3bc-e5ccc757692e,bc277ed1-d12b-40f4-b5be-9f9e72e71a85,Passive Emphasis,passive_emphasis,post_test,2,Form_C,evaluated,false,9,10,90,false,2026-11-24T21:34:48.916000Z,2026-11-24T21:34:48.933000Z
+6423ad9f-86f9-4054-be21-2749549dbe04,bc277ed1-d12b-40f4-b5be-9f9e72e71a85,Passive Emphasis,passive_emphasis,pre_test,1,Form_A,evaluated,false,4,10,40,false,2026-11-24T21:34:48.450000Z,2026-11-24T21:34:48.479000Z
+00ecd394-845d-4bc7-8fef-466ab94bcc96,e95438ae-09e5-4951-9a7c-52469298ea38,Active Emphasis,active_emphasis,post_test,1,Form_B,evaluated,true,5,10,50,false,2026-11-24T21:34:49.324000Z,2026-11-24T21:34:49.340000Z
+33c19900-1bed-49fc-a2f0-3fc472f5ebc7,e95438ae-09e5-4951-9a7c-52469298ea38,Active Emphasis,active_emphasis,post_test,2,Form_C,evaluated,false,6,10,60,false,2026-11-24T21:34:49.378000Z,2026-11-24T21:34:49.395000Z
+0d550050-2c6d-470e-892f-564a696e6c39,e95438ae-09e5-4951-9a7c-52469298ea38,Active Emphasis,active_emphasis,post_test,3,Form_D,evaluated,false,7,10,70,false,2026-11-24T21:34:49.433000Z,2026-11-24T21:34:49.450000Z
+afa749b9-f504-4c52-9797-cd0622ea2f6b,e95438ae-09e5-4951-9a7c-52469298ea38,Active Emphasis,active_emphasis,post_test,4,Form_E,evaluated,false,8,10,80,false,2026-11-24T21:34:49.483000Z,2026-11-24T21:34:49.502000Z
+108e73d8-2c96-42e7-8984-276abcfac81c,e95438ae-09e5-4951-9a7c-52469298ea38,Active Emphasis,active_emphasis,post_test,5,Form_F,evaluated,false,9,10,90,false,2026-11-24T21:34:49.555000Z,2026-11-24T21:34:49.571000Z
+49fdbc24-e253-4eb8-9d25-cee10d39e6d8,e95438ae-09e5-4951-9a7c-52469298ea38,Active Emphasis,active_emphasis,post_test,6,Form_B,evaluated,false,10,10,100,false,2026-11-24T21:34:49.601000Z,2026-11-24T21:34:49.617000Z

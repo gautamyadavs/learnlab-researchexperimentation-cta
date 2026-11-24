@@ -1,0 +1,9 @@
+[Unit]
+Description=Daily encrypted LearnLab MySQL backup
+[Timer]
+OnCalendar=daily
+RandomizedDelaySec=15m
+Persistent=true
+Unit=learnlab-mysql-backup.service
+[Install]
+WantedBy=timers.target

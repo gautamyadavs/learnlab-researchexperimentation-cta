@@ -1,0 +1,110 @@
+Post Participation Course Feedback
+LearnLab Family of Digital Learning Experiments
+SPARCS Study Number: STUDY2026_00000371
+Version 1.1 - October 26, 2026
+Administration notes for IRB review
+Selected questions are asked after the participant completes the relevant study learning activities. Comparison questions are asked only after the participant has completed all versions being compared. A participant who experiences only one version does not receive the comparison questions.
+Feedback, practice and example questions are used only when those features are present. Technical-problem and outside-resource follow-ups appear only after a Yes response. Questions may be optional unless completion is scientifically necessary for the study design. These notes and conditional-use directions are not displayed as participant questions.
+Learning experience and self reported outcomes
+For Questions 1 through 14, use this response scale:
+- Strongly disagree
+- Disagree
+- Neither agree nor disagree
+- Agree
+- Strongly agree
+1. The instructions for the learning activity were clear.
+2. The learning activity kept me engaged.
+3. I was motivated to continue the learning activity.
+4. The learning activity was easy to use.
+5. The difficulty level of the learning activity was appropriate for me.
+6. The amount of information presented was manageable.
+7. The pace of the learning activity was appropriate for me.
+8. The learning activity helped me understand the material.
+9. I feel confident that I understand the material presented in the learning activity.
+10. I could apply what I learned to a new example, problem, or situation.
+11. The feedback I received helped me learn.
+This question is used only when the learning experience provides feedback.
+12. The practice activities helped me learn.
+This question is used only when the learning experience includes practice activities.
+13. The examples or explanations helped me learn.
+This question is used only when the learning experience includes examples or explanations.
+14. Overall, I was satisfied with the learning activity.
+Effort and confidence after learning
+15. How much mental effort did the learning activity require?
+Response options:
+- Very low
+- Low
+- Moderate
+- High
+- Very high
+16. How difficult was the learning activity overall?
+Response options:
+- Very easy
+- Easy
+- Neither easy nor difficult
+- Difficult
+- Very difficult
+17. How confident are you now that you can use the knowledge or skill taught in this activity?
+Response options:
+- Not at all confident
+- Slightly confident
+- Moderately confident
+- Very confident
+- Extremely confident
+18. Would you choose to continue learning about this topic using an activity like this?
+Response options:
+- Definitely not
+- Probably not
+- Not sure
+- Probably yes
+- Definitely yes
+Comparison after all learning versions
+19. Which of the learning experiences you completed did you prefer?
+Response options:
+- Participant selects one of the learning experiences completed in this study
+- No preference
+20. Which of the learning experiences you completed best supported your learning?
+Response options:
+- Participant selects one of the learning experiences completed in this study
+- About the same
+- Not sure
+21. Which of the learning experiences you completed was easiest to use?
+Response options:
+- Participant selects one of the learning experiences completed in this study
+- About the same
+- Not sure
+22. Please briefly explain your preference or comparison.
+Response format:
+- Open text
+Technical and study experience questions
+23. Did you experience any technical problems while completing the study activities?
+Response options:
+- Yes
+- No
+24. If yes, please briefly describe the technical problem you experienced.
+Response format:
+- Open text
+25. Did you use any outside resources while completing the study activities?
+Response options:
+- Yes
+- No
+26. If yes, what outside resources did you use?
+Response format:
+- Open text
+Open ended course feedback
+27. What, if anything, was most helpful for your learning?
+Response format:
+- Open text
+28. What, if anything, was difficult or confusing?
+Response format:
+- Open text
+29. What, if anything, would you change about the learning activity?
+Response format:
+- Open text
+30. In your own words, what is the most important thing you learned from this activity?
+Response format:
+- Open text
+31. Is there anything else you would like the research team to know about your experience?
+Response format:
+- Open text
+

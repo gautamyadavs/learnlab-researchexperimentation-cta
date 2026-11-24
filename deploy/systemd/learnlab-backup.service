@@ -1,0 +1,13 @@
+[Unit]
+Description=Encrypted LearnLab PostgreSQL backup
+Requires=docker.service
+After=docker.service
+
+[Service]
+Type=oneshot
+EnvironmentFile=/etc/learnlab/backup.env
+ExecStart=/opt/learnlab/deploy/scripts/backup-postgres.sh
+User=root
+Group=root
+PrivateTmp=true
+NoNewPrivileges=true

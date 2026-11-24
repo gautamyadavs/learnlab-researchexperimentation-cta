@@ -1,0 +1,316 @@
+{
+  "key": "materials-index",
+  "id": "1fdftRVHB1clc6LgXj-H_mK5kXZKcRxi-sTyXQ_EV2RY",
+  "title": "FINAL - LearnLab Family of Digital Learning Experiments - Representative Instructional and Assessment Materials Index v1.1",
+  "revisionId": "AHj4eMTIzMzwKNJH3zdun97rMFkfQjXuxQavPKi4hGRTWMqt2Aeu7Oqf2HUtw37OxPky37bwARpFIDyVySj_N2kcW9BRikIVOkLd4ss2d9U",
+  "tabs": [
+    {
+      "tabId": "t.0",
+      "title": "Tab 1",
+      "paragraphs": [
+        {
+          "start": 1,
+          "end": 49,
+          "style": "TITLE",
+          "text": "LearnLab Family of Digital Learning Experiments\n",
+          "links": []
+        },
+        {
+          "start": 49,
+          "end": 109,
+          "style": "SUBTITLE",
+          "text": "Representative Instructional and Assessment Materials Index\n",
+          "links": []
+        },
+        {
+          "start": 109,
+          "end": 149,
+          "style": "NORMAL_TEXT",
+          "text": "SPARCS Study Number: STUDY2026_00000371\n",
+          "links": []
+        },
+        {
+          "start": 149,
+          "end": 180,
+          "style": "NORMAL_TEXT",
+          "text": "Version 1.1 - October 26, 2026\n",
+          "links": []
+        },
+        {
+          "start": 180,
+          "end": 214,
+          "style": "HEADING_1",
+          "text": "1. Purpose of This Attachment Set\n",
+          "links": []
+        },
+        {
+          "start": 214,
+          "end": 801,
+          "style": "NORMAL_TEXT",
+          "text": "This attachment set retains one concrete representative A/B experiment in Theoretical Cognitive Task Analysis, using content adapted from listed CMU MSLE course 05-823. It illustrates the types of digital instructional conditions, learning tasks, feedback, and assessments that may be used under the family protocol. The listed learning topics are the six named MSLE and Learnvia courses in Appendix A of the main protocol; the types of instructional variation are specified in Appendix B. This concrete example is supplementary rather than a required content template for every course.\n",
+          "links": []
+        },
+        {
+          "start": 801,
+          "end": 1280,
+          "style": "NORMAL_TEXT",
+          "text": "The IRB may review this example to understand the general experimental approach. Other studies will use materials adapted from the six approved courses, with a selected learning topic and instructional differences drawn from Appendix B. The October 13 IRB discussion indicated that course names and descriptions are sufficient at this stage to evaluate the risks of the additional instructional topics, without needing all individual lessons, study questions, or course syllabi.\n",
+          "links": []
+        },
+        {
+          "start": 1280,
+          "end": 1319,
+          "style": "HEADING_1",
+          "text": "2. Relationship to the Family Protocol\n",
+          "links": []
+        },
+        {
+          "start": 1319,
+          "end": 1728,
+          "style": "NORMAL_TEXT",
+          "text": "Each study compares two or more instructional versions of the same selected learning topic within one of the six courses listed in Appendix A of the main protocol. Study conditions may draw on the allowable instructional parameters in Appendix B, individually or in combinations, while the central research purpose, adult participant population, and minimal-risk digital learning framework remain consistent.\n",
+          "links": []
+        },
+        {
+          "start": 1728,
+          "end": 2147,
+          "style": "NORMAL_TEXT",
+          "text": "Representative Example Study 1 illustrates one possible two-condition A/B comparison. The attached CTA conditions and assessments show a concrete implementation but do not limit the submitted family to CTA or to those particular worked examples, practice cases, or assessment items. No additional course-specific instructional examples are required for the initial approved course list as discussed with IRB reviewers.\n",
+          "links": []
+        },
+        {
+          "start": 2147,
+          "end": 2227,
+          "style": "HEADING_1",
+          "text": "3. Representative Example Study 1: Theoretical Cognitive Task Analysis A/B Test\n",
+          "links": []
+        },
+        {
+          "start": 2227,
+          "end": 2240,
+          "style": "NORMAL_TEXT",
+          "text": "Study topic:\n",
+          "links": []
+        },
+        {
+          "start": 2240,
+          "end": 2282,
+          "style": "NORMAL_TEXT",
+          "text": "Theoretical Cognitive Task Analysis (CTA)\n",
+          "links": []
+        },
+        {
+          "start": 2282,
+          "end": 2317,
+          "style": "NORMAL_TEXT",
+          "text": "Study-specific learning objective:\n",
+          "links": []
+        },
+        {
+          "start": 2317,
+          "end": 2470,
+          "style": "NORMAL_TEXT",
+          "text": "Apply theoretical Cognitive Task Analysis to identify the knowledge and decision rules required to perform a task and derive instructional implications.\n",
+          "links": []
+        },
+        {
+          "start": 2470,
+          "end": 2503,
+          "style": "NORMAL_TEXT",
+          "text": "Representative participant flow:\n",
+          "links": []
+        },
+        {
+          "start": 2503,
+          "end": 2648,
+          "style": "NORMAL_TEXT",
+          "text": "1. Create or sign into a LearnLab account, review the study-specific information screen, and review the common consent form and provide consent.\n",
+          "links": []
+        },
+        {
+          "start": 2648,
+          "end": 2804,
+          "style": "NORMAL_TEXT",
+          "text": "2. After consent, complete applicable eligibility questions. People found ineligible will be withdrawn from this course/study and may browse other studies.\n",
+          "links": []
+        },
+        {
+          "start": 2804,
+          "end": 2897,
+          "style": "NORMAL_TEXT",
+          "text": "3. If eligible, create or sign into an OLI account using the same email address as LearnLab.\n",
+          "links": []
+        },
+        {
+          "start": 2897,
+          "end": 2978,
+          "style": "NORMAL_TEXT",
+          "text": "4. Complete any selected baseline questions and the same study-specific pretest.\n",
+          "links": []
+        },
+        {
+          "start": 2978,
+          "end": 3033,
+          "style": "NORMAL_TEXT",
+          "text": "5. Be randomly assigned to Condition A or Condition B.\n",
+          "links": []
+        },
+        {
+          "start": 3033,
+          "end": 3139,
+          "style": "NORMAL_TEXT",
+          "text": "6. Complete the assigned theoretical CTA learning experience in the OLI course accessed through LearnLab.\n",
+          "links": []
+        },
+        {
+          "start": 3139,
+          "end": 3185,
+          "style": "NORMAL_TEXT",
+          "text": "7. Complete the same study-specific posttest.\n",
+          "links": []
+        },
+        {
+          "start": 3185,
+          "end": 3226,
+          "style": "NORMAL_TEXT",
+          "text": "8. Receive the study completion message.\n",
+          "links": []
+        },
+        {
+          "start": 3226,
+          "end": 3277,
+          "style": "NORMAL_TEXT",
+          "text": "Condition A - Current theoretical CTA instruction:\n",
+          "links": []
+        },
+        {
+          "start": 3277,
+          "end": 3434,
+          "style": "NORMAL_TEXT",
+          "text": "Participants receive the submitted current theoretical CTA instructional content, limited to the portions relevant to the study-specific learning objective.\n",
+          "links": []
+        },
+        {
+          "start": 3434,
+          "end": 3488,
+          "style": "NORMAL_TEXT",
+          "text": "Condition B - Redesigned theoretical CTA instruction:\n",
+          "links": []
+        },
+        {
+          "start": 3488,
+          "end": 3674,
+          "style": "NORMAL_TEXT",
+          "text": "Participants receive instruction targeting the same learning objective using worked examples, guided practice, self-explanation, targeted feedback, and decreasing instructional support.\n",
+          "links": []
+        },
+        {
+          "start": 3674,
+          "end": 3984,
+          "style": "NORMAL_TEXT",
+          "text": "The A/B comparison therefore holds the study topic, learning objective, and pretest/posttest assessment structure constant while comparing two instructional design packages. The packages differ in organization, examples, amount and type of practice, scaffolding, feedback, and degree of instructional support.\n",
+          "links": []
+        },
+        {
+          "start": 3984,
+          "end": 4041,
+          "style": "HEADING_1",
+          "text": "4. Materials Included for Representative Example Study 1\n",
+          "links": []
+        },
+        {
+          "start": 4041,
+          "end": 4122,
+          "style": "HEADING_2",
+          "text": "A. Representative Example 1 - Theoretical CTA A-B Study Instructional Conditions\n",
+          "links": []
+        },
+        {
+          "start": 4122,
+          "end": 4391,
+          "style": "NORMAL_TEXT",
+          "text": "This document defines the study-specific learning objective, the two A/B conditions, the complete redesigned-condition learning cases, participant prompts, response fields, explanations, and feedback, and the relationship of the example to the broader family protocol.\n",
+          "links": []
+        },
+        {
+          "start": 4391,
+          "end": 4486,
+          "style": "HEADING_2",
+          "text": "B. Representative Example 1 - Shared Theoretical CTA Pretest and Posttest Assessment Materials\n",
+          "links": []
+        },
+        {
+          "start": 4486,
+          "end": 4627,
+          "style": "NORMAL_TEXT",
+          "text": "This document contains the same study-specific pretest and posttest forms and scoring guidance used for participants in both A/B conditions.\n",
+          "links": []
+        },
+        {
+          "start": 4627,
+          "end": 4707,
+          "style": "HEADING_2",
+          "text": "C. Representative Example 1 - Condition A - Current Theoretical CTA Instruction\n",
+          "links": []
+        },
+        {
+          "start": 4707,
+          "end": 5064,
+          "style": "NORMAL_TEXT",
+          "text": "This slide-based instructional content is the exact participant-facing instructional content used for Condition A in the representative A/B study. It has been limited to content relevant to the theoretical CTA learning objective. Participant access occurs through the OLI course accessed through LearnLab after consent and successful eligibility screening.\n",
+          "links": []
+        },
+        {
+          "start": 5064,
+          "end": 5101,
+          "style": "HEADING_1",
+          "text": "5. Assessment and Survey Distinction\n",
+          "links": []
+        },
+        {
+          "start": 5101,
+          "end": 5292,
+          "style": "NORMAL_TEXT",
+          "text": "Content-specific knowledge or performance assessments, such as the CTA pretest and posttest in Representative Example Study 1, are treated as study-specific learning or assessment materials.\n",
+          "links": []
+        },
+        {
+          "start": 5292,
+          "end": 5732,
+          "style": "NORMAL_TEXT",
+          "text": "Participant-facing survey questions are supplied separately in the Eligibility Screening Survey, Pre-Learning Background Survey, and Post-Participation Course Feedback. Screening items are asked after consent and before OLI access; other background items are asked before learning; feedback is asked afterward, with comparison questions after all relevant versions. The Participant Survey Materials Index links these stand-alone documents.\n",
+          "links": []
+        },
+        {
+          "start": 5732,
+          "end": 5759,
+          "style": "HEADING_1",
+          "text": "6. Family-Level Boundaries\n",
+          "links": []
+        },
+        {
+          "start": 5759,
+          "end": 6253,
+          "style": "NORMAL_TEXT",
+          "text": "Studies will involve adults age 18 or older, English-language participation, ordinary minimal-risk learning activities in OLI courseware accessed through the LearnLab Research Experimentation platform, and only the listed course topics and instructional variations specified in the protocol. There is no monetary compensation, deception, participant audio/video recording, sensitive research survey content, minors, people who are incarcerated, or adults unable to consent under this protocol.\n",
+          "links": []
+        },
+        {
+          "start": 6253,
+          "end": 6624,
+          "style": "NORMAL_TEXT",
+          "text": "A future course outside Appendix A, an instructional dimension outside Appendix B, or a materially new participant population, risk, consent/recruitment practice, or data-sharing arrangement will be submitted for IRB review as required before implementation. The participant-facing pre-consent screen and fixed consent form are submitted as separate consent attachments.\n",
+          "links": []
+        },
+        {
+          "start": 6624,
+          "end": 6625,
+          "style": "NORMAL_TEXT",
+          "text": "\n",
+          "links": []
+        }
+      ]
+    }
+  ]
+}
+

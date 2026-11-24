@@ -1,0 +1,196 @@
+{
+  "key": "pre-consent",
+  "id": "15Fs-GvVIrdEeI-rGEmDvujUO3rN0BRSjryVsYxtYPbM",
+  "title": "CURRENT APPROVED - LearnLab Family of Digital Learning Experiments - Pre-Consent Study Information and Account Privacy Notice v1.3",
+  "revisionId": "AHj4eMQ8OgMYgi3plAh9fGbP9kE7ZUjP_C-EzqdXVJaz3qdEVPKbrTqZQ3sBUbeTCA3J1Klo42J6aNtnVdgJdX6JKsXDrjbRlIDwEQJP4QE",
+  "tabs": [
+    {
+      "tabId": "t.0",
+      "title": "Tab 1",
+      "paragraphs": [
+        {
+          "start": 1,
+          "end": 49,
+          "style": "TITLE",
+          "text": "LearnLab Family of Digital Learning Experiments\n",
+          "links": []
+        },
+        {
+          "start": 49,
+          "end": 86,
+          "style": "SUBTITLE",
+          "text": "Pre-Consent Study Information Screen\n",
+          "links": []
+        },
+        {
+          "start": 86,
+          "end": 126,
+          "style": "NORMAL_TEXT",
+          "text": "SPARCS Study Number: STUDY2026_00000371\n",
+          "links": []
+        },
+        {
+          "start": 126,
+          "end": 157,
+          "style": "NORMAL_TEXT",
+          "text": "Version 1.3 - November 2, 2026\n",
+          "links": []
+        },
+        {
+          "start": 157,
+          "end": 189,
+          "style": "HEADING_1",
+          "text": "PART A. PARTICIPANT-FACING TEXT\n",
+          "links": []
+        },
+        {
+          "start": 189,
+          "end": 480,
+          "style": "NORMAL_TEXT",
+          "text": "Learning topic: [specific learning topic within one of the following courses: 05-823 E-Learning Design Principles and Methods / 05-738 Evidence-Based Educational Design / 05-840 Tools for Online Learning / 05-660 Interaction Design Fundamentals / Learnvia Calculus I / Learnvia Calculus II]\n",
+          "links": []
+        },
+        {
+          "start": 480,
+          "end": 561,
+          "style": "NORMAL_TEXT",
+          "text": "Expected active study time: [30 minutes / 60 minutes / 90 minutes / 120 minutes]\n",
+          "links": []
+        },
+        {
+          "start": 561,
+          "end": 593,
+          "style": "NORMAL_TEXT",
+          "text": "Number of sessions: [1 / 2 / 3]\n",
+          "links": []
+        },
+        {
+          "start": 593,
+          "end": 687,
+          "style": "NORMAL_TEXT",
+          "text": "Learning materials available for: [3 weeks / 1 month / 2 months / 3 months] after enrollment.\n",
+          "links": []
+        },
+        {
+          "start": 687,
+          "end": 865,
+          "style": "NORMAL_TEXT",
+          "text": "You are invited to participate in a Carnegie Mellon University research study involving the learning topic shown above. Participation is voluntary, and there is no compensation.\n",
+          "links": []
+        },
+        {
+          "start": 865,
+          "end": 1469,
+          "style": "NORMAL_TEXT",
+          "text": "The courses in this study are hosted on Carnegie Mellon University's Open Learning Initiative (OLI) platform. LearnLab is where you choose a study, review its information, provide consent and complete eligibility screening. If you consent and are eligible, a course link in your LearnLab account will take you to OLI. You will create a separate OLI account or sign in to an existing OLI account, using the same email address as your LearnLab account, and complete the assigned course activities on OLI. LearnLab and OLI have separate sign-ins; creating a LearnLab account does not create an OLI account.\n",
+          "links": []
+        },
+        {
+          "start": 1469,
+          "end": 1573,
+          "style": "NORMAL_TEXT",
+          "text": "Please read the informed consent information on the next screen before deciding whether to participate.\n",
+          "links": []
+        },
+        {
+          "start": 1573,
+          "end": 1630,
+          "style": "HEADING_1",
+          "text": "PART B. IRB REVIEW NOTES - NOT DISPLAYED TO PARTICIPANTS\n",
+          "links": []
+        },
+        {
+          "start": 1630,
+          "end": 1876,
+          "style": "NORMAL_TEXT",
+          "text": "The participant sees Part A immediately before the submitted online consent. The screen and the following consent form together constitute the informed consent information. Part B is documentation for IRB review and is not shown to participants.\n",
+          "links": []
+        },
+        {
+          "start": 1876,
+          "end": 2090,
+          "style": "NORMAL_TEXT",
+          "text": "For each study, the platform replaces every bracketed field with one actual value or topic before displaying the screen. Participants never see brackets, options not applicable to their study, or the Part B notes.\n",
+          "links": []
+        },
+        {
+          "start": 2090,
+          "end": 2299,
+          "style": "NORMAL_TEXT",
+          "text": "Learning topic: A named concept or lesson within one of the six courses listed in the main protocol's Appendix A course list. Adding a course outside the approved list requires prior IRB review as applicable.\n",
+          "links": []
+        },
+        {
+          "start": 2299,
+          "end": 2464,
+          "style": "NORMAL_TEXT",
+          "text": "Expected active study time: Exactly one of 30, 60, 90, or 120 minutes. This denotes the expected total active time, not how long learning content remains available.\n",
+          "links": []
+        },
+        {
+          "start": 2464,
+          "end": 2593,
+          "style": "NORMAL_TEXT",
+          "text": "Number of sessions: Exactly one of 1, 2, or 3 sessions. Sessions may be completed over multiple days as applicable to the study.\n",
+          "links": []
+        },
+        {
+          "start": 2593,
+          "end": 2836,
+          "style": "NORMAL_TEXT",
+          "text": "Learning materials available for: Exactly one of 3 weeks, 1 month, 2 months, or 3 months after enrollment. This is the access window for study-provided content and does not imply that the participant must study continuously during the period.\n",
+          "links": []
+        },
+        {
+          "start": 2836,
+          "end": 3096,
+          "style": "NORMAL_TEXT",
+          "text": "The fixed informed consent form describes the common research procedures, including learning activities, study assignment, assessments, risks, data collection, and withdrawal. Study-specific instructional details are not inserted into this pre-consent screen.\n",
+          "links": []
+        },
+        {
+          "start": 3096,
+          "end": 3139,
+          "style": "HEADING_2",
+          "text": "Account privacy notice before registration\n",
+          "links": []
+        },
+        {
+          "start": 3139,
+          "end": 3348,
+          "style": "NORMAL_TEXT",
+          "text": "The following notice will appear on the LearnLab registration page before the account fields, with the linked notices available before information is entered. It is separate from Part A and the study consent.\n",
+          "links": []
+        },
+        {
+          "start": 3348,
+          "end": 4207,
+          "style": "NORMAL_TEXT",
+          "text": "Carnegie Mellon University stores your name, email address, password hash, verification/recovery records and protected login sessions in an HCII-administered MariaDB database. LearnLab's application, login service and API run on CMU-managed HCII systems. Necessary security and operational records may include IP addresses and browser information. Encrypted database backups currently reside on the same HCII server. Verification and recovery messages pass through CMU's mail relay and your email provider. Creating an account lets you browse studies and does not enroll you in research. Each study asks for separate consent before screening or research activities. Read CMU's Privacy Notice for data use, sharing, retention and your rights, and its international-transfer notice for safeguards. Contact privacy@andrew.cmu.edu about privacy or data requests.\n",
+          "links": [
+            {
+              "text": "CMU's Privacy Notice",
+              "link": {
+                "url": "https://www.cmu.edu/legal/privacy-notice"
+              }
+            },
+            {
+              "text": "international-transfer notice",
+              "link": {
+                "url": "https://www.cmu.edu/legal/transfer-personal-information-between-countries"
+              }
+            }
+          ]
+        },
+        {
+          "start": 4207,
+          "end": 4208,
+          "style": "NORMAL_TEXT",
+          "text": "\n",
+          "links": []
+        }
+      ]
+    }
+  ]
+}
+

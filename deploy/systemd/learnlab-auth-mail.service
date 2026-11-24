@@ -1,0 +1,14 @@
+[Unit]
+Description=Deliver LearnLab authentication email from encrypted queue
+[Service]
+Type=oneshot
+User=learnlab-mail
+Group=learnlab-mail
+WorkingDirectory=/opt/learnlab/tools
+EnvironmentFile=/etc/learnlab/mail.env
+Environment=PATH=/opt/learnlab/runtime/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin
+ExecStart=/opt/learnlab/runtime/bin/node auth-mail.cjs
+PrivateTmp=true
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true

@@ -1,0 +1,78 @@
+{
+  "readAt": "2026-11-04",
+  "method": "Google Drive get_document including complete tab body and tables",
+  "sources": [
+    {
+      "key": "protocol",
+      "id": "1AvVivs1_F5n2RyEYodWXGgsfC0o2WxAWFzotySx180M",
+      "title": "CURRENT APPROVED - LearnLab Family of Digital Learning Experiments - SBE Protocol v1.2",
+      "revisionId": "AHj4eMTSJHexuHHy-B1MAFZ24ZAloC5G4oi9InH00Pk3v8CPxtynPv-k26Ovti-zpTxdu5XJjyyJmWhXVRolzZvNks0kZcXL5RsGYv0kSgk",
+      "sha256": "46f997edca1399bddba8bf4363ffcd3ee09680d5d9099b36763e14b2cda9fb60",
+      "complete": true
+    },
+    {
+      "key": "consent",
+      "id": "1qu4OeM49hyflrBrqvv-GuC1SpAx9qIbyaGO5ttk_Jho",
+      "title": "CURRENT APPROVED - LearnLab Family of Digital Learning Experiments - Online Informed Consent v1.3",
+      "revisionId": "AHj4eMQhBfhlq3uFZEGSn75t-XcVMIieRh3YTs_LUNvBN6JtffqtrT0H-lWPDJAIMwo2qljr-UZ8fpTrErc79F2HSPSCPssPyBv_2yyegWc",
+      "sha256": "7be399ed6d23efbd38b3a2e7869012812cca553c9b43f57706db67a654cb48a9",
+      "complete": true
+    },
+    {
+      "key": "pre-consent",
+      "id": "15Fs-GvVIrdEeI-rGEmDvujUO3rN0BRSjryVsYxtYPbM",
+      "title": "CURRENT APPROVED - LearnLab Family of Digital Learning Experiments - Pre-Consent Study Information and Account Privacy Notice v1.3",
+      "revisionId": "AHj4eMQ8OgMYgi3plAh9fGbP9kE7ZUjP_C-EzqdXVJaz3qdEVPKbrTqZQ3sBUbeTCA3J1Klo42J6aNtnVdgJdX6JKsXDrjbRlIDwEQJP4QE",
+      "sha256": "ea7dea032aa88e562e697dad07912045ecc9d76226f8937781cda6ad217080d8",
+      "complete": true
+    },
+    {
+      "key": "recruitment",
+      "id": "1c9IFxozVX05NJJGSx82h5wS7lqXAT3aY6a5FNGhUrLo",
+      "title": "CURRENT APPROVED - LearnLab Family of Digital Learning Experiments - Recruitment Email Template and CTA Example v1.2",
+      "revisionId": "AHj4eMRPfVS3tklzYg1p_DNbTCoExYfmU0UdRGt9GzT95zA8lJPOlKp8leGgjuXmw3r25BTBTUOqLmD7oKKI0Kt8IsVAn8RyJCqzSh1gots",
+      "sha256": "0b78d0a7d97ce58cae106919113b4b96fcb88d55828e5ed4a4ca6a057e82d72e",
+      "complete": true
+    },
+    {
+      "key": "screening",
+      "id": "1_zR0IrnQpX2BhkuYJ1DJxh7g2FWb_HUqUbdqAja1I50",
+      "title": "LearnLab Family of Digital Learning Experiments - Eligibility Screening Survey",
+      "revisionId": "AHj4eMTorzgx2hoiaTpx1gZRMA57iq2RVtSsjeDwiQ3ehFleK7DTQojXjwlufYuZvbJ-SsMRZ1LJtPZ_FWBTY2nXwn98FCZHgDBRO2Pa91o",
+      "sha256": "5bc1cc179bee4830611f9baa81aa8595afa36a09a52663806d37e80a42401294",
+      "complete": true
+    },
+    {
+      "key": "background",
+      "id": "1Vl5JoBzITblzytEz9Qa_m3SpzGVSzTPIhQYMPktWLIE",
+      "title": "LearnLab Family of Digital Learning Experiments - Pre Learning Background Survey",
+      "revisionId": "AHj4eMTToIzhDVgrssyi_aSn5d-dOBkRaIfU_5UbP6YnIEIRIS7hK5UwsPsvaxSbsRIssHFGUunQkG14q8fUuGM9uKAP_3GH1xqoZOxgbGE",
+      "sha256": "03a1955a23db8535c9e08107737ccdd57755a4813518ff6bafb5f6509e257035",
+      "complete": true
+    },
+    {
+      "key": "feedback",
+      "id": "1s9iWfJLykILux-iszxgPZ1tT7PBr4qNOveKUQKOkvgc",
+      "title": "LearnLab Family of Digital Learning Experiments - Post Participation Course Feedback",
+      "revisionId": "AHj4eMQEU2ZIT4_kkWjsuGHZ2b_Ymuo9bfgxdzSZDsDwk8sA820lZyV6kN5O3osnjAZs7me7Jdv0RMIOkOPIL-CLucSHFdwcubV5JPOAIx0",
+      "sha256": "98e6de7453b780c77086721132181f4de389c968aa3fa5cce1660974ef8e7829",
+      "complete": true
+    },
+    {
+      "key": "survey-index",
+      "id": "1YUf4c2L3gOxHAD2TqZ9ayglMUwiYGLLDRaGehB1SjG8",
+      "title": "LearnLab Family of Digital Learning Experiments - Participant Survey Materials Index v1.1",
+      "revisionId": "AHj4eMT1zJ-6fOnFFOvP5fB4-BD7iYaziKmuSS8DsLkTYKtCAj9KbZ_fxAC-6EOyeEQXxBBLAyw1VjOMOAv11V9xFL3-3-R_sSxR7mlhn1s",
+      "sha256": "0dad62408407a8203712e8d6856745bfe52632c0fbc63078df11967be154c0e6",
+      "complete": true
+    },
+    {
+      "key": "materials-index",
+      "id": "1fdftRVHB1clc6LgXj-H_mK5kXZKcRxi-sTyXQ_EV2RY",
+      "title": "FINAL - LearnLab Family of Digital Learning Experiments - Representative Instructional and Assessment Materials Index v1.1",
+      "revisionId": "AHj4eMTIzMzwKNJH3zdun97rMFkfQjXuxQavPKi4hGRTWMqt2Aeu7Oqf2HUtw37OxPky37bwARpFIDyVySj_N2kcW9BRikIVOkLd4ss2d9U",
+      "sha256": "6e8a46f97d7f2d2e6cc64c329b3c679dfed69e408fc31971a8b2d24aaf8c7dea",
+      "complete": true
+    }
+  ]
+}

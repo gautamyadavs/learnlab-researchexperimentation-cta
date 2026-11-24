@@ -1,0 +1,10 @@
+{
+  "verified": true,
+  "baseTables": 32,
+  "consentRecords": 11,
+  "consentChecksum": "77bc940a89ae34ac643c9ac4bf6da3c659ccfe93cc8c6ae10f873f493d436e7c",
+  "encrypted": true,
+  "restoredHistoryGuard": true,
+  "durationMs": 1448,
+  "environment": "isolated local synthetic databases"
+}

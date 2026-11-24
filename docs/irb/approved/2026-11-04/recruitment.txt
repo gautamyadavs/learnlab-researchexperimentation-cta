@@ -1,0 +1,37 @@
+LearnLab Family of Digital Learning Experiments
+Recruitment Email Template and Completed CTA Example
+SPARCS Study Number: STUDY2026_00000371
+Version 1.2 - November 2, 2026
+Purpose
+This template announces each study to LearnLab-managed mailing lists under STUDY2026_00000371. The study team fills in the listed course, specific learning topic, seat limit and enrollment link before use. A completed Theoretical CTA example follows. Each study's seat limit must stay within the remaining protocol-wide enrollment limit.
+RECRUITMENT EMAIL TEMPLATE FOR IRB APPROVAL - PARTICIPANT-FACING
+Subject: New LearnLab learning study: [specific learning topic within a listed course] - [study-specific seat limit] seats available
+Hello,
+We have opened enrollment in a new online learning study through Carnegie Mellon University's LearnLab using learning materials adapted from [listed course name]. The learning topic is [specific learning topic within the listed course].
+This course is offered as part of CMU human subjects research examining how alternative designs of online instruction influence learning performance and learner interaction. Completing this course does not enroll you as a Carnegie Mellon University student or award CMU academic credit.
+Up to [study-specific seat limit] adults may enroll. Enrollment will close when the available seats are filled.
+You may be eligible to participate if you are 18 years of age or older and can understand English study instructions. Participation is voluntary, and there is no compensation.
+To participate, create or sign in to a LearnLab Research Experimentation account. LearnLab shows the selected study's topic, expected active time, number of sessions and learning-material access period, followed by the consent form. After consent, you answer eligibility questions. The study course is hosted on Carnegie Mellon University's Open Learning Initiative (OLI) platform. If eligible, you follow the course link in your LearnLab account to OLI, where you create or sign in to a separate OLI account using the same email address. You complete the assigned course activities on OLI. If ineligible, you will not proceed with that course/study but may be eligible for another available study.
+Learn more and enroll:
+https://learnlab.org/researchexperimentation
+LearnLab
+Carnegie Mellon University
+SUBSTITUTION RULES FOR IRB REVIEW - NOT DISPLAYED TO PARTICIPANTS
+The [listed course name] field contains exactly one of the six course names in Appendix A of the submitted protocol. The [specific learning topic] field identifies a lesson or concept within that listed course; the IRB does not need every subtopic or lesson title to be individually enumerated, consistent with the October 13 discussion.
+The [study-specific seat limit] field contains the same positive integer in the subject and body. The cap must be established before recruitment begins and cannot exceed the remaining total enrollment allowed by the protocol-wide ceiling of 100,000 participants.
+The email will use the template above with all fields filled. No unspecified advertising channels or other forms of outreach are covered by this attachment.
+Completed Recruitment Email Example - Theoretical Cognitive Task Analysis
+Subject: New LearnLab course: Theoretical Cognitive Task Analysis - 1,000 seats available
+Hello,
+We have released a new online learning course through Carnegie Mellon University's LearnLab: Theoretical Cognitive Task Analysis.
+The course is offered as part of a CMU research study examining how different designs of digital learning experiences affect learning outcomes and learner interaction. Completing this course does not enroll you as a Carnegie Mellon University student or award CMU academic credit. The course introduces Theoretical Cognitive Task Analysis and how it can be used to analyze the knowledge and decisions involved in performing a task.
+Up to 1,000 adults may enroll. Enrollment will close once the available seats are filled.
+You may be eligible to participate if you are 18 years of age or older and can read and understand English study instructions. There is no compensation for participation.
+To participate, create or sign in to a LearnLab Research Experimentation account. LearnLab shows the selected study's topic, expected active time, number of sessions and learning-material access period, followed by the consent form. After consent, you answer eligibility questions. The study course is hosted on Carnegie Mellon University's Open Learning Initiative (OLI) platform. If eligible, you follow the course link in your LearnLab account to OLI, where you create or sign in to a separate OLI account using the same email address. You complete the assigned course activities on OLI. If ineligible, you will not proceed with that course/study but may be eligible for another available study.
+Learn more and enroll:
+https://learnlab.org/researchexperimentation
+Participation is voluntary.
+LearnLab
+Carnegie Mellon University
+
+

@@ -1,0 +1,351 @@
+{
+  "key": "screening",
+  "id": "1_zR0IrnQpX2BhkuYJ1DJxh7g2FWb_HUqUbdqAja1I50",
+  "title": "LearnLab Family of Digital Learning Experiments - Eligibility Screening Survey",
+  "revisionId": "AHj4eMTorzgx2hoiaTpx1gZRMA57iq2RVtSsjeDwiQ3ehFleK7DTQojXjwlufYuZvbJ-SsMRZ1LJtPZ_FWBTY2nXwn98FCZHgDBRO2Pa91o",
+  "tabs": [
+    {
+      "tabId": "t.0",
+      "title": "Tab 1",
+      "paragraphs": [
+        {
+          "start": 1,
+          "end": 30,
+          "style": "TITLE",
+          "text": "Eligibility Screening Survey\n",
+          "links": []
+        },
+        {
+          "start": 30,
+          "end": 78,
+          "style": "NORMAL_TEXT",
+          "text": "LearnLab Family of Digital Learning Experiments\n",
+          "links": []
+        },
+        {
+          "start": 78,
+          "end": 118,
+          "style": "NORMAL_TEXT",
+          "text": "SPARCS Study Number: STUDY2026_00000371\n",
+          "links": []
+        },
+        {
+          "start": 118,
+          "end": 149,
+          "style": "NORMAL_TEXT",
+          "text": "Version 1.1 - October 26, 2026\n",
+          "links": []
+        },
+        {
+          "start": 149,
+          "end": 185,
+          "style": "HEADING_1",
+          "text": "Administration notes for IRB review\n",
+          "links": []
+        },
+        {
+          "start": 185,
+          "end": 567,
+          "style": "NORMAL_TEXT",
+          "text": "The age confirmation below is presented within informed consent. The remaining screening questions are asked only after consent and before OLI account creation or sign-in and course access. Only items needed for the selected study are administered. Someone who does not meet the study eligibility criteria is withdrawn from that course/study and may browse other available studies.\n",
+          "links": []
+        },
+        {
+          "start": 567,
+          "end": 963,
+          "style": "NORMAL_TEXT",
+          "text": "Prior knowledge, training, experience or prior participation items are used for eligibility only when the study defines them as entry criteria before enrollment begins. No eligibility threshold is created by this document. If an item is collected here, it is not asked again in the Pre-Learning Background Survey. Other background items are collected before learning for description or analysis.\n",
+          "links": []
+        },
+        {
+          "start": 963,
+          "end": 1272,
+          "style": "NORMAL_TEXT",
+          "text": "The country response is self-reported and does not itself establish a country exclusion. International adult participation remains planned. Everyone sees the same common consent, including GDPR/data-protection information, before this question. The account privacy notice appears before account registration.\n",
+          "links": []
+        },
+        {
+          "start": 1272,
+          "end": 1397,
+          "style": "NORMAL_TEXT",
+          "text": "These administration notes and conditional-use directions are for IRB review and are not displayed as participant questions.\n",
+          "links": []
+        },
+        {
+          "start": 1397,
+          "end": 1418,
+          "style": "HEADING_1",
+          "text": "Consent confirmation\n",
+          "links": []
+        },
+        {
+          "start": 1418,
+          "end": 1455,
+          "style": "NORMAL_TEXT",
+          "text": "1. Are you 18 years of age or older?\n",
+          "links": []
+        },
+        {
+          "start": 1455,
+          "end": 1473,
+          "style": "NORMAL_TEXT",
+          "text": "Response options:\n",
+          "links": []
+        },
+        {
+          "start": 1473,
+          "end": 1479,
+          "style": "NORMAL_TEXT",
+          "text": "- Yes\n",
+          "links": []
+        },
+        {
+          "start": 1479,
+          "end": 1484,
+          "style": "NORMAL_TEXT",
+          "text": "- No\n",
+          "links": []
+        },
+        {
+          "start": 1484,
+          "end": 1535,
+          "style": "HEADING_1",
+          "text": "Eligibility and enrollment screening after consent\n",
+          "links": []
+        },
+        {
+          "start": 1535,
+          "end": 1618,
+          "style": "NORMAL_TEXT",
+          "text": "2. Are you able to read and understand the English consent and study instructions?\n",
+          "links": []
+        },
+        {
+          "start": 1618,
+          "end": 1636,
+          "style": "NORMAL_TEXT",
+          "text": "Response options:\n",
+          "links": []
+        },
+        {
+          "start": 1636,
+          "end": 1642,
+          "style": "NORMAL_TEXT",
+          "text": "- Yes\n",
+          "links": []
+        },
+        {
+          "start": 1642,
+          "end": 1647,
+          "style": "NORMAL_TEXT",
+          "text": "- No\n",
+          "links": []
+        },
+        {
+          "start": 1647,
+          "end": 1692,
+          "style": "NORMAL_TEXT",
+          "text": "3. In what country are you currently living?\n",
+          "links": []
+        },
+        {
+          "start": 1692,
+          "end": 1709,
+          "style": "NORMAL_TEXT",
+          "text": "Response format:\n",
+          "links": []
+        },
+        {
+          "start": 1709,
+          "end": 1729,
+          "style": "NORMAL_TEXT",
+          "text": "- Country selection\n",
+          "links": []
+        },
+        {
+          "start": 1729,
+          "end": 1894,
+          "style": "NORMAL_TEXT",
+          "text": "This question is used only when needed for enrollment administration or compliance. The response is self-reported and is not independently verified by the platform.\n",
+          "links": []
+        },
+        {
+          "start": 1894,
+          "end": 1952,
+          "style": "HEADING_1",
+          "text": "Prior knowledge screening when used as an entry criterion\n",
+          "links": []
+        },
+        {
+          "start": 1952,
+          "end": 2041,
+          "style": "NORMAL_TEXT",
+          "text": "4. Before today, how familiar were you with the topic covered in this learning activity?\n",
+          "links": []
+        },
+        {
+          "start": 2041,
+          "end": 2059,
+          "style": "NORMAL_TEXT",
+          "text": "Response options:\n",
+          "links": []
+        },
+        {
+          "start": 2059,
+          "end": 2081,
+          "style": "NORMAL_TEXT",
+          "text": "- Not at all familiar\n",
+          "links": []
+        },
+        {
+          "start": 2081,
+          "end": 2101,
+          "style": "NORMAL_TEXT",
+          "text": "- Slightly familiar\n",
+          "links": []
+        },
+        {
+          "start": 2101,
+          "end": 2123,
+          "style": "NORMAL_TEXT",
+          "text": "- Moderately familiar\n",
+          "links": []
+        },
+        {
+          "start": 2123,
+          "end": 2139,
+          "style": "NORMAL_TEXT",
+          "text": "- Very familiar\n",
+          "links": []
+        },
+        {
+          "start": 2139,
+          "end": 2160,
+          "style": "NORMAL_TEXT",
+          "text": "- Extremely familiar\n",
+          "links": []
+        },
+        {
+          "start": 2160,
+          "end": 2262,
+          "style": "NORMAL_TEXT",
+          "text": "5. Before today, had you studied or received training on the topic covered in this learning activity?\n",
+          "links": []
+        },
+        {
+          "start": 2262,
+          "end": 2280,
+          "style": "NORMAL_TEXT",
+          "text": "Response options:\n",
+          "links": []
+        },
+        {
+          "start": 2280,
+          "end": 2286,
+          "style": "NORMAL_TEXT",
+          "text": "- Yes\n",
+          "links": []
+        },
+        {
+          "start": 2286,
+          "end": 2291,
+          "style": "NORMAL_TEXT",
+          "text": "- No\n",
+          "links": []
+        },
+        {
+          "start": 2291,
+          "end": 2302,
+          "style": "NORMAL_TEXT",
+          "text": "- Not sure\n",
+          "links": []
+        },
+        {
+          "start": 2302,
+          "end": 2477,
+          "style": "NORMAL_TEXT",
+          "text": "6. Before today, how much experience did you have applying or using the knowledge or skills covered in this learning activity in school, work, self-study, or another setting?\n",
+          "links": []
+        },
+        {
+          "start": 2477,
+          "end": 2495,
+          "style": "NORMAL_TEXT",
+          "text": "Response options:\n",
+          "links": []
+        },
+        {
+          "start": 2495,
+          "end": 2502,
+          "style": "NORMAL_TEXT",
+          "text": "- None\n",
+          "links": []
+        },
+        {
+          "start": 2502,
+          "end": 2513,
+          "style": "NORMAL_TEXT",
+          "text": "- A little\n",
+          "links": []
+        },
+        {
+          "start": 2513,
+          "end": 2520,
+          "style": "NORMAL_TEXT",
+          "text": "- Some\n",
+          "links": []
+        },
+        {
+          "start": 2520,
+          "end": 2528,
+          "style": "NORMAL_TEXT",
+          "text": "- A lot\n",
+          "links": []
+        },
+        {
+          "start": 2528,
+          "end": 2551,
+          "style": "NORMAL_TEXT",
+          "text": "- Extensive experience\n",
+          "links": []
+        },
+        {
+          "start": 2551,
+          "end": 2633,
+          "style": "NORMAL_TEXT",
+          "text": "7. Have you previously completed a LearnLab learning activity on this same topic?\n",
+          "links": []
+        },
+        {
+          "start": 2633,
+          "end": 2651,
+          "style": "NORMAL_TEXT",
+          "text": "Response options:\n",
+          "links": []
+        },
+        {
+          "start": 2651,
+          "end": 2657,
+          "style": "NORMAL_TEXT",
+          "text": "- Yes\n",
+          "links": []
+        },
+        {
+          "start": 2657,
+          "end": 2662,
+          "style": "NORMAL_TEXT",
+          "text": "- No\n",
+          "links": []
+        },
+        {
+          "start": 2662,
+          "end": 2673,
+          "style": "NORMAL_TEXT",
+          "text": "- Not sure\n",
+          "links": []
+        }
+      ]
+    }
+  ]
+}
+

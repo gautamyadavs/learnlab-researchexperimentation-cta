@@ -1,0 +1,10 @@
+{
+  "verified": true,
+  "baseTables": 32,
+  "consentRecords": 10002,
+  "consentChecksum": "1aefcf0b48491ac92027f096125672366b61f724be8f1b9ee435188a126a3d8d",
+  "encrypted": true,
+  "restoredHistoryGuard": true,
+  "durationMs": 30721,
+  "environment": "isolated HCII MariaDB synthetic staging/restore schemas"
+}
