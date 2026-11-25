@@ -22,10 +22,67 @@ interface ParticipantRow {
   completed_post_survey: boolean
 }
 
+interface ConditionAnalyticsSummary {
+  conditionId: string
+  label: string
+  routeVariant: string | null
+  maxEnrollments: number | null
+  enrolledCount: number
+  withdrawnCount: number
+  preTestCompletedCount: number
+  topic1VisitedCount: number
+  topic3VisitedCount: number
+  quizAttempt1Count: number
+  quizRetriedCount: number
+  courseCompletedCount: number
+  meanPreTestPct: number | null
+  meanQuizAttempt1Pct: number | null
+  meanBestQuizPct: number | null
+  meanLearningGainAttempt1Pct: number | null
+  meanQuizAttempts: number | null
+  optionalDrawerOpenRatePct: number | null
+}
+
+interface PageAnalyticsRow {
+  pageSlug: string
+  pageTitle: string
+  routeKind: string
+  hasVideo: boolean
+  hasOptional: boolean
+  uniqueLearners: number
+  totalVisits: number
+  meanInteractionSpanSeconds: number | null
+  meanActiveVisibleSeconds: number | null
+  videoPlayedLearnerPct: number | null
+  meanVideoWatchSeconds: number | null
+  meanVideoCoveragePct: number | null
+  optionalOpenedLearnerPct: number | null
+}
+
+interface CourseAnalyticsSummary {
+  totalCourseEvents: number
+  conditions: ConditionAnalyticsSummary[]
+  pageMetrics: PageAnalyticsRow[]
+}
+
 type ConditionRow = { id: string; label: string; max_enrollments: number | null; delivery_mode?: string }
 type TeamMemberRow = { researcher_id: string; role: string; full_name: string; email: string; protocol_personnel_name: string }
 type EligibleResearcherRow = { id: string; full_name: string; email: string; protocol_personnel_name: string }
 const consentVersionLabel = (revision: number) => ({ 11: '1.1', 12: '1.2', 13: '1.3' }[revision] ?? String(revision))
+
+function formatDurationShort(seconds: number | null | undefined): string {
+  if (seconds == null || !Number.isFinite(seconds)) return '-'
+  if (seconds < 60) return `${Math.round(seconds)}s`
+  const mins = Math.floor(seconds / 60)
+  const rem = Math.round(seconds % 60)
+  return rem > 0 ? `${mins}m ${rem}s` : `${mins}m`
+}
+
+function formatPct(val: number | null | undefined, signed = false): string {
+  if (val == null || !Number.isFinite(val)) return '-'
+  const prefix = signed && val > 0 ? '+' : ''
+  return `${prefix}${val.toFixed(1)}%`
+}
 
 export default function ParticipantsPage() {
   const { id: studyId } = useParams<{ id: string }>()
@@ -39,6 +96,7 @@ export default function ParticipantsPage() {
   const [loading, setLoading] = useState(true)
   const [screenOuts, setScreenOuts] = useState(0)
   const [records, setRecords] = useState<StudyRecords | null>(null)
+  const [analyticsSummary, setAnalyticsSummary] = useState<CourseAnalyticsSummary | null>(null)
   const [error, setError] = useState('')
   const [downloading, setDownloading] = useState(false)
 
@@ -49,7 +107,7 @@ export default function ParticipantsPage() {
       const { data: { session } } = await accountClient.auth.getSession()
       if (!session) throw new Error('Sign in again to review study records.')
       const [res, capacities, teamRes] = await Promise.all([
-        fetch(withBasePath(`/api/export?studyId=${studyId}&format=json`), { headers: {  } }),
+        fetch(withBasePath(`/api/export?studyId=${studyId}&format=json`), { headers: {} }),
         loadResearchData(studyId),
         fetch(withBasePath(`/api/study-researchers?studyId=${studyId}`)),
       ])
@@ -63,11 +121,24 @@ export default function ParticipantsPage() {
         setTeamMembers(teamData.members ?? [])
         setEligibleResearchers(teamData.eligibleToAdd ?? [])
       }
-      setParticipants(result.participants.map(row => ({ ...row,
+      setParticipants(result.participants.map(row => ({
+        ...row,
         consent_given_at: result.consents.find(c => c.student_id === row.student_auth_id)?.consented_at ?? null,
         condition_label: result.conditions.find(c => c.id === row.condition_id)?.label ?? 'Unassigned',
       })))
       setScreenOuts(new Set(result.screeningAttempts.filter(a => a.outcome === 'screened_out').map(a => a.student_id)).size)
+
+      if (capacities.conditions.some((c: ConditionRow) => c.delivery_mode === 'native_course')) {
+        const analyticsRes = await fetch(
+          withBasePath(`/api/export-course-telemetry?studyId=${studyId}&kind=analytics_summary&format=json`)
+        )
+        if (analyticsRes.ok) {
+          const summaryJson = (await analyticsRes.json()) as CourseAnalyticsSummary
+          setAnalyticsSummary(summaryJson)
+        }
+      } else {
+        setAnalyticsSummary(null)
+      }
     } catch (e) {
       setError((e as Error).message)
     }
@@ -155,7 +226,7 @@ export default function ParticipantsPage() {
     try {
       const { data: { session } } = await accountClient.auth.getSession()
       if (!session) throw new Error('Sign in again to export study records.')
-      const res = await fetch(withBasePath(`/api/export?studyId=${studyId}&format=${format}`), { headers: {  } })
+      const res = await fetch(withBasePath(`/api/export?studyId=${studyId}&format=${format}`), { headers: {} })
       if (!res.ok) throw new Error('Could not export all study records. Please try again.')
       const url = URL.createObjectURL(await res.blob())
       const link = document.createElement('a')
@@ -263,6 +334,20 @@ export default function ParticipantsPage() {
               DataShop XML v4 (CMU Study-Code Linkage)
             </button>
             <button
+              onClick={() => void downloadCourseArtifact(`/api/export-course-telemetry?studyId=${studyId}&kind=page_time_summary&format=csv`, `study-${studyId}-page-time-summary.csv`)}
+              disabled={downloading || !records}
+              className="bg-white border border-blue-300 text-blue-800 hover:bg-blue-100 rounded-xl px-3.5 py-2 text-xs font-semibold disabled:opacity-50"
+            >
+              Page Time Summary CSV
+            </button>
+            <button
+              onClick={() => void downloadCourseArtifact(`/api/export-course-telemetry?studyId=${studyId}&kind=course_events&format=csv`, `study-${studyId}-course-events.csv`)}
+              disabled={downloading || !records}
+              className="bg-white border border-blue-300 text-blue-800 hover:bg-blue-100 rounded-xl px-3.5 py-2 text-xs font-semibold disabled:opacity-50"
+            >
+              Course Event Log CSV
+            </button>
+            <button
               onClick={() => void downloadCourseArtifact(`/api/export-course-telemetry?studyId=${studyId}&kind=page_views&format=csv`, `study-${studyId}-page-views.csv`)}
               disabled={downloading || !records}
               className="bg-white border border-blue-300 text-blue-800 hover:bg-blue-100 rounded-xl px-3.5 py-2 text-xs font-semibold disabled:opacity-50"
@@ -270,11 +355,11 @@ export default function ParticipantsPage() {
               Page Views CSV
             </button>
             <button
-              onClick={() => void downloadCourseArtifact(`/api/export-course-telemetry?studyId=${studyId}&kind=quiz_attempts&format=csv`, `study-${studyId}-pre-post-quiz-attempts.csv`)}
+              onClick={() => void downloadCourseArtifact(`/api/export-course-telemetry?studyId=${studyId}&kind=quiz_attempts&format=csv`, `study-${studyId}-pre-test-quiz-attempts.csv`)}
               disabled={downloading || !records}
               className="bg-white border border-blue-300 text-blue-800 hover:bg-blue-100 rounded-xl px-3.5 py-2 text-xs font-semibold disabled:opacity-50"
             >
-              Pre/Post-Test Attempts CSV
+              Pre-Test &amp; Quiz Attempts CSV
             </button>
             <button
               onClick={() => void downloadCourseArtifact(`/api/export-course-telemetry?studyId=${studyId}&kind=item_interactions&format=csv`, `study-${studyId}-item-interactions.csv`)}
@@ -316,7 +401,7 @@ export default function ParticipantsPage() {
         <p className="text-sm text-slate-600 mb-4">
           {records.declines.length} consent declines · {records.consents.length} consent records, including screened-out learners. Data exports include exact bank answers and consent snapshots.{' '}
           {hasNativeCourse
-            ? 'For native LearnLab courses, course completion requires submitting at least one evaluated Post-Test attempt.'
+            ? 'For native LearnLab courses, course completion requires submitting at least one evaluated Quiz attempt.'
             : 'Course completion is self-reported, not an OLI score or verified completion.'}
         </p>
       )}
@@ -329,24 +414,36 @@ export default function ParticipantsPage() {
 
       {conditions.length > 0 && (
         <div className="bg-white rounded-2xl border border-slate-200 p-5 mb-6">
-          <h2 className="text-sm font-semibold text-slate-700 mb-4">Condition balance and capacity</h2>
+          <div className="flex items-center justify-between gap-2 mb-4">
+            <h2 className="text-sm font-semibold text-slate-700">Condition balance and capacity</h2>
+            <Link
+              href={`/dashboard/studies/${studyId}/conditions`}
+              className="text-xs font-medium text-blue-600 hover:underline"
+            >
+              Adjust seat caps
+            </Link>
+          </div>
           <div className="space-y-3">
             {conditions.map(condition => {
               const count = conditionCounts[condition.id] || 0
               const cap = condition.max_enrollments ?? Math.max(count, 1)
               return (
                 <div key={condition.id} className="flex items-center gap-3">
-                  <span className="w-48 text-sm text-slate-600 break-words" title={condition.label}>{condition.label}</span>
+                  <span className="w-56 text-sm text-slate-600 break-words" title={condition.label}>{condition.label}</span>
                   <div className="flex-1 bg-slate-100 rounded-full h-4 overflow-hidden">
                     <div className="h-full bg-blue-500 rounded-full transition-all duration-500"
                       style={{ width: `${Math.min(100, (count / cap) * 100)}%` }} />
                   </div>
-                  <span className="w-16 text-sm font-medium text-slate-700 text-right">{count}/{condition.max_enrollments ?? 'open'}</span>
+                  <span className="w-20 text-sm font-medium text-slate-700 text-right">{count}/{condition.max_enrollments ?? 'open'}</span>
                 </div>
               )
             })}
           </div>
         </div>
+      )}
+
+      {hasNativeCourse && analyticsSummary && (
+        <CourseAnalyticsVisuals summary={analyticsSummary} />
       )}
 
       <div className="flex gap-2 mb-4 flex-wrap">
@@ -436,6 +533,207 @@ export default function ParticipantsPage() {
         Back to studies
       </Link>
     </div>
+  )
+}
+
+function CourseAnalyticsVisuals({ summary }: { summary: CourseAnalyticsSummary }) {
+  const maxPageDwellSec = Math.max(
+    1,
+    ...summary.pageMetrics.map(p =>
+      Math.max(p.meanInteractionSpanSeconds ?? 0, p.meanActiveVisibleSeconds ?? 0)
+    )
+  )
+
+  return (
+    <section className="space-y-4 mb-6">
+      {/* 1. Condition Funnel & Learning Gains */}
+      <div className="bg-white rounded-2xl border border-slate-200 p-5 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 className="text-sm font-semibold text-slate-900">
+              Condition Funnel &amp; Pre-Test to Quiz Learning Gains
+            </h2>
+            <p className="text-xs text-slate-500 mt-0.5">
+              Compares Pre-Test (Form A), unconfounded Quiz Attempt 1 (Form B), and Best Quiz across retries ({summary.totalCourseEvents.toLocaleString()} timestamped course events logged).
+            </p>
+          </div>
+        </div>
+
+        <div className="grid md:grid-cols-2 gap-4">
+          {summary.conditions.map(arm => {
+            const denom = Math.max(arm.enrolledCount, 1)
+            const stages = [
+              { label: 'Enrolled', count: arm.enrolledCount },
+              { label: 'Pre-Test', count: arm.preTestCompletedCount },
+              { label: 'Topic 1', count: arm.topic1VisitedCount },
+              { label: 'Topic 3', count: arm.topic3VisitedCount },
+              { label: 'Quiz 1', count: arm.quizAttempt1Count },
+              { label: 'Retried (2+)', count: arm.quizRetriedCount },
+              { label: 'Completed', count: arm.courseCompletedCount },
+            ]
+
+            return (
+              <div
+                key={arm.conditionId}
+                className="rounded-xl border border-slate-200 bg-slate-50/50 p-4 space-y-4"
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div>
+                    <h3 className="text-sm font-semibold text-slate-900">{arm.label}</h3>
+                    <p className="text-xs text-slate-500">
+                      {arm.enrolledCount}/{arm.maxEnrollments ?? 'open'} active · Optional drawer opened:{' '}
+                      <strong>{formatPct(arm.optionalDrawerOpenRatePct)}</strong>
+                    </p>
+                  </div>
+                  {arm.meanLearningGainAttempt1Pct != null && (
+                    <span
+                      className={`shrink-0 rounded-full px-2.5 py-0.5 text-xs font-semibold ${
+                        arm.meanLearningGainAttempt1Pct >= 0
+                          ? 'bg-emerald-100 text-emerald-800'
+                          : 'bg-amber-100 text-amber-800'
+                      }`}
+                    >
+                      Gain {formatPct(arm.meanLearningGainAttempt1Pct, true)}
+                    </span>
+                  )}
+                </div>
+
+                {/* Score Bars */}
+                <div className="space-y-2">
+                  {[
+                    { label: 'Pre-Test Mean', val: arm.meanPreTestPct, barClass: 'bg-slate-400' },
+                    { label: 'Quiz Attempt 1 (Primary)', val: arm.meanQuizAttempt1Pct, barClass: 'bg-blue-600' },
+                    { label: 'Best Quiz Score', val: arm.meanBestQuizPct, barClass: 'bg-emerald-600' },
+                  ].map(metric => (
+                    <div key={metric.label} className="space-y-1">
+                      <div className="flex justify-between text-xs text-slate-600">
+                        <span>{metric.label}</span>
+                        <span className="font-semibold text-slate-900">{formatPct(metric.val)}</span>
+                      </div>
+                      <div className="h-2 rounded-full bg-slate-200/80 overflow-hidden">
+                        <div
+                          className={`h-full rounded-full ${metric.barClass}`}
+                          style={{ width: `${Math.max(0, Math.min(100, metric.val ?? 0))}%` }}
+                        />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                {/* Stage Progression Mini-Funnel */}
+                <div className="pt-2 border-t border-slate-200/80 space-y-1.5">
+                  <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                    Stage Progression {arm.meanQuizAttempts != null ? `(Mean Quiz Attempts: ${arm.meanQuizAttempts})` : ''}
+                  </p>
+                  <div className="grid grid-cols-7 gap-1 text-center">
+                    {stages.map(st => (
+                      <div key={st.label} className="bg-white border border-slate-200 rounded-lg py-1.5 px-1">
+                        <p className="text-xs font-bold text-slate-900">{st.count}</p>
+                        <p className="text-[10px] text-slate-500 truncate" title={st.label}>
+                          {st.label}
+                        </p>
+                        <div className="mt-1 mx-1 h-1 rounded-full bg-slate-100 overflow-hidden">
+                          <div
+                            className="h-full bg-blue-500"
+                            style={{ width: `${arm.enrolledCount > 0 ? Math.min(100, (st.count / denom) * 100) : 0}%` }}
+                          />
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            )
+          })}
+        </div>
+      </div>
+
+      {/* 2. Multi-Visit Page Time & Video Watch Coverage */}
+      <div className="bg-white rounded-2xl border border-slate-200 p-5 space-y-3">
+        <div>
+          <h2 className="text-sm font-semibold text-slate-900">
+            Page Dwell Time (Multi-Visit Interaction Span &amp; Visible Time) and Video Coverage
+          </h2>
+          <p className="text-xs text-slate-500 mt-0.5">
+            Interaction span sums <code>(exit_button_or_last_interaction - page_open)</code> across all visits per learner. Video coverage tracks unique watched seconds on narrated Topic 1 to 3 videos.
+          </p>
+        </div>
+
+        <div className="overflow-x-auto">
+          <table className="w-full text-xs">
+            <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase tracking-wider">
+              <tr>
+                <th className="py-2.5 px-3 text-left font-semibold">Page</th>
+                <th className="py-2.5 px-2 text-right font-semibold">Learners (Visits)</th>
+                <th className="py-2.5 px-3 text-left font-semibold w-56">Mean Dwell (Interaction / Visible)</th>
+                <th className="py-2.5 px-3 text-left font-semibold w-52">Video Watch &amp; Coverage</th>
+                <th className="py-2.5 px-2 text-right font-semibold">Optional Opened</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100">
+              {summary.pageMetrics.map(pm => {
+                const spanSec = pm.meanInteractionSpanSeconds ?? 0
+                const visSec = pm.meanActiveVisibleSeconds ?? 0
+                const spanBarPct = Math.min(100, (spanSec / maxPageDwellSec) * 100)
+                const covPct = pm.meanVideoCoveragePct ?? 0
+                return (
+                  <tr key={pm.pageSlug} className="hover:bg-slate-50/70">
+                    <td className="py-2.5 px-3">
+                      <span className="font-semibold text-slate-800">{pm.pageTitle}</span>
+                      <span className="ml-1.5 font-mono text-[11px] text-slate-400">({pm.pageSlug})</span>
+                    </td>
+                    <td className="py-2.5 px-2 text-right text-slate-700 font-medium">
+                      {pm.uniqueLearners} <span className="text-slate-400">({pm.totalVisits})</span>
+                    </td>
+                    <td className="py-2.5 px-3">
+                      <div className="flex items-center justify-between text-[11px] text-slate-700 mb-1">
+                        <span>
+                          <strong>{formatDurationShort(pm.meanInteractionSpanSeconds)}</strong> span
+                        </span>
+                        <span className="text-slate-500">
+                          {formatDurationShort(pm.meanActiveVisibleSeconds)} visible
+                        </span>
+                      </div>
+                      <div className="h-1.5 rounded-full bg-slate-100 overflow-hidden">
+                        <div
+                          className="h-full rounded-full bg-indigo-500"
+                          style={{ width: `${pm.uniqueLearners > 0 ? Math.max(spanBarPct, visSec > 0 ? 3 : 0) : 0}%` }}
+                        />
+                      </div>
+                    </td>
+                    <td className="py-2.5 px-3">
+                      {pm.hasVideo ? (
+                        <div>
+                          <div className="flex items-center justify-between text-[11px] text-slate-700 mb-1">
+                            <span>
+                              <strong>{formatPct(pm.meanVideoCoveragePct)}</strong> covered
+                            </span>
+                            <span className="text-slate-500">
+                              {formatDurationShort(pm.meanVideoWatchSeconds)} ({formatPct(pm.videoPlayedLearnerPct)} played)
+                            </span>
+                          </div>
+                          <div className="h-1.5 rounded-full bg-slate-100 overflow-hidden">
+                            <div
+                              className="h-full rounded-full bg-emerald-500"
+                              style={{ width: `${Math.max(0, Math.min(100, covPct))}%` }}
+                            />
+                          </div>
+                        </div>
+                      ) : (
+                        <span className="text-slate-400">-</span>
+                      )}
+                    </td>
+                    <td className="py-2.5 px-2 text-right text-slate-700 font-medium">
+                      {pm.hasOptional ? formatPct(pm.optionalOpenedLearnerPct) : <span className="text-slate-400">-</span>}
+                    </td>
+                  </tr>
+                )
+              })}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
   )
 }
 

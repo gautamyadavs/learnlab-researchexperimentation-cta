@@ -34,15 +34,22 @@ async function main() {
     pool.query("UPDATE course_item_interactions SET feedback_shown_text='forbidden' WHERE 1=0"),
     /denied/
   )
+  await assert.rejects(pool.query('DELETE FROM course_events WHERE 1=0'), /denied/)
+  await assert.rejects(
+    pool.query("UPDATE course_events SET event_type='forbidden' WHERE 1=0"),
+    /denied/
+  )
 
-  // Verify migration 008 tables & research views are readable/insertable by learnlab_app@localhost without adding rows
-  await rows(pool, 'SELECT id FROM course_page_views LIMIT 0')
+  // Verify migrations 008 + 009 tables & research views are readable/insertable by learnlab_app@localhost without adding rows
+  await rows(pool, 'SELECT id, last_interaction_at, exit_button_clicked_at, video_watch_ms, video_coverage_pct FROM course_page_views LIMIT 0')
   await rows(pool, 'SELECT id FROM course_quiz_attempts LIMIT 0')
   await rows(pool, 'SELECT id FROM course_item_interactions LIMIT 0')
+  await rows(pool, 'SELECT id FROM course_events LIMIT 0')
   await rows(pool, 'SELECT participant_id FROM datashop_anon_map LIMIT 0')
-  await rows(pool, 'SELECT id FROM research_course_page_views LIMIT 0')
+  await rows(pool, 'SELECT id, video_watch_ms FROM research_course_page_views LIMIT 0')
   await rows(pool, 'SELECT id FROM research_course_quiz_attempts LIMIT 0')
   await rows(pool, 'SELECT id FROM research_course_item_interactions LIMIT 0')
+  await rows(pool, 'SELECT id FROM research_course_events LIMIT 0')
   await pool.query(
     'INSERT INTO linkage_events (id,participant_id,actor_id,action,verification_reference,source_oli_account_id,source_email) SELECT NULL,NULL,NULL,NULL,NULL,NULL,NULL WHERE FALSE'
   )

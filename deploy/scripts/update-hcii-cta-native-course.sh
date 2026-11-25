@@ -77,11 +77,11 @@ recover() {
 }
 trap recover ERR
 
-# 3. Stop app, apply versioned SQL migrations (including 008_native_course_delivery.sql), and grant runtime permissions on 008 tables/views.
+# 3. Stop app, apply versioned SQL migrations (including 008 + 009), and grant runtime permissions on 008/009 tables/views.
 systemctl stop learnlab-app.service
 cd "$release/tools"
 "$node" --env-file=/etc/learnlab/migration.env migrate.cjs
-"${mariadb_client[@]}" < "$release/tools/mysql-grants-008-native-course.sql"
+"${mariadb_client[@]}" < "$release/tools/mysql-grants-009-cta-telemetry.sql"
 cleanup_admin
 admin_config=''
 
@@ -104,7 +104,7 @@ for attempt in {1..30}; do
 done
 [[ "$ready" == true ]]
 
-"$node" -e 'const h=require("/opt/learnlab/installation/cta-v1.1-health.json");if(h.irbVersion!=="1.3"||h.consentRevision!==13||h.ok!==true)process.exit(1)'
+"$node" -e 'const h=require("/opt/learnlab/installation/cta-v1.1-health.json");if(h.irbVersion!=="1.3"||h.consentRevision!==13||h.status!=="ok")process.exit(1)'
 "$node" --env-file=/etc/learnlab/studies.env --env-file=/etc/learnlab/mysql-backup.env cta-production-check.cjs >"$target/installation/cta-v1.1-operational.json"
 "$node" --env-file=/etc/learnlab/studies.env mail-check.cjs >"$target/installation/cta-v1.1-mail-check.txt"
 
@@ -118,11 +118,11 @@ curl --noproxy '*' --connect-timeout 5 --max-time 20 --resolve learnlab.org:443:
 printf '%s\n' "$previous" >"$target/installation/cta-v1.1-previous-release"
 
 if [[ "$seed_flag" == "--seed-cta-study" ]]; then
-  printf '%s\n' 'Ensuring Theoretical CTA 2-condition study exists in learnlab_research...'
+  printf '%s\n' 'Ensuring Theoretical CTA 2-condition study exists (1,000 seats) in learnlab_research...'
   "$node" --env-file=/etc/learnlab/studies.env seed-production-cta-study.cjs | tee "$target/installation/cta-v1.1-study-seed.json"
 fi
 
 trap - ERR
 cat "$target/installation/cta-v1.1-operational.json"
 cat "$target/installation/cta-v1.1-mail-check.txt"
-printf '%s\n' 'HCII Native Theoretical CTA Course v1.1.0 + Migration 008 installed and verified.'
+printf '%s\n' 'HCII Native Theoretical CTA Course v1.2.0 + Migrations 008/009 installed and verified.'

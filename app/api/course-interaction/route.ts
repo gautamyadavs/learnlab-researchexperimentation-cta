@@ -59,6 +59,7 @@ export async function POST(req: NextRequest) {
         userId: user.id,
         userEmail: user.email,
         phase: body.phase === 'pre_test' ? 'pre_test' : 'post_test',
+        pageViewId: body.pageViewId ?? null,
       })
       return NextResponse.json(result)
     }
@@ -72,6 +73,7 @@ export async function POST(req: NextRequest) {
         userId: user.id,
         userEmail: user.email,
         quizAttemptId: body.quizAttemptId,
+        pageViewId: body.pageViewId ?? null,
         draftAnswers: body.answers,
       })
       return NextResponse.json(result)

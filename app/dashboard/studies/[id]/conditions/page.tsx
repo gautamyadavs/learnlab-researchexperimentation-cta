@@ -25,7 +25,7 @@ const emptyForm: ConditionForm = {
   course_package_id: 'theoretical_cta_v1',
   route_variant: 'passive_emphasis',
   internal_notes: '',
-  max_enrollments: 50,
+  max_enrollments: 500,
 }
 
 export default function ConditionsPage() {
@@ -36,6 +36,8 @@ export default function ConditionsPage() {
   const [showForm, setShowForm] = useState(false)
   const [form, setForm] = useState<ConditionForm>(emptyForm)
   const [saving, setSaving] = useState(false)
+  const [editingCapId, setEditingCapId] = useState<string | null>(null)
+  const [capDraft, setCapDraft] = useState<number>(500)
   const [error, setError] = useState('')
 
   const load = useCallback(async () => {
@@ -43,7 +45,7 @@ export default function ConditionsPage() {
     try {
       const { study, conditions } = await loadResearchData(studyId)
       setStudyTitle(study.title)
-      setForm(current => ({ ...current, max_enrollments: Number(study.target_per_condition ?? 50) }))
+      setForm(current => ({ ...current, max_enrollments: Number(study.target_per_condition ?? 500) }))
       setConditions(conditions)
     } catch (error) { setError((error as Error).message) }
     setLoading(false)
@@ -57,6 +59,25 @@ export default function ConditionsPage() {
   async function getToken() {
     const { data: { session } } = await accountClient.auth.getSession()
     return !!session
+  }
+
+  async function saveSeatCap(conditionId: string) {
+    setSaving(true)
+    setError('')
+    await getToken()
+    const res = await fetch(withBasePath('/api/conditions'), {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id: conditionId, max_enrollments: capDraft }),
+    })
+    setSaving(false)
+    if (!res.ok) {
+      const data = await res.json().catch(() => ({})) as { error?: string }
+      setError(data.error || 'Could not update seat cap.')
+      return
+    }
+    setEditingCapId(null)
+    await load()
   }
 
   async function addCondition(e: React.FormEvent) {
@@ -150,9 +171,45 @@ export default function ConditionsPage() {
                       {String.fromCharCode(65 + index)}
                     </span>
                     <h3 className="font-semibold text-slate-900">{condition.label}</h3>
-                    <span className="text-xs bg-slate-100 text-slate-600 rounded-full px-2 py-0.5">
-                      cap {condition.max_enrollments ?? 'open'}
-                    </span>
+                    {editingCapId === condition.id ? (
+                      <span className="inline-flex items-center gap-1.5">
+                        <input
+                          type="number"
+                          min={1}
+                          max={50000}
+                          value={capDraft}
+                          onChange={e => setCapDraft(Number(e.target.value))}
+                          className="w-24 rounded-lg border border-slate-300 px-2 py-0.5 text-xs"
+                        />
+                        <button
+                          type="button"
+                          disabled={saving}
+                          onClick={() => void saveSeatCap(condition.id)}
+                          className="rounded-lg bg-blue-600 text-white px-2.5 py-0.5 text-xs font-medium hover:bg-blue-700"
+                        >
+                          Save
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setEditingCapId(null)}
+                          className="text-xs text-slate-500 hover:text-slate-700 px-1"
+                        >
+                          Cancel
+                        </button>
+                      </span>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setEditingCapId(condition.id)
+                          setCapDraft(condition.max_enrollments ?? 500)
+                        }}
+                        className="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-full px-2.5 py-0.5 transition-colors"
+                        title="Click to adjust condition seat cap"
+                      >
+                        cap {condition.max_enrollments ?? 'open'} · Edit
+                      </button>
+                    )}
                     {condition.delivery_mode === 'native_course' && (
                       <span className="text-xs bg-emerald-50 text-emerald-800 border border-emerald-200 rounded-full px-2 py-0.5 font-medium">
                         Native LearnLab Course · {condition.course_package_id} ({condition.route_variant})
@@ -215,10 +272,10 @@ export default function ConditionsPage() {
                     className="input"
                   >
                     <option value="theoretical_cta_v1:passive_emphasis">
-                      Theoretical CTA v1 — Passive Emphasis (Video Explanations + Optional Practice)
+                      Theoretical CTA v1: Passive Emphasis (Video Explanations + Optional Practice)
                     </option>
                     <option value="theoretical_cta_v1:active_emphasis">
-                      Theoretical CTA v1 — Active Emphasis (Guided Practice + Optional Video Review)
+                      Theoretical CTA v1: Active Emphasis (Guided Practice + Optional Video Review)
                     </option>
                   </select>
                 </FormField>

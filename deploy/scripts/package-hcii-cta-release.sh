@@ -36,7 +36,7 @@ rsync -a --delete "$linux_modules/sharp/" "$package_dir/app/node_modules/sharp/"
 rsync -a --delete "$linux_modules/@img/" "$package_dir/app/node_modules/@img/"
 
 cp -R mysql/migrations "$package_dir/tools/mysql/"
-cp deploy/mysql-grants.example.sql deploy/mysql-grants-008-native-course.sql scripts/verify-production-env.mjs deploy/tools/configure-apache.py deploy/apache/researchexperimentation-mysql.inc "$package_dir/tools/"
+cp deploy/mysql-grants.example.sql deploy/mysql-grants-008-native-course.sql deploy/mysql-grants-009-cta-telemetry.sql scripts/verify-production-env.mjs deploy/tools/configure-apache.py deploy/apache/researchexperimentation-mysql.inc "$package_dir/tools/"
 cp scripts/backup-crypt.mjs "$package_dir/tools/scripts/"
 cp deploy/scripts/backup-mysql.sh deploy/scripts/restore-mysql.sh "$package_dir/tools/deploy/scripts/"
 cp deploy/systemd/learnlab-app.service deploy/systemd/learnlab-auth-mail.service deploy/systemd/learnlab-auth-mail.timer deploy/systemd/learnlab-mysql-backup.service deploy/systemd/learnlab-mysql-backup.timer "$package_dir/tools/systemd/"

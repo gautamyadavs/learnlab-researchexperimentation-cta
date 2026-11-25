@@ -6,6 +6,8 @@ import type {
   CarouselCardSpec,
   CarouselContextBlock,
   ClientSafeActivity,
+  ComparisonGridRow,
+  ConceptCardItem,
   CoursePageSpec,
   OptionalDrawerSpec,
   PageBlock,
@@ -13,6 +15,7 @@ import type {
   SlideCard,
 } from '@/lib/courses/registry'
 import type {
+  CourseTelemetryEvent,
   EvaluatedQuizItemReview,
   PreTestClientView,
   QuizAttemptClientView,
@@ -53,6 +56,25 @@ interface CourseSessionPayload {
   quizAttempts: QuizAttemptClientView[]
 }
 
+interface VideoProgressSnapshot {
+  videoDurationS: number | null
+  videoWatchMs: number
+  watchedRanges: [number, number][]
+  mediaPositionS: number
+}
+
+interface TelemetryExtras {
+  targetSlug?: string | null
+  navigationTrigger?: string
+  activityId?: string | null
+  quizAttemptId?: string | null
+  mediaPositionS?: number | null
+  videoDurationS?: number | null
+  videoWatchMs?: number | null
+  watchedRanges?: [number, number][] | null
+  metadata?: Record<string, unknown> | null
+}
+
 function createBrowserSessionKey() {
   if (typeof window === 'undefined') return 'ssr'
   const storageKey = 'learnlab_course_session_key'
@@ -66,6 +88,26 @@ function createBrowserSessionKey() {
 function broadcastActiveAttemptLock(active: boolean) {
   if (typeof window === 'undefined') return
   window.dispatchEvent(new CustomEvent('learnlab:active-attempt', { detail: { active } }))
+}
+
+function watchedSecondsSetToRanges(secSet: Set<number>): [number, number][] {
+  if (secSet.size === 0) return []
+  const sorted = [...secSet].sort((a, b) => a - b)
+  const ranges: [number, number][] = []
+  let start = sorted[0]
+  let end = start + 1
+  for (let i = 1; i < sorted.length; i++) {
+    const s = sorted[i]
+    if (s <= end) {
+      end = Math.max(end, s + 1)
+    } else {
+      ranges.push([start, end])
+      start = s
+      end = s + 1
+    }
+  }
+  ranges.push([start, end])
+  return ranges
 }
 
 export function NativeCoursePlayer({
@@ -90,7 +132,7 @@ export function NativeCoursePlayer({
   const activeSlugRef = useRef<string | null>(null)
   const visibleAccumulatedMsRef = useRef<number>(0)
   const visibleStartAtRef = useRef<number | null>(null)
-  const videoPlayedSentRef = useRef<boolean>(false)
+  const activeVideoSnapshotRef = useRef<VideoProgressSnapshot | null>(null)
 
   useEffect(() => {
     broadcastActiveAttemptLock(withinActiveAttempt)
@@ -110,27 +152,40 @@ export function NativeCoursePlayer({
   }, [])
 
   const sendTelemetryEvent = useCallback(
-    (event: 'optional_open' | 'video_play') => {
+    async (event: CourseTelemetryEvent, extras?: TelemetryExtras, keepalive = false) => {
       const pvId = activePageViewIdRef.current
       const slug = activeSlugRef.current
       if (!pvId || !slug) return
-      if (event === 'video_play') {
-        if (videoPlayedSentRef.current) return
-        videoPlayedSentRef.current = true
+      const ms = computeVisibleMs()
+      const videoSnap = activeVideoSnapshotRef.current
+      try {
+        await fetch(withBasePath('/api/course-telemetry'), {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          keepalive,
+          body: JSON.stringify({
+            participantId,
+            event,
+            pageViewId: pvId,
+            sessionKey: sessionKeyRef.current || 'default',
+            pageSlug: slug,
+            activeVisibleMs: ms,
+            targetSlug: extras?.targetSlug ?? null,
+            navigationTrigger: extras?.navigationTrigger ?? undefined,
+            activityId: extras?.activityId ?? null,
+            quizAttemptId: extras?.quizAttemptId ?? null,
+            mediaPositionS: extras?.mediaPositionS ?? videoSnap?.mediaPositionS ?? null,
+            videoDurationS: extras?.videoDurationS ?? videoSnap?.videoDurationS ?? null,
+            videoWatchMs: extras?.videoWatchMs ?? videoSnap?.videoWatchMs ?? null,
+            watchedRanges: extras?.watchedRanges ?? videoSnap?.watchedRanges ?? null,
+            metadata: extras?.metadata ?? null,
+          }),
+        })
+      } catch {
+        // Non-blocking telemetry error
       }
-      void fetch(withBasePath('/api/course-telemetry'), {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          participantId,
-          event,
-          pageViewId: pvId,
-          sessionKey: sessionKeyRef.current || 'default',
-          pageSlug: slug,
-        }),
-      }).catch(() => undefined)
     },
-    [participantId]
+    [computeVisibleMs, participantId]
   )
 
   const flushActivePageExit = useCallback(() => {
@@ -138,7 +193,9 @@ export function NativeCoursePlayer({
     const slug = activeSlugRef.current
     if (!pvId || !slug) return
     const ms = computeVisibleMs()
+    const videoSnap = activeVideoSnapshotRef.current
     activePageViewIdRef.current = null
+    activeVideoSnapshotRef.current = null
     const body = JSON.stringify({
       participantId,
       event: 'page_exit',
@@ -146,6 +203,10 @@ export function NativeCoursePlayer({
       sessionKey: sessionKeyRef.current || 'default',
       pageSlug: slug,
       activeVisibleMs: ms,
+      mediaPositionS: videoSnap?.mediaPositionS ?? null,
+      videoDurationS: videoSnap?.videoDurationS ?? null,
+      videoWatchMs: videoSnap?.videoWatchMs ?? null,
+      watchedRanges: videoSnap?.watchedRanges ?? null,
     })
     void fetch(withBasePath('/api/course-telemetry'), {
       method: 'POST',
@@ -161,7 +222,7 @@ export function NativeCoursePlayer({
         sessionKeyRef.current = createBrowserSessionKey()
       }
       activeSlugRef.current = pageSlug
-      videoPlayedSentRef.current = false
+      activeVideoSnapshotRef.current = null
       visibleAccumulatedMsRef.current = 0
       visibleStartAtRef.current =
         typeof document !== 'undefined' && document.visibilityState === 'visible'
@@ -196,9 +257,20 @@ export function NativeCoursePlayer({
   )
 
   const navigateToPage = useCallback(
-    async (targetSlug: string, trigger: string, quizAttemptId?: string | null) => {
+    async (
+      targetSlug: string,
+      trigger: string,
+      options?: { exitEvent?: 'nav_continue_click' | 'nav_previous_click'; quizAttemptId?: string | null }
+    ) => {
       const previousSlug = activeSlugRef.current
       if (previousSlug) {
+        if (options?.exitEvent) {
+          await sendTelemetryEvent(
+            options.exitEvent,
+            { targetSlug, navigationTrigger: trigger },
+            true
+          )
+        }
         flushActivePageExit()
       }
       setWithinActiveAttempt(false)
@@ -212,7 +284,12 @@ export function NativeCoursePlayer({
           throw new Error(data.error || 'Could not load course page.')
         }
         setSessionData(data)
-        await enterPageTelemetry(data.activePage.slug, previousSlug, trigger, quizAttemptId)
+        await enterPageTelemetry(
+          data.activePage.slug,
+          previousSlug,
+          trigger,
+          options?.quizAttemptId ?? null
+        )
         if (typeof window !== 'undefined') {
           window.scrollTo({ top: 0, behavior: 'smooth' })
         }
@@ -222,7 +299,7 @@ export function NativeCoursePlayer({
         setLoading(false)
       }
     },
-    [enterPageTelemetry, flushActivePageExit, participantId]
+    [enterPageTelemetry, flushActivePageExit, participantId, sendTelemetryEvent]
   )
 
   // Initial session load
@@ -253,7 +330,7 @@ export function NativeCoursePlayer({
     }
   }, [enterPageTelemetry, flushActivePageExit, participantId])
 
-  // Visibility & 15s heartbeat tracking for activeVisibleMs
+  // Visibility & 15s heartbeat tracking for activeVisibleMs and active video progress
   useEffect(() => {
     function onVisibilityChange() {
       if (document.visibilityState === 'hidden') {
@@ -276,19 +353,7 @@ export function NativeCoursePlayer({
       const pvId = activePageViewIdRef.current
       const slug = activeSlugRef.current
       if (!pvId || !slug || document.visibilityState !== 'visible') return
-      const ms = computeVisibleMs()
-      void fetch(withBasePath('/api/course-telemetry'), {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          participantId,
-          event: 'page_heartbeat',
-          pageViewId: pvId,
-          sessionKey: sessionKeyRef.current || 'default',
-          pageSlug: slug,
-          activeVisibleMs: ms,
-        }),
-      }).catch(() => undefined)
+      void sendTelemetryEvent('page_heartbeat')
     }, 15000)
 
     document.addEventListener('visibilitychange', onVisibilityChange)
@@ -298,7 +363,7 @@ export function NativeCoursePlayer({
       document.removeEventListener('visibilitychange', onVisibilityChange)
       window.removeEventListener('pagehide', onPageHide)
     }
-  }, [computeVisibleMs, flushActivePageExit, participantId])
+  }, [flushActivePageExit, sendTelemetryEvent])
 
   const handleTutorAttemptSubmitted = useCallback(
     (
@@ -357,6 +422,17 @@ export function NativeCoursePlayer({
     })
   }, [])
 
+  const handleFinishCourseWithTelemetry = useCallback(async () => {
+    if (!onFinishCourse) return
+    await sendTelemetryEvent(
+      'course_finish_click',
+      { navigationTrigger: 'finish_course' },
+      true
+    )
+    flushActivePageExit()
+    onFinishCourse()
+  }, [flushActivePageExit, onFinishCourse, sendTelemetryEvent])
+
   if (loading && !sessionData) {
     return (
       <div className="py-14 text-center text-slate-500 text-sm">
@@ -399,6 +475,14 @@ export function NativeCoursePlayer({
     activePage.routeKind !== 'pre_test' &&
     activePage.routeKind !== 'post_quiz'
 
+  const showReferenceFinishButton =
+    !withinActiveAttempt &&
+    activePage.routeKind === 'reference_page' &&
+    mode === 'active_study' &&
+    !sessionData.completedCourse &&
+    sessionData.evaluatedQuizCount > 0 &&
+    Boolean(onFinishCourse)
+
   return (
     <div id="native-course-player" className="space-y-7">
       {/* Lesson Header */}
@@ -424,7 +508,10 @@ export function NativeCoursePlayer({
               pageSlug={activePage.slug}
               practiceFeedbackMode={sessionData.practiceFeedbackMode}
               getPageViewId={() => activePageViewIdRef.current}
-              onVideoPlay={() => sendTelemetryEvent('video_play')}
+              onTelemetryEvent={sendTelemetryEvent}
+              onVideoSnapshotUpdate={snap => {
+                activeVideoSnapshotRef.current = snap
+              }}
               activities={sessionData.pageActivities}
               tutorProgress={sessionData.tutorProgress}
               onTutorSubmitted={handleTutorAttemptSubmitted}
@@ -450,7 +537,7 @@ export function NativeCoursePlayer({
         />
       )}
 
-      {/* Dedicated Post-Test Engine (Form B..F, unlimited attempts, feedback-first review) */}
+      {/* Dedicated Quiz Engine (Form B..F, unlimited attempts, feedback-first review) */}
       {activePage.routeKind === 'post_quiz' && (
         <PostModuleQuizSection
           participantId={participantId}
@@ -460,15 +547,16 @@ export function NativeCoursePlayer({
           quizAttempts={sessionData.quizAttempts}
           completedCourse={sessionData.completedCourse}
           getPageViewId={() => activePageViewIdRef.current}
+          onTelemetryEvent={sendTelemetryEvent}
           onActiveStateChange={setWithinActiveAttempt}
           onAttemptUpdated={handleQuizAttemptUpdated}
-          onFinishCourse={onFinishCourse}
+          onFinishCourse={onFinishCourse ? () => void handleFinishCourseWithTelemetry() : undefined}
           submittingFinish={submittingFinish}
         />
       )}
 
       {/* Primary Navigation Bar (Positioned ABOVE Optional Drawer per Choice-Architecture Spec) */}
-      {!withinActiveAttempt && (previousTarget || showPrimaryAction) && (
+      {!withinActiveAttempt && (previousTarget || showPrimaryAction || showReferenceFinishButton) && (
         <div
           id="primary-navigation-bar"
           className="pt-5 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3"
@@ -477,7 +565,11 @@ export function NativeCoursePlayer({
             <button
               type="button"
               disabled={loading}
-              onClick={() => void navigateToPage(previousTarget.slug, previousTarget.trigger)}
+              onClick={() =>
+                void navigateToPage(previousTarget.slug, previousTarget.trigger, {
+                  exitEvent: 'nav_previous_click',
+                })
+              }
               className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 disabled:opacity-50 text-slate-700 px-4 py-2.5 text-sm font-medium transition-colors"
             >
               ← {previousTarget.label}
@@ -486,26 +578,41 @@ export function NativeCoursePlayer({
             <span />
           )}
 
-          {showPrimaryAction && activePage.primaryAction && (
-            <button
-              id="primary-continue-btn"
-              type="button"
-              disabled={loading}
-              onClick={() =>
-                void navigateToPage(
-                  activePage.primaryAction!.targetSlug,
-                  activePage.primaryAction!.trigger
-                )
-              }
-              className="inline-flex items-center justify-center gap-1.5 bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white rounded-xl py-2.5 px-6 text-sm font-semibold shadow-2xs transition-colors"
-            >
-              {loading ? 'Loading...' : `${activePage.primaryAction.label} →`}
-            </button>
-          )}
+          <div className="flex flex-wrap items-center gap-3">
+            {showPrimaryAction && activePage.primaryAction && (
+              <button
+                id="primary-continue-btn"
+                type="button"
+                disabled={loading}
+                onClick={() =>
+                  void navigateToPage(
+                    activePage.primaryAction!.targetSlug,
+                    activePage.primaryAction!.trigger,
+                    { exitEvent: 'nav_continue_click' }
+                  )
+                }
+                className="inline-flex items-center justify-center gap-1.5 bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white rounded-xl py-2.5 px-6 text-sm font-semibold shadow-2xs transition-colors"
+              >
+                {loading ? 'Loading...' : `${activePage.primaryAction.label} →`}
+              </button>
+            )}
+
+            {showReferenceFinishButton && (
+              <button
+                id="reference-finish-course-btn"
+                type="button"
+                disabled={submittingFinish}
+                onClick={() => void handleFinishCourseWithTelemetry()}
+                className="inline-flex items-center justify-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white rounded-xl py-2.5 px-5 text-sm font-semibold transition-colors"
+              >
+                {submittingFinish ? 'Saving...' : 'Finish course & continue to Post-Survey →'}
+              </button>
+            )}
+          </div>
         </div>
       )}
 
-      {/* Option 2B Symmetric 1-Click Expandable Optional Modality BELOW Primary Continue Bar */}
+      {/* Symmetric 1-Click Expandable Optional Modality BELOW Primary Continue Bar */}
       {!withinActiveAttempt && activePage.optionalDrawer && (
         <OptionalModalityDrawer
           key={`${activePage.slug}-${activePage.optionalDrawer.drawerId}`}
@@ -514,8 +621,10 @@ export function NativeCoursePlayer({
           pageSlug={activePage.slug}
           practiceFeedbackMode={sessionData.practiceFeedbackMode}
           getPageViewId={() => activePageViewIdRef.current}
-          onFirstOpen={() => sendTelemetryEvent('optional_open')}
-          onVideoPlay={() => sendTelemetryEvent('video_play')}
+          onTelemetryEvent={sendTelemetryEvent}
+          onVideoSnapshotUpdate={snap => {
+            activeVideoSnapshotRef.current = snap
+          }}
           activities={sessionData.pageActivities}
           tutorProgress={sessionData.tutorProgress}
           onTutorSubmitted={handleTutorAttemptSubmitted}
@@ -531,8 +640,8 @@ function OptionalModalityDrawer({
   pageSlug,
   practiceFeedbackMode,
   getPageViewId,
-  onFirstOpen,
-  onVideoPlay,
+  onTelemetryEvent,
+  onVideoSnapshotUpdate,
   activities,
   tutorProgress,
   onTutorSubmitted,
@@ -542,8 +651,8 @@ function OptionalModalityDrawer({
   pageSlug: string
   practiceFeedbackMode: PracticeFeedbackMode
   getPageViewId: () => string | null
-  onFirstOpen: () => void
-  onVideoPlay: () => void
+  onTelemetryEvent: (event: CourseTelemetryEvent, extras?: TelemetryExtras) => Promise<void>
+  onVideoSnapshotUpdate: (snap: VideoProgressSnapshot) => void
   activities: Record<string, ClientSafeActivity>
   tutorProgress: Record<string, TutorItemProgress>
   onTutorSubmitted: (
@@ -553,15 +662,13 @@ function OptionalModalityDrawer({
   ) => void
 }) {
   const [expanded, setExpanded] = useState(false)
-  const openedOnceRef = useRef(false)
 
   function toggleDrawer() {
     setExpanded(prev => {
       const next = !prev
-      if (next && !openedOnceRef.current) {
-        openedOnceRef.current = true
-        onFirstOpen()
-      }
+      void onTelemetryEvent(next ? 'optional_open' : 'optional_close', {
+        metadata: { drawerId: drawer.drawerId, kind: drawer.kind },
+      })
       return next
     })
   }
@@ -598,7 +705,8 @@ function OptionalModalityDrawer({
               pageSlug={pageSlug}
               practiceFeedbackMode={practiceFeedbackMode}
               getPageViewId={getPageViewId}
-              onVideoPlay={onVideoPlay}
+              onTelemetryEvent={onTelemetryEvent}
+              onVideoSnapshotUpdate={onVideoSnapshotUpdate}
               activities={activities}
               tutorProgress={tutorProgress}
               onTutorSubmitted={onTutorSubmitted}
@@ -610,13 +718,257 @@ function OptionalModalityDrawer({
   )
 }
 
+function ConceptCardsSection({
+  title,
+  cards,
+}: {
+  title?: string
+  cards: ConceptCardItem[]
+}) {
+  return (
+    <section className="space-y-3.5">
+      {title && (
+        <h2 className="text-sm font-bold text-slate-900 tracking-tight">{title}</h2>
+      )}
+      <div className="grid sm:grid-cols-2 gap-3.5">
+        {cards.map((card, idx) => (
+          <article
+            key={`${card.title}-${idx}`}
+            className={`rounded-xl border border-slate-200 bg-white p-4 sm:p-5 shadow-2xs flex flex-col justify-between gap-3 ${
+              cards.length % 2 === 1 && idx === cards.length - 1 ? 'sm:col-span-2' : ''
+            }`}
+          >
+            <div className="space-y-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="inline-flex items-center rounded-md bg-blue-50 border border-blue-200 px-2 py-0.5 text-[11px] font-semibold text-blue-800">
+                  {card.badge}
+                </span>
+                <h3 className="text-sm font-bold text-slate-950">{card.title}</h3>
+              </div>
+              <p className="text-xs sm:text-sm leading-6 text-slate-700">{card.body}</p>
+            </div>
+            {card.example && (
+              <div className="rounded-lg bg-slate-50 border border-slate-200/80 px-3 py-2 text-xs leading-5 text-slate-600">
+                <span className="font-semibold text-slate-800">Example: </span>
+                {card.example}
+              </div>
+            )}
+          </article>
+        ))}
+      </div>
+    </section>
+  )
+}
+
+function ComparisonGridSection({
+  title,
+  columns,
+  rows,
+}: {
+  title?: string
+  columns: string[]
+  rows: ComparisonGridRow[]
+}) {
+  const maxCells = Math.max(0, ...rows.map(r => r.cells.length))
+  const headerCells = columns.length === maxCells ? ['', ...columns] : columns
+
+  return (
+    <section className="space-y-2.5">
+      {title && <h3 className="text-xs font-bold uppercase tracking-wider text-slate-600">{title}</h3>}
+      <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-2xs">
+        <table className="w-full border-collapse text-left text-xs sm:text-sm">
+          <thead>
+            <tr className="bg-slate-50 border-b border-slate-200">
+              {headerCells.map((col, idx) => (
+                <th
+                  key={idx}
+                  scope="col"
+                  className="px-3.5 py-2.5 text-xs font-semibold text-slate-700 align-top"
+                >
+                  {col}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-slate-200">
+            {rows.map((r, rIdx) => (
+              <tr key={`${r.label}-${rIdx}`} className="hover:bg-slate-50/50">
+                <th
+                  scope="row"
+                  className="px-3.5 py-3 font-semibold text-slate-900 bg-slate-50/40 whitespace-nowrap align-top"
+                >
+                  {r.label}
+                </th>
+                {r.cells.map((cell, cIdx) => (
+                  <td key={cIdx} className="px-3.5 py-3 text-slate-700 leading-6 align-top">
+                    {cell}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  )
+}
+
+function InstrumentedVideoBlock({
+  title,
+  durationLabel,
+  videoPath,
+  vttPath,
+  onTelemetryEvent,
+  onSnapshotUpdate,
+}: {
+  title: string
+  durationLabel: string
+  videoPath: string
+  vttPath: string
+  onTelemetryEvent: (event: CourseTelemetryEvent, extras?: TelemetryExtras) => Promise<void>
+  onSnapshotUpdate: (snap: VideoProgressSnapshot) => void
+}) {
+  const videoRef = useRef<HTMLVideoElement | null>(null)
+  const durationRef = useRef<number | null>(null)
+  const watchMsRef = useRef<number>(0)
+  const lastReportedWatchMsRef = useRef<number>(0)
+  const lastTickWallMsRef = useRef<number | null>(null)
+  const watchedSecondsSetRef = useRef<Set<number>>(new Set())
+  const seekFromPosRef = useRef<number | null>(null)
+
+  const buildSnapshot = useCallback((el: HTMLVideoElement | null): VideoProgressSnapshot => {
+    const dur =
+      el && Number.isFinite(el.duration) && el.duration > 0
+        ? Math.round(el.duration * 100) / 100
+        : durationRef.current
+    if (dur != null) durationRef.current = dur
+    const pos =
+      el && Number.isFinite(el.currentTime) && el.currentTime >= 0
+        ? Math.round(el.currentTime * 100) / 100
+        : 0
+    const snap: VideoProgressSnapshot = {
+      videoDurationS: dur,
+      videoWatchMs: Math.round(watchMsRef.current),
+      watchedRanges: watchedSecondsSetToRanges(watchedSecondsSetRef.current),
+      mediaPositionS: pos,
+    }
+    onSnapshotUpdate(snap)
+    return snap
+  }, [onSnapshotUpdate])
+
+  const accumulateActivePlayback = useCallback((el: HTMLVideoElement) => {
+    const now = Date.now()
+    if (
+      lastTickWallMsRef.current !== null &&
+      !el.paused &&
+      !el.seeking &&
+      (typeof document === 'undefined' || document.visibilityState === 'visible')
+    ) {
+      const delta = now - lastTickWallMsRef.current
+      if (delta > 0 && delta <= 2500) {
+        watchMsRef.current += delta
+      }
+    }
+    lastTickWallMsRef.current = !el.paused && !el.seeking ? now : null
+    if (Number.isFinite(el.currentTime) && el.currentTime >= 0) {
+      const maxSec =
+        Number.isFinite(el.duration) && el.duration > 0
+          ? Math.max(0, Math.ceil(el.duration) - 1)
+          : 7200
+      const sec = Math.min(maxSec, Math.max(0, Math.floor(el.currentTime)))
+      watchedSecondsSetRef.current.add(sec)
+    }
+    return buildSnapshot(el)
+  }, [buildSnapshot])
+
+  return (
+    <div className="rounded-xl border border-slate-200 overflow-hidden bg-slate-950">
+      <div className="bg-slate-900 px-4 py-2.5 flex items-center justify-between text-xs text-slate-200">
+        <span className="font-medium">{title}</span>
+        <span className="text-slate-400">{durationLabel} · Narrated video with captions</span>
+      </div>
+      <video
+        ref={videoRef}
+        controls
+        preload="metadata"
+        onLoadedMetadata={e => {
+          buildSnapshot(e.currentTarget)
+        }}
+        onPlay={e => {
+          lastTickWallMsRef.current = Date.now()
+          const snap = accumulateActivePlayback(e.currentTarget)
+          void onTelemetryEvent('video_play', snap)
+        }}
+        onTimeUpdate={e => {
+          const el = e.currentTarget
+          if (el.paused || el.seeking) return
+          const snap = accumulateActivePlayback(el)
+          if (snap.videoWatchMs - lastReportedWatchMsRef.current >= 10000) {
+            lastReportedWatchMsRef.current = snap.videoWatchMs
+            void onTelemetryEvent('video_progress', snap)
+          }
+        }}
+        onPause={e => {
+          const el = e.currentTarget
+          const snap = accumulateActivePlayback(el)
+          lastTickWallMsRef.current = null
+          if (!el.ended && !el.seeking) {
+            lastReportedWatchMsRef.current = snap.videoWatchMs
+            void onTelemetryEvent('video_pause', snap)
+          }
+        }}
+        onSeeking={e => {
+          const el = e.currentTarget
+          if (seekFromPosRef.current === null && Number.isFinite(el.currentTime)) {
+            seekFromPosRef.current = Math.round(el.currentTime * 100) / 100
+          }
+          lastTickWallMsRef.current = null
+        }}
+        onSeeked={e => {
+          const el = e.currentTarget
+          const fromPos = seekFromPosRef.current
+          seekFromPosRef.current = null
+          lastTickWallMsRef.current = !el.paused ? Date.now() : null
+          const snap = buildSnapshot(el)
+          void onTelemetryEvent('video_seek', {
+            ...snap,
+            metadata: fromPos != null ? { fromPositionS: fromPos } : null,
+          })
+        }}
+        onEnded={e => {
+          const el = e.currentTarget
+          if (Number.isFinite(el.duration) && el.duration > 0) {
+            const finalSec = Math.max(0, Math.ceil(el.duration) - 1)
+            watchedSecondsSetRef.current.add(finalSec)
+          }
+          const snap = accumulateActivePlayback(el)
+          lastTickWallMsRef.current = null
+          lastReportedWatchMsRef.current = snap.videoWatchMs
+          void onTelemetryEvent('video_ended', snap)
+        }}
+        className="w-full aspect-video bg-black"
+        src={withBasePath(videoPath)}
+      >
+        <track
+          kind="captions"
+          srcLang="en"
+          label="English"
+          src={withBasePath(vttPath)}
+          default
+        />
+      </video>
+    </div>
+  )
+}
+
 function CourseBlockRenderer({
   block,
   participantId,
   pageSlug,
   practiceFeedbackMode,
   getPageViewId,
-  onVideoPlay,
+  onTelemetryEvent,
+  onVideoSnapshotUpdate,
   activities,
   tutorProgress,
   onTutorSubmitted,
@@ -626,7 +978,8 @@ function CourseBlockRenderer({
   pageSlug: string
   practiceFeedbackMode: PracticeFeedbackMode
   getPageViewId: () => string | null
-  onVideoPlay: () => void
+  onTelemetryEvent: (event: CourseTelemetryEvent, extras?: TelemetryExtras) => Promise<void>
+  onVideoSnapshotUpdate: (snap: VideoProgressSnapshot) => void
   activities: Record<string, ClientSafeActivity>
   tutorProgress: Record<string, TutorItemProgress>
   onTutorSubmitted: (
@@ -684,29 +1037,30 @@ function CourseBlockRenderer({
     )
   }
 
+  if (block.kind === 'concept_cards') {
+    return <ConceptCardsSection title={block.title} cards={block.cards} />
+  }
+
+  if (block.kind === 'comparison_grid') {
+    return (
+      <ComparisonGridSection
+        title={block.title}
+        columns={block.columns}
+        rows={block.rows}
+      />
+    )
+  }
+
   if (block.kind === 'video') {
     return (
-      <div className="rounded-xl border border-slate-200 overflow-hidden bg-slate-950">
-        <div className="bg-slate-900 px-4 py-2.5 flex items-center justify-between text-xs text-slate-200">
-          <span className="font-medium">{block.title}</span>
-          <span className="text-slate-400">{block.durationLabel} · Captions included</span>
-        </div>
-        <video
-          controls
-          preload="metadata"
-          onPlay={onVideoPlay}
-          className="w-full aspect-video bg-black"
-          src={withBasePath(block.videoPath)}
-        >
-          <track
-            kind="captions"
-            srcLang="en"
-            label="English"
-            src={withBasePath(block.vttPath)}
-            default
-          />
-        </video>
-      </div>
+      <InstrumentedVideoBlock
+        title={block.title}
+        durationLabel={block.durationLabel}
+        videoPath={block.videoPath}
+        vttPath={block.vttPath}
+        onTelemetryEvent={onTelemetryEvent}
+        onSnapshotUpdate={onVideoSnapshotUpdate}
+      />
     )
   }
 
@@ -725,6 +1079,7 @@ function CourseBlockRenderer({
         participantId={participantId}
         pageSlug={pageSlug}
         getPageViewId={getPageViewId}
+        onTelemetryEvent={onTelemetryEvent}
         activities={activities}
         tutorProgress={tutorProgress}
         onTutorSubmitted={onTutorSubmitted}
@@ -743,6 +1098,7 @@ function CourseBlockRenderer({
           participantId={participantId}
           pageSlug={pageSlug}
           getPageViewId={getPageViewId}
+          onReorder={aid => void onTelemetryEvent('ordering_reorder', { activityId: aid })}
           savedProgress={saved}
           hideFeedback={false}
           onSubmitted={onTutorSubmitted}
@@ -773,6 +1129,7 @@ function ActivityCarouselSection({
   participantId,
   pageSlug,
   getPageViewId,
+  onTelemetryEvent,
   activities,
   tutorProgress,
   onTutorSubmitted,
@@ -784,6 +1141,7 @@ function ActivityCarouselSection({
   participantId: string
   pageSlug: string
   getPageViewId: () => string | null
+  onTelemetryEvent: (event: CourseTelemetryEvent, extras?: TelemetryExtras) => Promise<void>
   activities: Record<string, ClientSafeActivity>
   tutorProgress: Record<string, TutorItemProgress>
   onTutorSubmitted: (
@@ -808,6 +1166,16 @@ function ActivityCarouselSection({
       b.kind === 'reference_panel'
   )
   const nonRefContext = activeCard.contextBlocks.filter(b => b.kind !== 'reference_panel')
+
+  function goToCardIndex(nextIdx: number, trigger: 'pill' | 'prev' | 'next') {
+    const clamped = Math.max(0, Math.min(cards.length - 1, nextIdx))
+    if (clamped === safeIndex) return
+    setCurrentIndex(clamped)
+    void onTelemetryEvent('carousel_nav_click', {
+      activityId: cards[clamped]?.activityId ?? null,
+      metadata: { carouselId, fromIndex: safeIndex, toIndex: clamped, trigger },
+    })
+  }
 
   return (
     <div
@@ -837,7 +1205,7 @@ function ActivityCarouselSection({
               <button
                 key={c.activityId}
                 type="button"
-                onClick={() => setCurrentIndex(idx)}
+                onClick={() => goToCardIndex(idx, 'pill')}
                 aria-label={`Activity ${idx + 1}${isDone ? ' (completed)' : ''}`}
                 aria-current={isCurrent ? 'step' : undefined}
                 className={`w-7 h-7 rounded-lg text-xs font-semibold transition-colors border ${
@@ -855,7 +1223,7 @@ function ActivityCarouselSection({
         </div>
       </div>
 
-      {/* Shared Context Paragraphs / Callouts for Current Card */}
+      {/* Shared Context Paragraphs / Callouts / Worked-Example Tables for Current Card */}
       {nonRefContext.length > 0 && (
         <div className="space-y-3">
           {nonRefContext.map((cb, idx) => {
@@ -878,6 +1246,16 @@ function ActivityCarouselSection({
                     </p>
                   ))}
                 </div>
+              )
+            }
+            if (cb.kind === 'comparison_grid') {
+              return (
+                <ComparisonGridSection
+                  key={idx}
+                  title={cb.title}
+                  columns={cb.columns}
+                  rows={cb.rows}
+                />
               )
             }
             return null
@@ -919,6 +1297,7 @@ function ActivityCarouselSection({
             participantId={participantId}
             pageSlug={pageSlug}
             getPageViewId={getPageViewId}
+            onReorder={aid => void onTelemetryEvent('ordering_reorder', { activityId: aid })}
             savedProgress={saved}
             hideFeedback={hideFeedback}
             onSubmitted={onTutorSubmitted}
@@ -948,7 +1327,7 @@ function ActivityCarouselSection({
           >
             {allAnswered
               ? 'Show Topic Practice Feedback for All Questions'
-              : `Submit each question above to unlock end-of-topic feedback`}
+              : 'Answer each question above to unlock end-of-topic feedback'}
           </button>
         </div>
       )}
@@ -959,7 +1338,7 @@ function ActivityCarouselSection({
           id={`${carouselId}-prev-btn`}
           type="button"
           disabled={safeIndex === 0}
-          onClick={() => setCurrentIndex(i => Math.max(0, i - 1))}
+          onClick={() => goToCardIndex(safeIndex - 1, 'prev')}
           className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 disabled:opacity-40 px-3.5 py-2 text-xs font-semibold text-slate-700 transition-colors"
         >
           ← Previous Question
@@ -973,7 +1352,7 @@ function ActivityCarouselSection({
           <button
             id={`${carouselId}-next-btn`}
             type="button"
-            onClick={() => setCurrentIndex(i => Math.min(cards.length - 1, i + 1))}
+            onClick={() => goToCardIndex(safeIndex + 1, 'next')}
             className={`inline-flex items-center gap-1 rounded-lg px-3.5 py-2 text-xs font-semibold transition-colors ${
               saved
                 ? 'bg-slate-900 hover:bg-slate-800 text-white'
@@ -1068,13 +1447,14 @@ function MultipleChoiceTutorCard({
   const matchesLastSubmitted =
     Boolean(savedProgress) && savedProgress?.lastSelectedChoiceIds?.[0] === selectedId
 
-  async function handleCheck() {
-    if (!selectedId) {
-      setLocalError('Select an answer option first.')
+  async function submitOptionImmediately(choiceId: string) {
+    if (submitting) return
+    setSelectedId(choiceId)
+    setLocalError('')
+    if (Boolean(savedProgress) && savedProgress?.lastSelectedChoiceIds?.[0] === choiceId) {
       return
     }
     setSubmitting(true)
-    setLocalError('')
     try {
       const res = await fetch(withBasePath('/api/course-interaction'), {
         method: 'POST',
@@ -1085,7 +1465,7 @@ function MultipleChoiceTutorCard({
           pageSlug,
           pageViewId: getPageViewId(),
           activityId: activity.activityId,
-          selectedChoiceIds: [selectedId],
+          selectedChoiceIds: [choiceId],
         }),
       })
       const data = (await res.json()) as {
@@ -1094,8 +1474,8 @@ function MultipleChoiceTutorCard({
         isCorrect: boolean
         feedbackShownText: string
       }
-      if (!res.ok) throw new Error(data.error || 'Could not check answer.')
-      onSubmitted(activity.activityId, [selectedId], data)
+      if (!res.ok) throw new Error(data.error || 'Could not evaluate answer.')
+      onSubmitted(activity.activityId, [choiceId], data)
     } catch (e) {
       setLocalError((e as Error).message)
     } finally {
@@ -1113,24 +1493,27 @@ function MultipleChoiceTutorCard({
         {activity.choices.map((choice, idx) => {
           const letter = String.fromCharCode(65 + idx)
           const checked = selectedId === choice.id
+          const evaluatedChecked = checked && matchesLastSubmitted && !hideFeedback
           return (
             <label
               key={choice.id}
               className={`flex items-start gap-3 rounded-xl border p-3.5 cursor-pointer text-sm transition-colors ${
-                checked
-                  ? 'border-blue-500 bg-blue-50/40 text-slate-900'
-                  : 'border-slate-200 hover:border-slate-300 text-slate-700'
-              }`}
+                evaluatedChecked
+                  ? savedProgress?.isCorrect
+                    ? 'border-emerald-500 bg-emerald-50/40 text-slate-950'
+                    : 'border-amber-500 bg-amber-50/40 text-slate-950'
+                  : checked
+                    ? 'border-blue-500 bg-blue-50/40 text-slate-900'
+                    : 'border-slate-200 hover:border-slate-300 text-slate-700'
+              } ${submitting ? 'opacity-75 pointer-events-none' : ''}`}
             >
               <input
                 type="radio"
                 name={`mcq-${activity.activityId}`}
                 value={choice.id}
                 checked={checked}
-                onChange={() => {
-                  setSelectedId(choice.id)
-                  setLocalError('')
-                }}
+                disabled={submitting}
+                onChange={() => void submitOptionImmediately(choice.id)}
                 className="mt-1"
               />
               <span>
@@ -1142,18 +1525,11 @@ function MultipleChoiceTutorCard({
         })}
       </div>
 
-      {localError && <p className="text-xs text-red-600">{localError}</p>}
+      {submitting && (
+        <p className="text-xs text-slate-500">Checking your selection...</p>
+      )}
 
-      <div>
-        <button
-          type="button"
-          onClick={() => void handleCheck()}
-          disabled={submitting || !selectedId}
-          className="bg-slate-900 hover:bg-slate-800 disabled:opacity-50 text-white rounded-lg px-4 py-2 text-xs font-semibold transition-colors"
-        >
-          {submitting ? 'Checking...' : 'Check Answer'}
-        </button>
-      </div>
+      {localError && <p className="text-xs text-red-600">{localError}</p>}
 
       {!hideFeedback && matchesLastSubmitted && savedProgress?.feedbackShownText && (
         <div
@@ -1176,6 +1552,7 @@ function OrderingActivityCard({
   participantId,
   pageSlug,
   getPageViewId,
+  onReorder,
   savedProgress,
   hideFeedback,
   onSubmitted,
@@ -1184,6 +1561,7 @@ function OrderingActivityCard({
   participantId: string
   pageSlug: string
   getPageViewId: () => string | null
+  onReorder?: (activityId: string) => void
   savedProgress?: TutorItemProgress
   hideFeedback: boolean
   onSubmitted: (
@@ -1238,6 +1616,7 @@ function OrderingActivityCard({
     e.currentTarget.focus()
     setKeyboardGrabbedId(null)
     setDraggedId(itemId)
+    let didMove = false
 
     const onMove = (ev: PointerEvent) => {
       const el = document.elementFromPoint(ev.clientX, ev.clientY)
@@ -1248,6 +1627,7 @@ function OrderingActivityCard({
         const fromIdx = prev.indexOf(itemId)
         const toIdx = prev.indexOf(targetId)
         if (fromIdx === -1 || toIdx === -1 || fromIdx === toIdx) return prev
+        didMove = true
         const copy = [...prev]
         const [moved] = copy.splice(fromIdx, 1)
         copy.splice(toIdx, 0, moved)
@@ -1257,6 +1637,9 @@ function OrderingActivityCard({
 
     const onUp = () => {
       setDraggedId(null)
+      if (didMove) {
+        onReorder?.(activity.activityId)
+      }
       window.removeEventListener('pointermove', onMove)
       window.removeEventListener('pointerup', onUp)
       window.removeEventListener('pointercancel', onUp)
@@ -1287,12 +1670,14 @@ function OrderingActivityCard({
         e.preventDefault()
         const nextIdx = index - 1
         moveItemToIndex(id, nextIdx)
+        onReorder?.(activity.activityId)
         setLiveAnnouncement(`Moved "${label}" to position ${nextIdx + 1} of ${orderedIds.length}.`)
         window.requestAnimationFrame(() => rowRefs.current[id]?.focus())
       } else if (e.key === 'ArrowDown' && index < orderedIds.length - 1) {
         e.preventDefault()
         const nextIdx = index + 1
         moveItemToIndex(id, nextIdx)
+        onReorder?.(activity.activityId)
         setLiveAnnouncement(`Moved "${label}" to position ${nextIdx + 1} of ${orderedIds.length}.`)
         window.requestAnimationFrame(() => rowRefs.current[id]?.focus())
       } else if (e.key === 'Escape') {
@@ -1397,7 +1782,7 @@ function OrderingActivityCard({
           disabled={submitting}
           className="bg-slate-900 hover:bg-slate-800 disabled:opacity-50 text-white rounded-lg px-4 py-2 text-xs font-semibold transition-colors"
         >
-          {submitting ? 'Checking...' : 'Check Answer'}
+          {submitting ? 'Checking sequence...' : 'Check Sequence'}
         </button>
       </div>
 
@@ -1456,6 +1841,7 @@ function PreTestSection({
           participantId,
           action: 'quiz_start',
           phase: 'pre_test',
+          pageViewId: getPageViewId(),
         }),
       })
       const data = (await res.json()) as { error?: string; preTest: PreTestClientView }
@@ -1482,6 +1868,7 @@ function PreTestSection({
         participantId,
         action: 'quiz_draft',
         quizAttemptId: attempt.id,
+        pageViewId: getPageViewId(),
         answers: { [activityId]: choiceId },
       }),
     }).catch(() => undefined)
@@ -1562,10 +1949,7 @@ function PreTestSection({
           id="resume-pretest-btn"
           type="button"
           disabled={busy}
-          onClick={() => {
-            setLocalAnswers(preTestAttempt.draftAnswers ?? {})
-            setActivelyTaking(true)
-          }}
+          onClick={() => void handleStartOrResume()}
           className="bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white rounded-xl py-3 px-6 text-sm font-semibold transition-colors"
         >
           Resume Where You Left Off →
@@ -1592,13 +1976,10 @@ function PreTestSection({
 
         <ul className="list-disc pl-5 space-y-2 text-sm leading-6 text-slate-700">
           <li>
-            No prior background in Cognitive Task Analysis is expected—simply choose the option that makes the most sense to you right now.
+            No prior background in Cognitive Task Analysis is expected, so simply choose the option that makes the most sense to you right now.
           </li>
           <li>
-            Please <strong>do not use external aids such as AI tools</strong>; we want to measure your natural starting intuition.
-          </li>
-          <li>
-            Scores and answer explanations are withheld on this baseline Pre-Test; as soon as you submit, you will advance directly into the course.
+            Scores and answer explanations are withheld on this baseline Pre-Test. As soon as you submit, you will advance directly into the course.
           </li>
         </ul>
 
@@ -1626,13 +2007,6 @@ function PreTestSection({
 
   return (
     <div id="pretest-active-form" className="space-y-5">
-      <div className="flex items-center justify-between text-xs text-slate-600 bg-slate-100 rounded-lg px-3.5 py-2">
-        <span className="font-semibold">Baseline Pre-Test</span>
-        <span>
-          Answered {answeredCount} of {preTestAttempt.questions.length}
-        </span>
-      </div>
-
       {preTestAttempt.questions.map((q, qIdx) => {
         const currentVal = localAnswers[q.activityId] ?? ''
         return (
@@ -1708,6 +2082,7 @@ function PostModuleQuizSection({
   quizAttempts,
   completedCourse,
   getPageViewId,
+  onTelemetryEvent,
   onActiveStateChange,
   onAttemptUpdated,
   onFinishCourse,
@@ -1720,6 +2095,7 @@ function PostModuleQuizSection({
   quizAttempts: QuizAttemptClientView[]
   completedCourse: boolean
   getPageViewId: () => string | null
+  onTelemetryEvent: (event: CourseTelemetryEvent, extras?: TelemetryExtras) => Promise<void>
   onActiveStateChange: (active: boolean) => void
   onAttemptUpdated: (attempt: QuizAttemptClientView) => void
   onFinishCourse?: () => void
@@ -1757,6 +2133,7 @@ function PostModuleQuizSection({
           participantId,
           action: 'quiz_start',
           phase: 'post_test',
+          pageViewId: getPageViewId(),
         }),
       })
       const data = (await res.json()) as { error?: string; attempt: QuizAttemptClientView }
@@ -1773,7 +2150,7 @@ function PostModuleQuizSection({
     } finally {
       setBusy(false)
     }
-  }, [onAttemptUpdated, participantId])
+  }, [getPageViewId, onAttemptUpdated, participantId])
 
   function selectOption(attempt: QuizAttemptClientView, activityId: string, choiceId: string) {
     setLocalAnswers(prev => ({ ...prev, [activityId]: choiceId }))
@@ -1785,6 +2162,7 @@ function PostModuleQuizSection({
         participantId,
         action: 'quiz_draft',
         quizAttemptId: attempt.id,
+        pageViewId: getPageViewId(),
         answers: { [activityId]: choiceId },
       }),
     }).catch(() => undefined)
@@ -1834,7 +2212,7 @@ function PostModuleQuizSection({
       >
         <div className="space-y-1.5">
           <p className="text-xs font-semibold uppercase tracking-wider text-blue-700">
-            Post-Test · 10 Questions per Attempt
+            Quiz · 10 Questions per Attempt
           </p>
           <h2 className="text-lg font-bold text-slate-950">
             Check your mastery of Theoretical Cognitive Task Analysis
@@ -1843,13 +2221,10 @@ function PostModuleQuizSection({
 
         <ul className="list-disc pl-5 space-y-2.5 text-sm leading-6 text-slate-700">
           <li>
-            You can take this post-test <strong>as many times as you want</strong>—successful learners often complete more than one attempt to solidify mastery.
+            You can take this quiz <strong>as many times as you want</strong>. Successful learners often complete more than one attempt to solidify mastery.
           </li>
           <li>
             Questions are drawn from our <strong>question bank pool</strong>, so you will receive a <strong>new set of 10 questions on every attempt</strong>.
-          </li>
-          <li>
-            We request that you <strong>do not use external aids such as AI tools</strong> to answer these questions, as the goal is to learn by doing.
           </li>
           <li>
             You will receive <strong>feedback and explanations for every question at the end</strong> of each attempt, and if you still have questions afterward, you can reach out to us via email at{' '}
@@ -1873,7 +2248,7 @@ function PostModuleQuizSection({
           onClick={() => void startNewOrResumeAttempt()}
           className="bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white rounded-xl py-3 px-6 text-sm font-semibold shadow-2xs transition-colors"
         >
-          {busy ? 'Starting Quiz Attempt 1...' : 'Start Post-Test (Quiz Attempt 1) →'}
+          {busy ? 'Starting Quiz...' : 'Start Quiz →'}
         </button>
       </div>
     )
@@ -1884,16 +2259,13 @@ function PostModuleQuizSection({
     const answeredCount = inProgressAttempt.questions.filter(
       q => Boolean(localAnswers[q.activityId])
     ).length
+    const submitLabel =
+      inProgressAttempt.attemptNumber === 1
+        ? `Submit Quiz (${answeredCount}/${inProgressAttempt.questions.length} answered)`
+        : `Submit Quiz Attempt ${inProgressAttempt.attemptNumber} (${answeredCount}/${inProgressAttempt.questions.length} answered)`
 
     return (
       <div id="post-quiz-active-attempt" className="space-y-5">
-        <div className="flex items-center justify-between text-xs text-slate-600 bg-slate-100 rounded-lg px-3.5 py-2">
-          <span className="font-semibold">Quiz Attempt {inProgressAttempt.attemptNumber}</span>
-          <span>
-            Answered {answeredCount} of {inProgressAttempt.questions.length}
-          </span>
-        </div>
-
         {inProgressAttempt.questions.map((q, qIdx) => {
           const currentVal = localAnswers[q.activityId] ?? ''
           return (
@@ -1953,9 +2325,7 @@ function PostModuleQuizSection({
           onClick={() => void handleSubmitQuiz(inProgressAttempt)}
           className="w-full bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white rounded-xl py-3.5 px-5 text-sm font-semibold transition-colors"
         >
-          {busy
-            ? 'Submitting & scoring attempt...'
-            : `Submit Quiz Attempt ${inProgressAttempt.attemptNumber} (${answeredCount}/${inProgressAttempt.questions.length} answered)`}
+          {busy ? 'Submitting & scoring quiz...' : submitLabel}
         </button>
       </div>
     )
@@ -1971,7 +2341,7 @@ function PostModuleQuizSection({
       >
         <div className="space-y-1">
           <p className="text-xs font-semibold uppercase tracking-wider text-blue-700">
-            Unfinished Quiz Attempt {inProgressAttempt.attemptNumber}
+            Unfinished Quiz{inProgressAttempt.attemptNumber > 1 ? ` Attempt ${inProgressAttempt.attemptNumber}` : ''}
           </p>
           <h2 className="text-lg font-bold text-slate-950">
             Resume where you left off to finish
@@ -1985,20 +2355,16 @@ function PostModuleQuizSection({
           id="resume-post-quiz-btn"
           type="button"
           disabled={busy}
-          onClick={() => {
-            setLocalAnswers(inProgressAttempt.draftAnswers ?? {})
-            setSelectedViewAttemptNum(inProgressAttempt.attemptNumber)
-            setActiveAttemptId(inProgressAttempt.id)
-          }}
+          onClick={() => void startNewOrResumeAttempt()}
           className="bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white rounded-xl py-3 px-6 text-sm font-semibold transition-colors"
         >
-          Resume Quiz Attempt {inProgressAttempt.attemptNumber} →
+          Resume Quiz{inProgressAttempt.attemptNumber > 1 ? ` Attempt ${inProgressAttempt.attemptNumber}` : ''} →
         </button>
       </div>
     )
   }
 
-  // 4. Evaluated Attempts View — Feedback-First Scroll Layout + Decision Card at Bottom
+  // 4. Evaluated Attempts View (Feedback-First Scroll Layout + Decision Card at Bottom)
   const evaluatedAttempts = quizAttempts.filter(a => a.status === 'evaluated')
   const displayedAttempt =
     evaluatedAttempts.find(a => a.attemptNumber === selectedViewAttemptNum) ??
@@ -2016,7 +2382,13 @@ function PostModuleQuizSection({
             <button
               key={a.attemptNumber}
               type="button"
-              onClick={() => setSelectedViewAttemptNum(a.attemptNumber)}
+              onClick={() => {
+                setSelectedViewAttemptNum(a.attemptNumber)
+                void onTelemetryEvent('quiz_attempt_review_switch', {
+                  quizAttemptId: a.id,
+                  metadata: { attemptNumber: a.attemptNumber },
+                })
+              }}
               className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors ${
                 a.attemptNumber === displayedAttempt.attemptNumber
                   ? 'bg-slate-900 text-white border-slate-900'
@@ -2045,7 +2417,7 @@ function PostModuleQuizSection({
           Score: {displayedAttempt.rawScore} / {displayedAttempt.maxScore} ({displayedAttempt.scorePct}%)
         </h3>
         <p className="text-sm font-medium text-slate-800 pt-1">
-          Review the feedback and explanation for every question below before deciding on your next attempt ↓
+          Review the feedback and explanation for every question below before deciding on your next step ↓
         </p>
       </div>
 
@@ -2123,7 +2495,7 @@ function PostModuleQuizSection({
         ))}
       </div>
 
-      {/* Bottom Decision Card — Placed AFTER Question 10 so Learners Review Feedback First */}
+      {/* Bottom Decision Card (Placed AFTER Question 10 so Learners Review Feedback First) */}
       <div
         id="post-quiz-decision-card"
         className={`rounded-2xl border p-6 space-y-4 ${
@@ -2139,7 +2511,7 @@ function PostModuleQuizSection({
           <h4 className="text-lg font-bold text-slate-950">
             {encourageRetry
               ? evaluatedAttempts.length === 1 && (latestEvaluated.scorePct ?? 0) > masteryThresholdPct
-                ? `Strong Attempt 1 (${latestEvaluated.scorePct}%) — Take Attempt 2 to solidify mastery`
+                ? `Strong Attempt 1 (${latestEvaluated.scorePct}%): Take Attempt 2 to solidify mastery`
                 : 'Ready to practice a fresh 10-question set?'
               : `Great work across ${evaluatedAttempts.length} attempts!`}
           </h4>

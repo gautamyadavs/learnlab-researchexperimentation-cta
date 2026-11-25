@@ -27,7 +27,7 @@ export default function StudyCreationForm({
     estimated_minutes: 30,
     session_count: 1,
     access_window: '3 weeks',
-    target_per_condition: 50,
+    target_per_condition: 500,
     variation_ids: [] as number[],
     learning_features: [] as string[],
     enrollment_opens_at: '',
@@ -40,7 +40,7 @@ export default function StudyCreationForm({
     course_package_id: 'theoretical_cta_v1',
     route_variant: 'passive_emphasis',
     internal_notes: '',
-    max_enrollments: 50,
+    max_enrollments: 500,
   })
   const [conditions, setConditions] = useState([
     emptyCondition(),
@@ -374,10 +374,10 @@ export default function StudyCreationForm({
                       }}
                     >
                       <option value="theoretical_cta_v1:passive_emphasis">
-                        Theoretical CTA v1 — Passive Emphasis (Video Explanations + Optional Practice)
+                        Theoretical CTA v1: Passive Emphasis (Video Explanations + Optional Practice)
                       </option>
                       <option value="theoretical_cta_v1:active_emphasis">
-                        Theoretical CTA v1 — Active Emphasis (Guided Practice + Optional Video Review)
+                        Theoretical CTA v1: Active Emphasis (Guided Practice + Optional Video Review)
                       </option>
                     </select>
                   </label>

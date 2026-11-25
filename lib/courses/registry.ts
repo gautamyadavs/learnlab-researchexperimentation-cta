@@ -21,10 +21,23 @@ export interface SlideCard {
   accessibleText: string
 }
 
+export interface ConceptCardItem {
+  badge: string
+  title: string
+  body: string
+  example?: string
+}
+
+export interface ComparisonGridRow {
+  label: string
+  cells: string[]
+}
+
 export type CarouselContextBlock =
   | { kind: 'paragraph'; text: string }
   | { kind: 'reference_panel'; title: string; lines: string[]; mono?: boolean }
   | { kind: 'callout'; paragraphs: string[] }
+  | { kind: 'comparison_grid'; title?: string; columns: string[]; rows: ComparisonGridRow[] }
 
 export interface CarouselCardSpec {
   activityId: string
@@ -38,6 +51,8 @@ export type PageBlock =
   | { kind: 'reference_panel'; title: string; lines: string[]; mono?: boolean }
   | { kind: 'ordered_list'; items: string[] }
   | { kind: 'callout'; paragraphs: string[] }
+  | { kind: 'concept_cards'; title?: string; cards: ConceptCardItem[] }
+  | { kind: 'comparison_grid'; title?: string; columns: string[]; rows: ComparisonGridRow[] }
   | { kind: 'video'; videoPath: string; vttPath: string; durationLabel: string; title: string }
   | { kind: 'slides'; deckTitle: string; slides: SlideCard[] }
   | { kind: 'activity'; activityId: string }
@@ -164,13 +179,13 @@ export const NATIVE_COURSE_OPTIONS = [
   {
     packageId: 'theoretical_cta_v1' as const,
     routeVariant: 'passive_emphasis' as const,
-    label: 'Theoretical CTA v1 — Passive Emphasis (Video Explanations + Optional Practice)',
+    label: 'Theoretical CTA v1: Passive Emphasis (Video Explanations + Optional Practice)',
     syntheticCourseUrl: 'learnlab://course/theoretical_cta_v1/passive_emphasis',
   },
   {
     packageId: 'theoretical_cta_v1' as const,
     routeVariant: 'active_emphasis' as const,
-    label: 'Theoretical CTA v1 — Active Emphasis (Guided Practice + Optional Video Review)',
+    label: 'Theoretical CTA v1: Active Emphasis (Guided Practice + Optional Video Review)',
     syntheticCourseUrl: 'learnlab://course/theoretical_cta_v1/active_emphasis',
   },
 ] as const

@@ -1,7 +1,7 @@
 {
   "packageId": "theoretical_cta_v1",
-  "version": "1.1.0",
-  "compiledAt": "2026-11-24T18:30:00Z",
+  "version": "1.2.0",
+  "compiledAt": "2026-11-25T00:30:00Z",
   "datasetName": "theoretical_cta_emphasis_study_v1",
   "title": "Theoretical CTA: Build and Refine a Task Model",
   "practiceFeedbackMode": "end_of_question",
@@ -188,21 +188,21 @@
       "blocks": [
         {
           "kind": "paragraph",
-          "text": "Welcome! This short module introduces theoretical cognitive task analysis (CTA)—how learning engineers model the hidden thinking behind a task and refine that model using performance evidence. No prior knowledge of CTA is expected."
+          "text": "Welcome! This short module introduces theoretical cognitive task analysis (CTA): how learning engineers uncover the hidden thinking behind a task and refine their models using performance evidence. No prior knowledge of CTA is needed."
         },
         {
           "kind": "ordered_list",
           "items": [
-            "Complete the 10-question Pre-Test: Capture your baseline intuitions before starting the lessons (no feedback is shown on the pre-test).",
-            "Read \"What is Cognitive Task Analysis?\": A quick 1-minute introduction to core CTA terms you will encounter.",
-            "Learn across three topics: Watch each topic's short captioned video explanation and continue to the next topic (with optional hands-on practice available below the Continue button if you want to test yourself).",
-            "Take the Post-Test: Answer 10-question sets with full feedback at the end of each attempt. You can take unlimited attempts with new questions to build mastery."
+            "Complete the 10-question Pre-Test: Share your starting intuitions before beginning the lessons (scores and explanations are withheld on this baseline check).",
+            "Explore \"What is Cognitive Task Analysis?\": A visual 2-minute guide to the five building blocks you will use across the course.",
+            "Learn across three topics: Watch each topic's short narrated video explanation and read its takeaway card, with optional one-at-a-time practice questions available below the Continue button whenever you want to check yourself.",
+            "Take the Quiz: Complete 10-question sets with full explanations at the end of each attempt. Because every attempt gives you 10 new questions from our pool, we encourage taking multiple attempts to solidify mastery."
           ]
         },
         {
           "kind": "callout",
           "paragraphs": [
-            "Study guideline: Please rely on your own thinking inside this module and do not use external aids such as AI tools."
+            "Learn by doing on your own: We request that you do not use external aids such as AI tools to answer questions in this course, as the goal is to learn by doing. Trying your own reasoning on practice items and taking multiple quiz attempts with fresh questions is the best way to build lasting skill."
           ]
         }
       ],
@@ -221,21 +221,21 @@
       "blocks": [
         {
           "kind": "paragraph",
-          "text": "Welcome! This short module introduces theoretical cognitive task analysis (CTA)—how learning engineers model the hidden thinking behind a task and refine that model using performance evidence. No prior knowledge of CTA is expected."
+          "text": "Welcome! This short module introduces theoretical cognitive task analysis (CTA): how learning engineers uncover the hidden thinking behind a task and refine their models using performance evidence. No prior knowledge of CTA is needed."
         },
         {
           "kind": "ordered_list",
           "items": [
-            "Complete the 10-question Pre-Test: Capture your baseline intuitions before starting the lessons (no feedback is shown on the pre-test).",
-            "Read \"What is Cognitive Task Analysis?\": A quick 1-minute introduction to core CTA terms you will encounter.",
-            "Learn by doing across three topics: Work through the guided practice activities on each topic page with immediate feedback, then continue to the next topic (with an optional video explanation available below the Continue button if you want extra review).",
-            "Take the Post-Test: Answer 10-question sets with full feedback at the end of each attempt. You can take unlimited attempts with new questions to build mastery."
+            "Complete the 10-question Pre-Test: Share your starting intuitions before beginning the lessons (scores and explanations are withheld on this baseline check).",
+            "Explore \"What is Cognitive Task Analysis?\": A visual 2-minute guide to the five building blocks you will use across the course.",
+            "Learn by doing across three topics: Work through the guided scenarios and practice questions on each topic page with immediate single-click feedback, with an optional narrated video explanation available below the Continue button whenever you want extra review.",
+            "Take the Quiz: Complete 10-question sets with full explanations at the end of each attempt. Because every attempt gives you 10 new questions from our pool, we encourage taking multiple attempts to solidify mastery."
           ]
         },
         {
           "kind": "callout",
           "paragraphs": [
-            "Study guideline: Please rely on your own thinking inside this module and do not use external aids such as AI tools."
+            "Learn by doing on your own: We request that you do not use external aids such as AI tools to answer questions in this course, as the goal is to learn by doing. Trying your own reasoning on practice items and taking multiple quiz attempts with fresh questions is the best way to build lasting skill."
           ]
         }
       ],
@@ -267,22 +267,90 @@
       "blocks": [
         {
           "kind": "paragraph",
-          "text": "Experts often perform complex tasks smoothly without noticing all the intermediate decisions they make—a phenomenon known as expert blind spot. Cognitive Task Analysis (CTA) makes the mental steps, cues, and decisions required to perform a specific task explicit so instruction and assessments can target what learners actually need."
+          "text": "When people become skilled at a task, many of their decisions run on autopilot, creating an \"expert blind spot\" when they try to teach beginners. Cognitive Task Analysis (CTA) maps out the exact information, intermediate subgoals, and decision cues required to perform a task so instruction can target what novices actually need."
         },
         {
-          "kind": "section_heading",
-          "text": "Five key terms used in this module"
+          "kind": "concept_cards",
+          "title": "Five Building Blocks You Will Use in Every Topic",
+          "cards": [
+            {
+              "badge": "1 · Scope",
+              "title": "Particular Task",
+              "body": "Pick one concrete problem a person could actually sit down and solve, rather than a broad academic subject.",
+              "example": "Everyday example: Translate \"My favorite teacher was great at lecturing\" into Mandarin (not \"language learning\")."
+            },
+            {
+              "badge": "2 · Endpoints",
+              "title": "Initial State & Goal State",
+              "body": "Describe the materials and question supplied at the start of one task (initial state) and what a finished, justified answer looks like at the end (goal state).",
+              "example": "Everyday example: Printed English sentence supplied -> Accurate Mandarin sentence produced."
+            },
+            {
+              "badge": "3 · Intermediate Steps",
+              "title": "Subgoals & Unpacking",
+              "body": "Break a big leap into intermediate mental or written achievements (subgoals) until an entering beginner can carry out each transition.",
+              "example": "Everyday example: Identify key English ideas -> Recall matching Mandarin words -> Arrange Mandarin word order."
+            },
+            {
+              "badge": "4 · Decision Cues",
+              "title": "IF-THEN Rules",
+              "body": "State procedural knowledge by pairing the specific cue and boundary condition (IF...) with the next step or action it triggers (THEN...).",
+              "example": "Everyday example: IF linking a subject to an adjective in Mandarin, THEN use a degree marker rather than a literal English \"was.\""
+            },
+            {
+              "badge": "5 · Evidence & Revision",
+              "title": "Predictions & Bottlenecks",
+              "body": "Use a task model to predict difficulty under explicit assumptions, then inspect think-alouds or written work to revise the model and practice bottleneck steps.",
+              "example": "Everyday example: Notice where learners pause or err in scratch work, then give focused practice on that exact decision."
+            }
+          ]
         },
         {
-          "kind": "reference_panel",
-          "title": "Core CTA Vocabulary",
-          "mono": false,
-          "lines": [
-            "1. Theoretical vs. Empirical CTA — Theoretical CTA proposes a plausible step-by-step model by analyzing the task itself; empirical CTA tests and refines that model against human performance evidence (such as accuracy patterns, written scratch work, or think-aloud protocols).",
-            "2. Task Endpoints (Initial State → Goal State) — The concrete inputs supplied at the start of one task (initial state) and the finished answer or product requested at the end (goal state), kept distinct from a learner's prior knowledge or long-term learning growth.",
-            "3. Subgoals & Unpacking — Subgoals are intermediate achievements along a task route; unpacking breaks a coarse step into finer subgoals when entering novices cannot yet bridge a hidden transition.",
-            "4. IF–THEN Condition–Action Rules — Explicit rules pairing the task cues and boundary conditions (IF...) with the decision or action to take (THEN...) so actions fire only when appropriate.",
-            "5. Conditional Predictions & Bottlenecks — Comparing two task models predicts relative difficulty under explicit assumptions (such as equal demand on shared steps), and targeted practice isolates the specific bottleneck step where learners struggle."
+          "kind": "comparison_grid",
+          "title": "Watch Out for This Common Beginner Mix-Up: Task States vs. Learning Growth",
+          "columns": [
+            "Task Endpoints (Model This in CTA)",
+            "Learning Growth (Not a Task State)"
+          ],
+          "rows": [
+            {
+              "label": "What transforms?",
+              "cells": [
+                "The problem representation moves from given starting inputs to a finished solution.",
+                "A student's general skill or confidence grows across weeks of instruction."
+              ]
+            },
+            {
+              "label": "Example",
+              "cells": [
+                "Data table and question supplied -> Justified comparison produced.",
+                "Student does not know data analysis -> Student knows data analysis."
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "comparison_grid",
+          "title": "How Theoretical and Empirical CTA Fit Together",
+          "columns": [
+            "Theoretical CTA (Reason About the Task)",
+            "Empirical CTA (Observe Real People)"
+          ],
+          "rows": [
+            {
+              "label": "Prescriptive (How a task can succeed)",
+              "cells": [
+                "Analyze task demands ahead of time to propose a step-by-step expert route.",
+                "Ask experts to think aloud while solving tasks to verify skilled strategies."
+              ]
+            },
+            {
+              "label": "Descriptive (What novices actually do)",
+              "cells": [
+                "Anticipate likely shortcuts or pitfalls where beginners may struggle.",
+                "Examine novices' think-alouds, scores, and scratch work to spot skipped steps."
+              ]
+            }
           ]
         }
       ],
@@ -302,19 +370,52 @@
       "blocks": [
         {
           "kind": "paragraph",
-          "text": "Watch the narrated Topic 1 walkthrough on framing a particular task, unpacking subgoals for novices, and writing cue–action (IF–THEN) rules."
+          "text": "Watch this narrated Topic 1 walkthrough on picking a concrete task, identifying its starting and goal states, unpacking intermediate subgoals for beginners, and expressing procedural steps as IF-THEN rules. No background in golf or statistics is needed: review the brief table setup below first so the example in the video is immediately clear."
+        },
+        {
+          "kind": "comparison_grid",
+          "title": "Worked Example Table: Fields Supplied to the Solver (Top 30 Players per Tour)",
+          "columns": [
+            "Column Name",
+            "What It Records",
+            "Variable Type & Sample Entry"
+          ],
+          "rows": [
+            {
+              "label": "money",
+              "cells": [
+                "Annual prize money won by that player last year",
+                "Numerical amount (for example, $1,420,000)"
+              ]
+            },
+            {
+              "label": "tour",
+              "cells": [
+                "Which age-based tour the player competes in (1 = Regular under 51, 2 = Senior 51+)",
+                "Group category (1 or 2)"
+              ]
+            },
+            {
+              "label": "rank",
+              "cells": [
+                "Player's standing inside their own tour (numbered 1 to 30 in each tour)",
+                "Within-tour position (#1 to #30)"
+              ]
+            }
+          ]
         },
         {
           "kind": "video",
           "videoPath": "/courses/theoretical-cta-v1/media/topic1.mp4",
           "vttPath": "/courses/theoretical-cta-v1/media/topic1.en.vtt",
-          "durationLabel": "5 min 49 sec",
-          "title": "Topic 1: Build a Task Model — Video Explanation"
+          "durationLabel": "4 min 20 sec",
+          "title": "Topic 1: Build a Task Model: Narrated Video Explanation"
         },
         {
           "kind": "callout",
           "paragraphs": [
-            "Key takeaway — Rule boundaries: An IF–THEN rule needs the specific boundary condition that keeps its action from firing in look-alike cases. For instance, \"IF relevant variables are identified, THEN compare groups with a boxplot\" is overbroad because two numerical variables would also fire it; adding \"and one variable names groups while the other records numerical amounts\" repairs the boundary."
+            "Key takeaway 1 (Task states and unpacking): Start with the supplied table, field descriptions, and comparison question; end with an analysis, interpretation, conclusion, and evaluation of support. Keep task states distinct from a student's long-term learning progress, and unpack transitions that entering novices cannot yet bridge (such as classifying money as a numerical amount and tour as a group category, or representing how hourly pay and tips combine before writing an algebraic equation).",
+            "Key takeaway 2 (IF-THEN rule boundaries): An IF-THEN rule pairs a condition (IF...) with the next subgoal or action (THEN...). 'IF relevant variables are identified, THEN compare groups with a boxplot' is overbroad because two numerical variables would also trigger it; inspecting variable types first and requiring one group variable plus one numerical variable repairs the boundary."
           ]
         }
       ],
@@ -328,7 +429,7 @@
         "drawerId": "opt_practice_t1",
         "kind": "practice_carousel",
         "toggleLabel": "Optional Practice: Check if you got this (7 questions)",
-        "description": "Want to test your understanding before moving on? Open optional practice questions shown one at a time.",
+        "description": "Want to test your understanding before moving on? Open optional practice questions shown one at a time with instant feedback.",
         "containerLabel": "Passive Emphasis Optional Practice",
         "blocks": [
           {
@@ -338,62 +439,105 @@
             "cards": [
               {
                 "activityId": "T01_opt",
-                "sectionHeading": "Choose a particular task",
+                "sectionHeading": "Step 1: Choose a particular task",
                 "contextBlocks": [
                   {
                     "kind": "paragraph",
-                    "text": "In the lesson’s historical golf case, players compete in the regular tour if under 51 and the senior tour if 51 or older. A friend asks whether prize money differs between the tours and supplies the annual prize-money records of the top 30 players in each. The fields are money (annual prize money), tour (1 = regular, 2 = senior), and rank (position within that tour). Model the analysis process; no numerical dataset is supplied."
+                    "text": "A theoretical CTA always starts with one concrete task a person could actually sit down and carry out, rather than a broad subject area. For example, 'second-language learning' is a broad domain, whereas translating 'My favorite teacher was great at lecturing' into Mandarin is a particular task. Similarly, in Marsha Lovett's data-analysis study, instead of analyzing 'statistics' in general, we give a student one specific problem: a friend shares annual prize-money records for the top 30 golfers on the Regular Tour (under age 51) and the top 30 golfers on the Senior Tour (age 51 and older) and asks whether annual prize money differs between the two tours."
+                  },
+                  {
+                    "kind": "comparison_grid",
+                    "title": "Worked Example Table: Fields Supplied to the Solver (Top 30 Players per Tour)",
+                    "columns": [
+                      "Column Name",
+                      "What It Records",
+                      "Variable Type & Sample Entry"
+                    ],
+                    "rows": [
+                      {
+                        "label": "money",
+                        "cells": [
+                          "Annual prize money won by that player last year",
+                          "Numerical amount (for example, $1,420,000)"
+                        ]
+                      },
+                      {
+                        "label": "tour",
+                        "cells": [
+                          "Which age-based tour the player competes in (1 = Regular under 51, 2 = Senior 51+)",
+                          "Group category (1 or 2)"
+                        ]
+                      },
+                      {
+                        "label": "rank",
+                        "cells": [
+                          "Player's standing inside their own tour (numbered 1 to 30 in each tour)",
+                          "Within-tour position (#1 to #30)"
+                        ]
+                      }
+                    ]
                   }
                 ]
               },
               {
                 "activityId": "T02a_opt",
-                "sectionHeading": "Select the task’s starting point and goal",
+                "sectionHeading": "Step 2: Define the task's starting point and goal",
                 "contextBlocks": [
                   {
                     "kind": "paragraph",
-                    "text": "Use the golf task. Select one description for the starting information and one for a successful finished response."
+                    "text": "Once you have a specific task, describe its initial state (the exact materials and question in front of the solver before any work begins) and its goal state (what a complete, well-justified solution looks like at the end). Keep task states distinct from learning progress: moving from 'low confidence with graphs' to 'greater confidence' describes a student's growth over time, not the start and finish of a single problem."
                   }
                 ]
               },
               {
                 "activityId": "T02b_opt",
-                "sectionHeading": "Select the task’s starting point and goal",
+                "sectionHeading": "Step 2: Define the task's starting point and goal",
                 "contextBlocks": [
                   {
                     "kind": "paragraph",
-                    "text": "Use the golf task. Select one description for the starting information and one for a successful finished response."
+                    "text": "Once you have a specific task, describe its initial state (the exact materials and question in front of the solver before any work begins) and its goal state (what a complete, well-justified solution looks like at the end). Keep task states distinct from learning progress: moving from 'low confidence with graphs' to 'greater confidence' describes a student's growth over time, not the start and finish of a single problem."
                   }
                 ]
               },
               {
                 "activityId": "T03a_opt",
-                "sectionHeading": "Unpack a hidden transition for entering novices",
-                "contextBlocks": []
-              },
-              {
-                "activityId": "T03b_opt",
-                "sectionHeading": "Unpack a hidden transition for entering novices",
-                "contextBlocks": []
-              },
-              {
-                "activityId": "T04_opt",
-                "sectionHeading": "Build a proposed seven-subgoal sequence",
+                "sectionHeading": "Step 3: Unpack hidden transitions for entering novices",
                 "contextBlocks": [
                   {
                     "kind": "paragraph",
-                    "text": "Arrange the supplied cards into a candidate process for the golf comparison. Start with the task question and work toward a justified conclusion. The feedback will explain the proposed flow used in this lesson; actual performers may revisit earlier decisions."
+                    "text": "Between the initial state and the goal state sits the thinking we need to uncover. In progressive refinement, we break down any transition that entering beginners cannot yet bridge on their own into smaller subgoals. In the tour comparison, a student first notices that money and tour matter while rank can be set aside. Before picking a valid graph, however, an entering student needs an explicit intermediate step: recognizing that money is a numerical amount while tour is a group category. The same unpacking logic applies in other domains, such as helping beginning algebra students represent how hourly pay and fixed tips combine into total earnings before asking them to write a symbolic equation."
+                  }
+                ]
+              },
+              {
+                "activityId": "T03b_opt",
+                "sectionHeading": "Step 3: Unpack hidden transitions for entering novices",
+                "contextBlocks": [
+                  {
+                    "kind": "paragraph",
+                    "text": "Between the initial state and the goal state sits the thinking we need to uncover. In progressive refinement, we break down any transition that entering beginners cannot yet bridge on their own into smaller subgoals. In the tour comparison, a student first notices that money and tour matter while rank can be set aside. Before picking a valid graph, however, an entering student needs an explicit intermediate step: recognizing that money is a numerical amount while tour is a group category. The same unpacking logic applies in other domains, such as helping beginning algebra students represent how hourly pay and fixed tips combine into total earnings before asking them to write a symbolic equation."
+                  }
+                ]
+              },
+              {
+                "activityId": "T04_opt",
+                "sectionHeading": "Step 4: Assemble a proposed seven-subgoal sequence",
+                "contextBlocks": [
+                  {
+                    "kind": "paragraph",
+                    "text": "By unpacking the tour-comparison task to a grain size appropriate for entering students, Marsha Lovett proposed seven subgoals moving from restating the everyday question in statistical terms, picking the relevant columns, and characterizing variable types, through choosing and running an analysis, interpreting the display, and evaluating how strongly the evidence answers the question. Arrange the seven cards below into that start-to-finish flow."
                   }
                 ]
               },
               {
                 "activityId": "T05_opt",
-                "sectionHeading": "Express a cue–action rule",
+                "sectionHeading": "Step 5: Express an IF-THEN rule with accurate boundaries",
                 "contextBlocks": [
                   {
                     "kind": "callout",
                     "paragraphs": [
-                      "Worked rule-boundary check: An IF-THEN rule needs the boundary condition that prevents its action from firing in look-alike cases. For example, \"IF relevant variables are identified, THEN compare groups with a boxplot\" is overbroad because two numerical variables (such as age and prize money) would also trigger a boxplot. Narrowing the condition to \"IF relevant variables are identified and one names groups while the other records amounts, THEN compare distributions with a boxplot\" repairs the boundary, whereas adding an irrelevant detail (such as readable labels) leaves the rule overbroad."
+                      "How IF-THEN rules model procedural steps: Inspired by ACT-R cognitive theory, an IF-THEN production rule pairs the current goal and cue (IF...) with the next mental step or action (THEN...), even when experts carry out that rule tacitly in their heads.",
+                      "Rule-boundary check: An IF-THEN rule needs the specific boundary condition that prevents its action from firing in look-alike cases. For instance, 'IF relevant variables are identified, THEN compare groups with a boxplot' is overbroad because two numerical variables (such as player age and prize money) would also trigger a boxplot. Narrowing the condition to 'IF relevant variables are identified and one names groups while the other records numerical amounts, THEN compare distributions with a boxplot' repairs the boundary, whereas checking variable types first sets up that choice cleanly."
                     ]
                   }
                 ]
@@ -411,12 +555,50 @@
       "containerLabel": "Active Emphasis",
       "blocks": [
         {
+          "kind": "callout",
+          "paragraphs": [
+            "How to approach Topic 1: Here you will build a step-by-step theoretical CTA for a concrete comparison question. You do not need any background in golf or statistics, and you will not perform any calculations. Simply step into a task analyst's shoes to notice what information a solver starts with and which thinking steps connect the question to a well-supported answer."
+          ]
+        },
+        {
           "kind": "section_heading",
-          "text": "Choose a particular task"
+          "text": "Step 1: Choose a particular task"
         },
         {
           "kind": "paragraph",
-          "text": "In the lesson’s historical golf case, players compete in the regular tour if under 51 and the senior tour if 51 or older. A friend asks whether prize money differs between the tours and supplies the annual prize-money records of the top 30 players in each. The fields are money (annual prize money), tour (1 = regular, 2 = senior), and rank (position within that tour). Model the analysis process; no numerical dataset is supplied."
+          "text": "A theoretical CTA always starts with one concrete task a person could actually sit down and carry out, rather than a broad subject area. For example, 'second-language learning' is a broad domain, whereas translating 'My favorite teacher was great at lecturing' into Mandarin is a particular task. Similarly, in Marsha Lovett's data-analysis study, instead of analyzing 'statistics' in general, we give a student one specific problem: a friend shares annual prize-money records for the top 30 golfers on the Regular Tour (under age 51) and the top 30 golfers on the Senior Tour (age 51 and older) and asks whether annual prize money differs between the two tours."
+        },
+        {
+          "kind": "comparison_grid",
+          "title": "Worked Example Table: Fields Supplied to the Solver (Top 30 Players per Tour)",
+          "columns": [
+            "Column Name",
+            "What It Records",
+            "Variable Type & Sample Entry"
+          ],
+          "rows": [
+            {
+              "label": "money",
+              "cells": [
+                "Annual prize money won by that player last year",
+                "Numerical amount (for example, $1,420,000)"
+              ]
+            },
+            {
+              "label": "tour",
+              "cells": [
+                "Which age-based tour the player competes in (1 = Regular under 51, 2 = Senior 51+)",
+                "Group category (1 or 2)"
+              ]
+            },
+            {
+              "label": "rank",
+              "cells": [
+                "Player's standing inside their own tour (numbered 1 to 30 in each tour)",
+                "Within-tour position (#1 to #30)"
+              ]
+            }
+          ]
         },
         {
           "kind": "activity",
@@ -424,11 +606,11 @@
         },
         {
           "kind": "section_heading",
-          "text": "Select the task’s starting point and goal"
+          "text": "Step 2: Define the task's starting point and goal"
         },
         {
           "kind": "paragraph",
-          "text": "Use the golf task. Select one description for the starting information and one for a successful finished response."
+          "text": "Once you have a specific task, describe its initial state (the exact materials and question in front of the solver before any work begins) and its goal state (what a complete, well-justified solution looks like at the end). Keep task states distinct from learning progress: moving from 'low confidence with graphs' to 'greater confidence' describes a student's growth over time, not the start and finish of a single problem."
         },
         {
           "kind": "activity",
@@ -440,7 +622,11 @@
         },
         {
           "kind": "section_heading",
-          "text": "Unpack a hidden transition for entering novices"
+          "text": "Step 3: Unpack hidden transitions for entering novices"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Between the initial state and the goal state sits the thinking we need to uncover. In progressive refinement, we break down any transition that entering beginners cannot yet bridge on their own into smaller subgoals. In the tour comparison, a student first notices that money and tour matter while rank can be set aside. Before picking a valid graph, however, an entering student needs an explicit intermediate step: recognizing that money is a numerical amount while tour is a group category. The same unpacking logic applies in other domains, such as helping beginning algebra students represent how hourly pay and fixed tips combine into total earnings before asking them to write a symbolic equation."
         },
         {
           "kind": "activity",
@@ -452,25 +638,26 @@
         },
         {
           "kind": "section_heading",
-          "text": "Build a proposed seven-subgoal sequence"
+          "text": "Step 4: Assemble a proposed seven-subgoal sequence"
         },
         {
           "kind": "paragraph",
-          "text": "Arrange the supplied cards into a candidate process for the golf comparison. Start with the task question and work toward a justified conclusion. The feedback will explain the proposed flow used in this lesson; actual performers may revisit earlier decisions."
+          "text": "By unpacking the tour-comparison task to a grain size appropriate for entering students, Marsha Lovett proposed seven subgoals moving from restating the everyday question in statistical terms, picking the relevant columns, and characterizing variable types, through choosing and running an analysis, interpreting the display, and evaluating how strongly the evidence answers the question. Arrange the seven cards below into that start-to-finish flow."
         },
         {
           "kind": "activity",
           "activityId": "T04"
         },
         {
-          "kind": "callout",
-          "paragraphs": [
-            "Worked rule-boundary check: An IF-THEN rule needs the boundary condition that prevents its action from firing in look-alike cases. For example, \"IF relevant variables are identified, THEN compare groups with a boxplot\" is overbroad because two numerical variables (such as age and prize money) would also trigger a boxplot. Narrowing the condition to \"IF relevant variables are identified and one names groups while the other records amounts, THEN compare distributions with a boxplot\" repairs the boundary, whereas adding an irrelevant detail (such as readable labels) leaves the rule overbroad."
-          ]
+          "kind": "section_heading",
+          "text": "Step 5: Express an IF-THEN rule with accurate boundaries"
         },
         {
-          "kind": "section_heading",
-          "text": "Express a cue–action rule"
+          "kind": "callout",
+          "paragraphs": [
+            "How IF-THEN rules model procedural steps: Inspired by ACT-R cognitive theory, an IF-THEN production rule pairs the current goal and cue (IF...) with the next mental step or action (THEN...), even when experts carry out that rule tacitly in their heads.",
+            "Rule-boundary check: An IF-THEN rule needs the specific boundary condition that prevents its action from firing in look-alike cases. For instance, 'IF relevant variables are identified, THEN compare groups with a boxplot' is overbroad because two numerical variables (such as player age and prize money) would also trigger a boxplot. Narrowing the condition to 'IF relevant variables are identified and one names groups while the other records numerical amounts, THEN compare distributions with a boxplot' repairs the boundary, whereas checking variable types first sets up that choice cleanly."
+          ]
         },
         {
           "kind": "activity",
@@ -486,21 +673,22 @@
       "optionalDrawer": {
         "drawerId": "opt_video_t1",
         "kind": "video_review",
-        "toggleLabel": "Optional Review: Watch video explanation (5 min 49 sec)",
-        "description": "Unsure about a concept from the activities? Open the optional video walkthrough for this topic.",
+        "toggleLabel": "Optional Review: Watch narrated video explanation (4 min 20 sec)",
+        "description": "Want a narrated walkthrough of these concepts? Open the optional video explanation for this topic.",
         "containerLabel": "Active Emphasis Optional Video",
         "blocks": [
           {
             "kind": "video",
             "videoPath": "/courses/theoretical-cta-v1/media/topic1.mp4",
             "vttPath": "/courses/theoretical-cta-v1/media/topic1.en.vtt",
-            "durationLabel": "5 min 49 sec",
-            "title": "Topic 1: Build a Task Model — Video Explanation"
+            "durationLabel": "4 min 20 sec",
+            "title": "Topic 1: Build a Task Model: Narrated Video Explanation"
           },
           {
             "kind": "callout",
             "paragraphs": [
-              "Key takeaway — Rule boundaries: An IF–THEN rule needs the specific boundary condition that keeps its action from firing in look-alike cases. For instance, \"IF relevant variables are identified, THEN compare groups with a boxplot\" is overbroad because two numerical variables would also fire it; adding \"and one variable names groups while the other records numerical amounts\" repairs the boundary."
+              "Key takeaway 1 (Task states and unpacking): Start with the supplied table, field descriptions, and comparison question; end with an analysis, interpretation, conclusion, and evaluation of support. Keep task states distinct from a student's long-term learning progress, and unpack transitions that entering novices cannot yet bridge (such as classifying money as a numerical amount and tour as a group category, or representing how hourly pay and tips combine before writing an algebraic equation).",
+              "Key takeaway 2 (IF-THEN rule boundaries): An IF-THEN rule pairs a condition (IF...) with the next subgoal or action (THEN...). 'IF relevant variables are identified, THEN compare groups with a boxplot' is overbroad because two numerical variables would also trigger it; inspecting variable types first and requiring one group variable plus one numerical variable repairs the boundary."
             ]
           }
         ]
@@ -514,20 +702,22 @@
       "containerLabel": "Passive Emphasis",
       "blocks": [
         {
-          "kind": "paragraph",
-          "text": "Golf case recap: Compare annual prize money (money) between tour groups (1 = regular, 2 = senior; rank = position within tour) for the top 30 players in each tour. Watch the Topic 2 explanation on linking think-aloud and work records to a proposed CTA."
+          "kind": "callout",
+          "paragraphs": [
+            "How think-aloud evidence tests a CTA: In a think-aloud study, a participant says what comes to mind while working on a task as an observer records spoken thoughts and actions. In this video, we trace a novice student working on the Topic 1 tour prize-money comparison (money, tour, and rank) and match their words against Lovett's seven-subgoal model."
+          ]
         },
         {
           "kind": "video",
           "videoPath": "/courses/theoretical-cta-v1/media/topic2.mp4",
           "vttPath": "/courses/theoretical-cta-v1/media/topic2.en.vtt",
-          "durationLabel": "3 min 36 sec",
-          "title": "Topic 2: Interpret Performance Evidence — Video Explanation"
+          "durationLabel": "3 min 11 sec",
+          "title": "Topic 2: Interpret Performance Evidence: Narrated Video Explanation"
         },
         {
           "kind": "callout",
           "paragraphs": [
-            "Key takeaway — Omissions in verbal traces: Across multiple protocols, recurring omissions highlight candidate gaps worth testing. However, in any single short think-aloud trace, silence or a suitable plot leaves an unmentioned step uncertain rather than proving it occurred or proving it is unnecessary, because tacit steps often happen silently."
+            "Key takeaway (Interpreting omissions in verbal traces): Across multiple protocols, experts showed all seven subgoals while novices rarely verbalized characterizing variable types (Subgoal 3) or evaluating evidence (Subgoal 7), highlighting prime targets for instruction. In any single short trace, however, silence or a suitable plot provides only limited explicit support rather than proving a step occurred silently or proving a permanent deficit in knowledge."
           ]
         }
       ],
@@ -541,7 +731,7 @@
         "drawerId": "opt_practice_t2",
         "kind": "practice_carousel",
         "toggleLabel": "Optional Practice: Check if you got this (7 questions)",
-        "description": "Want to test your understanding before moving on? Open optional practice questions shown one at a time.",
+        "description": "Want to test your understanding before moving on? Open optional practice questions shown one at a time with instant feedback.",
         "containerLabel": "Passive Emphasis Optional Practice",
         "blocks": [
           {
@@ -551,11 +741,11 @@
             "cards": [
               {
                 "activityId": "T06a_opt",
-                "sectionHeading": "Compare the supplied think-aloud record with the model",
+                "sectionHeading": "Step 1: Match think-aloud excerpts to modeled subgoals",
                 "contextBlocks": [
                   {
                     "kind": "paragraph",
-                    "text": "A think-aloud record contains what a person said while working and an observer’s notes about actions. Each question repeats the relevant excerpt. The full model and unannotated record below remain available for reference. Lines 2–4 are a worked anchor for translating the question."
+                    "text": "Compare what this novice student says and does against Lovett's seven-subgoal model. Lines 2 to 4 ('he wants to know whether there is a difference in the amount of prize money won by players in the two tours') give a worked anchor for Subgoal 1 (translating the question). Use the reference panels below as you trace which subgoals appear in lines 5 to 18 and which modeled steps never appear aloud."
                   },
                   {
                     "kind": "reference_panel",
@@ -582,16 +772,16 @@
                       "5. So, I think this is the prize money, uh, money contains the",
                       "6. prize money won by each of these players.",
                       "7. Tour indicates which tour the player competes in.",
-                      "8. Well, you don’t really need rank, in order to solve this, right?",
-                      "9. Cause like, well, I don’t know.",
-                      "10. Um... I’m gonna do a boxplot... ...",
+                      "8. Well, you don't really need rank, in order to solve this, right?",
+                      "9. Cause like, well, I don't know.",
+                      "10. Um... I'm gonna do a boxplot... ...",
                       "11. [Subject uses statistics package to make a boxplot]",
                       "12. oh, cool (laugh)- I did it.",
                       "13. All right, uh, so just looking at the average.",
                       "14. It looks like the people in the senior tour get less money.",
-                      "15. Um, and there’s a lot less variation in the amount of money",
+                      "15. Um, and there's a lot less variation in the amount of money",
                       "16. that, like all the prizes.",
-                      "17. A couple little outliers in each which means like, I don’t",
+                      "17. A couple little outliers in each which means like, I don't",
                       "18. know, like some people won, like a lot of money at a time..."
                     ],
                     "mono": true
@@ -600,11 +790,11 @@
               },
               {
                 "activityId": "T06b_opt",
-                "sectionHeading": "Compare the supplied think-aloud record with the model",
+                "sectionHeading": "Step 1: Match think-aloud excerpts to modeled subgoals",
                 "contextBlocks": [
                   {
                     "kind": "paragraph",
-                    "text": "A think-aloud record contains what a person said while working and an observer’s notes about actions. Each question repeats the relevant excerpt. The full model and unannotated record below remain available for reference. Lines 2–4 are a worked anchor for translating the question."
+                    "text": "Compare what this novice student says and does against Lovett's seven-subgoal model. Lines 2 to 4 ('he wants to know whether there is a difference in the amount of prize money won by players in the two tours') give a worked anchor for Subgoal 1 (translating the question). Use the reference panels below as you trace which subgoals appear in lines 5 to 18 and which modeled steps never appear aloud."
                   },
                   {
                     "kind": "reference_panel",
@@ -631,16 +821,16 @@
                       "5. So, I think this is the prize money, uh, money contains the",
                       "6. prize money won by each of these players.",
                       "7. Tour indicates which tour the player competes in.",
-                      "8. Well, you don’t really need rank, in order to solve this, right?",
-                      "9. Cause like, well, I don’t know.",
-                      "10. Um... I’m gonna do a boxplot... ...",
+                      "8. Well, you don't really need rank, in order to solve this, right?",
+                      "9. Cause like, well, I don't know.",
+                      "10. Um... I'm gonna do a boxplot... ...",
                       "11. [Subject uses statistics package to make a boxplot]",
                       "12. oh, cool (laugh)- I did it.",
                       "13. All right, uh, so just looking at the average.",
                       "14. It looks like the people in the senior tour get less money.",
-                      "15. Um, and there’s a lot less variation in the amount of money",
+                      "15. Um, and there's a lot less variation in the amount of money",
                       "16. that, like all the prizes.",
-                      "17. A couple little outliers in each which means like, I don’t",
+                      "17. A couple little outliers in each which means like, I don't",
                       "18. know, like some people won, like a lot of money at a time..."
                     ],
                     "mono": true
@@ -649,11 +839,11 @@
               },
               {
                 "activityId": "T06c_opt",
-                "sectionHeading": "Compare the supplied think-aloud record with the model",
+                "sectionHeading": "Step 1: Match think-aloud excerpts to modeled subgoals",
                 "contextBlocks": [
                   {
                     "kind": "paragraph",
-                    "text": "A think-aloud record contains what a person said while working and an observer’s notes about actions. Each question repeats the relevant excerpt. The full model and unannotated record below remain available for reference. Lines 2–4 are a worked anchor for translating the question."
+                    "text": "Compare what this novice student says and does against Lovett's seven-subgoal model. Lines 2 to 4 ('he wants to know whether there is a difference in the amount of prize money won by players in the two tours') give a worked anchor for Subgoal 1 (translating the question). Use the reference panels below as you trace which subgoals appear in lines 5 to 18 and which modeled steps never appear aloud."
                   },
                   {
                     "kind": "reference_panel",
@@ -680,16 +870,16 @@
                       "5. So, I think this is the prize money, uh, money contains the",
                       "6. prize money won by each of these players.",
                       "7. Tour indicates which tour the player competes in.",
-                      "8. Well, you don’t really need rank, in order to solve this, right?",
-                      "9. Cause like, well, I don’t know.",
-                      "10. Um... I’m gonna do a boxplot... ...",
+                      "8. Well, you don't really need rank, in order to solve this, right?",
+                      "9. Cause like, well, I don't know.",
+                      "10. Um... I'm gonna do a boxplot... ...",
                       "11. [Subject uses statistics package to make a boxplot]",
                       "12. oh, cool (laugh)- I did it.",
                       "13. All right, uh, so just looking at the average.",
                       "14. It looks like the people in the senior tour get less money.",
-                      "15. Um, and there’s a lot less variation in the amount of money",
+                      "15. Um, and there's a lot less variation in the amount of money",
                       "16. that, like all the prizes.",
-                      "17. A couple little outliers in each which means like, I don’t",
+                      "17. A couple little outliers in each which means like, I don't",
                       "18. know, like some people won, like a lot of money at a time..."
                     ],
                     "mono": true
@@ -698,11 +888,11 @@
               },
               {
                 "activityId": "T06d_opt",
-                "sectionHeading": "Compare the supplied think-aloud record with the model",
+                "sectionHeading": "Step 1: Match think-aloud excerpts to modeled subgoals",
                 "contextBlocks": [
                   {
                     "kind": "paragraph",
-                    "text": "A think-aloud record contains what a person said while working and an observer’s notes about actions. Each question repeats the relevant excerpt. The full model and unannotated record below remain available for reference. Lines 2–4 are a worked anchor for translating the question."
+                    "text": "Compare what this novice student says and does against Lovett's seven-subgoal model. Lines 2 to 4 ('he wants to know whether there is a difference in the amount of prize money won by players in the two tours') give a worked anchor for Subgoal 1 (translating the question). Use the reference panels below as you trace which subgoals appear in lines 5 to 18 and which modeled steps never appear aloud."
                   },
                   {
                     "kind": "reference_panel",
@@ -729,16 +919,16 @@
                       "5. So, I think this is the prize money, uh, money contains the",
                       "6. prize money won by each of these players.",
                       "7. Tour indicates which tour the player competes in.",
-                      "8. Well, you don’t really need rank, in order to solve this, right?",
-                      "9. Cause like, well, I don’t know.",
-                      "10. Um... I’m gonna do a boxplot... ...",
+                      "8. Well, you don't really need rank, in order to solve this, right?",
+                      "9. Cause like, well, I don't know.",
+                      "10. Um... I'm gonna do a boxplot... ...",
                       "11. [Subject uses statistics package to make a boxplot]",
                       "12. oh, cool (laugh)- I did it.",
                       "13. All right, uh, so just looking at the average.",
                       "14. It looks like the people in the senior tour get less money.",
-                      "15. Um, and there’s a lot less variation in the amount of money",
+                      "15. Um, and there's a lot less variation in the amount of money",
                       "16. that, like all the prizes.",
-                      "17. A couple little outliers in each which means like, I don’t",
+                      "17. A couple little outliers in each which means like, I don't",
                       "18. know, like some people won, like a lot of money at a time..."
                     ],
                     "mono": true
@@ -747,11 +937,11 @@
               },
               {
                 "activityId": "T06e_opt",
-                "sectionHeading": "Compare the supplied think-aloud record with the model",
+                "sectionHeading": "Step 1: Match think-aloud excerpts to modeled subgoals",
                 "contextBlocks": [
                   {
                     "kind": "paragraph",
-                    "text": "A think-aloud record contains what a person said while working and an observer’s notes about actions. Each question repeats the relevant excerpt. The full model and unannotated record below remain available for reference. Lines 2–4 are a worked anchor for translating the question."
+                    "text": "Compare what this novice student says and does against Lovett's seven-subgoal model. Lines 2 to 4 ('he wants to know whether there is a difference in the amount of prize money won by players in the two tours') give a worked anchor for Subgoal 1 (translating the question). Use the reference panels below as you trace which subgoals appear in lines 5 to 18 and which modeled steps never appear aloud."
                   },
                   {
                     "kind": "reference_panel",
@@ -778,16 +968,16 @@
                       "5. So, I think this is the prize money, uh, money contains the",
                       "6. prize money won by each of these players.",
                       "7. Tour indicates which tour the player competes in.",
-                      "8. Well, you don’t really need rank, in order to solve this, right?",
-                      "9. Cause like, well, I don’t know.",
-                      "10. Um... I’m gonna do a boxplot... ...",
+                      "8. Well, you don't really need rank, in order to solve this, right?",
+                      "9. Cause like, well, I don't know.",
+                      "10. Um... I'm gonna do a boxplot... ...",
                       "11. [Subject uses statistics package to make a boxplot]",
                       "12. oh, cool (laugh)- I did it.",
                       "13. All right, uh, so just looking at the average.",
                       "14. It looks like the people in the senior tour get less money.",
-                      "15. Um, and there’s a lot less variation in the amount of money",
+                      "15. Um, and there's a lot less variation in the amount of money",
                       "16. that, like all the prizes.",
-                      "17. A couple little outliers in each which means like, I don’t",
+                      "17. A couple little outliers in each which means like, I don't",
                       "18. know, like some people won, like a lot of money at a time..."
                     ],
                     "mono": true
@@ -796,11 +986,11 @@
               },
               {
                 "activityId": "T06f_opt",
-                "sectionHeading": "Compare the supplied think-aloud record with the model",
+                "sectionHeading": "Step 1: Match think-aloud excerpts to modeled subgoals",
                 "contextBlocks": [
                   {
                     "kind": "paragraph",
-                    "text": "A think-aloud record contains what a person said while working and an observer’s notes about actions. Each question repeats the relevant excerpt. The full model and unannotated record below remain available for reference. Lines 2–4 are a worked anchor for translating the question."
+                    "text": "Compare what this novice student says and does against Lovett's seven-subgoal model. Lines 2 to 4 ('he wants to know whether there is a difference in the amount of prize money won by players in the two tours') give a worked anchor for Subgoal 1 (translating the question). Use the reference panels below as you trace which subgoals appear in lines 5 to 18 and which modeled steps never appear aloud."
                   },
                   {
                     "kind": "reference_panel",
@@ -827,16 +1017,16 @@
                       "5. So, I think this is the prize money, uh, money contains the",
                       "6. prize money won by each of these players.",
                       "7. Tour indicates which tour the player competes in.",
-                      "8. Well, you don’t really need rank, in order to solve this, right?",
-                      "9. Cause like, well, I don’t know.",
-                      "10. Um... I’m gonna do a boxplot... ...",
+                      "8. Well, you don't really need rank, in order to solve this, right?",
+                      "9. Cause like, well, I don't know.",
+                      "10. Um... I'm gonna do a boxplot... ...",
                       "11. [Subject uses statistics package to make a boxplot]",
                       "12. oh, cool (laugh)- I did it.",
                       "13. All right, uh, so just looking at the average.",
                       "14. It looks like the people in the senior tour get less money.",
-                      "15. Um, and there’s a lot less variation in the amount of money",
+                      "15. Um, and there's a lot less variation in the amount of money",
                       "16. that, like all the prizes.",
-                      "17. A couple little outliers in each which means like, I don’t",
+                      "17. A couple little outliers in each which means like, I don't",
                       "18. know, like some people won, like a lot of money at a time..."
                     ],
                     "mono": true
@@ -845,12 +1035,13 @@
               },
               {
                 "activityId": "T07_opt",
-                "sectionHeading": "Limit the inference to what the record supports",
+                "sectionHeading": "Step 2: Keep inferences within what a single trace supports",
                 "contextBlocks": [
                   {
                     "kind": "callout",
                     "paragraphs": [
-                      "Interpreting omissions in verbal reports: Across multiple protocols, expert records supported all seven subgoals while novices rarely verbalized problem characterization (subgoal 3) or evidence evaluation (subgoal 7). Recurring omissions across protocols highlight candidate gaps worth testing, but in any single think-aloud trace, silence or a suitable plot shows only limited explicit support rather than proof of missing knowledge, because tacit steps can occur silently."
+                      "Interpreting omissions carefully: Across multiple think-aloud protocols, Lovett found that experts verbalized all seven subgoals, whereas novices rarely verbalized characterizing variable types (Subgoal 3) or evaluating how well the evidence answers the question (Subgoal 7). Recurring omissions across several learners highlight candidate bottlenecks for instruction.",
+                      "Why caution matters on any single short trace: Procedural knowledge is often rapid or tacit, and a student can also land on a working graph by luck. In one brief think-aloud excerpt, silence about a step means the record offers limited explicit support for that step: it neither proves the student performed it silently nor proves a permanent deficit in the student's knowledge."
                     ]
                   }
                 ]
@@ -868,16 +1059,19 @@
       "containerLabel": "Active Emphasis",
       "blocks": [
         {
-          "kind": "paragraph",
-          "text": "Golf case recap: Compare annual prize money (money) between tour groups (1 = regular, 2 = senior; rank = position within tour) for the top 30 players in each tour."
+          "kind": "callout",
+          "paragraphs": [
+            "Bringing theoretical and empirical CTA together: Once you propose a theoretical task model, you can test it with a think-aloud protocol by asking a learner to say everything they are thinking while working on the task as an observer notes their spoken words and software actions.",
+            "Tour comparison reminder: The student below is answering the same question from Topic 1 (whether annual prize money differs between the Regular Tour and Senior Tour, given money, tour, and rank for the top 30 players in each tour)."
+          ]
         },
         {
           "kind": "section_heading",
-          "text": "Compare the supplied think-aloud record with the model"
+          "text": "Step 1: Match think-aloud excerpts to modeled subgoals"
         },
         {
           "kind": "paragraph",
-          "text": "A think-aloud record contains what a person said while working and an observer’s notes about actions. Each question repeats the relevant excerpt. The full model and unannotated record below remain available for reference. Lines 2–4 are a worked anchor for translating the question."
+          "text": "Compare what this novice student says and does against Lovett's seven-subgoal model. Lines 2 to 4 ('he wants to know whether there is a difference in the amount of prize money won by players in the two tours') give a worked anchor for Subgoal 1 (translating the question). Use the reference panels below as you trace which subgoals appear in lines 5 to 18 and which modeled steps never appear aloud."
         },
         {
           "kind": "reference_panel",
@@ -904,16 +1098,16 @@
             "5. So, I think this is the prize money, uh, money contains the",
             "6. prize money won by each of these players.",
             "7. Tour indicates which tour the player competes in.",
-            "8. Well, you don’t really need rank, in order to solve this, right?",
-            "9. Cause like, well, I don’t know.",
-            "10. Um... I’m gonna do a boxplot... ...",
+            "8. Well, you don't really need rank, in order to solve this, right?",
+            "9. Cause like, well, I don't know.",
+            "10. Um... I'm gonna do a boxplot... ...",
             "11. [Subject uses statistics package to make a boxplot]",
             "12. oh, cool (laugh)- I did it.",
             "13. All right, uh, so just looking at the average.",
             "14. It looks like the people in the senior tour get less money.",
-            "15. Um, and there’s a lot less variation in the amount of money",
+            "15. Um, and there's a lot less variation in the amount of money",
             "16. that, like all the prizes.",
-            "17. A couple little outliers in each which means like, I don’t",
+            "17. A couple little outliers in each which means like, I don't",
             "18. know, like some people won, like a lot of money at a time..."
           ],
           "mono": true
@@ -943,14 +1137,15 @@
           "activityId": "T06f"
         },
         {
-          "kind": "callout",
-          "paragraphs": [
-            "Interpreting omissions in verbal reports: Across multiple protocols, expert records supported all seven subgoals while novices rarely verbalized problem characterization (subgoal 3) or evidence evaluation (subgoal 7). Recurring omissions across protocols highlight candidate gaps worth testing, but in any single think-aloud trace, silence or a suitable plot shows only limited explicit support rather than proof of missing knowledge, because tacit steps can occur silently."
-          ]
+          "kind": "section_heading",
+          "text": "Step 2: Keep inferences within what a single trace supports"
         },
         {
-          "kind": "section_heading",
-          "text": "Limit the inference to what the record supports"
+          "kind": "callout",
+          "paragraphs": [
+            "Interpreting omissions carefully: Across multiple think-aloud protocols, Lovett found that experts verbalized all seven subgoals, whereas novices rarely verbalized characterizing variable types (Subgoal 3) or evaluating how well the evidence answers the question (Subgoal 7). Recurring omissions across several learners highlight candidate bottlenecks for instruction.",
+            "Why caution matters on any single short trace: Procedural knowledge is often rapid or tacit, and a student can also land on a working graph by luck. In one brief think-aloud excerpt, silence about a step means the record offers limited explicit support for that step: it neither proves the student performed it silently nor proves a permanent deficit in the student's knowledge."
+          ]
         },
         {
           "kind": "activity",
@@ -966,21 +1161,21 @@
       "optionalDrawer": {
         "drawerId": "opt_video_t2",
         "kind": "video_review",
-        "toggleLabel": "Optional Review: Watch video explanation (3 min 36 sec)",
-        "description": "Unsure about a concept from the activities? Open the optional video walkthrough for this topic.",
+        "toggleLabel": "Optional Review: Watch narrated video explanation (3 min 11 sec)",
+        "description": "Want a narrated walkthrough of these concepts? Open the optional video explanation for this topic.",
         "containerLabel": "Active Emphasis Optional Video",
         "blocks": [
           {
             "kind": "video",
             "videoPath": "/courses/theoretical-cta-v1/media/topic2.mp4",
             "vttPath": "/courses/theoretical-cta-v1/media/topic2.en.vtt",
-            "durationLabel": "3 min 36 sec",
-            "title": "Topic 2: Interpret Performance Evidence — Video Explanation"
+            "durationLabel": "3 min 11 sec",
+            "title": "Topic 2: Interpret Performance Evidence: Narrated Video Explanation"
           },
           {
             "kind": "callout",
             "paragraphs": [
-              "Key takeaway — Omissions in verbal traces: Across multiple protocols, recurring omissions highlight candidate gaps worth testing. However, in any single short think-aloud trace, silence or a suitable plot leaves an unmentioned step uncertain rather than proving it occurred or proving it is unnecessary, because tacit steps often happen silently."
+              "Key takeaway (Interpreting omissions in verbal traces): Across multiple protocols, experts showed all seven subgoals while novices rarely verbalized characterizing variable types (Subgoal 3) or evaluating evidence (Subgoal 7), highlighting prime targets for instruction. In any single short trace, however, silence or a suitable plot provides only limited explicit support rather than proving a step occurred silently or proving a permanent deficit in knowledge."
             ]
           }
         ]
@@ -995,25 +1190,26 @@
       "blocks": [
         {
           "kind": "paragraph",
-          "text": "Watch the Topic 3 explanation on deriving conditional difficulty predictions, revising a task model when performance data reverse a prediction, and targeting instruction at bottlenecks."
+          "text": "Watch this narrated Topic 3 walkthrough on deriving testable difficulty predictions from a theoretical CTA and discovering surprising insights when real student data contradict an intuitive model (illustrated with Ted's waiter earnings story problem: $6 per hour, $66 in tips, and $81.90 earned in total)."
         },
         {
           "kind": "video",
           "videoPath": "/courses/theoretical-cta-v1/media/topic3.mp4",
           "vttPath": "/courses/theoretical-cta-v1/media/topic3.en.vtt",
-          "durationLabel": "7 min 09 sec",
-          "title": "Topic 3: Test and Revise a Model — Video Explanation"
+          "durationLabel": "6 min 19 sec",
+          "title": "Topic 3: Test and Revise a Model: Narrated Video Explanation"
         },
         {
           "kind": "callout",
           "paragraphs": [
-            "Key takeaway — Predictions & bottleneck instruction: Predicting that one task is harder than another relies on explicit assumptions (equal difficulty on shared steps, no shortcut bypassing the modeled route, and positive demand from extra steps). When errors expose a hard intermediate transition, target practice directly at eliciting that bottleneck decision rather than supplying its result."
+            "Key takeaway 1 (Prediction assumptions and model revision): Predicting that a story problem is harder than a matched symbolic equation (6h + 66 = 81.90) assumes equal difficulty on shared steps, mandatory passage through the equation route, and extra effort for translation. Because beginning algebra students scored 70% on stories versus 42% on matched equations, we revise the CTA to allow an informal arithmetic route: subtract fixed tips from total earnings ($81.90 - $66 = $15.90), divide hourly wages by the hourly rate ($15.90 / $6 = 2.65), and state 2.65 hours.",
+            "Key takeaway 2 (Targeting bottlenecks and checking process evidence): Under the arithmetic route, 'IF earnings combine fixed tips and hourly wages, THEN subtract fixed tips to isolate hourly wages.' When learners struggle with that step, practice should ask them to separate the wage component themselves rather than supplying it. Finally, because both routes yield 2.65 hours, inspect written solution steps rather than final scores alone to tell which route a learner used."
           ]
         }
       ],
       "primaryAction": {
         "targetSlug": "post_quiz",
-        "label": "Continue to Post-Test",
+        "label": "Continue to Quiz",
         "trigger": "default_next"
       },
       "optionalAction": null,
@@ -1021,7 +1217,7 @@
         "drawerId": "opt_practice_t3",
         "kind": "practice_carousel",
         "toggleLabel": "Optional Practice: Check if you got this (9 questions)",
-        "description": "Want to test your understanding before moving on? Open optional practice questions shown one at a time.",
+        "description": "Want to test your understanding before moving on? Open optional practice questions shown one at a time with instant feedback.",
         "containerLabel": "Passive Emphasis Optional Practice",
         "blocks": [
           {
@@ -1031,89 +1227,100 @@
             "cards": [
               {
                 "activityId": "T08_opt",
-                "sectionHeading": "Prepare a useful prediction",
+                "sectionHeading": "Step 1: Prepare a testable expectation before observing learners",
                 "contextBlocks": []
               },
               {
                 "activityId": "T09a_opt",
-                "sectionHeading": "Select intermediate states for the equation-mediated model",
+                "sectionHeading": "Step 2: Model the equation-mediated route for a story problem",
                 "contextBlocks": [
                   {
                     "kind": "paragraph",
-                    "text": "Ted earns $6 per hour, receives $66 in tips, and earns $81.90 in total. Determine the hours worked. The starting information is the story, quantities, and question; the goal is justified hours with units."
+                    "text": "Consider a concrete beginning-algebra story problem studied by Koedinger and Nathan: 'As a waiter, Ted earns $6 per hour. One night he received $66 in tips and earned $81.90 in total. How many hours did Ted work?' The starting state supplies the story, quantities ($6 per hour, $66 tips, $81.90 total), and question; the goal state is a justified answer in hours (2.65 hours). Many educators initially propose a four-state equation route: Story problem -> Symbolic equation (6h + 66 = 81.90) -> Solved unknown (h = 2.65) -> Interpreted answer with units (2.65 hours)."
                   }
                 ]
               },
               {
                 "activityId": "T09b_opt",
-                "sectionHeading": "Select intermediate states for the equation-mediated model",
+                "sectionHeading": "Step 2: Model the equation-mediated route for a story problem",
                 "contextBlocks": [
                   {
                     "kind": "paragraph",
-                    "text": "Ted earns $6 per hour, receives $66 in tips, and earns $81.90 in total. Determine the hours worked. The starting information is the story, quantities, and question; the goal is justified hours with units."
+                    "text": "Consider a concrete beginning-algebra story problem studied by Koedinger and Nathan: 'As a waiter, Ted earns $6 per hour. One night he received $66 in tips and earned $81.90 in total. How many hours did Ted work?' The starting state supplies the story, quantities ($6 per hour, $66 tips, $81.90 total), and question; the goal state is a justified answer in hours (2.65 hours). Many educators initially propose a four-state equation route: Story problem -> Symbolic equation (6h + 66 = 81.90) -> Solved unknown (h = 2.65) -> Interpreted answer with units (2.65 hours)."
                   }
                 ]
               },
               {
                 "activityId": "T10_opt",
-                "sectionHeading": "Derive the specified model’s prediction",
+                "sectionHeading": "Step 3: Derive a conditional difficulty prediction",
                 "contextBlocks": [
                   {
                     "kind": "callout",
                     "paragraphs": [
-                      "Conditional prediction assumptions: Predicting that the story problem is harder than the matched equation relies on three explicit assumptions: (1) the shared equation-solving step is equally difficult in both tasks, (2) learners must pass through that equation route rather than taking an alternative shortcut, and (3) translating the story and interpreting the result add positive cognitive demand. More written steps in a diagram never prove greater difficulty on their own.",
-                      "Targeting instruction (LO4): When evidence exposes a difficult intermediate decision (such as separating hourly wages from fixed tips), target practice directly at eliciting that bottleneck decision rather than supplying its result to rehearse downstream division or repeating the full task."
+                      "Three assumptions behind a difficulty prediction: Under the four-state equation model, solving the bare equation 6h + 66 = 81.90 requires only moving from the equation to h = 2.65, whereas the story problem requires translating the story into 6h + 66 = 81.90, solving it, and attaching units. Predicting that the story problem will be harder relies on three explicit assumptions: (1) the shared equation-solving step is equally difficult in both tasks, (2) solvers must pass through that equation route without an easier shortcut, and (3) the extra translation steps add positive cognitive demand."
                     ]
                   }
                 ]
               },
               {
                 "activityId": "T11_opt",
-                "sectionHeading": "Use surprising evidence to consider a revision",
+                "sectionHeading": "Step 4: Revise the model when student performance reverses the prediction",
                 "contextBlocks": [
                   {
                     "kind": "paragraph",
-                    "text": "The relation is presented as Ted’s pay story, as “a number multiplied by 6, then increased by 66, gives 81.90”, and as 6h + 66 = 81.90. The source’s beginning-algebra comparison reports 70% correct for stories, 61% for word problems, and 42% for equations. Higher success on stories opposes the equation-mediated model’s prediction."
+                    "text": "When Koedinger and Nathan tested beginning algebra students on matched versions of the exact same quantitative relationship, the results produced a striking surprise: students scored 70% correct on story problems, 61% correct on word-equation problems ('a number multiplied by 6, then increased by 66, gives 81.90'), and only 42% correct on symbolic equations (6h + 66 = 81.90). Because learners succeeded far more often on stories than on symbolic equations, mandatory equation translation cannot be the only route learners use."
                   }
                 ]
               },
               {
                 "activityId": "T12a_opt",
-                "sectionHeading": "Revise and check the practiced model",
+                "sectionHeading": "Step 5: Unpack the informal arithmetic route and target bottlenecks",
                 "contextBlocks": [
                   {
-                    "kind": "paragraph",
-                    "text": "Model recap: The original route was story → equation (6h + 66 = 81.90) → solved equation (h = 2.65) → interpreted answer (2.65 hours). The performance comparison challenges treating equation translation as necessary. Use the proposed arithmetic route in the following questions."
+                    "kind": "callout",
+                    "paragraphs": [
+                      "Revised arithmetic route: Beginners often reason directly with the story quantities without writing 6h + 66 = 81.90: Story ($81.90 total, $66 tips, $6/hr) -> Subtract fixed tips to isolate hourly wages ($81.90 - $66 = $15.90) -> Divide hourly wages by the hourly rate ($15.90 / $6 = 2.65) -> State and check 2.65 hours.",
+                      "Instructional & evidence implications: (1) An IF-THEN rule for the first step cues isolating wages whenever total pay mixes fixed tips and hourly wages. (2) If work records show learners struggling on that step, targeted practice should ask learners to identify and separate the wage portion themselves rather than supplying the separated wage amount. (3) Because both the equation route and the arithmetic route produce '2.65 hours,' final answers or confidence ratings cannot tell them apart; you must inspect learners' written solution steps."
+                    ]
                   }
                 ]
               },
               {
                 "activityId": "T12b_opt",
-                "sectionHeading": "Revise and check the practiced model",
+                "sectionHeading": "Step 5: Unpack the informal arithmetic route and target bottlenecks",
                 "contextBlocks": [
                   {
-                    "kind": "paragraph",
-                    "text": "Model recap: The original route was story → equation (6h + 66 = 81.90) → solved equation (h = 2.65) → interpreted answer (2.65 hours). The performance comparison challenges treating equation translation as necessary. Use the proposed arithmetic route in the following questions."
+                    "kind": "callout",
+                    "paragraphs": [
+                      "Revised arithmetic route: Beginners often reason directly with the story quantities without writing 6h + 66 = 81.90: Story ($81.90 total, $66 tips, $6/hr) -> Subtract fixed tips to isolate hourly wages ($81.90 - $66 = $15.90) -> Divide hourly wages by the hourly rate ($15.90 / $6 = 2.65) -> State and check 2.65 hours.",
+                      "Instructional & evidence implications: (1) An IF-THEN rule for the first step cues isolating wages whenever total pay mixes fixed tips and hourly wages. (2) If work records show learners struggling on that step, targeted practice should ask learners to identify and separate the wage portion themselves rather than supplying the separated wage amount. (3) Because both the equation route and the arithmetic route produce '2.65 hours,' final answers or confidence ratings cannot tell them apart; you must inspect learners' written solution steps."
+                    ]
                   }
                 ]
               },
               {
                 "activityId": "T12c_opt",
-                "sectionHeading": "Revise and check the practiced model",
+                "sectionHeading": "Step 5: Unpack the informal arithmetic route and target bottlenecks",
                 "contextBlocks": [
                   {
-                    "kind": "paragraph",
-                    "text": "Model recap: The original route was story → equation (6h + 66 = 81.90) → solved equation (h = 2.65) → interpreted answer (2.65 hours). The performance comparison challenges treating equation translation as necessary. Use the proposed arithmetic route in the following questions."
+                    "kind": "callout",
+                    "paragraphs": [
+                      "Revised arithmetic route: Beginners often reason directly with the story quantities without writing 6h + 66 = 81.90: Story ($81.90 total, $66 tips, $6/hr) -> Subtract fixed tips to isolate hourly wages ($81.90 - $66 = $15.90) -> Divide hourly wages by the hourly rate ($15.90 / $6 = 2.65) -> State and check 2.65 hours.",
+                      "Instructional & evidence implications: (1) An IF-THEN rule for the first step cues isolating wages whenever total pay mixes fixed tips and hourly wages. (2) If work records show learners struggling on that step, targeted practice should ask learners to identify and separate the wage portion themselves rather than supplying the separated wage amount. (3) Because both the equation route and the arithmetic route produce '2.65 hours,' final answers or confidence ratings cannot tell them apart; you must inspect learners' written solution steps."
+                    ]
                   }
                 ]
               },
               {
                 "activityId": "T12d_opt",
-                "sectionHeading": "Revise and check the practiced model",
+                "sectionHeading": "Step 5: Unpack the informal arithmetic route and target bottlenecks",
                 "contextBlocks": [
                   {
-                    "kind": "paragraph",
-                    "text": "Model recap: The original route was story → equation (6h + 66 = 81.90) → solved equation (h = 2.65) → interpreted answer (2.65 hours). The performance comparison challenges treating equation translation as necessary. Use the proposed arithmetic route in the following questions."
+                    "kind": "callout",
+                    "paragraphs": [
+                      "Revised arithmetic route: Beginners often reason directly with the story quantities without writing 6h + 66 = 81.90: Story ($81.90 total, $66 tips, $6/hr) -> Subtract fixed tips to isolate hourly wages ($81.90 - $66 = $15.90) -> Divide hourly wages by the hourly rate ($15.90 / $6 = 2.65) -> State and check 2.65 hours.",
+                      "Instructional & evidence implications: (1) An IF-THEN rule for the first step cues isolating wages whenever total pay mixes fixed tips and hourly wages. (2) If work records show learners struggling on that step, targeted practice should ask learners to identify and separate the wage portion themselves rather than supplying the separated wage amount. (3) Because both the equation route and the arithmetic route produce '2.65 hours,' final answers or confidence ratings cannot tell them apart; you must inspect learners' written solution steps."
+                    ]
                   }
                 ]
               }
@@ -1130,8 +1337,14 @@
       "containerLabel": "Active Emphasis",
       "blocks": [
         {
+          "kind": "callout",
+          "paragraphs": [
+            "Why build a theoretical CTA before collecting data? As Louis Pasteur noted, 'accidents happen to the prepared mind,' and Herbert Simon added that scientists discover insights when clear expectations meet a surprising result. Specifying a task model ahead of time lets you derive testable predictions about what will be easy or hard, so unexpected learner data reveal how novices actually think."
+          ]
+        },
+        {
           "kind": "section_heading",
-          "text": "Prepare a useful prediction"
+          "text": "Step 1: Prepare a testable expectation before observing learners"
         },
         {
           "kind": "activity",
@@ -1139,11 +1352,11 @@
         },
         {
           "kind": "section_heading",
-          "text": "Select intermediate states for the equation-mediated model"
+          "text": "Step 2: Model the equation-mediated route for a story problem"
         },
         {
           "kind": "paragraph",
-          "text": "Ted earns $6 per hour, receives $66 in tips, and earns $81.90 in total. Determine the hours worked. The starting information is the story, quantities, and question; the goal is justified hours with units."
+          "text": "Consider a concrete beginning-algebra story problem studied by Koedinger and Nathan: 'As a waiter, Ted earns $6 per hour. One night he received $66 in tips and earned $81.90 in total. How many hours did Ted work?' The starting state supplies the story, quantities ($6 per hour, $66 tips, $81.90 total), and question; the goal state is a justified answer in hours (2.65 hours). Many educators initially propose a four-state equation route: Story problem -> Symbolic equation (6h + 66 = 81.90) -> Solved unknown (h = 2.65) -> Interpreted answer with units (2.65 hours)."
         },
         {
           "kind": "activity",
@@ -1154,15 +1367,14 @@
           "activityId": "T09b"
         },
         {
-          "kind": "callout",
-          "paragraphs": [
-            "Conditional prediction assumptions: Predicting that the story problem is harder than the matched equation relies on three explicit assumptions: (1) the shared equation-solving step is equally difficult in both tasks, (2) learners must pass through that equation route rather than taking an alternative shortcut, and (3) translating the story and interpreting the result add positive cognitive demand. More written steps in a diagram never prove greater difficulty on their own.",
-            "Targeting instruction (LO4): When evidence exposes a difficult intermediate decision (such as separating hourly wages from fixed tips), target practice directly at eliciting that bottleneck decision rather than supplying its result to rehearse downstream division or repeating the full task."
-          ]
+          "kind": "section_heading",
+          "text": "Step 3: Derive a conditional difficulty prediction"
         },
         {
-          "kind": "section_heading",
-          "text": "Derive the specified model’s prediction"
+          "kind": "callout",
+          "paragraphs": [
+            "Three assumptions behind a difficulty prediction: Under the four-state equation model, solving the bare equation 6h + 66 = 81.90 requires only moving from the equation to h = 2.65, whereas the story problem requires translating the story into 6h + 66 = 81.90, solving it, and attaching units. Predicting that the story problem will be harder relies on three explicit assumptions: (1) the shared equation-solving step is equally difficult in both tasks, (2) solvers must pass through that equation route without an easier shortcut, and (3) the extra translation steps add positive cognitive demand."
+          ]
         },
         {
           "kind": "activity",
@@ -1170,11 +1382,11 @@
         },
         {
           "kind": "section_heading",
-          "text": "Use surprising evidence to consider a revision"
+          "text": "Step 4: Revise the model when student performance reverses the prediction"
         },
         {
           "kind": "paragraph",
-          "text": "The relation is presented as Ted’s pay story, as “a number multiplied by 6, then increased by 66, gives 81.90”, and as 6h + 66 = 81.90. The source’s beginning-algebra comparison reports 70% correct for stories, 61% for word problems, and 42% for equations. Higher success on stories opposes the equation-mediated model’s prediction."
+          "text": "When Koedinger and Nathan tested beginning algebra students on matched versions of the exact same quantitative relationship, the results produced a striking surprise: students scored 70% correct on story problems, 61% correct on word-equation problems ('a number multiplied by 6, then increased by 66, gives 81.90'), and only 42% correct on symbolic equations (6h + 66 = 81.90). Because learners succeeded far more often on stories than on symbolic equations, mandatory equation translation cannot be the only route learners use."
         },
         {
           "kind": "activity",
@@ -1182,11 +1394,14 @@
         },
         {
           "kind": "section_heading",
-          "text": "Revise and check the practiced model"
+          "text": "Step 5: Unpack the informal arithmetic route and target bottlenecks"
         },
         {
-          "kind": "paragraph",
-          "text": "Model recap: The original route was story → equation (6h + 66 = 81.90) → solved equation (h = 2.65) → interpreted answer (2.65 hours). The performance comparison challenges treating equation translation as necessary. Use the proposed arithmetic route in the following questions."
+          "kind": "callout",
+          "paragraphs": [
+            "Revised arithmetic route: Beginners often reason directly with the story quantities without writing 6h + 66 = 81.90: Story ($81.90 total, $66 tips, $6/hr) -> Subtract fixed tips to isolate hourly wages ($81.90 - $66 = $15.90) -> Divide hourly wages by the hourly rate ($15.90 / $6 = 2.65) -> State and check 2.65 hours.",
+            "Instructional & evidence implications: (1) An IF-THEN rule for the first step cues isolating wages whenever total pay mixes fixed tips and hourly wages. (2) If work records show learners struggling on that step, targeted practice should ask learners to identify and separate the wage portion themselves rather than supplying the separated wage amount. (3) Because both the equation route and the arithmetic route produce '2.65 hours,' final answers or confidence ratings cannot tell them apart; you must inspect learners' written solution steps."
+          ]
         },
         {
           "kind": "activity",
@@ -1207,28 +1422,29 @@
       ],
       "primaryAction": {
         "targetSlug": "post_quiz",
-        "label": "Continue to Post-Test",
+        "label": "Continue to Quiz",
         "trigger": "default_next"
       },
       "optionalAction": null,
       "optionalDrawer": {
         "drawerId": "opt_video_t3",
         "kind": "video_review",
-        "toggleLabel": "Optional Review: Watch video explanation (7 min 09 sec)",
-        "description": "Unsure about a concept from the activities? Open the optional video walkthrough for this topic.",
+        "toggleLabel": "Optional Review: Watch narrated video explanation (6 min 19 sec)",
+        "description": "Want a narrated walkthrough of these concepts? Open the optional video explanation for this topic.",
         "containerLabel": "Active Emphasis Optional Video",
         "blocks": [
           {
             "kind": "video",
             "videoPath": "/courses/theoretical-cta-v1/media/topic3.mp4",
             "vttPath": "/courses/theoretical-cta-v1/media/topic3.en.vtt",
-            "durationLabel": "7 min 09 sec",
-            "title": "Topic 3: Test and Revise a Model — Video Explanation"
+            "durationLabel": "6 min 19 sec",
+            "title": "Topic 3: Test and Revise a Model: Narrated Video Explanation"
           },
           {
             "kind": "callout",
             "paragraphs": [
-              "Key takeaway — Predictions & bottleneck instruction: Predicting that one task is harder than another relies on explicit assumptions (equal difficulty on shared steps, no shortcut bypassing the modeled route, and positive demand from extra steps). When errors expose a hard intermediate transition, target practice directly at eliciting that bottleneck decision rather than supplying its result."
+              "Key takeaway 1 (Prediction assumptions and model revision): Predicting that a story problem is harder than a matched symbolic equation (6h + 66 = 81.90) assumes equal difficulty on shared steps, mandatory passage through the equation route, and extra effort for translation. Because beginning algebra students scored 70% on stories versus 42% on matched equations, we revise the CTA to allow an informal arithmetic route: subtract fixed tips from total earnings ($81.90 - $66 = $15.90), divide hourly wages by the hourly rate ($15.90 / $6 = 2.65), and state 2.65 hours.",
+              "Key takeaway 2 (Targeting bottlenecks and checking process evidence): Under the arithmetic route, 'IF earnings combine fixed tips and hourly wages, THEN subtract fixed tips to isolate hourly wages.' When learners struggle with that step, practice should ask them to separate the wage component themselves rather than supplying it. Finally, because both routes yield 2.65 hours, inspect written solution steps rather than final scores alone to tell which route a learner used."
             ]
           }
         ]
@@ -1236,9 +1452,9 @@
     },
     "post_quiz": {
       "slug": "post_quiz",
-      "title": "Post-Test",
+      "title": "Quiz",
       "routeKind": "post_quiz",
-      "containerLabel": "Post-Test Assessment",
+      "containerLabel": "Quiz",
       "blocks": [],
       "referencePages": [],
       "primaryAction": null,
@@ -1612,7 +1828,7 @@
       "title": "T04 (Active default)",
       "subtype": "oli_ordering",
       "tutorFlag": "tutor",
-      "stem": "Order the seven supplied subgoals into the proposed flow. Use the drag handle, or focus a card and press Space to pick it up, the arrow keys to move it, and Space to drop it. Select Submit to receive feedback. This is one proposed process, not a universal order for every analyst.",
+      "stem": "Order the seven supplied subgoals into the proposed flow. Use the drag handle, or focus a card and press Space to pick it up, the arrow keys to move it, and Space to drop it. Select Check Sequence to receive feedback. This is one proposed process, not a universal order for every analyst.",
       "choices": [
         {
           "id": "281248553",
@@ -1669,7 +1885,7 @@
       "title": "T04 (Passive optional branch)",
       "subtype": "oli_ordering",
       "tutorFlag": "tutor",
-      "stem": "Order the seven supplied subgoals into the proposed flow. Use the drag handle, or focus a card and press Space to pick it up, the arrow keys to move it, and Space to drop it. Select Submit to receive feedback. This is one proposed process, not a universal order for every analyst.",
+      "stem": "Order the seven supplied subgoals into the proposed flow. Use the drag handle, or focus a card and press Space to pick it up, the arrow keys to move it, and Space to drop it. Select Check Sequence to receive feedback. This is one proposed process, not a universal order for every analyst.",
       "choices": [
         {
           "id": "274732134",
@@ -2436,19 +2652,19 @@
           "id": "2550117455",
           "text": "The value of h determined from the earnings relationship",
           "isCorrect": true,
-          "feedback": "Correct. A determined value is the result available after solving and before interpreting it in the story.\n﻿\nThe equation-mediated route is one proposed model. It does not establish that every person solves the story by writing an equation. The model will be summarized again in T12 after the evidence comparison.\n﻿\nStory → equation representing earnings (6h + 66 = 81.90) → solution of the equation (h = 2.65) → interpreted answer (2.65 hours). Subtracting the fixed tips leaves $15.90 in hourly wages. Dividing by $6/hour gives 2.65 hours. A numeric answer alone does not demonstrate a CTA."
+          "feedback": "Correct. A determined value is the result available after solving and before interpreting it in the story.\n\nThe equation-mediated route is one proposed model. It does not establish that every person solves the story by writing an equation. The model will be summarized again in T12 after the evidence comparison.\n\nStory → equation representing earnings (6h + 66 = 81.90) → solution of the equation (h = 2.65) → interpreted answer (2.65 hours). Subtracting the fixed tips leaves $15.90 in hourly wages. Dividing by $6/hour gives 2.65 hours. A numeric answer alone does not demonstrate a CTA."
         },
         {
           "id": "3006739549",
           "text": "The earnings relationship expressed with the unknown h",
           "isCorrect": false,
-          "feedback": "Not quite. The relationship is the representation already supplied, rather than the result of solving it. The correct answer is \"The value of h determined from the earnings relationship\" because it fits the stated task process.\n﻿\nThe equation-mediated route is one proposed model. It does not establish that every person solves the story by writing an equation. The model will be summarized again in T12 after the evidence comparison.\n﻿\nStory → equation representing earnings (6h + 66 = 81.90) → solution of the equation (h = 2.65) → interpreted answer (2.65 hours). Subtracting the fixed tips leaves $15.90 in hourly wages. Dividing by $6/hour gives 2.65 hours. A numeric answer alone does not demonstrate a CTA."
+          "feedback": "Not quite. The relationship is the representation already supplied, rather than the result of solving it. The correct answer is \"The value of h determined from the earnings relationship\" because it fits the stated task process.\n\nThe equation-mediated route is one proposed model. It does not establish that every person solves the story by writing an equation. The model will be summarized again in T12 after the evidence comparison.\n\nStory → equation representing earnings (6h + 66 = 81.90) → solution of the equation (h = 2.65) → interpreted answer (2.65 hours). Subtracting the fixed tips leaves $15.90 in hourly wages. Dividing by $6/hour gives 2.65 hours. A numeric answer alone does not demonstrate a CTA."
         },
         {
           "id": "2904840763",
           "text": "Use the available information to solve the pay story",
           "isCorrect": false,
-          "feedback": "Not quite. A broad instruction to solve leaves the achieved result unspecified. The correct answer is \"The value of h determined from the earnings relationship\" because it fits the stated task process.\n﻿\nThe equation-mediated route is one proposed model. It does not establish that every person solves the story by writing an equation. The model will be summarized again in T12 after the evidence comparison.\n﻿\nStory → equation representing earnings (6h + 66 = 81.90) → solution of the equation (h = 2.65) → interpreted answer (2.65 hours). Subtracting the fixed tips leaves $15.90 in hourly wages. Dividing by $6/hour gives 2.65 hours. A numeric answer alone does not demonstrate a CTA."
+          "feedback": "Not quite. A broad instruction to solve leaves the achieved result unspecified. The correct answer is \"The value of h determined from the earnings relationship\" because it fits the stated task process.\n\nThe equation-mediated route is one proposed model. It does not establish that every person solves the story by writing an equation. The model will be summarized again in T12 after the evidence comparison.\n\nStory → equation representing earnings (6h + 66 = 81.90) → solution of the equation (h = 2.65) → interpreted answer (2.65 hours). Subtracting the fixed tips leaves $15.90 in hourly wages. Dividing by $6/hour gives 2.65 hours. A numeric answer alone does not demonstrate a CTA."
         }
       ],
       "explanation": "",
@@ -2472,19 +2688,19 @@
           "id": "2550117455",
           "text": "The value of h determined from the earnings relationship",
           "isCorrect": true,
-          "feedback": "Correct. A determined value is the result available after solving and before interpreting it in the story.\n﻿\nThe equation-mediated route is one proposed model. It does not establish that every person solves the story by writing an equation. The model will be summarized again in T12 after the evidence comparison.\n﻿\nStory → equation representing earnings (6h + 66 = 81.90) → solution of the equation (h = 2.65) → interpreted answer (2.65 hours). Subtracting the fixed tips leaves $15.90 in hourly wages. Dividing by $6/hour gives 2.65 hours. A numeric answer alone does not demonstrate a CTA."
+          "feedback": "Correct. A determined value is the result available after solving and before interpreting it in the story.\n\nThe equation-mediated route is one proposed model. It does not establish that every person solves the story by writing an equation. The model will be summarized again in T12 after the evidence comparison.\n\nStory → equation representing earnings (6h + 66 = 81.90) → solution of the equation (h = 2.65) → interpreted answer (2.65 hours). Subtracting the fixed tips leaves $15.90 in hourly wages. Dividing by $6/hour gives 2.65 hours. A numeric answer alone does not demonstrate a CTA."
         },
         {
           "id": "3006739549",
           "text": "The earnings relationship expressed with the unknown h",
           "isCorrect": false,
-          "feedback": "Not quite. The relationship is the representation already supplied, rather than the result of solving it. The correct answer is \"The value of h determined from the earnings relationship\" because it fits the stated task process.\n﻿\nThe equation-mediated route is one proposed model. It does not establish that every person solves the story by writing an equation. The model will be summarized again in T12 after the evidence comparison.\n﻿\nStory → equation representing earnings (6h + 66 = 81.90) → solution of the equation (h = 2.65) → interpreted answer (2.65 hours). Subtracting the fixed tips leaves $15.90 in hourly wages. Dividing by $6/hour gives 2.65 hours. A numeric answer alone does not demonstrate a CTA."
+          "feedback": "Not quite. The relationship is the representation already supplied, rather than the result of solving it. The correct answer is \"The value of h determined from the earnings relationship\" because it fits the stated task process.\n\nThe equation-mediated route is one proposed model. It does not establish that every person solves the story by writing an equation. The model will be summarized again in T12 after the evidence comparison.\n\nStory → equation representing earnings (6h + 66 = 81.90) → solution of the equation (h = 2.65) → interpreted answer (2.65 hours). Subtracting the fixed tips leaves $15.90 in hourly wages. Dividing by $6/hour gives 2.65 hours. A numeric answer alone does not demonstrate a CTA."
         },
         {
           "id": "2904840763",
           "text": "Use the available information to solve the pay story",
           "isCorrect": false,
-          "feedback": "Not quite. A broad instruction to solve leaves the achieved result unspecified. The correct answer is \"The value of h determined from the earnings relationship\" because it fits the stated task process.\n﻿\nThe equation-mediated route is one proposed model. It does not establish that every person solves the story by writing an equation. The model will be summarized again in T12 after the evidence comparison.\n﻿\nStory → equation representing earnings (6h + 66 = 81.90) → solution of the equation (h = 2.65) → interpreted answer (2.65 hours). Subtracting the fixed tips leaves $15.90 in hourly wages. Dividing by $6/hour gives 2.65 hours. A numeric answer alone does not demonstrate a CTA."
+          "feedback": "Not quite. A broad instruction to solve leaves the achieved result unspecified. The correct answer is \"The value of h determined from the earnings relationship\" because it fits the stated task process.\n\nThe equation-mediated route is one proposed model. It does not establish that every person solves the story by writing an equation. The model will be summarized again in T12 after the evidence comparison.\n\nStory → equation representing earnings (6h + 66 = 81.90) → solution of the equation (h = 2.65) → interpreted answer (2.65 hours). Subtracting the fixed tips leaves $15.90 in hourly wages. Dividing by $6/hour gives 2.65 hours. A numeric answer alone does not demonstrate a CTA."
         }
       ],
       "explanation": "",

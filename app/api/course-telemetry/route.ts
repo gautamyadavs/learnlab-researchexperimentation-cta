@@ -2,19 +2,30 @@ import { NextRequest, NextResponse } from 'next/server'
 import { createServiceClient } from '@/lib/database'
 import { getUserFromRequest } from '@/lib/server-auth'
 import { applyRateLimit } from '@/lib/rate-limit'
-import { recordPageTelemetry } from '@/lib/courses/engine'
+import { recordPageTelemetry, type CourseTelemetryEvent } from '@/lib/courses/engine'
 import { StudyError } from '@/lib/mysql/operations'
 
-const ALLOWED_EVENTS = new Set([
+const ALLOWED_EVENTS = new Set<CourseTelemetryEvent>([
   'page_enter',
   'page_heartbeat',
   'page_exit',
+  'nav_continue_click',
+  'nav_previous_click',
+  'course_finish_click',
   'optional_open',
+  'optional_close',
+  'carousel_nav_click',
+  'ordering_reorder',
+  'quiz_attempt_review_switch',
   'video_play',
+  'video_pause',
+  'video_seek',
+  'video_progress',
+  'video_ended',
 ])
 
 export async function POST(req: NextRequest) {
-  const limited = await applyRateLimit(req, { name: 'course:telemetry', limit: 600, windowMs: 60 * 1000 })
+  const limited = await applyRateLimit(req, { name: 'course:telemetry', limit: 900, windowMs: 60 * 1000 })
   if (limited) return limited
 
   const db = createServiceClient()
@@ -25,14 +36,21 @@ export async function POST(req: NextRequest) {
 
   const body = (await req.json()) as {
     participantId?: string
-    event?: 'page_enter' | 'page_heartbeat' | 'page_exit' | 'optional_open' | 'video_play'
+    event?: CourseTelemetryEvent
     pageViewId?: string | null
     sessionKey?: string
     pageSlug?: string
     navigationFromSlug?: string | null
     navigationTrigger?: string
+    targetSlug?: string | null
     activeVisibleMs?: number
     quizAttemptId?: string | null
+    activityId?: string | null
+    mediaPositionS?: number | null
+    videoDurationS?: number | null
+    videoWatchMs?: number | null
+    watchedRanges?: [number, number][] | null
+    metadata?: Record<string, unknown> | null
   }
 
   if (
@@ -55,8 +73,15 @@ export async function POST(req: NextRequest) {
       pageSlug: body.pageSlug,
       navigationFromSlug: body.navigationFromSlug ?? null,
       navigationTrigger: body.navigationTrigger ?? 'initial_entry',
+      targetSlug: body.targetSlug ?? null,
       activeVisibleMs: body.activeVisibleMs ?? 0,
       quizAttemptId: body.quizAttemptId ?? null,
+      activityId: body.activityId ?? null,
+      mediaPositionS: body.mediaPositionS ?? null,
+      videoDurationS: body.videoDurationS ?? null,
+      videoWatchMs: body.videoWatchMs ?? null,
+      watchedRanges: Array.isArray(body.watchedRanges) ? body.watchedRanges : null,
+      metadata: body.metadata && typeof body.metadata === 'object' ? body.metadata : null,
     })
     return NextResponse.json(result)
   } catch (err) {

@@ -117,7 +117,7 @@ export async function recordProgress(p: Row) {
       const [assignedCondition] = await rows(db, 'SELECT delivery_mode FROM conditions WHERE id=?', [participant.condition_id])
       if (assignedCondition?.delivery_mode === 'native_course') {
         const [evaluatedCount] = await rows(db, "SELECT COUNT(*) AS n FROM course_quiz_attempts WHERE participant_id=? AND assessment_phase='post_test' AND status='evaluated'", [participant.id])
-        requireValue(Number(evaluatedCount?.n ?? 0) >= 1, 'Submit your first completed Post-Test attempt before finishing the course.')
+        requireValue(Number(evaluatedCount?.n ?? 0) >= 1, 'Submit your first completed Quiz attempt before finishing the course.')
       }
     } else {
       const phase = p.p_action === 'pre_survey' ? 'pre' : 'post', responses = p.p_responses

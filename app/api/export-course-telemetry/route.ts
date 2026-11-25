@@ -2,10 +2,19 @@ import { NextRequest, NextResponse } from 'next/server'
 import { createServiceClient } from '@/lib/database'
 import { getUserFromRequest, isApprovedStudyResearcher } from '@/lib/server-auth'
 import { applyRateLimit } from '@/lib/rate-limit'
-import { exportStudyCourseTelemetry } from '@/lib/courses/engine'
+import { exportStudyCourseTelemetry, type CourseTelemetryExportKind } from '@/lib/courses/engine'
+
+const ALLOWED_KINDS = new Set<CourseTelemetryExportKind>([
+  'page_views',
+  'page_time_summary',
+  'course_events',
+  'quiz_attempts',
+  'item_interactions',
+  'analytics_summary',
+])
 
 export async function GET(req: NextRequest) {
-  const limited = await applyRateLimit(req, { name: 'exports:course-telemetry', limit: 20, windowMs: 60 * 1000 })
+  const limited = await applyRateLimit(req, { name: 'exports:course-telemetry', limit: 60, windowMs: 60 * 1000 })
   if (limited) return limited
 
   const studyId = req.nextUrl.searchParams.get('studyId')
@@ -30,20 +39,23 @@ export async function GET(req: NextRequest) {
   if (error) return NextResponse.json({ error: 'Could not load study.' }, { status: 500 })
   if (!study) return NextResponse.json({ error: 'Study not found' }, { status: 404 })
 
-  const rawKind = req.nextUrl.searchParams.get('kind')
-  const kind =
-    rawKind === 'quiz_attempts'
-      ? 'quiz_attempts'
-      : rawKind === 'item_interactions'
-        ? 'item_interactions'
-        : 'page_views'
-  const format = req.nextUrl.searchParams.get('format') === 'json' ? 'json' : 'csv'
+  const rawKind = (req.nextUrl.searchParams.get('kind') ?? 'page_views') as CourseTelemetryExportKind
+  const kind: CourseTelemetryExportKind = ALLOWED_KINDS.has(rawKind) ? rawKind : 'page_views'
+  const format =
+    kind === 'analytics_summary' || req.nextUrl.searchParams.get('format') === 'json'
+      ? 'json'
+      : 'csv'
 
   try {
     const out = await exportStudyCourseTelemetry({
       studyId: String(study.id),
       kind,
     })
+    if (kind === 'analytics_summary') {
+      return NextResponse.json(out.records, {
+        headers: { 'Cache-Control': 'private, no-store' },
+      })
+    }
     const safeName = String(study.title).replace(/[^a-z0-9]/gi, '_').toLowerCase()
     return new NextResponse(
       format === 'json' ? JSON.stringify(out.records, null, 2) : out.csv,

@@ -34,6 +34,16 @@ async function main() {
   )
   if (existing.length > 0) {
     const studyId = String(existing[0].id)
+    if (existing[0].status === 'draft') {
+      await pool.query(
+        'UPDATE studies SET target_per_condition = GREATEST(target_per_condition, 500) WHERE id = ?',
+        [studyId]
+      )
+      await pool.query(
+        "UPDATE conditions SET max_enrollments = 500 WHERE study_id = ? AND delivery_mode = 'native_course' AND (max_enrollments IS NULL OR max_enrollments < 500)",
+        [studyId]
+      )
+    }
     // Ensure all currently approved protocol personnel have study_researchers visibility
     const approvedTeam = await rows(
       pool,
@@ -53,6 +63,7 @@ async function main() {
         alreadyExists: true,
         studyId,
         status: existing[0].status,
+        totalSeats: 1000,
       })
     )
     return
@@ -66,7 +77,7 @@ async function main() {
       estimated_minutes: 60,
       session_count: 1,
       access_window: '1 month',
-      target_per_condition: 50,
+      target_per_condition: 500,
       variation_ids: [1, 2],
       learning_features: ['feedback', 'practice', 'examples'],
       enrollment_opens_at: null,
@@ -79,8 +90,8 @@ async function main() {
         course_package_id: 'theoretical_cta_v1',
         route_variant: 'passive_emphasis',
         internal_notes:
-          'Video-first path (Welcome -> Pre-Test Form_A -> What is CTA? -> P1 -> P2 -> P3 -> Post-Test Forms B..F) with Option 2B 1-at-a-time optional practice carousel below Continue.',
-        max_enrollments: 50,
+          'Video-first path (Welcome -> Pre-Test Form_A -> What is CTA? -> P1 -> P2 -> P3 -> Quiz Forms B..F) with Option 2B 1-at-a-time optional practice carousel below Continue.',
+        max_enrollments: 500,
       },
       {
         label: 'Active Emphasis (Guided Practice + Optional Video Review)',
@@ -88,8 +99,8 @@ async function main() {
         course_package_id: 'theoretical_cta_v1',
         route_variant: 'active_emphasis',
         internal_notes:
-          'Expanded inline guided-practice path (Welcome -> Pre-Test Form_A -> What is CTA? -> A1 -> A2 -> A3 -> Post-Test Forms B..F) with Option 2B optional video review below Continue.',
-        max_enrollments: 50,
+          'Expanded inline guided-practice path (Welcome -> Pre-Test Form_A -> What is CTA? -> A1 -> A2 -> A3 -> Quiz Forms B..F) with Option 2B optional video review below Continue.',
+        max_enrollments: 500,
       },
     ],
   })

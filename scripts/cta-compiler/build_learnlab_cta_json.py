@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """
-Compiles lib/courses/theoretical-cta-v1.json (v1.1.0)
+Compiles lib/courses/theoretical-cta-v1.json (v1.2.0)
 from the verified OLI-Theoretical-CTA-rebuilt-3topics-2026-11-22.zip package plus:
   - Dedicated Pre-Test (Form_A, 10 items, closed-book, no item feedback)
-  - Concise Pretraining page ("What is Cognitive Task Analysis?")
-  - Video-only Passive Topic pages + Option 2B 1-click expandable 1-at-a-time Optional Practice carousel
-  - Inline expanded Active Topic guided-practice path (with T04 drag-and-drop ordering) + Option 2B 1-click expandable Optional Video
-  - 5 unseen Post-Test forms (Form_B .. Form_F, 50 matched items; Form_F newly authored to exact 10-slot KC/LO blueprint)
+  - Mayer Pre-Training page ("What is Cognitive Task Analysis?") with visual concept cards & 2x2 contrast tables
+  - 100% Narrated Passive Topic videos (zero silent synthetic slide cards) + structured context & takeaway cards + Option 2B 1-at-a-time Optional Practice carousel
+  - Welcoming, novice-friendly Active Topic guided-practice path (100% conceptually equivalent to videos + T04 drag-and-drop ordering) + Option 2B Optional Video Review
+  - Learner-friendly "Quiz" naming (5 unseen forms Form_B .. Form_F, 50 matched items), single Welcome integrity guideline, and 0 em-dashes across the entire package
 """
 
 import hashlib
@@ -19,6 +19,18 @@ SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 REBUILT_ZIP = os.path.join(SCRIPT_DIR, "OLI-Theoretical-CTA-rebuilt-3topics-2026-11-22.zip")
 LEARNLAB_ROOT = os.path.abspath(os.path.join(SCRIPT_DIR, "../.."))
 OUT_JSON = os.path.join(LEARNLAB_ROOT, "lib/courses/theoretical-cta-v1.json")
+
+
+def clean_copy(text: str) -> str:
+    """Normalizes learner-facing text and eliminates all em-dashes (\u2014)."""
+    if not text:
+        return text
+    out = text.replace("\ufeff", "")
+    # Replace spaced em-dashes with clean colon or comma punctuation
+    out = re.sub(r"\s*\u2014\s*", ": ", out)
+    # Collapse any accidental double colons
+    out = out.replace(": :", ":")
+    return out.strip()
 
 
 def extract_slate_text(nodes) -> str:
@@ -61,17 +73,17 @@ def build_kc_labels(obj_ids: list[str], obj_lookup: dict) -> list[str]:
 def parse_mcq_activity(act: dict, code: str, tutor_flag: str, obj_lookup: dict) -> dict:
     part = act["content"]["authoring"]["parts"][0]
     raw_choices = act["content"]["choices"]
-    choice_text_map = {c["id"]: extract_slate_text(c["content"]).strip() for c in raw_choices}
+    choice_text_map = {c["id"]: clean_copy(extract_slate_text(c["content"])) for c in raw_choices}
 
     corr_resp = [r for r in part["responses"] if r.get("correct")][0]
     corr_cid = re.match(r"input like \{(\d+)\}", corr_resp["rule"]).group(1)
-    corr_fb = extract_slate_text(corr_resp["feedback"]).strip()
+    corr_fb = clean_copy(extract_slate_text(corr_resp["feedback"]))
 
     targeted_list = act["content"]["authoring"].get("targeted", [])
     targeted_map = {t[0][0]: t[1] for t in targeted_list}
-    resp_by_id = {r["id"]: extract_slate_text(r["feedback"]).strip() for r in part["responses"]}
+    resp_by_id = {r["id"]: clean_copy(extract_slate_text(r["feedback"])) for r in part["responses"]}
     catchall_resps = [
-        extract_slate_text(r["feedback"]).strip()
+        clean_copy(extract_slate_text(r["feedback"]))
         for r in part["responses"]
         if r["rule"] == "input like {.*}"
     ]
@@ -104,16 +116,16 @@ def parse_mcq_activity(act: dict, code: str, tutor_flag: str, obj_lookup: dict) 
     ordered_choices = list(distractors)
     ordered_choices.insert(target_slot, correct_choice)
 
-    explanation = extract_slate_text(part.get("explanation", {})).strip()
+    explanation = clean_copy(extract_slate_text(part.get("explanation", {})))
     obj_ids = act.get("objectives", {}).get("1", [])
 
     return {
         "activityId": code,
         "oliResourceId": str(act["id"]),
-        "title": act["title"],
+        "title": clean_copy(act["title"]),
         "subtype": "oli_multiple_choice",
         "tutorFlag": tutor_flag,
-        "stem": extract_slate_text(act["content"]["stem"]).strip(),
+        "stem": clean_copy(extract_slate_text(act["content"]["stem"])),
         "choices": ordered_choices,
         "explanation": explanation,
         "objectiveIds": obj_ids,
@@ -124,31 +136,37 @@ def parse_mcq_activity(act: dict, code: str, tutor_flag: str, obj_lookup: dict) 
 def parse_ordering_activity(act: dict, code: str, obj_lookup: dict) -> dict:
     part = act["content"]["authoring"]["parts"][0]
     raw_choices = act["content"]["choices"]
-    choice_text_map = {c["id"]: extract_slate_text(c["content"]).strip() for c in raw_choices}
+    choice_text_map = {c["id"]: clean_copy(extract_slate_text(c["content"])) for c in raw_choices}
     correct_order = list(act["content"]["authoring"]["correct"][0])
     correct_resp_id = act["content"]["authoring"]["correct"][1]
-    resp_by_id = {r["id"]: extract_slate_text(r["feedback"]).strip() for r in part["responses"]}
+    resp_by_id = {r["id"]: clean_copy(extract_slate_text(r["feedback"])) for r in part["responses"]}
     corr_fb = resp_by_id.get(correct_resp_id, "Correct.")
     catchall_fb = [
-        extract_slate_text(r["feedback"]).strip()
+        clean_copy(extract_slate_text(r["feedback"]))
         for r in part["responses"]
         if r["rule"] == "input like {.*}"
     ][0]
-    explanation = extract_slate_text(part.get("explanation", {})).strip()
+    explanation = clean_copy(extract_slate_text(part.get("explanation", {})))
 
     base_items = [{"id": cid, "text": choice_text_map[cid]} for cid in correct_order]
     initial_order = deterministic_permutation(base_items, f"cta-ordering-init:{code}")
     if [x["id"] for x in initial_order] == correct_order:
         initial_order = initial_order[1:] + initial_order[:1]
 
+    stem_text = clean_copy(extract_slate_text(act["content"]["stem"]))
+    stem_text = stem_text.replace(
+        "Select Submit to receive feedback.",
+        "Select Check Sequence to receive feedback.",
+    )
+
     obj_ids = act.get("objectives", {}).get("1", [])
     return {
         "activityId": code,
         "oliResourceId": str(act["id"]),
-        "title": act["title"],
+        "title": clean_copy(act["title"]),
         "subtype": "oli_ordering",
         "tutorFlag": "tutor",
-        "stem": extract_slate_text(act["content"]["stem"]).strip(),
+        "stem": stem_text,
         "choices": initial_order,
         "correctOrderIds": correct_order,
         "correctFeedback": corr_fb,
@@ -491,38 +509,40 @@ def author_form_f_activities(obj_lookup: dict) -> dict[str, dict]:
     authored = {}
     for idx, spec in enumerate(raw_specs, start=1):
         code = spec["code"]
-        corr_text = spec["correct"]["text"]
+        corr_text = clean_copy(spec["correct"]["text"])
         corr_choice = {
             "id": f"990{idx:02d}1",
             "text": corr_text,
             "isCorrect": True,
-            "feedback": spec["correct"]["feedback"],
+            "feedback": clean_copy(spec["correct"]["feedback"]),
         }
         dis_choices = []
         alt_lines = []
         for d_idx, d in enumerate(spec["distractors"], start=2):
+            d_text = clean_copy(d["text"])
+            d_why = clean_copy(d["why_wrong"])
             dis_choices.append({
                 "id": f"990{idx:02d}{d_idx}",
-                "text": d["text"],
+                "text": d_text,
                 "isCorrect": False,
-                "feedback": f"Not quite. {d['why_wrong']} The correct answer is \"{corr_text}\" because it directly satisfies the modeled criterion.",
+                "feedback": f'Not quite. {d_why} The correct answer is "{corr_text}" because it directly satisfies the modeled criterion.',
             })
-            alt_lines.append(f"Alternative \"{d['text']}\": {d['why_wrong']}")
+            alt_lines.append(f'Alternative "{d_text}": {d_why}')
 
         ordered = list(dis_choices)
         ordered.insert(spec["targetSlot"], corr_choice)
         explanation = (
             f"Correct answer: {corr_text}\n\n"
-            f"{spec['explanation_core']}\n\n"
+            f"{clean_copy(spec['explanation_core'])}\n\n"
             + "\n".join(alt_lines)
         )
         authored[code] = {
             "activityId": code,
             "oliResourceId": spec["oliResourceId"],
-            "title": spec["title"],
+            "title": clean_copy(spec["title"]),
             "subtype": "oli_multiple_choice",
             "tutorFlag": "test",
-            "stem": spec["stem"],
+            "stem": clean_copy(spec["stem"]),
             "choices": ordered,
             "explanation": explanation,
             "objectiveIds": spec["objectiveIds"],
@@ -531,78 +551,249 @@ def author_form_f_activities(obj_lookup: dict) -> dict[str, dict]:
     return authored
 
 
-def extract_practice_blocks(page_obj: dict, res_to_code: dict) -> list[dict]:
-    raw_blocks = []
-    for m in page_obj["content"]["model"]:
-        mtype = m.get("type")
-        if mtype == "activity-reference":
-            aid = str(m["activity_id"])
-            if aid in res_to_code:
-                raw_blocks.append({"kind": "activity", "activityId": res_to_code[aid]})
-        elif mtype == "content":
-            children = m.get("children", [])
-            if any(c.get("type") == "page_link" for c in children):
-                continue
-            for c in children:
-                ctype = c.get("type")
-                if ctype == "callout":
-                    paragraphs = [
-                        extract_slate_text(p).replace("\ufeff", "").strip()
-                        for p in c.get("children", [])
-                        if extract_slate_text(p).replace("\ufeff", "").strip()
-                    ]
-                    if paragraphs:
-                        raw_blocks.append({"kind": "callout", "paragraphs": paragraphs})
-                elif ctype == "p":
-                    txt = extract_slate_text(c).replace("\ufeff", "").strip()
-                    if not txt:
-                        continue
-                    # Omit old Topic 1 onboarding paragraph (now on dedicated what_is_cta pretraining page)
-                    if txt.startswith("Cognitive task analysis (CTA) makes the thinking needed"):
-                        continue
-                    heading_match = re.match(r"^T\d+\s*[—–-]\s*(.+)$", txt)
-                    if heading_match:
-                        raw_blocks.append({"kind": "section_heading", "text": heading_match.group(1).strip()})
-                    else:
-                        raw_blocks.append({"kind": "paragraph", "text": txt})
+GOLF_TABLE_GRID = {
+    "kind": "comparison_grid",
+    "title": "Worked Example Table: Fields Supplied to the Solver (Top 30 Players per Tour)",
+    "columns": ["Column Name", "What It Records", "Variable Type & Sample Entry"],
+    "rows": [
+        {
+            "label": "money",
+            "cells": [
+                "Annual prize money won by that player last year",
+                "Numerical amount (for example, $1,420,000)",
+            ],
+        },
+        {
+            "label": "tour",
+            "cells": [
+                "Which age-based tour the player competes in (1 = Regular under 51, 2 = Senior 51+)",
+                "Group category (1 or 2)",
+            ],
+        },
+        {
+            "label": "rank",
+            "cells": [
+                "Player's standing inside their own tour (numbered 1 to 30 in each tour)",
+                "Within-tour position (#1 to #30)",
+            ],
+        },
+    ],
+}
 
-    # Group Topic 2 "Seven-subgoal model" and "Unannotated think-aloud record" numbered lines into compact panels
-    blocks = []
-    i = 0
-    while i < len(raw_blocks):
-        b = raw_blocks[i]
-        if b["kind"] == "paragraph" and b["text"] in ("Seven-subgoal model", "Unannotated think-aloud record"):
-            panel_title = b["text"]
-            is_transcript = panel_title == "Unannotated think-aloud record"
-            lines = []
-            j = i + 1
-            while (
-                j < len(raw_blocks)
-                and raw_blocks[j]["kind"] == "paragraph"
-                and re.match(r"^\d+\.\s", raw_blocks[j]["text"])
-            ):
-                lines.append(raw_blocks[j]["text"])
-                j += 1
-            if lines:
-                blocks.append({
-                    "kind": "reference_panel",
-                    "title": panel_title,
-                    "lines": lines,
-                    "mono": is_transcript,
-                })
-                i = j
-                continue
-        blocks.append(b)
-        i += 1
-    return blocks
+SEVEN_SUBGOAL_PANEL = {
+    "kind": "reference_panel",
+    "title": "Seven-subgoal model",
+    "lines": [
+        "1. Translate the question into statistical terms",
+        "2. Identify relevant variables",
+        "3. Characterize the problem (including variable types)",
+        "4. Select an appropriate analysis",
+        "5. Conduct the analysis",
+        "6. Interpret the results",
+        "7. Evaluate the evidence relative to the question",
+    ],
+    "mono": False,
+}
+
+THINK_ALOUD_PANEL = {
+    "kind": "reference_panel",
+    "title": "Unannotated think-aloud record",
+    "lines": [
+        "1. Oh, okay.",
+        "2. So we need to, he wants to know whether there is a",
+        "3. difference in the amount of prize money, the amount of",
+        "4. money won by players in the two tours.",
+        "5. So, I think this is the prize money, uh, money contains the",
+        "6. prize money won by each of these players.",
+        "7. Tour indicates which tour the player competes in.",
+        "8. Well, you don't really need rank, in order to solve this, right?",
+        "9. Cause like, well, I don't know.",
+        "10. Um... I'm gonna do a boxplot... ...",
+        "11. [Subject uses statistics package to make a boxplot]",
+        "12. oh, cool (laugh)- I did it.",
+        "13. All right, uh, so just looking at the average.",
+        "14. It looks like the people in the senior tour get less money.",
+        "15. Um, and there's a lot less variation in the amount of money",
+        "16. that, like all the prizes.",
+        "17. A couple little outliers in each which means like, I don't",
+        "18. know, like some people won, like a lot of money at a time...",
+    ],
+    "mono": True,
+}
+
+
+def build_topic_practice_blocks(topic_num: int, suffix: str = "") -> list[dict]:
+    """
+    Builds welcoming, novice-friendly, conceptually complete guided-practice blocks
+    for Topic 1, Topic 2, and Topic 3 (matching Ken Koedinger's narrated videos 1-to-1).
+    """
+    aid = lambda base: f"{base}{suffix}"
+
+    if topic_num == 1:
+        return [
+            {
+                "kind": "callout",
+                "paragraphs": [
+                    "How to approach Topic 1: Here you will build a step-by-step theoretical CTA for a concrete comparison question. You do not need any background in golf or statistics, and you will not perform any calculations. Simply step into a task analyst's shoes to notice what information a solver starts with and which thinking steps connect the question to a well-supported answer."
+                ],
+            },
+            {
+                "kind": "section_heading",
+                "text": "Step 1: Choose a particular task",
+            },
+            {
+                "kind": "paragraph",
+                "text": "A theoretical CTA always starts with one concrete task a person could actually sit down and carry out, rather than a broad subject area. For example, 'second-language learning' is a broad domain, whereas translating 'My favorite teacher was great at lecturing' into Mandarin is a particular task. Similarly, in Marsha Lovett's data-analysis study, instead of analyzing 'statistics' in general, we give a student one specific problem: a friend shares annual prize-money records for the top 30 golfers on the Regular Tour (under age 51) and the top 30 golfers on the Senior Tour (age 51 and older) and asks whether annual prize money differs between the two tours.",
+            },
+            GOLF_TABLE_GRID,
+            {"kind": "activity", "activityId": aid("T01")},
+            {
+                "kind": "section_heading",
+                "text": "Step 2: Define the task's starting point and goal",
+            },
+            {
+                "kind": "paragraph",
+                "text": "Once you have a specific task, describe its initial state (the exact materials and question in front of the solver before any work begins) and its goal state (what a complete, well-justified solution looks like at the end). Keep task states distinct from learning progress: moving from 'low confidence with graphs' to 'greater confidence' describes a student's growth over time, not the start and finish of a single problem.",
+            },
+            {"kind": "activity", "activityId": aid("T02a")},
+            {"kind": "activity", "activityId": aid("T02b")},
+            {
+                "kind": "section_heading",
+                "text": "Step 3: Unpack hidden transitions for entering novices",
+            },
+            {
+                "kind": "paragraph",
+                "text": "Between the initial state and the goal state sits the thinking we need to uncover. In progressive refinement, we break down any transition that entering beginners cannot yet bridge on their own into smaller subgoals. In the tour comparison, a student first notices that money and tour matter while rank can be set aside. Before picking a valid graph, however, an entering student needs an explicit intermediate step: recognizing that money is a numerical amount while tour is a group category. The same unpacking logic applies in other domains, such as helping beginning algebra students represent how hourly pay and fixed tips combine into total earnings before asking them to write a symbolic equation.",
+            },
+            {"kind": "activity", "activityId": aid("T03a")},
+            {"kind": "activity", "activityId": aid("T03b")},
+            {
+                "kind": "section_heading",
+                "text": "Step 4: Assemble a proposed seven-subgoal sequence",
+            },
+            {
+                "kind": "paragraph",
+                "text": "By unpacking the tour-comparison task to a grain size appropriate for entering students, Marsha Lovett proposed seven subgoals moving from restating the everyday question in statistical terms, picking the relevant columns, and characterizing variable types, through choosing and running an analysis, interpreting the display, and evaluating how strongly the evidence answers the question. Arrange the seven cards below into that start-to-finish flow.",
+            },
+            {"kind": "activity", "activityId": aid("T04")},
+            {
+                "kind": "section_heading",
+                "text": "Step 5: Express an IF-THEN rule with accurate boundaries",
+            },
+            {
+                "kind": "callout",
+                "paragraphs": [
+                    "How IF-THEN rules model procedural steps: Inspired by ACT-R cognitive theory, an IF-THEN production rule pairs the current goal and cue (IF...) with the next mental step or action (THEN...), even when experts carry out that rule tacitly in their heads.",
+                    "Rule-boundary check: An IF-THEN rule needs the specific boundary condition that prevents its action from firing in look-alike cases. For instance, 'IF relevant variables are identified, THEN compare groups with a boxplot' is overbroad because two numerical variables (such as player age and prize money) would also trigger a boxplot. Narrowing the condition to 'IF relevant variables are identified and one names groups while the other records numerical amounts, THEN compare distributions with a boxplot' repairs the boundary, whereas checking variable types first sets up that choice cleanly.",
+                ],
+            },
+            {"kind": "activity", "activityId": aid("T05")},
+        ]
+
+    if topic_num == 2:
+        return [
+            {
+                "kind": "callout",
+                "paragraphs": [
+                    "Bringing theoretical and empirical CTA together: Once you propose a theoretical task model, you can test it with a think-aloud protocol by asking a learner to say everything they are thinking while working on the task as an observer notes their spoken words and software actions.",
+                    "Tour comparison reminder: The student below is answering the same question from Topic 1 (whether annual prize money differs between the Regular Tour and Senior Tour, given money, tour, and rank for the top 30 players in each tour).",
+                ],
+            },
+            {
+                "kind": "section_heading",
+                "text": "Step 1: Match think-aloud excerpts to modeled subgoals",
+            },
+            {
+                "kind": "paragraph",
+                "text": "Compare what this novice student says and does against Lovett's seven-subgoal model. Lines 2 to 4 ('he wants to know whether there is a difference in the amount of prize money won by players in the two tours') give a worked anchor for Subgoal 1 (translating the question). Use the reference panels below as you trace which subgoals appear in lines 5 to 18 and which modeled steps never appear aloud.",
+            },
+            SEVEN_SUBGOAL_PANEL,
+            THINK_ALOUD_PANEL,
+            {"kind": "activity", "activityId": aid("T06a")},
+            {"kind": "activity", "activityId": aid("T06b")},
+            {"kind": "activity", "activityId": aid("T06c")},
+            {"kind": "activity", "activityId": aid("T06d")},
+            {"kind": "activity", "activityId": aid("T06e")},
+            {"kind": "activity", "activityId": aid("T06f")},
+            {
+                "kind": "section_heading",
+                "text": "Step 2: Keep inferences within what a single trace supports",
+            },
+            {
+                "kind": "callout",
+                "paragraphs": [
+                    "Interpreting omissions carefully: Across multiple think-aloud protocols, Lovett found that experts verbalized all seven subgoals, whereas novices rarely verbalized characterizing variable types (Subgoal 3) or evaluating how well the evidence answers the question (Subgoal 7). Recurring omissions across several learners highlight candidate bottlenecks for instruction.",
+                    "Why caution matters on any single short trace: Procedural knowledge is often rapid or tacit, and a student can also land on a working graph by luck. In one brief think-aloud excerpt, silence about a step means the record offers limited explicit support for that step: it neither proves the student performed it silently nor proves a permanent deficit in the student's knowledge.",
+                ],
+            },
+            {"kind": "activity", "activityId": aid("T07")},
+        ]
+
+    # Topic 3
+    return [
+        {
+            "kind": "callout",
+            "paragraphs": [
+                "Why build a theoretical CTA before collecting data? As Louis Pasteur noted, 'accidents happen to the prepared mind,' and Herbert Simon added that scientists discover insights when clear expectations meet a surprising result. Specifying a task model ahead of time lets you derive testable predictions about what will be easy or hard, so unexpected learner data reveal how novices actually think."
+            ],
+        },
+        {
+            "kind": "section_heading",
+            "text": "Step 1: Prepare a testable expectation before observing learners",
+        },
+        {"kind": "activity", "activityId": aid("T08")},
+        {
+            "kind": "section_heading",
+            "text": "Step 2: Model the equation-mediated route for a story problem",
+        },
+        {
+            "kind": "paragraph",
+            "text": "Consider a concrete beginning-algebra story problem studied by Koedinger and Nathan: 'As a waiter, Ted earns $6 per hour. One night he received $66 in tips and earned $81.90 in total. How many hours did Ted work?' The starting state supplies the story, quantities ($6 per hour, $66 tips, $81.90 total), and question; the goal state is a justified answer in hours (2.65 hours). Many educators initially propose a four-state equation route: Story problem -> Symbolic equation (6h + 66 = 81.90) -> Solved unknown (h = 2.65) -> Interpreted answer with units (2.65 hours).",
+        },
+        {"kind": "activity", "activityId": aid("T09a")},
+        {"kind": "activity", "activityId": aid("T09b")},
+        {
+            "kind": "section_heading",
+            "text": "Step 3: Derive a conditional difficulty prediction",
+        },
+        {
+            "kind": "callout",
+            "paragraphs": [
+                "Three assumptions behind a difficulty prediction: Under the four-state equation model, solving the bare equation 6h + 66 = 81.90 requires only moving from the equation to h = 2.65, whereas the story problem requires translating the story into 6h + 66 = 81.90, solving it, and attaching units. Predicting that the story problem will be harder relies on three explicit assumptions: (1) the shared equation-solving step is equally difficult in both tasks, (2) solvers must pass through that equation route without an easier shortcut, and (3) the extra translation steps add positive cognitive demand."
+            ],
+        },
+        {"kind": "activity", "activityId": aid("T10")},
+        {
+            "kind": "section_heading",
+            "text": "Step 4: Revise the model when student performance reverses the prediction",
+        },
+        {
+            "kind": "paragraph",
+            "text": "When Koedinger and Nathan tested beginning algebra students on matched versions of the exact same quantitative relationship, the results produced a striking surprise: students scored 70% correct on story problems, 61% correct on word-equation problems ('a number multiplied by 6, then increased by 66, gives 81.90'), and only 42% correct on symbolic equations (6h + 66 = 81.90). Because learners succeeded far more often on stories than on symbolic equations, mandatory equation translation cannot be the only route learners use.",
+        },
+        {"kind": "activity", "activityId": aid("T11")},
+        {
+            "kind": "section_heading",
+            "text": "Step 5: Unpack the informal arithmetic route and target bottlenecks",
+        },
+        {
+            "kind": "callout",
+            "paragraphs": [
+                "Revised arithmetic route: Beginners often reason directly with the story quantities without writing 6h + 66 = 81.90: Story ($81.90 total, $66 tips, $6/hr) -> Subtract fixed tips to isolate hourly wages ($81.90 - $66 = $15.90) -> Divide hourly wages by the hourly rate ($15.90 / $6 = 2.65) -> State and check 2.65 hours.",
+                "Instructional & evidence implications: (1) An IF-THEN rule for the first step cues isolating wages whenever total pay mixes fixed tips and hourly wages. (2) If work records show learners struggling on that step, targeted practice should ask learners to identify and separate the wage portion themselves rather than supplying the separated wage amount. (3) Because both the equation route and the arithmetic route produce '2.65 hours,' final answers or confidence ratings cannot tell them apart; you must inspect learners' written solution steps.",
+            ],
+        },
+        {"kind": "activity", "activityId": aid("T12a")},
+        {"kind": "activity", "activityId": aid("T12b")},
+        {"kind": "activity", "activityId": aid("T12c")},
+        {"kind": "activity", "activityId": aid("T12d")},
+    ]
 
 
 def build_carousel_cards(flat_blocks: list[dict]) -> list[dict]:
     """
-    Converts a Topic practice block list into self-contained 1-at-a-time carousel cards.
-    When a section heading / shared scenario / reference panel introduces multiple chained
-    questions (e.g., T02a-T02b, T06a-T06f, T09a-T09b, T12a-T12d), every card in that chain
-    retains the shared contextBlocks so each card stands cleanly on its own inside the carousel.
+    Converts a Topic practice block list into self-contained 1-at-a-time carousel cards
+    for Passive Emphasis Optional Practice.
     """
     cards = []
     current_heading = ""
@@ -626,7 +817,6 @@ def build_carousel_cards(flat_blocks: list[dict]) -> list[dict]:
             saw_activity_in_section = True
         else:
             if saw_activity_in_section:
-                # A callout or transition paragraph appearing after an activity belongs to the upcoming section
                 pending_before_heading.append(b)
             else:
                 section_context.append(b)
@@ -642,21 +832,19 @@ def main():
             if fn.endswith(".json") and not fn.startswith("_")
         }
 
-    # 1. Objectives & KCs
+    # 1. Objectives & KCs (keep exact titles for DataShop skill allowlist parity, check zero em-dashes)
     objectives = {
-        "879108": {"id": "879108", "code": "LO1", "title": oli["879108"]["title"], "parentId": None},
-        "880450": {"id": "880450", "code": "KC01", "title": oli["880450"]["title"], "parentId": "879108"},
-        "880451": {"id": "880451", "code": "KC02", "title": oli["880451"]["title"], "parentId": "879108"},
-        "880452": {"id": "880452", "code": "KC03", "title": oli["880452"]["title"], "parentId": "879108"},
-        "880453": {"id": "880453", "code": "LO2_KC04", "title": oli["880453"]["title"], "parentId": None},
-        "880454": {"id": "880454", "code": "LO3_KC05", "title": oli["880454"]["title"], "parentId": None},
-        "880455": {"id": "880455", "code": "LO4_KC06", "title": oli["880455"]["title"], "parentId": None},
+        "879108": {"id": "879108", "code": "LO1", "title": clean_copy(oli["879108"]["title"]), "parentId": None},
+        "880450": {"id": "880450", "code": "KC01", "title": clean_copy(oli["880450"]["title"]), "parentId": "879108"},
+        "880451": {"id": "880451", "code": "KC02", "title": clean_copy(oli["880451"]["title"]), "parentId": "879108"},
+        "880452": {"id": "880452", "code": "KC03", "title": clean_copy(oli["880452"]["title"]), "parentId": "879108"},
+        "880453": {"id": "880453", "code": "LO2_KC04", "title": clean_copy(oli["880453"]["title"]), "parentId": None},
+        "880454": {"id": "880454", "code": "LO3_KC05", "title": clean_copy(oli["880454"]["title"]), "parentId": None},
+        "880455": {"id": "880455", "code": "LO4_KC06", "title": clean_copy(oli["880455"]["title"]), "parentId": None},
     }
 
     # 2. Topic Practice Activities (Active Default T01..T12d + Passive Optional T01_opt..T12d_opt)
     activities = {}
-    res_to_code = {}
-
     for orig_num in range(879170, 879193):
         base_code = oli[str(orig_num)]["title"].strip()  # T01 .. T12d (23 items)
         act_def_id = str(orig_num + 13000)  # 892170..892192
@@ -668,9 +856,8 @@ def main():
                 activities[code] = parse_ordering_activity(raw, code, objectives)
             else:
                 activities[code] = parse_mcq_activity(raw, code, "tutor", objectives)
-            res_to_code[rid] = code
 
-    # 3. 50 OLI Banked Assessment Items (Forms A..E) + 10 Newly Authored Matched Items (Form F) = 60 Test Items
+    # 3. 50 OLI Banked Assessment Items (Forms A..E) + 10 Authored Matched Items (Form F) = 60 Test Items
     bank_by_code = {}
     for k, v in sorted(oli.items()):
         if v.get("type") == "Activity" and v.get("scope") == "banked":
@@ -684,7 +871,7 @@ def main():
     assert len(form_f_items) == 10
     activities.update(form_f_items)
 
-    # 4. Assessment Blueprint: Pre-Test = Form_A; Post-Test Pool = [Form_B, Form_C, Form_D, Form_E, Form_F]
+    # 4. Assessment Blueprint: Pre-Test = Form_A; Quiz Pool = [Form_B, Form_C, Form_D, Form_E, Form_F]
     target_order = [
         "CTA-Q01", "CTA-Q02", "CTA-Q12", "CTA-Q03",
         "CTA-Q05", "CTA-Q10", "CTA-Q11",
@@ -706,36 +893,56 @@ def main():
     pre_test_form = all_forms["A"]
     post_quiz_forms = [all_forms[l] for l in ("B", "C", "D", "E", "F")]
 
-    # 5. Build Pages Graph
+    # 5. Build Pages Graph (100% Narrated Videos + Mayer Pre-Training + Welcoming Equivalent Active Practice)
     topic_meta = {
         1: {
             "shortTitle": "Topic 1: Build a Task Model",
             "videoPath": "/courses/theoretical-cta-v1/media/topic1.mp4",
             "vttPath": "/courses/theoretical-cta-v1/media/topic1.en.vtt",
-            "durationLabel": "5 min 49 sec",
-            "passiveIntro": "Watch the narrated Topic 1 walkthrough on framing a particular task, unpacking subgoals for novices, and writing cue–action (IF–THEN) rules.",
+            "durationLabel": "4 min 20 sec",
+            "preVideoBlocks": [
+                {
+                    "kind": "paragraph",
+                    "text": "Watch this narrated Topic 1 walkthrough on picking a concrete task, identifying its starting and goal states, unpacking intermediate subgoals for beginners, and expressing procedural steps as IF-THEN rules. No background in golf or statistics is needed: review the brief table setup below first so the example in the video is immediately clear.",
+                },
+                GOLF_TABLE_GRID,
+            ],
             "callout": [
-                "Key takeaway — Rule boundaries: An IF–THEN rule needs the specific boundary condition that keeps its action from firing in look-alike cases. For instance, \"IF relevant variables are identified, THEN compare groups with a boxplot\" is overbroad because two numerical variables would also fire it; adding \"and one variable names groups while the other records numerical amounts\" repairs the boundary."
+                "Key takeaway 1 (Task states and unpacking): Start with the supplied table, field descriptions, and comparison question; end with an analysis, interpretation, conclusion, and evaluation of support. Keep task states distinct from a student's long-term learning progress, and unpack transitions that entering novices cannot yet bridge (such as classifying money as a numerical amount and tour as a group category, or representing how hourly pay and tips combine before writing an algebraic equation).",
+                "Key takeaway 2 (IF-THEN rule boundaries): An IF-THEN rule pairs a condition (IF...) with the next subgoal or action (THEN...). 'IF relevant variables are identified, THEN compare groups with a boxplot' is overbroad because two numerical variables would also trigger it; inspecting variable types first and requiring one group variable plus one numerical variable repairs the boundary.",
             ],
         },
         2: {
             "shortTitle": "Topic 2: Interpret Performance Evidence",
             "videoPath": "/courses/theoretical-cta-v1/media/topic2.mp4",
             "vttPath": "/courses/theoretical-cta-v1/media/topic2.en.vtt",
-            "durationLabel": "3 min 36 sec",
-            "passiveIntro": "Golf case recap: Compare annual prize money (money) between tour groups (1 = regular, 2 = senior; rank = position within tour) for the top 30 players in each tour. Watch the Topic 2 explanation on linking think-aloud and work records to a proposed CTA.",
+            "durationLabel": "3 min 11 sec",
+            "preVideoBlocks": [
+                {
+                    "kind": "callout",
+                    "paragraphs": [
+                        "How think-aloud evidence tests a CTA: In a think-aloud study, a participant says what comes to mind while working on a task as an observer records spoken thoughts and actions. In this video, we trace a novice student working on the Topic 1 tour prize-money comparison (money, tour, and rank) and match their words against Lovett's seven-subgoal model."
+                    ],
+                },
+            ],
             "callout": [
-                "Key takeaway — Omissions in verbal traces: Across multiple protocols, recurring omissions highlight candidate gaps worth testing. However, in any single short think-aloud trace, silence or a suitable plot leaves an unmentioned step uncertain rather than proving it occurred or proving it is unnecessary, because tacit steps often happen silently."
+                "Key takeaway (Interpreting omissions in verbal traces): Across multiple protocols, experts showed all seven subgoals while novices rarely verbalized characterizing variable types (Subgoal 3) or evaluating evidence (Subgoal 7), highlighting prime targets for instruction. In any single short trace, however, silence or a suitable plot provides only limited explicit support rather than proving a step occurred silently or proving a permanent deficit in knowledge.",
             ],
         },
         3: {
             "shortTitle": "Topic 3: Test and Revise a Model",
             "videoPath": "/courses/theoretical-cta-v1/media/topic3.mp4",
             "vttPath": "/courses/theoretical-cta-v1/media/topic3.en.vtt",
-            "durationLabel": "7 min 09 sec",
-            "passiveIntro": "Watch the Topic 3 explanation on deriving conditional difficulty predictions, revising a task model when performance data reverse a prediction, and targeting instruction at bottlenecks.",
+            "durationLabel": "6 min 19 sec",
+            "preVideoBlocks": [
+                {
+                    "kind": "paragraph",
+                    "text": "Watch this narrated Topic 3 walkthrough on deriving testable difficulty predictions from a theoretical CTA and discovering surprising insights when real student data contradict an intuitive model (illustrated with Ted's waiter earnings story problem: $6 per hour, $66 in tips, and $81.90 earned in total).",
+                },
+            ],
             "callout": [
-                "Key takeaway — Predictions & bottleneck instruction: Predicting that one task is harder than another relies on explicit assumptions (equal difficulty on shared steps, no shortcut bypassing the modeled route, and positive demand from extra steps). When errors expose a hard intermediate transition, target practice directly at eliciting that bottleneck decision rather than supplying its result."
+                "Key takeaway 1 (Prediction assumptions and model revision): Predicting that a story problem is harder than a matched symbolic equation (6h + 66 = 81.90) assumes equal difficulty on shared steps, mandatory passage through the equation route, and extra effort for translation. Because beginning algebra students scored 70% on stories versus 42% on matched equations, we revise the CTA to allow an informal arithmetic route: subtract fixed tips from total earnings ($81.90 - $66 = $15.90), divide hourly wages by the hourly rate ($15.90 / $6 = 2.65), and state 2.65 hours.",
+                "Key takeaway 2 (Targeting bottlenecks and checking process evidence): Under the arithmetic route, 'IF earnings combine fixed tips and hourly wages, THEN subtract fixed tips to isolate hourly wages.' When learners struggle with that step, practice should ask them to separate the wage component themselves rather than supplying it. Finally, because both routes yield 2.65 hours, inspect written solution steps rather than final scores alone to tell which route a learner used.",
             ],
         },
     }
@@ -749,21 +956,21 @@ def main():
             "blocks": [
                 {
                     "kind": "paragraph",
-                    "text": "Welcome! This short module introduces theoretical cognitive task analysis (CTA)—how learning engineers model the hidden thinking behind a task and refine that model using performance evidence. No prior knowledge of CTA is expected.",
+                    "text": "Welcome! This short module introduces theoretical cognitive task analysis (CTA): how learning engineers uncover the hidden thinking behind a task and refine their models using performance evidence. No prior knowledge of CTA is needed.",
                 },
                 {
                     "kind": "ordered_list",
                     "items": [
-                        "Complete the 10-question Pre-Test: Capture your baseline intuitions before starting the lessons (no feedback is shown on the pre-test).",
-                        "Read \"What is Cognitive Task Analysis?\": A quick 1-minute introduction to core CTA terms you will encounter.",
-                        "Learn across three topics: Watch each topic's short captioned video explanation and continue to the next topic (with optional hands-on practice available below the Continue button if you want to test yourself).",
-                        "Take the Post-Test: Answer 10-question sets with full feedback at the end of each attempt. You can take unlimited attempts with new questions to build mastery.",
+                        "Complete the 10-question Pre-Test: Share your starting intuitions before beginning the lessons (scores and explanations are withheld on this baseline check).",
+                        "Explore \"What is Cognitive Task Analysis?\": A visual 2-minute guide to the five building blocks you will use across the course.",
+                        "Learn across three topics: Watch each topic's short narrated video explanation and read its takeaway card, with optional one-at-a-time practice questions available below the Continue button whenever you want to check yourself.",
+                        "Take the Quiz: Complete 10-question sets with full explanations at the end of each attempt. Because every attempt gives you 10 new questions from our pool, we encourage taking multiple attempts to solidify mastery.",
                     ],
                 },
                 {
                     "kind": "callout",
                     "paragraphs": [
-                        "Study guideline: Please rely on your own thinking inside this module and do not use external aids such as AI tools."
+                        "Learn by doing on your own: We request that you do not use external aids such as AI tools to answer questions in this course, as the goal is to learn by doing. Trying your own reasoning on practice items and taking multiple quiz attempts with fresh questions is the best way to build lasting skill."
                     ],
                 },
             ],
@@ -778,21 +985,21 @@ def main():
             "blocks": [
                 {
                     "kind": "paragraph",
-                    "text": "Welcome! This short module introduces theoretical cognitive task analysis (CTA)—how learning engineers model the hidden thinking behind a task and refine that model using performance evidence. No prior knowledge of CTA is expected.",
+                    "text": "Welcome! This short module introduces theoretical cognitive task analysis (CTA): how learning engineers uncover the hidden thinking behind a task and refine their models using performance evidence. No prior knowledge of CTA is needed.",
                 },
                 {
                     "kind": "ordered_list",
                     "items": [
-                        "Complete the 10-question Pre-Test: Capture your baseline intuitions before starting the lessons (no feedback is shown on the pre-test).",
-                        "Read \"What is Cognitive Task Analysis?\": A quick 1-minute introduction to core CTA terms you will encounter.",
-                        "Learn by doing across three topics: Work through the guided practice activities on each topic page with immediate feedback, then continue to the next topic (with an optional video explanation available below the Continue button if you want extra review).",
-                        "Take the Post-Test: Answer 10-question sets with full feedback at the end of each attempt. You can take unlimited attempts with new questions to build mastery.",
+                        "Complete the 10-question Pre-Test: Share your starting intuitions before beginning the lessons (scores and explanations are withheld on this baseline check).",
+                        "Explore \"What is Cognitive Task Analysis?\": A visual 2-minute guide to the five building blocks you will use across the course.",
+                        "Learn by doing across three topics: Work through the guided scenarios and practice questions on each topic page with immediate single-click feedback, with an optional narrated video explanation available below the Continue button whenever you want extra review.",
+                        "Take the Quiz: Complete 10-question sets with full explanations at the end of each attempt. Because every attempt gives you 10 new questions from our pool, we encourage taking multiple attempts to solidify mastery.",
                     ],
                 },
                 {
                     "kind": "callout",
                     "paragraphs": [
-                        "Study guideline: Please rely on your own thinking inside this module and do not use external aids such as AI tools."
+                        "Learn by doing on your own: We request that you do not use external aids such as AI tools to answer questions in this course, as the goal is to learn by doing. Trying your own reasoning on practice items and taking multiple quiz attempts with fresh questions is the best way to build lasting skill."
                     ],
                 },
             ],
@@ -820,22 +1027,84 @@ def main():
             "blocks": [
                 {
                     "kind": "paragraph",
-                    "text": "Experts often perform complex tasks smoothly without noticing all the intermediate decisions they make—a phenomenon known as expert blind spot. Cognitive Task Analysis (CTA) makes the mental steps, cues, and decisions required to perform a specific task explicit so instruction and assessments can target what learners actually need.",
+                    "text": "When people become skilled at a task, many of their decisions run on autopilot, creating an \"expert blind spot\" when they try to teach beginners. Cognitive Task Analysis (CTA) maps out the exact information, intermediate subgoals, and decision cues required to perform a task so instruction can target what novices actually need.",
                 },
                 {
-                    "kind": "section_heading",
-                    "text": "Five key terms used in this module",
+                    "kind": "concept_cards",
+                    "title": "Five Building Blocks You Will Use in Every Topic",
+                    "cards": [
+                        {
+                            "badge": "1 · Scope",
+                            "title": "Particular Task",
+                            "body": "Pick one concrete problem a person could actually sit down and solve, rather than a broad academic subject.",
+                            "example": "Everyday example: Translate \"My favorite teacher was great at lecturing\" into Mandarin (not \"language learning\").",
+                        },
+                        {
+                            "badge": "2 · Endpoints",
+                            "title": "Initial State & Goal State",
+                            "body": "Describe the materials and question supplied at the start of one task (initial state) and what a finished, justified answer looks like at the end (goal state).",
+                            "example": "Everyday example: Printed English sentence supplied -> Accurate Mandarin sentence produced.",
+                        },
+                        {
+                            "badge": "3 · Intermediate Steps",
+                            "title": "Subgoals & Unpacking",
+                            "body": "Break a big leap into intermediate mental or written achievements (subgoals) until an entering beginner can carry out each transition.",
+                            "example": "Everyday example: Identify key English ideas -> Recall matching Mandarin words -> Arrange Mandarin word order.",
+                        },
+                        {
+                            "badge": "4 · Decision Cues",
+                            "title": "IF-THEN Rules",
+                            "body": "State procedural knowledge by pairing the specific cue and boundary condition (IF...) with the next step or action it triggers (THEN...).",
+                            "example": "Everyday example: IF linking a subject to an adjective in Mandarin, THEN use a degree marker rather than a literal English \"was.\"",
+                        },
+                        {
+                            "badge": "5 · Evidence & Revision",
+                            "title": "Predictions & Bottlenecks",
+                            "body": "Use a task model to predict difficulty under explicit assumptions, then inspect think-alouds or written work to revise the model and practice bottleneck steps.",
+                            "example": "Everyday example: Notice where learners pause or err in scratch work, then give focused practice on that exact decision.",
+                        },
+                    ],
                 },
                 {
-                    "kind": "reference_panel",
-                    "title": "Core CTA Vocabulary",
-                    "mono": False,
-                    "lines": [
-                        "1. Theoretical vs. Empirical CTA — Theoretical CTA proposes a plausible step-by-step model by analyzing the task itself; empirical CTA tests and refines that model against human performance evidence (such as accuracy patterns, written scratch work, or think-aloud protocols).",
-                        "2. Task Endpoints (Initial State → Goal State) — The concrete inputs supplied at the start of one task (initial state) and the finished answer or product requested at the end (goal state), kept distinct from a learner's prior knowledge or long-term learning growth.",
-                        "3. Subgoals & Unpacking — Subgoals are intermediate achievements along a task route; unpacking breaks a coarse step into finer subgoals when entering novices cannot yet bridge a hidden transition.",
-                        "4. IF–THEN Condition–Action Rules — Explicit rules pairing the task cues and boundary conditions (IF...) with the decision or action to take (THEN...) so actions fire only when appropriate.",
-                        "5. Conditional Predictions & Bottlenecks — Comparing two task models predicts relative difficulty under explicit assumptions (such as equal demand on shared steps), and targeted practice isolates the specific bottleneck step where learners struggle.",
+                    "kind": "comparison_grid",
+                    "title": "Watch Out for This Common Beginner Mix-Up: Task States vs. Learning Growth",
+                    "columns": ["Task Endpoints (Model This in CTA)", "Learning Growth (Not a Task State)"],
+                    "rows": [
+                        {
+                            "label": "What transforms?",
+                            "cells": [
+                                "The problem representation moves from given starting inputs to a finished solution.",
+                                "A student's general skill or confidence grows across weeks of instruction.",
+                            ],
+                        },
+                        {
+                            "label": "Example",
+                            "cells": [
+                                "Data table and question supplied -> Justified comparison produced.",
+                                "Student does not know data analysis -> Student knows data analysis.",
+                            ],
+                        },
+                    ],
+                },
+                {
+                    "kind": "comparison_grid",
+                    "title": "How Theoretical and Empirical CTA Fit Together",
+                    "columns": ["Theoretical CTA (Reason About the Task)", "Empirical CTA (Observe Real People)"],
+                    "rows": [
+                        {
+                            "label": "Prescriptive (How a task can succeed)",
+                            "cells": [
+                                "Analyze task demands ahead of time to propose a step-by-step expert route.",
+                                "Ask experts to think aloud while solving tasks to verify skilled strategies.",
+                            ],
+                        },
+                        {
+                            "label": "Descriptive (What novices actually do)",
+                            "cells": [
+                                "Anticipate likely shortcuts or pitfalls where beginners may struggle.",
+                                "Examine novices' think-alouds, scores, and scratch work to spot skipped steps.",
+                            ],
+                        },
                     ],
                 },
             ],
@@ -856,25 +1125,24 @@ def main():
         next_label = (
             f"Continue to {topic_meta[t+1]['shortTitle']}"
             if t < 3
-            else "Continue to Post-Test"
+            else "Continue to Quiz"
         )
 
-        active_expanded_blocks = extract_practice_blocks(oli[f"89011{t}"], res_to_code)
-        passive_opt_cards = build_carousel_cards(extract_practice_blocks(oli[f"89020{t}"], res_to_code))
+        active_expanded_blocks = build_topic_practice_blocks(t, suffix="")
+        passive_opt_cards = build_carousel_cards(build_topic_practice_blocks(t, suffix="_opt"))
 
         video_blocks = [
-            {"kind": "paragraph", "text": meta["passiveIntro"]},
+            *meta["preVideoBlocks"],
             {
                 "kind": "video",
                 "videoPath": meta["videoPath"],
                 "vttPath": meta["vttPath"],
                 "durationLabel": meta["durationLabel"],
-                "title": f"{meta['shortTitle']} — Video Explanation",
+                "title": f"{meta['shortTitle']}: Narrated Video Explanation",
             },
             {"kind": "callout", "paragraphs": meta["callout"]},
         ]
 
-        # Passive Emphasis Topic Page: Video -> Continue button -> Option 2B expandable Optional Practice carousel
         pages[f"p{t}"] = {
             "slug": f"p{t}",
             "title": meta["shortTitle"],
@@ -888,7 +1156,7 @@ def main():
                 "drawerId": f"opt_practice_t{t}",
                 "kind": "practice_carousel",
                 "toggleLabel": f"Optional Practice: Check if you got this ({len(passive_opt_cards)} questions)",
-                "description": "Want to test your understanding before moving on? Open optional practice questions shown one at a time.",
+                "description": "Want to test your understanding before moving on? Open optional practice questions shown one at a time with instant feedback.",
                 "containerLabel": "Passive Emphasis Optional Practice",
                 "blocks": [
                     {
@@ -901,7 +1169,6 @@ def main():
             },
         }
 
-        # Active Emphasis Topic Page: All activities expanded inline down the page -> Continue button -> Option 2B expandable Optional Video
         pages[f"a{t}"] = {
             "slug": f"a{t}",
             "title": meta["shortTitle"],
@@ -914,8 +1181,8 @@ def main():
             "optionalDrawer": {
                 "drawerId": f"opt_video_t{t}",
                 "kind": "video_review",
-                "toggleLabel": f"Optional Review: Watch video explanation ({meta['durationLabel']})",
-                "description": "Unsure about a concept from the activities? Open the optional video walkthrough for this topic.",
+                "toggleLabel": f"Optional Review: Watch narrated video explanation ({meta['durationLabel']})",
+                "description": "Want a narrated walkthrough of these concepts? Open the optional video explanation for this topic.",
                 "containerLabel": "Active Emphasis Optional Video",
                 "blocks": [
                     {
@@ -923,19 +1190,19 @@ def main():
                         "videoPath": meta["videoPath"],
                         "vttPath": meta["vttPath"],
                         "durationLabel": meta["durationLabel"],
-                        "title": f"{meta['shortTitle']} — Video Explanation",
+                        "title": f"{meta['shortTitle']}: Narrated Video Explanation",
                     },
                     {"kind": "callout", "paragraphs": meta["callout"]},
                 ],
             },
         }
 
-    # Shared Closed-Book Post-Test (Unlimited Attempts across Form_B .. Form_F)
+    # Shared Closed-Book Quiz (Unlimited Attempts across Form_B .. Form_F)
     pages["post_quiz"] = {
         "slug": "post_quiz",
-        "title": "Post-Test",
+        "title": "Quiz",
         "routeKind": "post_quiz",
-        "containerLabel": "Post-Test Assessment",
+        "containerLabel": "Quiz",
         "blocks": [],
         "referencePages": [],
         "primaryAction": None,
@@ -944,8 +1211,8 @@ def main():
 
     package_doc = {
         "packageId": "theoretical_cta_v1",
-        "version": "1.1.0",
-        "compiledAt": "2026-11-24T18:30:00Z",
+        "version": "1.2.0",
+        "compiledAt": "2026-11-25T00:30:00Z",
         "datasetName": "theoretical_cta_emphasis_study_v1",
         "title": "Theoretical CTA: Build and Refine a Task Model",
         "practiceFeedbackMode": "end_of_question",
@@ -988,23 +1255,18 @@ def main():
         "activities": activities,
     }
 
+    raw_text = json.dumps(package_doc, indent=2, ensure_ascii=False)
+    assert "\u2014" not in raw_text, "Found forbidden em-dash (\\u2014) in compiled course JSON!"
+
     os.makedirs(os.path.dirname(OUT_JSON), exist_ok=True)
-    raw_bytes = json.dumps(package_doc, indent=2, ensure_ascii=False).encode("utf-8")
+    raw_bytes = raw_text.encode("utf-8")
     with open(OUT_JSON, "wb") as f:
         f.write(raw_bytes)
 
     sha = hashlib.sha256(raw_bytes).hexdigest()
     print(f"Compiled {OUT_JSON}")
     print(f"  Size: {len(raw_bytes):,} bytes | SHA-256: {sha}")
-    print(f"  Pages: {len(pages)} | Total Activities: {len(activities)} | Pre-Test: {pre_test_form['formId']} | Post-Test Forms: {[q['formId'] for q in post_quiz_forms]}")
-    for form in [pre_test_form] + post_quiz_forms:
-        keys = []
-        for aid in form["activityIds"]:
-            act = activities[aid]
-            pos = [i for i, c in enumerate(act["choices"]) if c["isCorrect"]][0]
-            keys.append("ABC"[pos])
-        counts = {k: keys.count(k) for k in "ABC"}
-        print(f"  {form['formId']} key sequence: {keys} -> {counts}")
+    print(f"  Pages: {len(pages)} | Total Activities: {len(activities)} | Em-dashes: {raw_text.count(chr(0x2014))}")
 
 
 if __name__ == "__main__":

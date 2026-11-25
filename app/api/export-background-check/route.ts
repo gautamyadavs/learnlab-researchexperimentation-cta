@@ -122,16 +122,16 @@ export async function GET(req: NextRequest) {
   }
 
   // ── CSV export ───────────────────────────────────────────────
-  // Layout: email | enrolled_at | [Q1] | [Q2] | ... | [Q1] — Expected | [Q2] — Expected | [Q1] — Correct? | [Q2] — Correct?
+  // Layout: email | enrolled_at | [Q1] | [Q2] | ... | [Q1]: Expected | [Q2]: Expected | [Q1]: Correct? | [Q2]: Correct?
   // Student answers are the primary columns; expected/correct appended at the end for reference.
 
   const answerHeaders = questions.map(q => csvCell(q.question_text))
   const expectedHeaders = questions
     .filter(q => q.correct_answer)
-    .map(q => csvCell(`${q.question_text} — Expected Answer`))
+    .map(q => csvCell(`${q.question_text}: Expected Answer`))
   const correctHeaders = questions
     .filter(q => q.correct_answer)
-    .map(q => csvCell(`${q.question_text} — Correct?`))
+    .map(q => csvCell(`${q.question_text}: Correct?`))
 
   const header = ['email', 'enrolled_at', ...answerHeaders, ...expectedHeaders, ...correctHeaders].join(',')
 

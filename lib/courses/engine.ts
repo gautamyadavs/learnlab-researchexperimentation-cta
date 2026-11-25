@@ -161,7 +161,7 @@ export function evaluateActivitySubmission(
   const feedbackShownText = isCorrect
     ? act.correctFeedback
     : options?.isFirstTutorAttempt
-      ? `Not quite — ${matchedPositions} of ${act.correctOrderIds.length} subgoals are in the proposed position. Adjust the sequence and check again.`
+      ? `Not quite: ${matchedPositions} of ${act.correctOrderIds.length} subgoals are in the proposed position. Adjust the sequence and check again.`
       : act.incorrectFeedback
 
   return {
@@ -434,18 +434,221 @@ export async function loadNativeCourseSession(params: {
   })
 }
 
+export type CourseTelemetryEvent =
+  | 'page_enter'
+  | 'page_heartbeat'
+  | 'page_exit'
+  | 'nav_continue_click'
+  | 'nav_previous_click'
+  | 'course_finish_click'
+  | 'optional_open'
+  | 'optional_close'
+  | 'carousel_nav_click'
+  | 'ordering_reorder'
+  | 'quiz_attempt_review_switch'
+  | 'video_play'
+  | 'video_pause'
+  | 'video_seek'
+  | 'video_progress'
+  | 'video_ended'
+
+export function mergeWatchedSecondRanges(
+  existing: unknown,
+  incoming: unknown,
+  durationCapS?: number | null
+): [number, number][] {
+  const maxCap =
+    durationCapS != null && Number.isFinite(durationCapS) && durationCapS > 0
+      ? Math.max(1, Math.ceil(durationCapS))
+      : 7200
+  const rawPairs: [number, number][] = []
+
+  const collect = (src: unknown) => {
+    if (!Array.isArray(src)) return
+    for (const entry of src) {
+      if (!Array.isArray(entry) || entry.length < 2) continue
+      const s = Math.max(0, Math.floor(Number(entry[0])))
+      const e = Math.min(maxCap, Math.ceil(Number(entry[1])))
+      if (Number.isFinite(s) && Number.isFinite(e) && e > s) {
+        rawPairs.push([s, e])
+      }
+    }
+  }
+
+  collect(existing)
+  collect(incoming)
+  if (rawPairs.length === 0) return []
+
+  rawPairs.sort((a, b) => (a[0] !== b[0] ? a[0] - b[0] : a[1] - b[1]))
+  const merged: [number, number][] = [rawPairs[0]]
+  for (let i = 1; i < rawPairs.length; i++) {
+    const cur = merged[merged.length - 1]
+    const next = rawPairs[i]
+    if (next[0] <= cur[1]) {
+      cur[1] = Math.max(cur[1], next[1])
+    } else {
+      merged.push([next[0], next[1]])
+    }
+  }
+  return merged
+}
+
+export function sumWatchedRangesSeconds(ranges: [number, number][]): number {
+  let total = 0
+  for (const [s, e] of ranges) {
+    if (e > s) total += e - s
+  }
+  return total
+}
+
+function computeViewInteractionSpanMs(v: Row): {
+  spanMs: number
+  boundarySource: 'exit_button' | 'last_interaction' | 'none'
+} {
+  const startMs = v.entered_at ? Date.parse(String(v.entered_at)) : NaN
+  if (!Number.isFinite(startMs)) return { spanMs: 0, boundarySource: 'none' }
+  if (v.exit_button_clicked_at) {
+    const endMs = Date.parse(String(v.exit_button_clicked_at))
+    if (Number.isFinite(endMs) && endMs >= startMs) {
+      return { spanMs: Math.round(endMs - startMs), boundarySource: 'exit_button' }
+    }
+  }
+  if (v.last_interaction_at) {
+    const endMs = Date.parse(String(v.last_interaction_at))
+    if (Number.isFinite(endMs) && endMs >= startMs) {
+      return { spanMs: Math.round(endMs - startMs), boundarySource: 'last_interaction' }
+    }
+  }
+  return { spanMs: 0, boundarySource: 'none' }
+}
+
+async function resolvePageViewSessionMeta(
+  db: Connection,
+  participantId: string,
+  pageViewId?: string | null,
+  fallbackSessionKey?: string | null,
+  fallbackSlug?: string | null
+): Promise<{ validPageViewId: string | null; sessionKey: string; pageSlug: string }> {
+  const cleanFallbackKey = String(fallbackSessionKey || 'default').slice(0, 64)
+  const cleanFallbackSlug = String(fallbackSlug || 'unknown').slice(0, 64)
+  if (!pageViewId) {
+    return { validPageViewId: null, sessionKey: cleanFallbackKey, pageSlug: cleanFallbackSlug }
+  }
+  const [pv] = await rows(
+    db,
+    'SELECT id, session_key, page_slug FROM course_page_views WHERE id=? AND participant_id=? LIMIT 1',
+    [pageViewId, participantId]
+  )
+  if (!pv) {
+    return { validPageViewId: null, sessionKey: cleanFallbackKey, pageSlug: cleanFallbackSlug }
+  }
+  return {
+    validPageViewId: String(pv.id),
+    sessionKey: String(pv.session_key || cleanFallbackKey).slice(0, 64),
+    pageSlug: String(pv.page_slug || cleanFallbackSlug).slice(0, 64),
+  }
+}
+
+async function appendCourseEventAndTouchView(
+  db: Connection,
+  params: {
+    studyId: string
+    participantId: string
+    conditionId: string
+    pageViewId?: string | null
+    fallbackSessionKey?: string | null
+    pageSlug: string
+    eventType: string
+    activityId?: string | null
+    quizAttemptId?: string | null
+    mediaPositionS?: number | null
+    metadata?: Record<string, unknown> | null
+    occurredIso: string
+    touchInteraction?: boolean
+    stampExitTrigger?: string | null
+  }
+) {
+  const pvMeta = await resolvePageViewSessionMeta(
+    db,
+    params.participantId,
+    params.pageViewId,
+    params.fallbackSessionKey,
+    params.pageSlug
+  )
+
+  await insert(db, 'course_events', {
+    id: randomUUID(),
+    study_id: params.studyId,
+    participant_id: params.participantId,
+    condition_id: params.conditionId,
+    session_key: pvMeta.sessionKey,
+    page_view_id: pvMeta.validPageViewId,
+    page_slug: String(params.pageSlug || pvMeta.pageSlug).slice(0, 64),
+    event_type: String(params.eventType).slice(0, 48),
+    activity_id: params.activityId ? String(params.activityId).slice(0, 64) : null,
+    quiz_attempt_id: params.quizAttemptId ? String(params.quizAttemptId).slice(0, 36) : null,
+    media_position_s:
+      params.mediaPositionS != null && Number.isFinite(Number(params.mediaPositionS))
+        ? Math.max(0, Math.round(Number(params.mediaPositionS) * 100) / 100)
+        : null,
+    metadata_json: params.metadata ?? null,
+    occurred_at: params.occurredIso,
+  })
+
+  if (pvMeta.validPageViewId && (params.touchInteraction || params.stampExitTrigger)) {
+    if (params.stampExitTrigger) {
+      await db.query(
+        `UPDATE course_page_views
+         SET last_interaction_at = GREATEST(COALESCE(last_interaction_at, entered_at), ?),
+             exit_button_clicked_at = ?,
+             exit_trigger = ?,
+             last_heartbeat_at = ?
+         WHERE id = ? AND participant_id = ?`,
+        [
+          sqlValue('last_interaction_at', params.occurredIso),
+          sqlValue('exit_button_clicked_at', params.occurredIso),
+          String(params.stampExitTrigger).slice(0, 48),
+          sqlValue('last_heartbeat_at', params.occurredIso),
+          pvMeta.validPageViewId,
+          params.participantId,
+        ]
+      )
+    } else {
+      await db.query(
+        `UPDATE course_page_views
+         SET last_interaction_at = GREATEST(COALESCE(last_interaction_at, entered_at), ?),
+             last_heartbeat_at = ?
+         WHERE id = ? AND participant_id = ?`,
+        [
+          sqlValue('last_interaction_at', params.occurredIso),
+          sqlValue('last_heartbeat_at', params.occurredIso),
+          pvMeta.validPageViewId,
+          params.participantId,
+        ]
+      )
+    }
+  }
+}
+
 export async function recordPageTelemetry(params: {
   participantId: string
   userId: string
   userEmail: string
-  event: 'page_enter' | 'page_heartbeat' | 'page_exit' | 'optional_open' | 'video_play'
+  event: CourseTelemetryEvent
   pageViewId?: string | null
   sessionKey: string
   pageSlug: string
   navigationFromSlug?: string | null
   navigationTrigger?: string
+  targetSlug?: string | null
   activeVisibleMs?: number
   quizAttemptId?: string | null
+  activityId?: string | null
+  mediaPositionS?: number | null
+  videoDurationS?: number | null
+  videoWatchMs?: number | null
+  watchedRanges?: [number, number][] | null
+  metadata?: Record<string, unknown> | null
 }) {
   return transaction(async db => {
     const ctx = await loadVerifiedParticipantContext(
@@ -469,6 +672,7 @@ export async function recordPageTelemetry(params: {
 
     const nowIso = new Date().toISOString()
     const pageSpec = resolvePageForVariant(ctx.pkg, ctx.variant, params.pageSlug)
+    const safeSessionKey = String(params.sessionKey || 'default').slice(0, 64)
     const safeVisibleMs = Math.max(
       0,
       Math.min(24 * 60 * 60 * 1000, Math.floor(Number(params.activeVisibleMs ?? 0)))
@@ -477,20 +681,22 @@ export async function recordPageTelemetry(params: {
     if (params.event === 'page_enter') {
       const id = randomUUID()
       const linkedQuizAttemptId = params.quizAttemptId ?? null
+      const navFrom = params.navigationFromSlug
+        ? String(params.navigationFromSlug).slice(0, 64)
+        : null
+      const navTrigger = String(params.navigationTrigger || 'initial_entry').slice(0, 40)
 
       await insert(db, 'course_page_views', {
         id,
         study_id: ctx.participant.study_id,
         participant_id: ctx.participant.id,
         condition_id: ctx.condition.id,
-        session_key: String(params.sessionKey || 'default').slice(0, 64),
+        session_key: safeSessionKey,
         page_slug: pageSpec.slug,
         page_title: pageSpec.title,
         route_kind: pageSpec.routeKind,
-        navigation_from_slug: params.navigationFromSlug
-          ? String(params.navigationFromSlug).slice(0, 64)
-          : null,
-        navigation_trigger: String(params.navigationTrigger || 'initial_entry').slice(0, 40),
+        navigation_from_slug: navFrom,
+        navigation_trigger: navTrigger,
         quiz_attempt_id: linkedQuizAttemptId,
         optional_section_opened: false,
         optional_section_opened_at: null,
@@ -499,6 +705,38 @@ export async function recordPageTelemetry(params: {
         last_heartbeat_at: nowIso,
         exited_at: null,
         active_visible_ms: 0,
+        last_interaction_at: null,
+        exit_button_clicked_at: null,
+        exit_trigger: null,
+        video_duration_s: null,
+        video_watch_ms: 0,
+        video_unique_seconds: 0,
+        video_coverage_pct: 0,
+        video_max_position_s: 0,
+        video_watched_ranges_json: [],
+        video_play_count: 0,
+        video_pause_count: 0,
+        video_seek_count: 0,
+        video_completed: false,
+      })
+
+      await insert(db, 'course_events', {
+        id: randomUUID(),
+        study_id: ctx.participant.study_id,
+        participant_id: ctx.participant.id,
+        condition_id: ctx.condition.id,
+        session_key: safeSessionKey,
+        page_view_id: id,
+        page_slug: pageSpec.slug,
+        event_type: 'page_open',
+        activity_id: null,
+        quiz_attempt_id: linkedQuizAttemptId,
+        media_position_s: null,
+        metadata_json: {
+          navigationFromSlug: navFrom,
+          navigationTrigger: navTrigger,
+        },
+        occurred_at: nowIso,
       })
 
       return { ok: true, pageViewId: id, operationalOnly: false }
@@ -508,36 +746,256 @@ export async function recordPageTelemetry(params: {
       return { ok: true, pageViewId: null, operationalOnly: false }
     }
 
-    if (params.event === 'optional_open') {
-      await db.query(
-        'UPDATE course_page_views SET optional_section_opened=TRUE, optional_section_opened_at=COALESCE(optional_section_opened_at, ?), last_heartbeat_at=? WHERE id=? AND participant_id=?',
-        [
-          sqlValue('optional_section_opened_at', nowIso),
-          sqlValue('last_heartbeat_at', nowIso),
-          params.pageViewId,
-          ctx.participant.id,
-        ]
+    // Helper to merge any supplied video metrics onto course_page_views
+    const applyVideoMetricsUpdate = async (
+      videoEvent: 'video_play' | 'video_pause' | 'video_seek' | 'video_progress' | 'video_ended' | null
+    ) => {
+      const [pv] = await rows(
+        db,
+        `SELECT id, video_played, video_duration_s, video_watch_ms, video_max_position_s,
+                video_watched_ranges_json, video_play_count, video_pause_count, video_seek_count, video_completed
+         FROM course_page_views
+         WHERE id = ? AND participant_id = ? FOR UPDATE`,
+        [params.pageViewId, ctx.participant.id]
       )
+      if (!pv) return null
+
+      const prevDuration = pv.video_duration_s != null ? Number(pv.video_duration_s) : null
+      const incomingDuration =
+        params.videoDurationS != null && Number.isFinite(Number(params.videoDurationS)) && Number(params.videoDurationS) > 0
+          ? Math.round(Number(params.videoDurationS) * 100) / 100
+          : null
+      const durationS = incomingDuration ?? prevDuration
+
+      const mergedRanges = mergeWatchedSecondRanges(
+        pv.video_watched_ranges_json,
+        params.watchedRanges,
+        durationS
+      )
+      const uniqueSeconds = sumWatchedRangesSeconds(mergedRanges)
+      const coveragePct =
+        durationS && durationS > 0
+          ? Math.min(100, Math.round((uniqueSeconds / durationS) * 10000) / 100)
+          : 0
+
+      const incomingWatchMs = Math.max(
+        0,
+        Math.min(24 * 60 * 60 * 1000, Math.floor(Number(params.videoWatchMs ?? 0)))
+      )
+      const nextWatchMs = Math.max(Number(pv.video_watch_ms ?? 0), incomingWatchMs)
+
+      const posS =
+        params.mediaPositionS != null && Number.isFinite(Number(params.mediaPositionS))
+          ? Math.max(0, Math.round(Number(params.mediaPositionS) * 100) / 100)
+          : 0
+      const maxRangeEnd = mergedRanges.length > 0 ? mergedRanges[mergedRanges.length - 1][1] : 0
+      const nextMaxPos = Math.max(Number(pv.video_max_position_s ?? 0), posS, maxRangeEnd)
+
+      const nextPlayCount =
+        Number(pv.video_play_count ?? 0) + (videoEvent === 'video_play' ? 1 : 0)
+      const nextPauseCount =
+        Number(pv.video_pause_count ?? 0) + (videoEvent === 'video_pause' ? 1 : 0)
+      const nextSeekCount =
+        Number(pv.video_seek_count ?? 0) + (videoEvent === 'video_seek' ? 1 : 0)
+      const nextPlayed =
+        Boolean(pv.video_played) || videoEvent === 'video_play' || nextWatchMs > 0 || uniqueSeconds > 0
+      const nextCompleted =
+        Boolean(pv.video_completed) || videoEvent === 'video_ended' || coveragePct >= 95
+
+      const touchInteractionSql =
+        videoEvent !== null
+          ? 'last_interaction_at = GREATEST(COALESCE(last_interaction_at, entered_at), ?),'
+          : ''
+      const queryArgs: unknown[] = []
+      if (videoEvent !== null) {
+        queryArgs.push(sqlValue('last_interaction_at', nowIso))
+      }
+      queryArgs.push(
+        nextPlayed,
+        durationS,
+        nextWatchMs,
+        uniqueSeconds,
+        coveragePct,
+        nextMaxPos,
+        sqlValue('video_watched_ranges_json', mergedRanges),
+        nextPlayCount,
+        nextPauseCount,
+        nextSeekCount,
+        nextCompleted,
+        sqlValue('last_heartbeat_at', nowIso),
+        safeVisibleMs,
+        params.pageViewId,
+        ctx.participant.id
+      )
+
+      await db.query(
+        `UPDATE course_page_views
+         SET ${touchInteractionSql}
+             video_played = ?,
+             video_duration_s = ?,
+             video_watch_ms = ?,
+             video_unique_seconds = ?,
+             video_coverage_pct = ?,
+             video_max_position_s = ?,
+             video_watched_ranges_json = ?,
+             video_play_count = ?,
+             video_pause_count = ?,
+             video_seek_count = ?,
+             video_completed = ?,
+             last_heartbeat_at = ?,
+             active_visible_ms = GREATEST(active_visible_ms, ?)
+         WHERE id = ? AND participant_id = ?`,
+        queryArgs
+      )
+
+      return {
+        posS,
+        durationS,
+        nextWatchMs,
+        uniqueSeconds,
+        coveragePct,
+        nextPlayCount,
+        nextPauseCount,
+        nextSeekCount,
+        nextCompleted,
+      }
+    }
+
+    if (
+      params.event === 'video_play' ||
+      params.event === 'video_pause' ||
+      params.event === 'video_seek' ||
+      params.event === 'video_progress' ||
+      params.event === 'video_ended'
+    ) {
+      const snap = await applyVideoMetricsUpdate(params.event)
+      if (snap) {
+        await insert(db, 'course_events', {
+          id: randomUUID(),
+          study_id: ctx.participant.study_id,
+          participant_id: ctx.participant.id,
+          condition_id: ctx.condition.id,
+          session_key: safeSessionKey,
+          page_view_id: params.pageViewId,
+          page_slug: pageSpec.slug,
+          event_type: params.event,
+          activity_id: null,
+          quiz_attempt_id: params.quizAttemptId ?? null,
+          media_position_s: snap.posS,
+          metadata_json: {
+            videoDurationS: snap.durationS,
+            videoWatchMs: snap.nextWatchMs,
+            videoUniqueSeconds: snap.uniqueSeconds,
+            videoCoveragePct: snap.coveragePct,
+            ...(params.metadata ?? {}),
+          },
+          occurred_at: nowIso,
+        })
+      }
       return { ok: true, pageViewId: params.pageViewId, operationalOnly: false }
     }
 
-    if (params.event === 'video_play') {
+    if (
+      params.event === 'nav_continue_click' ||
+      params.event === 'nav_previous_click' ||
+      params.event === 'course_finish_click'
+    ) {
+      if (params.videoWatchMs != null || params.watchedRanges != null) {
+        await applyVideoMetricsUpdate(null)
+      }
       await db.query(
-        'UPDATE course_page_views SET video_played=TRUE, last_heartbeat_at=? WHERE id=? AND participant_id=?',
-        [sqlValue('last_heartbeat_at', nowIso), params.pageViewId, ctx.participant.id]
+        'UPDATE course_page_views SET active_visible_ms=GREATEST(active_visible_ms, ?) WHERE id=? AND participant_id=?',
+        [safeVisibleMs, params.pageViewId, ctx.participant.id]
       )
+      await appendCourseEventAndTouchView(db, {
+        studyId: ctx.participant.study_id,
+        participantId: ctx.participant.id,
+        conditionId: ctx.condition.id,
+        pageViewId: params.pageViewId,
+        fallbackSessionKey: safeSessionKey,
+        pageSlug: pageSpec.slug,
+        eventType: params.event,
+        quizAttemptId: params.quizAttemptId ?? null,
+        metadata: {
+          targetSlug: params.targetSlug ?? null,
+          navigationTrigger: params.navigationTrigger ?? null,
+          activeVisibleMs: safeVisibleMs,
+          ...(params.metadata ?? {}),
+        },
+        occurredIso: nowIso,
+        touchInteraction: true,
+        stampExitTrigger: params.event,
+      })
+      return { ok: true, pageViewId: params.pageViewId, operationalOnly: false }
+    }
+
+    if (params.event === 'optional_open') {
+      await db.query(
+        `UPDATE course_page_views
+         SET optional_section_opened = TRUE,
+             optional_section_opened_at = COALESCE(optional_section_opened_at, ?),
+             active_visible_ms = GREATEST(active_visible_ms, ?)
+         WHERE id = ? AND participant_id = ?`,
+        [sqlValue('optional_section_opened_at', nowIso), safeVisibleMs, params.pageViewId, ctx.participant.id]
+      )
+      await appendCourseEventAndTouchView(db, {
+        studyId: ctx.participant.study_id,
+        participantId: ctx.participant.id,
+        conditionId: ctx.condition.id,
+        pageViewId: params.pageViewId,
+        fallbackSessionKey: safeSessionKey,
+        pageSlug: pageSpec.slug,
+        eventType: 'optional_open',
+        metadata: params.metadata ?? null,
+        occurredIso: nowIso,
+        touchInteraction: true,
+      })
+      return { ok: true, pageViewId: params.pageViewId, operationalOnly: false }
+    }
+
+    if (
+      params.event === 'optional_close' ||
+      params.event === 'carousel_nav_click' ||
+      params.event === 'ordering_reorder' ||
+      params.event === 'quiz_attempt_review_switch'
+    ) {
+      await db.query(
+        'UPDATE course_page_views SET active_visible_ms=GREATEST(active_visible_ms, ?) WHERE id=? AND participant_id=?',
+        [safeVisibleMs, params.pageViewId, ctx.participant.id]
+      )
+      await appendCourseEventAndTouchView(db, {
+        studyId: ctx.participant.study_id,
+        participantId: ctx.participant.id,
+        conditionId: ctx.condition.id,
+        pageViewId: params.pageViewId,
+        fallbackSessionKey: safeSessionKey,
+        pageSlug: pageSpec.slug,
+        eventType: params.event,
+        activityId: params.activityId ?? null,
+        quizAttemptId: params.quizAttemptId ?? null,
+        metadata: params.metadata ?? null,
+        occurredIso: nowIso,
+        touchInteraction: true,
+      })
       return { ok: true, pageViewId: params.pageViewId, operationalOnly: false }
     }
 
     if (params.event === 'page_heartbeat') {
-      await db.query(
-        'UPDATE course_page_views SET last_heartbeat_at=?, active_visible_ms=GREATEST(active_visible_ms, ?) WHERE id=? AND participant_id=?',
-        [sqlValue('last_heartbeat_at', nowIso), safeVisibleMs, params.pageViewId, ctx.participant.id]
-      )
+      if (params.videoWatchMs != null || params.watchedRanges != null) {
+        await applyVideoMetricsUpdate(null)
+      } else {
+        await db.query(
+          'UPDATE course_page_views SET last_heartbeat_at=?, active_visible_ms=GREATEST(active_visible_ms, ?) WHERE id=? AND participant_id=?',
+          [sqlValue('last_heartbeat_at', nowIso), safeVisibleMs, params.pageViewId, ctx.participant.id]
+        )
+      }
       return { ok: true, pageViewId: params.pageViewId, operationalOnly: false }
     }
 
-    // page_exit
+    // page_exit (flushes final visible/video state without mutating last_interaction_at or exit_button_clicked_at)
+    if (params.videoWatchMs != null || params.watchedRanges != null) {
+      await applyVideoMetricsUpdate(null)
+    }
     await db.query(
       'UPDATE course_page_views SET last_heartbeat_at=?, exited_at=COALESCE(exited_at, ?), active_visible_ms=GREATEST(active_visible_ms, ?) WHERE id=? AND participant_id=?',
       [
@@ -548,6 +1006,30 @@ export async function recordPageTelemetry(params: {
         ctx.participant.id,
       ]
     )
+    const pvMeta = await resolvePageViewSessionMeta(
+      db,
+      ctx.participant.id,
+      params.pageViewId,
+      safeSessionKey,
+      pageSpec.slug
+    )
+    if (pvMeta.validPageViewId) {
+      await insert(db, 'course_events', {
+        id: randomUUID(),
+        study_id: ctx.participant.study_id,
+        participant_id: ctx.participant.id,
+        condition_id: ctx.condition.id,
+        session_key: pvMeta.sessionKey,
+        page_view_id: pvMeta.validPageViewId,
+        page_slug: pageSpec.slug,
+        event_type: 'page_exit',
+        activity_id: null,
+        quiz_attempt_id: params.quizAttemptId ?? null,
+        media_position_s: null,
+        metadata_json: { activeVisibleMs: safeVisibleMs },
+        occurred_at: nowIso,
+      })
+    }
     return { ok: true, pageViewId: params.pageViewId, operationalOnly: false }
   })
 }
@@ -652,6 +1134,23 @@ export async function submitTutorInteraction(params: {
       occurred_at: nowIso,
     })
 
+    await appendCourseEventAndTouchView(db, {
+      studyId: ctx.participant.study_id,
+      participantId: ctx.participant.id,
+      conditionId: ctx.condition.id,
+      pageViewId: params.pageViewId ?? null,
+      pageSlug: pageSpec.slug,
+      eventType: act.subtype === 'oli_ordering' ? 'ordering_check_click' : 'practice_option_select',
+      activityId: act.activityId,
+      metadata: {
+        attemptNumberOnItem,
+        isCorrect: evaluated.isCorrect,
+        isOptional,
+      },
+      occurredIso: nowIso,
+      touchInteraction: true,
+    })
+
     return {
       operationalOnly: false,
       activityId: act.activityId,
@@ -667,6 +1166,7 @@ export async function startOrResumePostQuizAttempt(params: {
   userId: string
   userEmail: string
   phase?: AssessmentPhase
+  pageViewId?: string | null
 }) {
   const phase: AssessmentPhase = params.phase === 'pre_test' ? 'pre_test' : 'post_test'
 
@@ -706,7 +1206,20 @@ export async function startOrResumePostQuizAttempt(params: {
         "SELECT * FROM course_quiz_attempts WHERE participant_id=? AND assessment_phase='pre_test' LIMIT 1",
         [ctx.participant.id]
       )
+      const nowIso = new Date().toISOString()
       if (existingPre) {
+        await appendCourseEventAndTouchView(db, {
+          studyId: ctx.participant.study_id,
+          participantId: ctx.participant.id,
+          conditionId: ctx.condition.id,
+          pageViewId: params.pageViewId ?? null,
+          pageSlug: 'pre_test',
+          eventType: 'pretest_start_click',
+          quizAttemptId: String(existingPre.id),
+          metadata: { resumed: true },
+          occurredIso: nowIso,
+          touchInteraction: true,
+        })
         return {
           operationalOnly: false,
           preTest: formatPreTestRowForClient(ctx.pkg, existingPre),
@@ -714,7 +1227,6 @@ export async function startOrResumePostQuizAttempt(params: {
       }
 
       const id = randomUUID()
-      const nowIso = new Date().toISOString()
       await insert(db, 'course_quiz_attempts', {
         id,
         study_id: ctx.participant.study_id,
@@ -732,6 +1244,19 @@ export async function startOrResumePostQuizAttempt(params: {
         reference_visited: false,
         started_at: nowIso,
         submitted_at: null,
+      })
+
+      await appendCourseEventAndTouchView(db, {
+        studyId: ctx.participant.study_id,
+        participantId: ctx.participant.id,
+        conditionId: ctx.condition.id,
+        pageViewId: params.pageViewId ?? null,
+        pageSlug: 'pre_test',
+        eventType: 'pretest_start_click',
+        quizAttemptId: id,
+        metadata: { formId: formSpec.formId, resumed: false },
+        occurredIso: nowIso,
+        touchInteraction: true,
       })
 
       return {
@@ -785,10 +1310,23 @@ export async function startOrResumePostQuizAttempt(params: {
       "SELECT * FROM course_quiz_attempts WHERE participant_id=? AND assessment_phase='post_test' ORDER BY attempt_number DESC LIMIT 1",
       [ctx.participant.id]
     )
+    const nowIso = new Date().toISOString()
     if (existing.length > 0 && existing[0].status === 'in_progress') {
       const q = existing[0]
       const itemIds: string[] = q.item_order_json
       const currentForm = resolveQuizFormForAttempt(ctx.pkg, Number(q.attempt_number))
+      await appendCourseEventAndTouchView(db, {
+        studyId: ctx.participant.study_id,
+        participantId: ctx.participant.id,
+        conditionId: ctx.condition.id,
+        pageViewId: params.pageViewId ?? null,
+        pageSlug: 'post_quiz',
+        eventType: 'quiz_start_click',
+        quizAttemptId: String(q.id),
+        metadata: { attemptNumber: Number(q.attempt_number), formId: String(q.form_id), resumed: true },
+        occurredIso: nowIso,
+        touchInteraction: true,
+      })
       return {
         operationalOnly: false,
         attempt: {
@@ -816,7 +1354,6 @@ export async function startOrResumePostQuizAttempt(params: {
     const nextAttemptNumber = existing.length > 0 ? Number(existing[0].attempt_number) + 1 : 1
     const formSpec = resolveQuizFormForAttempt(ctx.pkg, nextAttemptNumber)
     const id = randomUUID()
-    const nowIso = new Date().toISOString()
 
     await insert(db, 'course_quiz_attempts', {
       id,
@@ -835,6 +1372,19 @@ export async function startOrResumePostQuizAttempt(params: {
       reference_visited: false,
       started_at: nowIso,
       submitted_at: null,
+    })
+
+    await appendCourseEventAndTouchView(db, {
+      studyId: ctx.participant.study_id,
+      participantId: ctx.participant.id,
+      conditionId: ctx.condition.id,
+      pageViewId: params.pageViewId ?? null,
+      pageSlug: 'post_quiz',
+      eventType: 'quiz_start_click',
+      quizAttemptId: id,
+      metadata: { attemptNumber: nextAttemptNumber, formId: formSpec.formId, resumed: false },
+      occurredIso: nowIso,
+      touchInteraction: true,
     })
 
     return {
@@ -867,6 +1417,7 @@ export async function savePostQuizDraft(params: {
   userId: string
   userEmail: string
   quizAttemptId: string
+  pageViewId?: string | null
   draftAnswers: Record<string, string>
 }) {
   return transaction(async db => {
@@ -893,12 +1444,14 @@ export async function savePostQuizDraft(params: {
 
     const itemIds: string[] = attempt.item_order_json
     const merged: Record<string, string> = { ...(attempt.draft_answers_json ?? {}) }
+    let changedActivityId: string | null = null
     for (const [aid, cid] of Object.entries(params.draftAnswers ?? {})) {
       if (!itemIds.includes(aid)) continue
       const act = ctx.pkg.activities[aid]
       if (!act || act.subtype !== 'oli_multiple_choice') continue
       if (act.choices.some(c => c.id === cid)) {
         merged[aid] = cid
+        changedActivityId = aid
       }
     }
 
@@ -906,6 +1459,23 @@ export async function savePostQuizDraft(params: {
       'UPDATE course_quiz_attempts SET draft_answers_json=? WHERE id=? AND participant_id=?',
       [sqlValue('draft_answers_json', merged), attempt.id, ctx.participant.id]
     )
+
+    const phase: AssessmentPhase =
+      attempt.assessment_phase === 'pre_test' ? 'pre_test' : 'post_test'
+    const nowIso = new Date().toISOString()
+    await appendCourseEventAndTouchView(db, {
+      studyId: ctx.participant.study_id,
+      participantId: ctx.participant.id,
+      conditionId: ctx.condition.id,
+      pageViewId: params.pageViewId ?? null,
+      pageSlug: phase === 'pre_test' ? 'pre_test' : 'post_quiz',
+      eventType: phase === 'pre_test' ? 'pretest_option_select' : 'quiz_option_select',
+      activityId: changedActivityId,
+      quizAttemptId: String(attempt.id),
+      metadata: { answeredCount: Object.keys(merged).length },
+      occurredIso: nowIso,
+      touchInteraction: true,
+    })
 
     return { ok: true, draftAnswers: merged }
   })
@@ -1026,7 +1596,7 @@ export async function submitPostQuizAttempt(params: {
         page_label:
           phase === 'pre_test'
             ? `Pre-Test (${formSpec.label})`
-            : `Post-Test (${formSpec.label}, Attempt ${attemptNumber})`,
+            : `Quiz (${formSpec.label}, Attempt ${attemptNumber})`,
         activity_id: aid,
         part_id: '1',
         activity_subtype: 'oli_multiple_choice',
@@ -1058,6 +1628,27 @@ export async function submitPostQuizAttempt(params: {
         attempt.id,
       ]
     )
+
+    // Submitting Pre-Test immediately advances the learner away from pre_test -> stamps exit_button_clicked_at
+    await appendCourseEventAndTouchView(db, {
+      studyId: ctx.participant.study_id,
+      participantId: ctx.participant.id,
+      conditionId: ctx.condition.id,
+      pageViewId: params.pageViewId ?? null,
+      pageSlug: phase === 'pre_test' ? 'pre_test' : 'post_quiz',
+      eventType: phase === 'pre_test' ? 'pretest_submit_click' : 'quiz_submit_click',
+      quizAttemptId: String(attempt.id),
+      metadata: {
+        attemptNumber,
+        formId: formSpec.formId,
+        rawScore,
+        maxScore: itemIds.length,
+        scorePct,
+      },
+      occurredIso: submittedIso,
+      touchInteraction: true,
+      stampExitTrigger: phase === 'pre_test' ? 'pretest_submit_click' : null,
+    })
 
     if (phase === 'pre_test') {
       // Never expose Pre-Test scores, keys, or feedback to the learner browser
@@ -1190,9 +1781,17 @@ export async function exportStudyDataShopXml(params: {
   })
 }
 
+export type CourseTelemetryExportKind =
+  | 'page_views'
+  | 'page_time_summary'
+  | 'course_events'
+  | 'quiz_attempts'
+  | 'item_interactions'
+  | 'analytics_summary'
+
 export async function exportStudyCourseTelemetry(params: {
   studyId: string
-  kind: 'page_views' | 'quiz_attempts' | 'item_interactions'
+  kind: CourseTelemetryExportKind
 }) {
   return transaction(async db => {
     if (params.kind === 'item_interactions') {
@@ -1283,28 +1882,45 @@ export async function exportStudyCourseTelemetry(params: {
         [params.studyId]
       )
 
-      const records = pageViews.map(v => ({
-        page_view_id: String(v.id),
-        student_id: String(v.research_student_code),
-        condition_label: String(v.condition_label),
-        route_variant: String(v.route_variant ?? ''),
-        session_key: String(v.session_key),
-        page_slug: String(v.page_slug),
-        page_title: String(v.page_title),
-        route_kind: String(v.route_kind),
-        navigation_from_slug: v.navigation_from_slug ? String(v.navigation_from_slug) : '',
-        navigation_trigger: String(v.navigation_trigger),
-        quiz_attempt_id: v.quiz_attempt_id ? String(v.quiz_attempt_id) : '',
-        optional_section_opened: Boolean(v.optional_section_opened),
-        optional_section_opened_at: v.optional_section_opened_at
-          ? String(v.optional_section_opened_at)
-          : '',
-        video_played: Boolean(v.video_played),
-        entered_at: String(v.entered_at),
-        last_heartbeat_at: String(v.last_heartbeat_at),
-        exited_at: v.exited_at ? String(v.exited_at) : '',
-        active_visible_ms: Number(v.active_visible_ms),
-      }))
+      const records = pageViews.map(v => {
+        const spanInfo = computeViewInteractionSpanMs(v)
+        return {
+          page_view_id: String(v.id),
+          student_id: String(v.research_student_code),
+          condition_label: String(v.condition_label),
+          route_variant: String(v.route_variant ?? ''),
+          session_key: String(v.session_key),
+          page_slug: String(v.page_slug),
+          page_title: String(v.page_title),
+          route_kind: String(v.route_kind),
+          navigation_from_slug: v.navigation_from_slug ? String(v.navigation_from_slug) : '',
+          navigation_trigger: String(v.navigation_trigger),
+          quiz_attempt_id: v.quiz_attempt_id ? String(v.quiz_attempt_id) : '',
+          entered_at: String(v.entered_at),
+          last_interaction_at: v.last_interaction_at ? String(v.last_interaction_at) : '',
+          exit_button_clicked_at: v.exit_button_clicked_at ? String(v.exit_button_clicked_at) : '',
+          exit_trigger: v.exit_trigger ? String(v.exit_trigger) : '',
+          exited_at: v.exited_at ? String(v.exited_at) : '',
+          last_heartbeat_at: String(v.last_heartbeat_at),
+          interaction_span_ms: spanInfo.spanMs,
+          interaction_span_source: spanInfo.boundarySource,
+          active_visible_ms: Number(v.active_visible_ms ?? 0),
+          optional_section_opened: Boolean(v.optional_section_opened),
+          optional_section_opened_at: v.optional_section_opened_at
+            ? String(v.optional_section_opened_at)
+            : '',
+          video_played: Boolean(v.video_played),
+          video_duration_s: v.video_duration_s != null ? Number(v.video_duration_s) : '',
+          video_watch_ms: Number(v.video_watch_ms ?? 0),
+          video_unique_seconds: Number(v.video_unique_seconds ?? 0),
+          video_coverage_pct: Number(v.video_coverage_pct ?? 0),
+          video_max_position_s: Number(v.video_max_position_s ?? 0),
+          video_play_count: Number(v.video_play_count ?? 0),
+          video_pause_count: Number(v.video_pause_count ?? 0),
+          video_seek_count: Number(v.video_seek_count ?? 0),
+          video_completed: Boolean(v.video_completed),
+        }
+      })
 
       const headers = [
         'page_view_id',
@@ -1318,19 +1934,509 @@ export async function exportStudyCourseTelemetry(params: {
         'navigation_from_slug',
         'navigation_trigger',
         'quiz_attempt_id',
+        'entered_at',
+        'last_interaction_at',
+        'exit_button_clicked_at',
+        'exit_trigger',
+        'exited_at',
+        'last_heartbeat_at',
+        'interaction_span_ms',
+        'interaction_span_source',
+        'active_visible_ms',
         'optional_section_opened',
         'optional_section_opened_at',
         'video_played',
-        'entered_at',
-        'last_heartbeat_at',
-        'exited_at',
-        'active_visible_ms',
+        'video_duration_s',
+        'video_watch_ms',
+        'video_unique_seconds',
+        'video_coverage_pct',
+        'video_max_position_s',
+        'video_play_count',
+        'video_pause_count',
+        'video_seek_count',
+        'video_completed',
       ]
       const csvLines = [
         headers.join(','),
         ...records.map(r => headers.map(h => csvCell((r as Record<string, unknown>)[h])).join(',')),
       ]
       return { records, csv: csvLines.join('\n') + '\n' }
+    }
+
+    if (params.kind === 'page_time_summary') {
+      const pageViews = await rows(
+        db,
+        `SELECT v.*, p.student_id AS research_student_code, c.label AS condition_label, c.route_variant
+         FROM research_course_page_views v
+         JOIN participants p ON p.id = v.participant_id
+         JOIN conditions c ON c.id = v.condition_id
+         WHERE v.study_id = ?
+         ORDER BY p.student_id ASC, v.entered_at ASC, v.id ASC`,
+        [params.studyId]
+      )
+
+      interface AggPageTime {
+        student_id: string
+        condition_label: string
+        route_variant: string
+        page_slug: string
+        page_title: string
+        route_kind: string
+        visit_count: number
+        first_entered_at: string
+        last_activity_at: string
+        total_interaction_span_ms: number
+        visit_spans: string[]
+        total_active_visible_ms: number
+        optional_section_opened: boolean
+        video_played: boolean
+        video_duration_s: number | null
+        total_video_watch_ms: number
+        merged_video_ranges: [number, number][]
+        video_max_position_s: number
+        total_video_play_count: number
+        total_video_pause_count: number
+        total_video_seek_count: number
+        video_completed: boolean
+      }
+
+      const grouped = new Map<string, AggPageTime>()
+      for (const v of pageViews) {
+        const key = `${v.research_student_code}::${v.page_slug}`
+        const spanInfo = computeViewInteractionSpanMs(v)
+        const vDur = v.video_duration_s != null ? Number(v.video_duration_s) : null
+        const latestIso = String(
+          v.exit_button_clicked_at || v.last_interaction_at || v.exited_at || v.entered_at
+        )
+
+        let agg = grouped.get(key)
+        if (!agg) {
+          agg = {
+            student_id: String(v.research_student_code),
+            condition_label: String(v.condition_label),
+            route_variant: String(v.route_variant ?? ''),
+            page_slug: String(v.page_slug),
+            page_title: String(v.page_title),
+            route_kind: String(v.route_kind),
+            visit_count: 0,
+            first_entered_at: String(v.entered_at),
+            last_activity_at: latestIso,
+            total_interaction_span_ms: 0,
+            visit_spans: [],
+            total_active_visible_ms: 0,
+            optional_section_opened: false,
+            video_played: false,
+            video_duration_s: vDur,
+            total_video_watch_ms: 0,
+            merged_video_ranges: [],
+            video_max_position_s: 0,
+            total_video_play_count: 0,
+            total_video_pause_count: 0,
+            total_video_seek_count: 0,
+            video_completed: false,
+          }
+          grouped.set(key, agg)
+        }
+
+        agg.visit_count += 1
+        agg.last_activity_at = latestIso
+        agg.total_interaction_span_ms += spanInfo.spanMs
+        const triggerNote = v.exit_trigger
+          ? String(v.exit_trigger)
+          : spanInfo.boundarySource === 'last_interaction'
+            ? 'last_interaction'
+            : 'no_interaction'
+        agg.visit_spans.push(`v${agg.visit_count}:${spanInfo.spanMs}ms(${triggerNote})`)
+        agg.total_active_visible_ms += Number(v.active_visible_ms ?? 0)
+        if (v.optional_section_opened) agg.optional_section_opened = true
+        if (v.video_played) agg.video_played = true
+        if (vDur != null && agg.video_duration_s == null) agg.video_duration_s = vDur
+        agg.total_video_watch_ms += Number(v.video_watch_ms ?? 0)
+        agg.merged_video_ranges = mergeWatchedSecondRanges(
+          agg.merged_video_ranges,
+          v.video_watched_ranges_json,
+          agg.video_duration_s
+        )
+        agg.video_max_position_s = Math.max(
+          agg.video_max_position_s,
+          Number(v.video_max_position_s ?? 0)
+        )
+        agg.total_video_play_count += Number(v.video_play_count ?? 0)
+        agg.total_video_pause_count += Number(v.video_pause_count ?? 0)
+        agg.total_video_seek_count += Number(v.video_seek_count ?? 0)
+        if (v.video_completed) agg.video_completed = true
+      }
+
+      const records = [...grouped.values()].map(g => {
+        const uniqueSec = sumWatchedRangesSeconds(g.merged_video_ranges)
+        const covPct =
+          g.video_duration_s && g.video_duration_s > 0
+            ? Math.min(100, Math.round((uniqueSec / g.video_duration_s) * 10000) / 100)
+            : 0
+        return {
+          student_id: g.student_id,
+          condition_label: g.condition_label,
+          route_variant: g.route_variant,
+          page_slug: g.page_slug,
+          page_title: g.page_title,
+          route_kind: g.route_kind,
+          visit_count: g.visit_count,
+          first_entered_at: g.first_entered_at,
+          last_activity_at: g.last_activity_at,
+          total_interaction_span_ms: g.total_interaction_span_ms,
+          total_interaction_span_s: Math.round((g.total_interaction_span_ms / 1000) * 100) / 100,
+          visit_spans_breakdown: g.visit_spans.join(' + '),
+          total_active_visible_ms: g.total_active_visible_ms,
+          total_active_visible_s: Math.round((g.total_active_visible_ms / 1000) * 100) / 100,
+          optional_section_opened: g.optional_section_opened,
+          video_played: g.video_played,
+          video_duration_s: g.video_duration_s ?? '',
+          total_video_watch_ms: g.total_video_watch_ms,
+          total_video_watch_s: Math.round((g.total_video_watch_ms / 1000) * 100) / 100,
+          video_unique_seconds: uniqueSec,
+          video_coverage_pct: covPct,
+          video_max_position_s: g.video_max_position_s,
+          total_video_play_count: g.total_video_play_count,
+          total_video_pause_count: g.total_video_pause_count,
+          total_video_seek_count: g.total_video_seek_count,
+          video_completed: g.video_completed || covPct >= 95,
+        }
+      })
+
+      const headers = [
+        'student_id',
+        'condition_label',
+        'route_variant',
+        'page_slug',
+        'page_title',
+        'route_kind',
+        'visit_count',
+        'first_entered_at',
+        'last_activity_at',
+        'total_interaction_span_ms',
+        'total_interaction_span_s',
+        'visit_spans_breakdown',
+        'total_active_visible_ms',
+        'total_active_visible_s',
+        'optional_section_opened',
+        'video_played',
+        'video_duration_s',
+        'total_video_watch_ms',
+        'total_video_watch_s',
+        'video_unique_seconds',
+        'video_coverage_pct',
+        'video_max_position_s',
+        'total_video_play_count',
+        'total_video_pause_count',
+        'total_video_seek_count',
+        'video_completed',
+      ]
+      const csvLines = [
+        headers.join(','),
+        ...records.map(r => headers.map(h => csvCell((r as Record<string, unknown>)[h])).join(',')),
+      ]
+      return { records, csv: csvLines.join('\n') + '\n' }
+    }
+
+    if (params.kind === 'course_events') {
+      const events = await rows(
+        db,
+        `SELECT e.*, p.student_id AS research_student_code, c.label AS condition_label, c.route_variant
+         FROM research_course_events e
+         JOIN participants p ON p.id = e.participant_id
+         JOIN conditions c ON c.id = e.condition_id
+         WHERE e.study_id = ?
+         ORDER BY e.occurred_at ASC, e.id ASC`,
+        [params.studyId]
+      )
+
+      const records = events.map(e => ({
+        event_id: String(e.id),
+        student_id: String(e.research_student_code),
+        condition_label: String(e.condition_label),
+        route_variant: String(e.route_variant ?? ''),
+        session_key: String(e.session_key),
+        page_view_id: e.page_view_id ? String(e.page_view_id) : '',
+        page_slug: String(e.page_slug),
+        event_type: String(e.event_type),
+        activity_id: e.activity_id ? String(e.activity_id) : '',
+        quiz_attempt_id: e.quiz_attempt_id ? String(e.quiz_attempt_id) : '',
+        media_position_s: e.media_position_s != null ? Number(e.media_position_s) : '',
+        metadata_json: e.metadata_json ? JSON.stringify(e.metadata_json) : '',
+        occurred_at: String(e.occurred_at),
+      }))
+
+      const headers = [
+        'event_id',
+        'student_id',
+        'condition_label',
+        'route_variant',
+        'session_key',
+        'page_view_id',
+        'page_slug',
+        'event_type',
+        'activity_id',
+        'quiz_attempt_id',
+        'media_position_s',
+        'metadata_json',
+        'occurred_at',
+      ]
+      const csvLines = [
+        headers.join(','),
+        ...records.map(r => headers.map(h => csvCell((r as Record<string, unknown>)[h])).join(',')),
+      ]
+      return { records, csv: csvLines.join('\n') + '\n' }
+    }
+
+    if (params.kind === 'analytics_summary') {
+      const conditions = await rows(
+        db,
+        'SELECT * FROM conditions WHERE study_id = ? ORDER BY display_order ASC',
+        [params.studyId]
+      )
+      const participants = await rows(
+        db,
+        `SELECT id, student_id, condition_id, completed_pre_survey, completed_course, completed_post_survey, withdrawn_at
+         FROM participants
+         WHERE study_id = ? AND condition_id IS NOT NULL`,
+        [params.studyId]
+      )
+      const activeParticipants = participants.filter(p => !p.withdrawn_at)
+
+      const quizAttempts = await rows(
+        db,
+        "SELECT * FROM research_course_quiz_attempts WHERE study_id = ? AND status = 'evaluated' ORDER BY attempt_number ASC",
+        [params.studyId]
+      )
+      const pageViews = await rows(
+        db,
+        'SELECT * FROM research_course_page_views WHERE study_id = ? ORDER BY entered_at ASC',
+        [params.studyId]
+      )
+      const [eventCountRow] = await rows(
+        db,
+        'SELECT COUNT(*) AS cnt FROM research_course_events WHERE study_id = ?',
+        [params.studyId]
+      )
+
+      const meanOrNull = (vals: number[]): number | null =>
+        vals.length === 0
+          ? null
+          : Math.round((vals.reduce((a, b) => a + b, 0) / vals.length) * 10) / 10
+
+      const preByPid = new Map<string, number>()
+      const postAttemptsByPid = new Map<string, number[]>()
+      for (const qa of quizAttempts) {
+        const pid = String(qa.participant_id)
+        const pct = Number(qa.score_pct ?? 0)
+        if ((qa.assessment_phase ?? 'post_test') === 'pre_test') {
+          preByPid.set(pid, pct)
+        } else {
+          const list = postAttemptsByPid.get(pid) ?? []
+          list.push(pct)
+          postAttemptsByPid.set(pid, list)
+        }
+      }
+
+      const slugsByPid = new Map<string, Set<string>>()
+      const optionalOpenedTopicsByPid = new Set<string>()
+      for (const pv of pageViews) {
+        const pid = String(pv.participant_id)
+        const slug = String(pv.page_slug)
+        let s = slugsByPid.get(pid)
+        if (!s) {
+          s = new Set<string>()
+          slugsByPid.set(pid, s)
+        }
+        s.add(slug)
+        if (pv.optional_section_opened && ['p1', 'p2', 'p3', 'a1', 'a2', 'a3'].includes(slug)) {
+          optionalOpenedTopicsByPid.add(pid)
+        }
+      }
+
+      const conditionSummaries = conditions.map(c => {
+        const cid = String(c.id)
+        const armPids = activeParticipants
+          .filter(p => String(p.condition_id) === cid)
+          .map(p => String(p.id))
+
+        const preScores: number[] = []
+        const attempt1Scores: number[] = []
+        const bestScores: number[] = []
+        const pairedGains: number[] = []
+        const attemptCounts: number[] = []
+        let topic1Count = 0
+        let topic3Count = 0
+        let retriedCount = 0
+        let topicVisitorsCount = 0
+        let optionalOpenersCount = 0
+
+        for (const pid of armPids) {
+          const visited = slugsByPid.get(pid) ?? new Set<string>()
+          if (visited.has('p1') || visited.has('a1')) topic1Count += 1
+          if (visited.has('p3') || visited.has('a3')) topic3Count += 1
+          if (['p1', 'p2', 'p3', 'a1', 'a2', 'a3'].some(sl => visited.has(sl))) {
+            topicVisitorsCount += 1
+            if (optionalOpenedTopicsByPid.has(pid)) optionalOpenersCount += 1
+          }
+
+          const pre = preByPid.get(pid)
+          if (pre != null) preScores.push(pre)
+          const posts = postAttemptsByPid.get(pid) ?? []
+          if (posts.length > 0) {
+            attempt1Scores.push(posts[0])
+            bestScores.push(Math.max(...posts))
+            attemptCounts.push(posts.length)
+            if (posts.length >= 2) retriedCount += 1
+            if (pre != null) pairedGains.push(posts[0] - pre)
+          }
+        }
+
+        const completedCourseCount = activeParticipants.filter(
+          p => String(p.condition_id) === cid && Boolean(p.completed_course)
+        ).length
+
+        return {
+          conditionId: cid,
+          label: String(c.label),
+          routeVariant: c.route_variant ? String(c.route_variant) : null,
+          maxEnrollments: c.max_enrollments != null ? Number(c.max_enrollments) : null,
+          enrolledCount: armPids.length,
+          withdrawnCount: participants.filter(
+            p => String(p.condition_id) === cid && Boolean(p.withdrawn_at)
+          ).length,
+          preTestCompletedCount: preScores.length,
+          topic1VisitedCount: topic1Count,
+          topic3VisitedCount: topic3Count,
+          quizAttempt1Count: attempt1Scores.length,
+          quizRetriedCount: retriedCount,
+          courseCompletedCount: completedCourseCount,
+          meanPreTestPct: meanOrNull(preScores),
+          meanQuizAttempt1Pct: meanOrNull(attempt1Scores),
+          meanBestQuizPct: meanOrNull(bestScores),
+          meanLearningGainAttempt1Pct: meanOrNull(pairedGains),
+          meanQuizAttempts: meanOrNull(attemptCounts),
+          optionalDrawerOpenRatePct:
+            topicVisitorsCount > 0
+              ? Math.round((optionalOpenersCount / topicVisitorsCount) * 1000) / 10
+              : null,
+        }
+      })
+
+      // Per-(participant, page_slug) multi-visit rollups for page dwell & video metrics
+      const pageOrder = [
+        'welcome',
+        'pre_test',
+        'what_is_cta',
+        'p1',
+        'p2',
+        'p3',
+        'a1',
+        'a2',
+        'a3',
+        'post_quiz',
+        'reference',
+      ]
+      const nativeCondition = conditions.find(c => c.delivery_mode === 'native_course')
+      const pkg = getCoursePackage(nativeCondition?.course_package_id ?? 'theoretical_cta_v1')
+
+      const perStudentPage = new Map<
+        string,
+        {
+          slug: string
+          title: string
+          routeKind: string
+          visits: number
+          spanMs: number
+          visibleMs: number
+          optionalOpened: boolean
+          videoPlayed: boolean
+          videoWatchMs: number
+          videoDurationS: number | null
+          ranges: [number, number][]
+        }
+      >()
+
+      for (const pv of pageViews) {
+        const key = `${pv.participant_id}::${pv.page_slug}`
+        const span = computeViewInteractionSpanMs(pv).spanMs
+        const vDur = pv.video_duration_s != null ? Number(pv.video_duration_s) : null
+        let entry = perStudentPage.get(key)
+        if (!entry) {
+          entry = {
+            slug: String(pv.page_slug),
+            title: String(pv.page_title),
+            routeKind: String(pv.route_kind),
+            visits: 0,
+            spanMs: 0,
+            visibleMs: 0,
+            optionalOpened: false,
+            videoPlayed: false,
+            videoWatchMs: 0,
+            videoDurationS: vDur,
+            ranges: [],
+          }
+          perStudentPage.set(key, entry)
+        }
+        entry.visits += 1
+        entry.spanMs += span
+        entry.visibleMs += Number(pv.active_visible_ms ?? 0)
+        if (pv.optional_section_opened) entry.optionalOpened = true
+        if (pv.video_played) entry.videoPlayed = true
+        entry.videoWatchMs += Number(pv.video_watch_ms ?? 0)
+        if (vDur != null && entry.videoDurationS == null) entry.videoDurationS = vDur
+        entry.ranges = mergeWatchedSecondRanges(
+          entry.ranges,
+          pv.video_watched_ranges_json,
+          entry.videoDurationS
+        )
+      }
+
+      const pageMetrics = pageOrder
+        .filter(slug => Boolean(pkg?.pages[slug]) || [...perStudentPage.values()].some(e => e.slug === slug))
+        .map(slug => {
+          const rowsForSlug = [...perStudentPage.values()].filter(e => e.slug === slug)
+          const pageMeta = pkg?.pages[slug]
+          const hasVideo = ['p1', 'p2', 'p3', 'a1', 'a2', 'a3'].includes(slug)
+          const hasOptional = ['p1', 'p2', 'p3', 'a1', 'a2', 'a3'].includes(slug)
+          const n = rowsForSlug.length
+
+          const covValues = rowsForSlug.map(r => {
+            if (!r.videoDurationS || r.videoDurationS <= 0) return 0
+            const uniq = sumWatchedRangesSeconds(r.ranges)
+            return Math.min(100, (uniq / r.videoDurationS) * 100)
+          })
+
+          return {
+            pageSlug: slug,
+            pageTitle: pageMeta?.title ?? rowsForSlug[0]?.title ?? slug,
+            routeKind: pageMeta?.routeKind ?? rowsForSlug[0]?.routeKind ?? slug,
+            hasVideo,
+            hasOptional,
+            uniqueLearners: n,
+            totalVisits: rowsForSlug.reduce((s, r) => s + r.visits, 0),
+            meanInteractionSpanSeconds: meanOrNull(rowsForSlug.map(r => r.spanMs / 1000)),
+            meanActiveVisibleSeconds: meanOrNull(rowsForSlug.map(r => r.visibleMs / 1000)),
+            videoPlayedLearnerPct:
+              hasVideo && n > 0
+                ? Math.round((rowsForSlug.filter(r => r.videoPlayed).length / n) * 1000) / 10
+                : null,
+            meanVideoWatchSeconds:
+              hasVideo ? meanOrNull(rowsForSlug.map(r => r.videoWatchMs / 1000)) : null,
+            meanVideoCoveragePct: hasVideo ? meanOrNull(covValues) : null,
+            optionalOpenedLearnerPct:
+              hasOptional && n > 0
+                ? Math.round((rowsForSlug.filter(r => r.optionalOpened).length / n) * 1000) / 10
+                : null,
+          }
+        })
+
+      const summary = {
+        totalCourseEvents: Number(eventCountRow?.cnt ?? 0),
+        conditions: conditionSummaries,
+        pageMetrics,
+      }
+      return { records: summary, csv: '' }
     }
 
     const attempts = await rows(
@@ -1344,7 +2450,7 @@ export async function exportStudyCourseTelemetry(params: {
       [params.studyId]
     )
 
-    // Primary unconfounded post-test outcome is each participant's first evaluated post_test attempt (Form_B)
+    // Primary unconfounded quiz outcome is each participant's first evaluated post_test attempt (Form_B)
     const firstEvaluatedPostByParticipant = new Map<string, number>()
     for (const a of attempts) {
       const phase = String(a.assessment_phase ?? 'post_test')

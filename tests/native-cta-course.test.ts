@@ -1,7 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
+import os from 'node:os'
 import path from 'node:path'
+import { execFileSync } from 'node:child_process'
 import { randomBytes, randomUUID } from 'node:crypto'
 import { NextRequest } from 'next/server'
 import { hashPassword } from 'better-auth/crypto'
@@ -180,6 +182,29 @@ test(
         [study.id]
       )
 
+      function validateXmlWithXsd(xmlString: string) {
+        const xsdPath = '/tmp/cta_research/tutor_message_v4.xsd'
+        if (!fs.existsSync(xsdPath)) return
+        const tmpFile = path.join(
+          os.tmpdir(),
+          `cta-datashop-${process.pid}-${Date.now()}-${Math.random().toString(16).slice(2)}.xml`
+        )
+        fs.writeFileSync(tmpFile, xmlString, 'utf8')
+        try {
+          execFileSync('xmllint', ['--noout', '--schema', xsdPath, tmpFile], { stdio: 'pipe' })
+        } finally {
+          fs.rmSync(tmpFile, { force: true })
+        }
+      }
+
+      // Empty study (0 participants / 0 interactions) DataShop XML must pass XSD validation
+      const emptyStudyXmlRes = await getExportDataShop(
+        makeReq(`/api/export-datashop?studyId=${study.id}&customFields=true`, researcher.cookie)
+      )
+      assert.equal(emptyStudyXmlRes.status, 200)
+      const emptyStudyXml = await emptyStudyXmlRes.text()
+      validateXmlWithXsd(emptyStudyXml)
+
       async function enrollSyntheticLearner(tag: string) {
         const acct = await createAuthenticatedAccount(
           `cta-${tag}-${runTag}@example.test`,
@@ -337,7 +362,7 @@ test(
                 p_action: 'course_complete',
                 p_responses: {},
               }),
-            /Post-Test/
+            /Quiz/
           )
 
           // Walk linear Passive path: welcome_passive -> pre_test -> what_is_cta -> p1 -> p2 -> p3 -> post_quiz
@@ -515,7 +540,72 @@ test(
           assert.equal(try2Wrong.attemptNumberOnItem, 2)
           assert.match(try2Wrong.feedbackShownText, /The correct answer is/i)
 
-          // Start Post-Test Attempt 1 -> verify identical Form_B items/order + draft resume across session reload
+          // Exit Visit 1 of p1 WITHOUT clicking Continue (so Visit 1 uses last_interaction_at - entered_at)
+          await postCourseTelemetry(
+            makeReq('/api/course-telemetry', learnerP2.cookie, {
+              participantId: learnerP2.participantId,
+              event: 'page_exit',
+              pageViewId: enterP1.pageViewId,
+              sessionKey: 'sess_p2',
+              pageSlug: 'p1',
+              activeVisibleMs: 18500,
+            })
+          )
+
+          // Re-open p1 (Visit 2), watch 130s of the 260s narrated video, and click Continue (nav_continue_click)
+          const enterP1Visit2 = await (
+            await postCourseTelemetry(
+              makeReq('/api/course-telemetry', learnerP2.cookie, {
+                participantId: learnerP2.participantId,
+                event: 'page_enter',
+                sessionKey: 'sess_p2',
+                pageSlug: 'p1',
+                navigationTrigger: 'back_or_resume',
+              })
+            )
+          ).json()
+          await new Promise(r => setTimeout(r, 20))
+          await postCourseTelemetry(
+            makeReq('/api/course-telemetry', learnerP2.cookie, {
+              participantId: learnerP2.participantId,
+              event: 'video_play',
+              pageViewId: enterP1Visit2.pageViewId,
+              sessionKey: 'sess_p2',
+              pageSlug: 'p1',
+              videoDurationS: 260.05,
+              videoWatchMs: 65000,
+              watchedRanges: [[0, 65]],
+              mediaPositionS: 65,
+            })
+          )
+          await postCourseTelemetry(
+            makeReq('/api/course-telemetry', learnerP2.cookie, {
+              participantId: learnerP2.participantId,
+              event: 'video_progress',
+              pageViewId: enterP1Visit2.pageViewId,
+              sessionKey: 'sess_p2',
+              pageSlug: 'p1',
+              videoDurationS: 260.05,
+              videoWatchMs: 130000,
+              watchedRanges: [[65, 130]],
+              mediaPositionS: 130,
+            })
+          )
+          await new Promise(r => setTimeout(r, 20))
+          await postCourseTelemetry(
+            makeReq('/api/course-telemetry', learnerP2.cookie, {
+              participantId: learnerP2.participantId,
+              event: 'nav_continue_click',
+              pageViewId: enterP1Visit2.pageViewId,
+              sessionKey: 'sess_p2',
+              pageSlug: 'p1',
+              targetSlug: 'p2',
+              navigationTrigger: 'default_next',
+              activeVisibleMs: 135000,
+            })
+          )
+
+          // Start Quiz Attempt 1 -> verify identical Form_B items/order + draft resume across session reload
           const start1 = await (
             await postCourseInteraction(
               makeReq('/api/course-interaction', learnerP2.cookie, {
@@ -757,6 +847,7 @@ test(
           assert.doesNotMatch(xmlText, /T06a/)
           assert.match(xmlText, /CTA-Q01F/, 'Newly authored Form_F items must serialize cleanly in DataShop XML')
           assert.doesNotMatch(xmlText, /@example\.test|@andrew\.cmu\.edu/)
+          validateXmlWithXsd(xmlText)
 
           const xmlCustomRes = await getExportDataShop(
             makeReq(`/api/export-datashop?studyId=${study.id}&customFields=true`, researcher.cookie)
@@ -765,6 +856,18 @@ test(
           const xmlCustomText = await xmlCustomRes.text()
           assert.match(xmlCustomText, /<custom_field><name>assessment_phase<\/name><value>pre_test<\/value><\/custom_field>/)
           assert.match(xmlCustomText, /<custom_field><name>assessment_phase<\/name><value>post_test<\/value><\/custom_field>/)
+          assert.match(xmlCustomText, /<tutor_advice>/)
+          validateXmlWithXsd(xmlCustomText)
+
+          // Verify append-only immutability triggers on course_events
+          await assert.rejects(
+            () => getPool().query('DELETE FROM course_events LIMIT 1'),
+            /append-only|cannot be deleted/i
+          )
+          await assert.rejects(
+            () => getPool().query("UPDATE course_events SET event_type='tampered' LIMIT 1"),
+            /append-only/i
+          )
 
           // Verify an approved protocol researcher who is an app_admin (even if not in study_researchers) can export everything
           const adminUser = await createAuthenticatedAccount(
@@ -784,7 +887,7 @@ test(
           )
           assert.equal(adminExportXml.status, 200)
 
-          // Page Views JSON/CSV includes optional_section_opened & video_played
+          // Page Views JSON/CSV includes optional_section_opened, video_played, interaction_span_ms, and video_coverage_pct
           const pvJson = (await (
             await getExportTelemetry(
               makeReq(`/api/export-course-telemetry?studyId=${study.id}&kind=page_views&format=json`, adminUser.cookie)
@@ -793,9 +896,74 @@ test(
             page_slug: string
             optional_section_opened: boolean
             video_played: boolean
+            interaction_span_ms: number
+            video_unique_seconds: number
+            video_coverage_pct: number
           }[]
           assert.ok(pvJson.some(r => r.page_slug === 'p1' && r.optional_section_opened === true))
+          assert.ok(
+            pvJson.some(
+              r =>
+                r.page_slug === 'p1' &&
+                r.video_played === true &&
+                r.video_unique_seconds === 130 &&
+                r.video_coverage_pct > 49
+            )
+          )
           assert.ok(pvJson.some(r => r.page_slug === 'a1' && r.optional_section_opened === true && r.video_played === true))
+
+          // Page Time Summary JSON/CSV verifies multi-visit summation: (View 1 last_interaction - open) + (View 2 nav_continue_click - open)
+          const ptsJson = (await (
+            await getExportTelemetry(
+              makeReq(`/api/export-course-telemetry?studyId=${study.id}&kind=page_time_summary&format=json`, adminUser.cookie)
+            )
+          ).json()) as {
+            page_slug: string
+            visit_count: number
+            total_interaction_span_ms: number
+            visit_spans_breakdown: string
+            video_unique_seconds: number
+            video_coverage_pct: number
+          }[]
+          const multiVisitP1 = ptsJson.find(r => r.page_slug === 'p1' && r.visit_count === 2)
+          assert.ok(multiVisitP1, 'Expected 2-visit rollup row for Learner P2 on p1')
+          assert.ok(multiVisitP1.total_interaction_span_ms > 0)
+          assert.match(
+            multiVisitP1.visit_spans_breakdown,
+            /v1:\d+ms\(last_interaction\) \+ v2:\d+ms\(nav_continue_click\)/
+          )
+          assert.equal(multiVisitP1.video_unique_seconds, 130)
+
+          // Course Event Log CSV & Analytics Summary JSON
+          const ceCsv = await (
+            await getExportTelemetry(
+              makeReq(`/api/export-course-telemetry?studyId=${study.id}&kind=course_events&format=csv`, adminUser.cookie)
+            )
+          ).text()
+          assert.match(ceCsv, /page_open/)
+          assert.match(ceCsv, /practice_option_select/)
+          assert.match(ceCsv, /ordering_check_click/)
+          assert.match(ceCsv, /nav_continue_click/)
+          assert.match(ceCsv, /video_progress/)
+          assert.doesNotMatch(ceCsv, /T06a/, 'Withdrawn post-cutoff events must not appear in research_course_events')
+
+          const ptsCsv = await (
+            await getExportTelemetry(
+              makeReq(`/api/export-course-telemetry?studyId=${study.id}&kind=page_time_summary&format=csv`, adminUser.cookie)
+            )
+          ).text()
+
+          const analyticsJson = (await (
+            await getExportTelemetry(
+              makeReq(`/api/export-course-telemetry?studyId=${study.id}&kind=analytics_summary&format=json`, adminUser.cookie)
+            )
+          ).json()) as {
+            totalCourseEvents: number
+            conditions: { enrolledCount: number; meanQuizAttempt1Pct: number | null }[]
+          }
+          assert.ok(analyticsJson.totalCourseEvents >= 25)
+          assert.equal(analyticsJson.conditions.length, 2)
+          assert.ok(analyticsJson.conditions.every(c => c.meanQuizAttempt1Pct != null))
 
           const pvCsv = await (
             await getExportTelemetry(
@@ -823,6 +991,8 @@ test(
           fs.mkdirSync(sampleDir, { recursive: true })
           fs.writeFileSync(path.join(sampleDir, 'sample_theoretical_cta_datashop_v4.xml'), xmlCustomText)
           fs.writeFileSync(path.join(sampleDir, 'sample_theoretical_cta_page_views.csv'), pvCsv)
+          fs.writeFileSync(path.join(sampleDir, 'sample_theoretical_cta_page_time_summary.csv'), ptsCsv)
+          fs.writeFileSync(path.join(sampleDir, 'sample_theoretical_cta_course_events.csv'), ceCsv)
           fs.writeFileSync(path.join(sampleDir, 'sample_theoretical_cta_quiz_attempts.csv'), qaCsv)
           fs.writeFileSync(path.join(sampleDir, 'sample_theoretical_cta_item_interactions.csv'), iiCsv)
         }

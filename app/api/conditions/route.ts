@@ -89,3 +89,43 @@ export async function DELETE(req: NextRequest) {
 
   return NextResponse.json({ ok: true })
 }
+
+// PATCH /api/conditions
+// Body: { id, max_enrollments }
+export async function PATCH(req: NextRequest) {
+  const limited = await applyRateLimit(req, { name: 'conditions:update', limit: 60, windowMs: 60 * 60 * 1000 })
+  if (limited) return limited
+
+  const db = createServiceClient()
+  const { user, error: authError } = await getUserFromRequest(req, db)
+  if (!user) return NextResponse.json({ error: authError }, { status: 401 })
+
+  const body = (await req.json()) as { id?: string; max_enrollments?: number }
+  const conditionId = body.id
+  const nextCap = Number(body.max_enrollments)
+  if (!conditionId || !Number.isInteger(nextCap) || nextCap < 1 || nextCap > 50000) {
+    return NextResponse.json({ error: 'Seat cap must be an integer between 1 and 50,000.' }, { status: 400 })
+  }
+
+  const { data: condition } = await db
+    .from('conditions')
+    .select('id, study_id')
+    .eq('id', conditionId)
+    .single()
+  if (!condition) return NextResponse.json({ error: 'Not found' }, { status: 404 })
+
+  const access = await isApprovedStudyResearcher(db, condition.study_id, user)
+  if (!access.allowed) {
+    return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
+  }
+
+  const { data: updated, error } = await db
+    .from('conditions')
+    .update({ max_enrollments: nextCap })
+    .eq('id', conditionId)
+    .select()
+    .single()
+  if (error) return NextResponse.json({ error: error.message }, { status: 500 })
+
+  return NextResponse.json({ condition: updated })
+}
