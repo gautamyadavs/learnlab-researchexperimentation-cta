@@ -6,6 +6,7 @@ import { spawnSync } from 'node:child_process'
 import { getPool, rows } from '../../lib/mysql/pool'
 import { IRB_VERSION, CONSENT_REVISION } from '../../lib/irb'
 import { googleEnabled } from '../../lib/auth-options'
+import { packageId, version as courseVersion } from '../../lib/courses/theoretical-cta-v1.json'
 
 async function main() {
   assert.equal(new URL(process.env.MYSQL_URL || '').pathname, '/learnlab_research')
@@ -118,7 +119,7 @@ async function main() {
       verified: true,
       irbVersion: IRB_VERSION,
       consentRevision: CONSENT_REVISION,
-      nativeCoursePackage: 'theoretical_cta_v1@1.1.0',
+      nativeCoursePackage: `${packageId}@${courseVersion}`,
       researchCollectionEnabled: process.env.LEARNLAB_RESEARCH_ENABLED === 'true',
       databaseVersion: identity.version,
       databaseConnection: 'HCII local connection and localhost runtime identity',
