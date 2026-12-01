@@ -557,6 +557,7 @@ async function appendCourseEventAndTouchView(
     conditionId: string
     pageViewId?: string | null
     fallbackSessionKey?: string | null
+    id?: string
     pageSlug: string
     eventType: string
     activityId?: string | null
@@ -577,7 +578,7 @@ async function appendCourseEventAndTouchView(
   )
 
   await insert(db, 'course_events', {
-    id: randomUUID(),
+    id: params.id ?? randomUUID(),
     study_id: params.studyId,
     participant_id: params.participantId,
     condition_id: params.conditionId,
@@ -602,7 +603,7 @@ async function appendCourseEventAndTouchView(
          SET last_interaction_at = GREATEST(COALESCE(last_interaction_at, entered_at), ?),
              exit_button_clicked_at = ?,
              exit_trigger = ?,
-             last_heartbeat_at = ?
+             last_heartbeat_at = GREATEST(COALESCE(last_heartbeat_at, entered_at), ?)
          WHERE id = ? AND participant_id = ?`,
         [
           sqlValue('last_interaction_at', params.occurredIso),
@@ -617,7 +618,7 @@ async function appendCourseEventAndTouchView(
       await db.query(
         `UPDATE course_page_views
          SET last_interaction_at = GREATEST(COALESCE(last_interaction_at, entered_at), ?),
-             last_heartbeat_at = ?
+             last_heartbeat_at = GREATEST(COALESCE(last_heartbeat_at, entered_at), ?)
          WHERE id = ? AND participant_id = ?`,
         [
           sqlValue('last_interaction_at', params.occurredIso),
@@ -1412,6 +1413,17 @@ export async function startOrResumePostQuizAttempt(params: {
   })
 }
 
+interface AnswerTiming {
+  at: string
+  sequence: number | null
+  source: 'selection' | 'draft_received' | 'batch_received'
+}
+
+interface QuizAnswerTimes {
+  lastSequence: number
+  items: Record<string, AnswerTiming>
+}
+
 export async function savePostQuizDraft(params: {
   participantId: string
   userId: string
@@ -1419,6 +1431,7 @@ export async function savePostQuizDraft(params: {
   quizAttemptId: string
   pageViewId?: string | null
   draftAnswers: Record<string, string>
+  selection?: { id: string; at: string }
 }) {
   return transaction(async db => {
     const ctx = await loadVerifiedParticipantContext(
@@ -1444,38 +1457,62 @@ export async function savePostQuizDraft(params: {
 
     const itemIds: string[] = attempt.item_order_json
     const merged: Record<string, string> = { ...(attempt.draft_answers_json ?? {}) }
-    let changedActivityId: string | null = null
-    for (const [aid, cid] of Object.entries(params.draftAnswers ?? {})) {
-      if (!itemIds.includes(aid)) continue
-      const act = ctx.pkg.activities[aid]
-      if (!act || act.subtype !== 'oli_multiple_choice') continue
-      if (act.choices.some(c => c.id === cid)) {
-        merged[aid] = cid
-        changedActivityId = aid
+    const timing: QuizAnswerTimes = attempt.answer_timing_json ?? { lastSequence: 0, items: {} }
+    const entries = Object.entries(params.draftAnswers)
+    const selection = params.selection
+    const receivedAt = new Date().toISOString()
+    if (selection !== undefined) {
+      const ms = Date.parse(selection?.at)
+      if (!selection || !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(selection.id) ||
+          entries.length !== 1 || !Number.isFinite(ms) || new Date(ms).toISOString() !== selection.at ||
+          ms < Date.parse(attempt.started_at) || ms > Date.parse(receivedAt)) {
+        throw new StudyError('Invalid answer selection or timestamp. Resume the attempt and try again.')
+      }
+      const [prior] = await rows(db, 'SELECT quiz_attempt_id, activity_id, metadata_json FROM course_events WHERE id=?', [selection.id])
+      if (prior) {
+        const [aid, cid] = entries[0]
+        if (prior.quiz_attempt_id !== attempt.id || prior.activity_id !== aid ||
+            prior.metadata_json?.choiceId !== cid || prior.metadata_json?.selectedAt !== selection.at) {
+          throw new StudyError('Answer selection does not match the saved event.')
+        }
+        return { ok: true, draftAnswers: merged }
       }
     }
-
+    const phase: AssessmentPhase = attempt.assessment_phase === 'pre_test' ? 'pre_test' : 'post_test'
+    for (const [aid, cid] of entries) {
+      const act = ctx.pkg.activities[aid]
+      if (!itemIds.includes(aid) || act?.subtype !== 'oli_multiple_choice' || !act.choices.some(c => c.id === cid)) {
+        if (selection) throw new StudyError('Invalid answer for this attempt.')
+        continue
+      }
+      if (!selection && merged[aid] === cid) continue
+      const at = selection?.at ?? receivedAt
+      // A bulk draft tells us only when the batch arrived. Its key order has no timing meaning.
+      const sequence = selection ? ++timing.lastSequence : null
+      const source = selection ? 'selection' : entries.length === 1 ? 'draft_received' : 'batch_received'
+      if (!timing.items[aid] || at >= timing.items[aid].at) {
+        merged[aid] = cid
+        timing.items[aid] = { at, sequence, source }
+      }
+      await appendCourseEventAndTouchView(db, {
+        id: selection?.id,
+        studyId: ctx.participant.study_id,
+        participantId: ctx.participant.id,
+        conditionId: ctx.condition.id,
+        pageViewId: params.pageViewId ?? null,
+        pageSlug: phase === 'pre_test' ? 'pre_test' : 'post_quiz',
+        eventType: phase === 'pre_test' ? 'pretest_option_select' : 'quiz_option_select',
+        activityId: aid,
+        quizAttemptId: String(attempt.id),
+        metadata: { choiceId: cid, selectedAt: selection?.at ?? null, sequence, source, receivedAt, answeredCount: Object.keys(merged).length },
+        occurredIso: at,
+        touchInteraction: true,
+      })
+    }
     await db.query(
-      'UPDATE course_quiz_attempts SET draft_answers_json=? WHERE id=? AND participant_id=?',
-      [sqlValue('draft_answers_json', merged), attempt.id, ctx.participant.id]
+      'UPDATE course_quiz_attempts SET draft_answers_json=?, answer_timing_json=? WHERE id=? AND participant_id=?',
+      [sqlValue('draft_answers_json', merged), sqlValue('answer_timing_json', timing), attempt.id, ctx.participant.id]
     )
-
-    const phase: AssessmentPhase =
-      attempt.assessment_phase === 'pre_test' ? 'pre_test' : 'post_test'
-    const nowIso = new Date().toISOString()
-    await appendCourseEventAndTouchView(db, {
-      studyId: ctx.participant.study_id,
-      participantId: ctx.participant.id,
-      conditionId: ctx.condition.id,
-      pageViewId: params.pageViewId ?? null,
-      pageSlug: phase === 'pre_test' ? 'pre_test' : 'post_quiz',
-      eventType: phase === 'pre_test' ? 'pretest_option_select' : 'quiz_option_select',
-      activityId: changedActivityId,
-      quizAttemptId: String(attempt.id),
-      metadata: { answeredCount: Object.keys(merged).length },
-      occurredIso: nowIso,
-      touchInteraction: true,
-    })
 
     return { ok: true, draftAnswers: merged }
   })
@@ -1488,6 +1525,7 @@ export async function submitPostQuizAttempt(params: {
   quizAttemptId: string
   pageViewId?: string | null
   answers: Record<string, string>
+  requireSavedAnswers?: boolean
 }) {
   return transaction(async db => {
     const ctx = await loadVerifiedParticipantContext(
@@ -1557,10 +1595,13 @@ export async function submitPostQuizAttempt(params: {
       if (!cid || !act.choices.some(c => c.id === cid)) {
         throw new StudyError('Please answer all 10 questions before submitting.')
       }
+      if (params.requireSavedAnswers && attempt.draft_answers_json?.[aid] !== cid) {
+        throw new StudyError('Your saved answers changed. Reopen the attempt to review them before submitting.')
+      }
     }
 
     const submittedIso = new Date().toISOString()
-    const baseMs = Date.parse(submittedIso)
+    const timing: QuizAnswerTimes | null = attempt.answer_timing_json
     let rawScore = 0
     const attemptNumber = Number(attempt.attempt_number)
     const formSpec =
@@ -1568,8 +1609,7 @@ export async function submitPostQuizAttempt(params: {
         ? resolvePreTestForm(ctx.pkg)
         : resolveQuizFormForAttempt(ctx.pkg, attemptNumber)
 
-    for (let idx = 0; idx < itemIds.length; idx++) {
-      const aid = itemIds[idx]
+    for (const aid of itemIds) {
       const act = ctx.pkg.activities[aid]
       const cid = finalAnswers[aid]
       const evaluated = evaluateActivitySubmission(act, [cid])
@@ -1582,7 +1622,7 @@ export async function submitPostQuizAttempt(params: {
       )
       const itemAttemptNum =
         priorItemRows.length > 0 ? Number(priorItemRows[0].attempt_number_on_item) + 1 : 1
-      const itemTimestamp = new Date(baseMs + idx).toISOString()
+      const answerTime = attempt.draft_answers_json?.[aid] === cid ? timing?.items[aid] : null
 
       await insert(db, 'course_item_interactions', {
         id: randomUUID(),
@@ -1612,7 +1652,9 @@ export async function submitPostQuizAttempt(params: {
         // Pre-Test withholds all item-level correctness and explanations from the learner
         feedback_shown_text: phase === 'pre_test' ? '' : evaluated.feedbackShownText,
         kc_labels_json: act.kcLabels,
-        occurred_at: itemTimestamp,
+        occurred_at: answerTime?.at ?? submittedIso,
+        answer_time_source: answerTime?.source ?? 'submission',
+        answer_sequence: answerTime?.sequence ?? null,
       })
     }
 
@@ -1728,13 +1770,13 @@ export async function exportStudyDataShopXml(params: {
 
     const interactions = await rows(
       db,
-      `SELECT i.*, p.student_id AS research_student_code, c.route_variant, q.assessment_phase, q.attempt_number AS quiz_attempt_number, q.form_id AS quiz_form_id
+      `SELECT i.*, p.student_id AS research_student_code, c.route_variant, q.assessment_phase, q.attempt_number AS quiz_attempt_number, q.form_id AS quiz_form_id, q.submitted_at
        FROM research_course_item_interactions i
        JOIN participants p ON p.id = i.participant_id
        JOIN conditions c ON c.id = i.condition_id
        LEFT JOIN course_quiz_attempts q ON q.id = i.quiz_attempt_id
        WHERE i.study_id = ?
-       ORDER BY i.occurred_at ASC, i.id ASC`,
+       ORDER BY i.occurred_at ASC, i.answer_sequence ASC, i.id ASC`,
       [params.studyId]
     )
 
@@ -1752,6 +1794,9 @@ export async function exportStudyDataShopXml(params: {
           ? anonMap.get(String(r.participant_id))!
           : String(r.research_student_code),
       occurredAt: String(r.occurred_at),
+      evaluatedAt: r.answer_time_source && r.submitted_at ? String(r.submitted_at) : undefined,
+      answerTimeSource: r.answer_time_source ?? (r.quiz_attempt_id ? 'legacy_submission' : 'practice_submission'),
+      answerSequence: r.answer_sequence,
       containerLabel: String(r.container_label),
       pageLabel: String(r.page_label),
       activityId: String(r.activity_id),
@@ -1804,7 +1849,7 @@ export async function exportStudyCourseTelemetry(params: {
          JOIN conditions c ON c.id = i.condition_id
          LEFT JOIN course_quiz_attempts q ON q.id = i.quiz_attempt_id
          WHERE i.study_id = ?
-         ORDER BY i.occurred_at ASC, i.id ASC`,
+         ORDER BY i.occurred_at ASC, i.answer_sequence ASC, i.id ASC`,
         [params.studyId]
       )
       const participantIds = [...new Set(interactions.map(r => String(r.participant_id)))]
@@ -1835,6 +1880,8 @@ export async function exportStudyCourseTelemetry(params: {
         max_score: Number(i.max_score),
         kc_labels: Array.isArray(i.kc_labels_json) ? i.kc_labels_json.join(' | ') : '',
         occurred_at: String(i.occurred_at),
+        answer_time_source: i.answer_time_source ?? (i.quiz_attempt_id ? 'legacy_submission' : 'practice_submission'),
+        answer_sequence: i.answer_sequence ?? '',
       }))
 
       const headers = [
@@ -1862,6 +1909,8 @@ export async function exportStudyCourseTelemetry(params: {
         'max_score',
         'kc_labels',
         'occurred_at',
+        'answer_time_source',
+        'answer_sequence',
       ]
       const csvLines = [
         headers.join(','),
@@ -2324,8 +2373,14 @@ export async function exportStudyCourseTelemetry(params: {
       })
 
       // Per-(participant, page_slug) multi-visit rollups for page dwell & video metrics
-      const pageOrder = [
-        'welcome',
+      const nativeCondition = conditions.find(c => c.delivery_mode === 'native_course')
+      const pkg = getCoursePackage(nativeCondition?.course_package_id ?? 'theoretical_cta_v1')
+      const knownPageSlugs = new Set([
+        ...Object.keys(pkg?.pages ?? {}),
+        ...pageViews.map(view => String(view.page_slug)),
+      ])
+      const pageOrder = new Set([
+        ...Object.values(pkg?.routes ?? {}).map(route => route.entryPageSlug),
         'pre_test',
         'what_is_cta',
         'p1',
@@ -2336,9 +2391,8 @@ export async function exportStudyCourseTelemetry(params: {
         'a3',
         'post_quiz',
         'reference',
-      ]
-      const nativeCondition = conditions.find(c => c.delivery_mode === 'native_course')
-      const pkg = getCoursePackage(nativeCondition?.course_package_id ?? 'theoretical_cta_v1')
+        ...knownPageSlugs,
+      ])
 
       const perStudentPage = new Map<
         string,
@@ -2392,8 +2446,8 @@ export async function exportStudyCourseTelemetry(params: {
         )
       }
 
-      const pageMetrics = pageOrder
-        .filter(slug => Boolean(pkg?.pages[slug]) || [...perStudentPage.values()].some(e => e.slug === slug))
+      const pageMetrics = [...pageOrder]
+        .filter(slug => knownPageSlugs.has(slug))
         .map(slug => {
           const rowsForSlug = [...perStudentPage.values()].filter(e => e.slug === slug)
           const pageMeta = pkg?.pages[slug]

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# HCII root installer for Native Theoretical CTA Course (v1.1.0) + Migration 008.
+# HCII root installer for Native Theoretical CTA Course v1.2.0 with assessment answer timing.
 # Preserves existing database records, takes an encrypted pre-migration backup,
-# applies versioned migrations, grants runtime access on new 008 tables/views to learnlab_app,
+# applies versioned migrations, grants runtime access on CTA tables/views to learnlab_app,
 # switches /opt/learnlab/current atomically, and optionally seeds the CTA study in draft mode.
 set -euo pipefail
 umask 077
@@ -38,7 +38,7 @@ mariadb_socket=/var/lib/mysql/mysql.sock
 if /usr/bin/mariadb --protocol=socket --socket="$mariadb_socket" --batch --skip-column-names -e 'SELECT 1' >/dev/null 2>&1; then
   mariadb_client=(/usr/bin/mariadb --protocol=socket --socket="$mariadb_socket" --batch --skip-column-names)
 else
-  IFS= read -r -s -p 'MariaDB root password for applying 008 runtime table grants (input is hidden): ' admin_password </dev/tty
+  IFS= read -r -s -p 'MariaDB root password for verifying migration 010 and applying runtime table grants (input is hidden): ' admin_password </dev/tty
   printf '\n' >&2
   [[ -n "$admin_password" ]] || { echo 'MariaDB root password cannot be empty.' >&2; exit 1; }
   admin_config=$(mktemp /run/learnlab-cta-grants.XXXXXX)
@@ -77,10 +77,15 @@ recover() {
 }
 trap recover ERR
 
-# 3. Stop app, apply versioned SQL migrations (including 008 + 009), and grant runtime permissions on 008/009 tables/views.
+# 3. Stop app, apply versioned SQL migrations (including 010), and grant runtime permissions on native-course tables/views.
 systemctl stop learnlab-app.service
 cd "$release/tools"
 "$node" --env-file=/etc/learnlab/migration.env migrate.cjs
+timing_migration=010_assessment_answer_timing.sql
+timing_hash=$(sha256sum "mysql/migrations/$timing_migration" | awk '{print $1}')
+applied_hash=$("${mariadb_client[@]}" learnlab_research -e "SELECT checksum FROM schema_migrations WHERE version='$timing_migration' AND state='complete'")
+[[ "$applied_hash" == "$timing_hash" ]]
+printf 'Verified %s complete (SHA-256 %s).\n' "$timing_migration" "$applied_hash"
 "${mariadb_client[@]}" < "$release/tools/mysql-grants-009-cta-telemetry.sql"
 cleanup_admin
 admin_config=''
@@ -125,4 +130,4 @@ fi
 trap - ERR
 cat "$target/installation/cta-v1.1-operational.json"
 cat "$target/installation/cta-v1.1-mail-check.txt"
-printf '%s\n' 'HCII Native Theoretical CTA Course v1.2.0 + Migrations 008/009 installed and verified.'
+printf '%s\n' 'HCII Native Theoretical CTA Course v1.2.0 + Migrations 008–010 installed and verified.'

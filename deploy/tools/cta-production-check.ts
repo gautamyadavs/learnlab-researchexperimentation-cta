@@ -41,15 +41,15 @@ async function main() {
     /denied/
   )
 
-  // Verify migrations 008 + 009 tables & research views are readable/insertable by learnlab_app@localhost without adding rows
+  // Check native-course tables and research views with the runtime identity without adding rows.
   await rows(pool, 'SELECT id, last_interaction_at, exit_button_clicked_at, video_watch_ms, video_coverage_pct FROM course_page_views LIMIT 0')
-  await rows(pool, 'SELECT id FROM course_quiz_attempts LIMIT 0')
-  await rows(pool, 'SELECT id FROM course_item_interactions LIMIT 0')
+  await rows(pool, 'SELECT id, answer_timing_json FROM course_quiz_attempts LIMIT 0')
+  await rows(pool, 'SELECT id, answer_time_source, answer_sequence FROM course_item_interactions LIMIT 0')
   await rows(pool, 'SELECT id FROM course_events LIMIT 0')
   await rows(pool, 'SELECT participant_id FROM datashop_anon_map LIMIT 0')
   await rows(pool, 'SELECT id, video_watch_ms FROM research_course_page_views LIMIT 0')
   await rows(pool, 'SELECT id FROM research_course_quiz_attempts LIMIT 0')
-  await rows(pool, 'SELECT id FROM research_course_item_interactions LIMIT 0')
+  await rows(pool, 'SELECT id, answer_time_source, answer_sequence FROM research_course_item_interactions LIMIT 0')
   await rows(pool, 'SELECT id FROM research_course_events LIMIT 0')
   await pool.query(
     'INSERT INTO linkage_events (id,participant_id,actor_id,action,verification_reference,source_oli_account_id,source_email) SELECT NULL,NULL,NULL,NULL,NULL,NULL,NULL WHERE FALSE'
@@ -125,6 +125,7 @@ async function main() {
       databaseConnection: 'HCII local connection and localhost runtime identity',
       runtimeRestrictionsVerified: true,
       nativeCourseGrantsVerified: true,
+      assessmentTimingColumnsVerified: true,
       credentialHashEncodingVerified: true,
       credentialCount: Number(passwords.credentials),
       dailyBackupTimerActive: true,

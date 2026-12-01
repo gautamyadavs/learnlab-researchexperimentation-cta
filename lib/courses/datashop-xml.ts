@@ -4,6 +4,9 @@ export interface DataShopInteractionRecord {
   userId: string
   sessionId?: string
   occurredAt: string
+  evaluatedAt?: string
+  answerTimeSource?: string
+  answerSequence?: number | null
   containerLabel: string
   pageLabel: string
   activityId: string
@@ -84,8 +87,8 @@ export function formatDataShopGmtTime(isoTimestamp: string): string {
   if (Number.isNaN(parsed.getTime())) {
     throw new Error(`Invalid interaction timestamp for DataShop XML: ${isoTimestamp}`)
   }
-  // Format as YYYY-MM-DD HH:MM:SS in GMT matching OLI Torus chunk_0.xml
-  return parsed.toISOString().slice(0, 19).replace('T', ' ')
+  // CMU tutor-message v4 accepts the CTAT millisecond format.
+  return parsed.toISOString().slice(0, 23).replace('T', ' ')
 }
 
 export function defaultDataShopSessionId(isoTimestamp: string, userId: string): string {
@@ -143,7 +146,10 @@ export function serializeDataShopTutorMessageXmlV4(
       clampDataShopText(row.sessionId ?? defaultDataShopSessionId(row.occurredAt, row.userId), 255)
     )
     const timeStr = escapeXmlText(formatDataShopGmtTime(row.occurredAt))
-    const metaXml = `<meta><user_id>${userId}</user_id><session_id>${sessionId}</session_id><time>${timeStr}</time><time_zone>GMT</time_zone></meta>`
+    const meta = (time: string) => `<meta><user_id>${userId}</user_id><session_id>${sessionId}</session_id><time>${time}</time><time_zone>GMT</time_zone></meta>`
+
+    const metaXml = meta(timeStr)
+    const resultMeta = row.evaluatedAt ? meta(formatDataShopGmtTime(row.evaluatedAt)) : metaXml
 
     const problemName = clampDataShopText(`Activity ${row.activityId}, Part ${row.partId}`, 255)
     const problemNameXml = escapeXmlText(problemName)
@@ -159,6 +165,8 @@ export function serializeDataShopTutorMessageXmlV4(
       let customFieldsXml = ''
       if (options.includeCustomFields) {
         const pairs: [string, string][] = []
+        if (row.answerTimeSource) pairs.push(['answer_time_source', row.answerTimeSource])
+        if (row.answerSequence != null) pairs.push(['answer_sequence', String(row.answerSequence)])
         if (row.conditionVariant) pairs.push(['condition_arm', row.conditionVariant])
         if (row.routeKind) pairs.push(['route_kind', row.routeKind])
         if (row.assessmentPhase) pairs.push(['assessment_phase', row.assessmentPhase])
@@ -193,7 +201,7 @@ export function serializeDataShopTutorMessageXmlV4(
       .join('')
 
     lines.push(
-      `<tutor_message context_message_id="${ctxIdAttr}">${metaXml}<problem_name>${problemNameXml}</problem_name><semantic_event name="RESULT" transaction_id="${txIdAttr}" /><event_descriptor><selection>${problemNameXml}</selection><action>${escapeXmlText(actionLabel)}</action><input>${escapeXmlText(tutorInput)}</input></event_descriptor><action_evaluation>${evalStr}</action_evaluation>${tutorAdviceXml}${skillsXml}</tutor_message>`
+      `<tutor_message context_message_id="${ctxIdAttr}">${resultMeta}<problem_name>${problemNameXml}</problem_name><semantic_event name="RESULT" transaction_id="${txIdAttr}" /><event_descriptor><selection>${problemNameXml}</selection><action>${escapeXmlText(actionLabel)}</action><input>${escapeXmlText(tutorInput)}</input></event_descriptor><action_evaluation>${evalStr}</action_evaluation>${tutorAdviceXml}${skillsXml}</tutor_message>`
     )
   }
 

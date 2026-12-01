@@ -661,6 +661,9 @@ function CourseAnalyticsVisuals({ summary }: { summary: CourseAnalyticsSummary }
 
         <div className="overflow-x-auto">
           <table className="w-full text-xs">
+            <caption className="pb-2 text-left font-medium text-slate-700">
+              Total page visits: {summary.pageMetrics.reduce((total, page) => total + page.totalVisits, 0)}
+            </caption>
             <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase tracking-wider">
               <tr>
                 <th className="py-2.5 px-3 text-left font-semibold">Page</th>

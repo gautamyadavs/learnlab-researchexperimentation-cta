@@ -1,6 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useQuizAnswerRecorder } from './useQuizAnswerRecorder'
 import { withBasePath } from '@/lib/base-path'
 import type {
   CarouselCardSpec,
@@ -1823,6 +1824,7 @@ function PreTestSection({
   )
   const [busy, setBusy] = useState(false)
   const [preError, setPreError] = useState('')
+  const { resume, record, flush } = useQuizAnswerRecorder(participantId, setPreError)
 
   useEffect(() => {
     const isActive = activelyTaking && preTestAttempt?.status === 'in_progress'
@@ -1844,10 +1846,10 @@ function PreTestSection({
           pageViewId: getPageViewId(),
         }),
       })
-      const data = (await res.json()) as { error?: string; preTest: PreTestClientView }
+      const data = (await res.json()) as { error?: string; serverTime: number; preTest: PreTestClientView }
       if (!res.ok) throw new Error(data.error || 'Could not start Pre-Test.')
       onPreTestUpdated(data.preTest)
-      setLocalAnswers(data.preTest.draftAnswers ?? {})
+      setLocalAnswers(resume(data.serverTime, data.preTest.id, data.preTest.draftAnswers ?? {}))
       if (data.preTest.status === 'in_progress') {
         setActivelyTaking(true)
       }
@@ -1861,17 +1863,7 @@ function PreTestSection({
   function selectOption(attempt: PreTestClientView, activityId: string, choiceId: string) {
     setLocalAnswers(prev => ({ ...prev, [activityId]: choiceId }))
     setPreError('')
-    void fetch(withBasePath('/api/course-interaction'), {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        participantId,
-        action: 'quiz_draft',
-        quizAttemptId: attempt.id,
-        pageViewId: getPageViewId(),
-        answers: { [activityId]: choiceId },
-      }),
-    }).catch(() => undefined)
+    record(attempt.id, getPageViewId(), activityId, choiceId)
   }
 
   async function handleSubmit(attempt: PreTestClientView) {
@@ -1883,12 +1875,14 @@ function PreTestSection({
     setBusy(true)
     setPreError('')
     try {
+      await flush()
       const res = await fetch(withBasePath('/api/course-interaction'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           participantId,
           action: 'quiz_submit',
+          requireSavedAnswers: true,
           quizAttemptId: attempt.id,
           pageViewId: getPageViewId(),
           answers: localAnswers,
@@ -2038,6 +2032,7 @@ function PreTestSection({
                       name={`pretest-${preTestAttempt.id}-${q.activityId}`}
                       value={choice.id}
                       checked={checked}
+                      disabled={busy}
                       onChange={() => selectOption(preTestAttempt, q.activityId, choice.id)}
                       className="mt-1"
                     />
@@ -2112,6 +2107,7 @@ function PostModuleQuizSection({
   )
   const [busy, setBusy] = useState(false)
   const [quizError, setQuizError] = useState('')
+  const { resume, record, flush } = useQuizAnswerRecorder(participantId, setQuizError)
 
   const inProgressAttempt = quizAttempts.find(a => a.status === 'in_progress') ?? null
   const isActivelyInsideAttempt =
@@ -2122,7 +2118,7 @@ function PostModuleQuizSection({
     return () => onActiveStateChange(false)
   }, [isActivelyInsideAttempt, onActiveStateChange])
 
-  const startNewOrResumeAttempt = useCallback(async () => {
+  async function startNewOrResumeAttempt() {
     setBusy(true)
     setQuizError('')
     try {
@@ -2136,10 +2132,10 @@ function PostModuleQuizSection({
           pageViewId: getPageViewId(),
         }),
       })
-      const data = (await res.json()) as { error?: string; attempt: QuizAttemptClientView }
+      const data = (await res.json()) as { error?: string; serverTime: number; attempt: QuizAttemptClientView }
       if (!res.ok) throw new Error(data.error || 'Could not start quiz attempt.')
       onAttemptUpdated(data.attempt)
-      setLocalAnswers(data.attempt.draftAnswers ?? {})
+      setLocalAnswers(resume(data.serverTime, data.attempt.id, data.attempt.draftAnswers ?? {}))
       setSelectedViewAttemptNum(data.attempt.attemptNumber)
       setActiveAttemptId(data.attempt.id)
       if (typeof window !== 'undefined') {
@@ -2150,22 +2146,12 @@ function PostModuleQuizSection({
     } finally {
       setBusy(false)
     }
-  }, [getPageViewId, onAttemptUpdated, participantId])
+  }
 
   function selectOption(attempt: QuizAttemptClientView, activityId: string, choiceId: string) {
     setLocalAnswers(prev => ({ ...prev, [activityId]: choiceId }))
     setQuizError('')
-    void fetch(withBasePath('/api/course-interaction'), {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        participantId,
-        action: 'quiz_draft',
-        quizAttemptId: attempt.id,
-        pageViewId: getPageViewId(),
-        answers: { [activityId]: choiceId },
-      }),
-    }).catch(() => undefined)
+    record(attempt.id, getPageViewId(), activityId, choiceId)
   }
 
   async function handleSubmitQuiz(attempt: QuizAttemptClientView) {
@@ -2177,12 +2163,14 @@ function PostModuleQuizSection({
     setBusy(true)
     setQuizError('')
     try {
+      await flush()
       const res = await fetch(withBasePath('/api/course-interaction'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           participantId,
           action: 'quiz_submit',
+          requireSavedAnswers: true,
           quizAttemptId: attempt.id,
           pageViewId: getPageViewId(),
           answers: localAnswers,
@@ -2297,6 +2285,7 @@ function PostModuleQuizSection({
                         name={`quiz-${inProgressAttempt.id}-${q.activityId}`}
                         value={choice.id}
                         checked={checked}
+                        disabled={busy}
                         onChange={() => selectOption(inProgressAttempt, q.activityId, choice.id)}
                         className="mt-1"
                       />

@@ -643,14 +643,46 @@ test(
             firstQ.choices[0].id
           )
 
-          await postCourseInteraction(
+          const answers = buildFormAnswers('Form_B', 7)
+          const at = new Date().toISOString()
+          const testedIds = [start1.attempt.questions[3].activityId, start1.attempt.questions[1].activityId]
+          const save = (aid: string, cid: string, id: string, time = at) => postCourseInteraction(
             makeReq('/api/course-interaction', learnerP2.cookie, {
-              participantId: learnerP2.participantId,
-              action: 'quiz_submit',
-              quizAttemptId: start1.attempt.id,
-              answers: buildFormAnswers('Form_B', 7),
+              participantId: learnerP2.participantId, action: 'quiz_draft', quizAttemptId: start1.attempt.id,
+              answers: { [aid]: cid }, selection: { id, at: time },
             })
           )
+          const eventId = randomUUID()
+          assert.equal((await save(testedIds[0], answers[testedIds[0]], eventId)).status, 200)
+          assert.equal((await save(testedIds[0], answers[testedIds[0]], eventId)).status, 200)
+          assert.equal((await save(testedIds[1], answers[testedIds[1]], randomUUID())).status, 200)
+          const staleChoice = start1.attempt.questions[3].choices.find((c: { id: string }) => c.id !== answers[testedIds[0]]).id
+          assert.equal((await save(testedIds[0], staleChoice, randomUUID(), start1.attempt.startedAt)).status, 200)
+          assert.equal((await save(testedIds[0], staleChoice, eventId)).status, 409)
+          assert.equal((await save(testedIds[0], staleChoice, randomUUID(), '2099-01-01T00:00:00.000Z')).status, 409)
+          const submit = (requireSavedAnswers: boolean) => postCourseInteraction(
+            makeReq('/api/course-interaction', learnerP2.cookie, {
+              participantId: learnerP2.participantId, action: 'quiz_submit', quizAttemptId: start1.attempt.id,
+              answers, requireSavedAnswers,
+            })
+          )
+          assert.equal((await submit(true)).status, 409)
+          assert.equal((await submit(false)).status, 200)
+          const timedRows = await rows(getPool(),
+            'SELECT activity_id, occurred_at, answer_sequence, answer_time_source FROM course_item_interactions WHERE quiz_attempt_id=? ORDER BY occurred_at,answer_sequence',
+            [start1.attempt.id])
+          const clicked = timedRows.filter(r => r.answer_time_source === 'selection')
+          assert.deepEqual(clicked.map(r => r.activity_id), testedIds)
+          assert.deepEqual(clicked.map(r => r.answer_sequence), [1, 2])
+          assert.ok(clicked.every(r => Date.parse(r.occurred_at) === Date.parse(at)))
+          assert.ok(timedRows.some(r => r.answer_time_source === 'submission'))
+          const xml = await (await getExportDataShop(makeReq(
+            `/api/export-datashop?studyId=${study.id}`, researcher.cookie
+          ))).text()
+          const sameTimeTools = [...xml.matchAll(/<tool_message [^>]+>(.*?)<\/tool_message>/g)]
+            .map(m => m[1]).filter(m => m.includes(`<time>${at.replace('T', ' ').slice(0, -1)}</time>`))
+          assert.deepEqual(sameTimeTools.filter(m => testedIds.some(aid => m.includes(`Activity ${aid}, Part 1`)))
+            .map(m => testedIds.find(aid => m.includes(`Activity ${aid}, Part 1`))), testedIds)
         }
       )
 
@@ -959,8 +991,15 @@ test(
             )
           ).json()) as {
             totalCourseEvents: number
+            pageMetrics: { pageSlug: string; totalVisits: number }[]
             conditions: { enrolledCount: number; meanQuizAttempt1Pct: number | null }[]
           }
+          for (const { entryPageSlug } of Object.values(pkg.routes)) {
+            const metric = analyticsJson.pageMetrics.find(page => page.pageSlug === entryPageSlug)
+            assert.ok(metric, entryPageSlug)
+            assert.equal(metric.totalVisits, pvJson.filter(view => view.page_slug === entryPageSlug).length)
+          }
+          assert.equal(analyticsJson.pageMetrics.reduce((sum, page) => sum + page.totalVisits, 0), pvJson.length)
           assert.ok(analyticsJson.totalCourseEvents >= 25)
           assert.equal(analyticsJson.conditions.length, 2)
           assert.ok(analyticsJson.conditions.every(c => c.meanQuizAttempt1Pct != null))

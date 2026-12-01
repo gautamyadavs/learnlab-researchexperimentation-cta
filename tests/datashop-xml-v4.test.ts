@@ -136,7 +136,7 @@ test('DataShop XML v4 serializer matches OLI Torus tutor_message_v4.xsd structur
 
   // Verify XML escaping (& -> &amp;) and GMT formatting
   assert.match(xml, /initial &amp; goal states/)
-  assert.match(xml, /<time>2026-11-23 18:10:05<\/time><time_zone>GMT<\/time_zone>/)
+  assert.match(xml, /<time>2026-11-23 18:10:05\.123<\/time><time_zone>GMT<\/time_zone>/)
   assert.match(xml, /<session_id>2026-11-23-Stu_01a2b3c4d5<\/session_id>/)
 
   // If reference chunk_0.xml is present in /tmp, verify exact tag-vocabulary parity

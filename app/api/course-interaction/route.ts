@@ -29,6 +29,8 @@ export async function POST(req: NextRequest) {
     activityId?: string
     selectedChoiceIds?: string[]
     quizAttemptId?: string
+    selection?: { id: string; at: string }
+    requireSavedAnswers?: boolean
     answers?: Record<string, string>
   }
 
@@ -61,7 +63,7 @@ export async function POST(req: NextRequest) {
         phase: body.phase === 'pre_test' ? 'pre_test' : 'post_test',
         pageViewId: body.pageViewId ?? null,
       })
-      return NextResponse.json(result)
+      return NextResponse.json({ ...result, serverTime: Date.now() })
     }
 
     if (body.action === 'quiz_draft') {
@@ -75,6 +77,7 @@ export async function POST(req: NextRequest) {
         quizAttemptId: body.quizAttemptId,
         pageViewId: body.pageViewId ?? null,
         draftAnswers: body.answers,
+        selection: body.selection,
       })
       return NextResponse.json(result)
     }
@@ -90,6 +93,7 @@ export async function POST(req: NextRequest) {
         quizAttemptId: body.quizAttemptId,
         pageViewId: body.pageViewId ?? null,
         answers: body.answers,
+        requireSavedAnswers: body.requireSavedAnswers === true,
       })
       return NextResponse.json(result)
     }

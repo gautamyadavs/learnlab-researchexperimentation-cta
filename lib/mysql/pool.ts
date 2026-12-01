@@ -69,7 +69,7 @@ export async function transaction<T>(work: (db: PoolConnection) => Promise<T>): 
     } finally { db.release() }
   }
 }
-export const jsonColumns = new Set(['variation_ids','learning_features','course_topics','learning_outcomes','eligibility_rules','options_json','affirmations','answers_json','interests','domain_experience','record_json','item_order_json','draft_answers_json','selected_choice_ids','kc_labels_json','metadata_json','video_watched_ranges_json'])
+export const jsonColumns = new Set(['variation_ids','learning_features','course_topics','learning_outcomes','eligibility_rules','options_json','affirmations','answers_json','interests','domain_experience','record_json','item_order_json','draft_answers_json','answer_timing_json','selected_choice_ids','kc_labels_json','metadata_json','video_watched_ranges_json'])
 export function sqlValue(key: string, value: unknown) {
   if (value === undefined) return null
   if (jsonColumns.has(key) && value !== null) return JSON.stringify(value)
