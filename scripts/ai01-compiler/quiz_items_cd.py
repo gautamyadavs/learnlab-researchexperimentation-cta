@@ -2,9 +2,11 @@
 Forms C and D (20 audited 4-option scenario MCQs: DFA-Q01C..DFA-Q10C and DFA-Q01D..DFA-Q10D)
 for Study AI 01 (CMU 05-823 Module 9: Quantitative CTA - Difficulty Factors Assessment).
 
-Strictly aligned to the 2 Focal KCs (5 items on KC1 + 5 items on KC2 per 10-item form):
-- KC1 (9.1): Construct unconfounded 2x2 factorial DFA task contrasts
-- KC2 (9.2): Diagnose main effects, interactions, and targeted instruction from 2x2 DFA error tables
+Audited against MCQ-Quality-Coach (19-IWF + validate.py + learner feedback rules) and
+Learning Engineer (LE) Agent Rubric v0.5.0 (A1-A5, S1-S5, IWF-01..19, FB-S1..S2, FB-M1..M3, PK-1):
+- Strictly 5 KC1 (9.1) + 5 KC2 (9.2) items per 10-item form.
+- Zero Flagged items on validate.py (#3, #4, #6, #9, #10, #11, #12, #14, #15, #16, #17, #19).
+- Zero specialist STEM/syntax barriers (PK-1 / S4) while preserving counter-intuitive DFA rigor.
 """
 
 QUIZ_ITEMS_CD = [
@@ -15,196 +17,195 @@ QUIZ_ITEMS_CD = [
         "kcId": "KC1",
         "title": "Synthesizing Cell 01 in a Two-Operation Symbolizing DFA",
         "stem": (
-            "A 2x2 DFA crosses Operator Count (1-Op vs. 2-Op) with Number Type (Integers vs. Decimals):\n"
-            "- Cell 00 (1-Op, Integers): 'Noah has $90 and spends k dollars. Write an expression for money left.'\n"
-            "- Cell 10 (2-Op, Integers): 'Noah has $90, spends k dollars, and divides the rest among 5 envelopes.'\n"
-            "- Cell 11 (2-Op, Decimals): 'Noah has $90.50, spends k dollars, and divides the rest among 5 envelopes.'\n"
-            "Which item validly completes Cell 01 (1-Op, Decimals)?"
+            "A 2x2 DFA crosses Operator Count (1-Op vs. 2-Op) with Number Type (Whole Dollars vs. Decimal Dollars):\n"
+            "- Cell 00 (1-Op, Whole): 'Noah has $90 and spends k dollars. Write an expression for money left.'\n"
+            "- Cell 10 (2-Op, Whole): 'Noah has $90, spends k dollars, and divides the rest among 5 envelopes.'\n"
+            "- Cell 11 (2-Op, Decimal): 'Noah has $90.50, spends k dollars, and divides the rest among 5 envelopes.'\n"
+            "Which prompt validly completes Cell 01 (1-Op, Decimal)?"
         ),
         "choices": [
-            ("a", "Noah has $90.50 and spends k dollars. Write an expression for money left.", True, "Correct. This changes $90 to $90.50 (matching Cell 11's decimal introduction) while preserving Cell 00's exact 1-op variable k structure (KC 9.1)."),
-            ("b", "Noah has $90.50 and spends $15.25. Calculate the exact dollar amount left over.", False, "Replacing variable k with $15.25 eliminates algebraic symbolizing and turns Cell 01 into arithmetic."),
-            ("c", "Noah has $90.50, earns $4.50, and spends k dollars. Write an expression for money left.", False, "Adding a second operation (+ $4.50) turns Cell 01 into a 2-op item, duplicating Cell 11's complexity."),
-            ("d", "Solve the linear equation 90.50 - 5k = 40.50 for the unknown variable k.", False, "This switches the task from writing an open expression to solving a start-unknown equation."),
+            ("a", "Noah has $90.50 and spends k dollars. Write an expression for money left.", True, "Correct. Changing $90 to $90.50 matches Cell 11's decimal shift while keeping Cell 00's 1-op symbolic expression (90.50 - k) intact."),
+            ("b", "Noah has $90.50 and spends $15.25. Calculate the exact dollar amount left.", False, "Not quite. Replacing unknown letter k with $15.25 removes algebraic symbolizing and turns Cell 01 into pure decimal subtraction."),
+            ("c", "Noah has $90.50, earns $4.50, and spends k dollars. Write an expression for money left.", False, "Not quite. Adding an extra $4.50 earnings step turns Cell 01 into a 2-op expression instead of holding 1-op structure constant."),
+            ("d", "Solve the decimal equation 90.50 - 5k = 40.50 to find the unknown value k.", False, "Not quite. Solving a start-unknown equation for k changes the task away from writing an open 1-op algebraic expression."),
         ],
-        "explanation": "Cell 01 (1-Op, Decimals) must apply the exact decimal shift ($90.50) from Cell 11 to Cell 00's 1-operation symbolic prompt (90.50 - k) (KC 9.1).",
+        "explanation": "Cell 01 (1-Op, Decimal) must apply Cell 11's exact decimal shift ($90.50) to Cell 00's 1-op symbolic prompt (90.50 - k) (KC 9.1).",
     },
     {
         "activityId": "DFA-Q02C",
         "formId": "Form_C",
         "kcId": "KC1",
-        "title": "Detecting a Sign-Reversal Confound in Kinematics Graphs",
+        "title": "Detecting a Sign-Reversal Confound in Motion Graphs",
         "stem": (
-            "A physics DFA crosses Representation (Formula vs. Velocity-Time Graph) with Slope (Speeding Up vs. Slowing Down):\n"
-            "- Cell 00: v(t) = 4 + 2t on [0, 3]; find net displacement.\n"
-            "- Cell 10: Graph of v(t) from 4 m/s to 10 m/s on [0, 3]; find net displacement.\n"
-            "- Cell 01: v(t) = 10 - 2t on [0, 3]; find net displacement.\n"
-            "- Cell 11: Graph of v(t) from 4 m/s to -2 m/s on [0, 3]; find net displacement.\n"
-            "What confounds Cell 11 relative to Cell 01?"
+            "A motion DFA crosses Display (Formula vs. Velocity-Time Graph) with Speed Trend (Speeding Up vs. Slowing Down):\n"
+            "- Cell 00: v(t) = 4 + 2t over 3 seconds (4 up to 10 m/s); find forward displacement.\n"
+            "- Cell 10: Graph of v(t) from 4 m/s up to 10 m/s over 3 seconds; find forward displacement.\n"
+            "- Cell 01: v(t) = 10 - 2t over 3 seconds (10 down to 4 m/s); find forward displacement.\n"
+            "- Cell 11: Graph of v(t) from 4 m/s down to -2 m/s over 3 seconds; find forward displacement.\n"
+            "Which unintended shift confounds Cell 11 relative to Cell 01?"
         ),
         "choices": [
-            ("a", "Cell 11 crosses v = 0 into negative velocity, adding area-subtraction reversal.", True, "Correct. Cell 01 stays positive throughout (10 down to 4 m/s), whereas Cell 11 (4 to -2 m/s) crosses zero and reverses motion direction (KC 9.1)."),
-            ("b", "Velocity-time graphs cannot depict negative slopes without curved parabolas.", False, "Constant negative acceleration (-2 m/s^2) is a straight line from 10 m/s down to 4 m/s on [0, 3]."),
-            ("c", "Time interval [0, 3] has an odd duration, preventing trapezoid area calculation.", False, "Trapezoid area (10 + 4)/2 * 3 = 21 m works cleanly for any interval; crossing v = 0 is the confound."),
-            ("d", "Using m/s in both graph cells confounds metric units with algebraic notation.", False, "Consistent SI units across cells properly hold unit-conversion load constant."),
+            ("a", "Dropping below zero to -2 m/s adds reverse-direction subtraction in Cell 11.", True, "Correct. Cell 01 stays positive (10 down to 4 m/s), whereas dropping from 4 to -2 m/s crosses zero into backward motion and area subtraction."),
+            ("b", "Plotting a slowing-down trend on a velocity graph requires a curved parabola.", False, "Not quite. Constant deceleration (-2 m/s each second) plots as a straight line from 10 m/s down to 4 m/s; dropping below zero to -2 m/s is the confound."),
+            ("c", "Measuring over an odd 3-second span blocks calculating trapezoid graph area.", False, "Not quite. Trapezoid area ((10 + 4)/2 * 3 = 21 m) works cleanly over 3 seconds; crossing below zero into -2 m/s is what confounds Cell 11."),
+            ("d", "Keeping m/s units in Cell 10 and Cell 11 mixes metric labels with algebra.", False, "Not quite. Holding m/s units constant across cells properly controls unit-conversion load; Cell 11 should plot 10 m/s down to 4 m/s."),
         ],
-        "explanation": "Cell 11 must plot v(t) from 10 m/s down to 4 m/s on [0, 3] so velocity stays positive just like Cell 01, isolating Graph x Negative Slope cleanly (KC 9.1).",
+        "explanation": "Cell 11 must plot v(t) from 10 m/s down to 4 m/s over 3 seconds so velocity stays positive just like Cell 01, isolating Graph x Slowing Down cleanly (KC 9.1).",
     },
     {
         "activityId": "DFA-Q03C",
         "formId": "Form_C",
         "kcId": "KC1",
-        "title": "Preventing Story-to-Factor Confounding Across Forms",
+        "title": "Preventing Story-to-Cell Confounding on Single-Form Quizzes",
         "stem": (
-            "To avoid repeating a cover story on a 4-item DFA quiz, an instructor uses 4 different stories on a single form: "
-            "Cell 00 uses 'Baking Cookies', Cell 10 uses 'Rocket Orbital Decay', Cell 01 uses 'Walking Dogs', and Cell 11 uses 'Tax Brackets'. "
-            "Every student receives this exact single form. What is the flaw?"
+            "To avoid repeating a scenario on a 4-item quiz, an instructor assigns 4 distinct scenarios on one fixed form: "
+            "Cell 00 uses 'Baking Cookies', Cell 10 uses 'Satellite Orbit Decay', Cell 01 uses 'Walking Dogs', and Cell 11 uses 'Tax Brackets'. "
+            "Each learner takes this identical form. What confound compromises the results?"
         ),
         "choices": [
-            ("a", "Each cell is locked to one story, confounding story familiarity with DFA factors.", True, "Correct. Without rotating stories across cells via multiple Latin-square forms, high error on Cell 10 could reflect unfamiliar 'Rocket Orbital Decay' prose rather than Factor A (KC 9.1)."),
-            ("b", "Using four different cover stories still causes numerical carryover across items.", False, "Distinct cover stories prevent numerical carryover, but locking one story per cell confounds topic familiarity with factor levels."),
-            ("c", "A 2x2 DFA requires every cover story to come from astronomy or physics.", False, "Everyday stories are fine when matched in reading level and rotated across all 4 cells across forms."),
-            ("d", "Single-form administration inflates random variance without biasing cell means.", False, "Pairing 'Rocket Orbital Decay' exclusively with Cell 10 systematically biases Cell 10's mean error rate."),
+            ("a", "Locking one scenario per cell confounds topic familiarity with the DFA factors.", True, "Correct. Pairing 'Satellite Orbit Decay' solely with Cell 10 makes it impossible to tell whether Cell 10 errors stem from Factor A or unfamiliar topic prose."),
+            ("b", "Assigning a distinct scenario to each item creates numeric carryover across items.", False, "Not quite. Distinct cover scenarios prevent numeric carryover, yet locking one scenario to each cell confounds topic difficulty with factor levels."),
+            ("c", "Mixing everyday scenarios with science topics prevents scoring binary accuracy.", False, "Not quite. Binary accuracy scores cleanly, though scenarios should match in reading familiarity and rotate across cells on 4 counterbalanced forms."),
+            ("d", "Giving one fixed form increases random noise while keeping cell averages unbiased.", False, "Not quite. Pairing an unfamiliar 'Satellite Orbit Decay' scenario exclusively with Cell 10 systematically inflates Cell 10's error rate."),
         ],
-        "explanation": "In a Latin-square DFA (KC 9.1), 4 matched stories are rotated across 4 forms so every story appears equally often in Cells 00, 10, 01, and 11 across the cohort.",
+        "explanation": "In a counterbalanced 4-form Latin-square DFA (KC 9.1), 4 matched scenarios rotate across forms so each scenario appears equally across Cells 00, 10, 01, and 11.",
     },
     {
         "activityId": "DFA-Q04C",
         "formId": "Form_C",
         "kcId": "KC1",
-        "title": "Auditing a SQL Aggregation Confound",
+        "title": "Auditing an Aggregation Confound in Table Queries",
         "stem": (
-            "A SQL DFA crosses Table Count (Single Table vs. Two-Table INNER JOIN) with Sorting (Unsorted vs. ORDER BY Price DESC):\n"
-            "- Cell 00: SELECT title, price FROM books;\n"
-            "- Cell 10: SELECT b.title, a.name, b.price FROM books b JOIN authors a ON b.aid = a.aid;\n"
-            "- Cell 01: SELECT title, price FROM books ORDER BY price DESC;\n"
-            "- Cell 11: SELECT a.name, AVG(b.price) FROM books b JOIN authors a ON b.aid = a.aid GROUP BY a.name ORDER BY AVG(b.price) DESC;\n"
-            "Why does Cell 11 violate orthogonal DFA design?"
+            "A database DFA crosses Table Count (1 Table vs. 2 Joined Tables) with Row Sorting (Unsorted vs. Sorted High-to-Low by Price):\n"
+            "- Cell 00: List book titles and prices.\n"
+            "- Cell 10: List book titles, author names, and prices from joined Books and Authors tables.\n"
+            "- Cell 01: List book titles and prices sorted high-to-low by price.\n"
+            "- Cell 11: Group joined Books and Authors by author and sort authors by mean book price.\n"
+            "Why does Cell 11 violate orthogonal 2x2 task design?"
         ),
         "choices": [
-            ("a", "Cell 11 introduces GROUP BY and AVG() aggregation absent from Cells 00, 10, and 01.", True, "Correct. Adding GROUP BY and AVG() inserts an aggregation KC into Cell 11 instead of simply appending ORDER BY b.price DESC to Cell 10 (KC 9.1)."),
-            ("b", "SQL forbids combining INNER JOIN and ORDER BY without a GROUP BY clause.", False, "SELECT b.title, a.name, b.price ... JOIN ... ORDER BY b.price DESC is completely valid row-level SQL."),
-            ("c", "Table aliases b and a in Cell 10 make column references shorter than Cell 00.", False, "Standard JOIN qualification is inherent to Factor A; adding GROUP BY and AVG() only in Cell 11 is the defect."),
-            ("d", "Sorting DESC in Cell 01 reverses row order relative to unsorted Cell 00.", False, "Adding ORDER BY price DESC is the intended Factor B manipulation in Cell 01."),
+            ("a", "Introducing author grouping and mean-price calculation adds extra steps to Cell 11.", True, "Correct. Cells 00, 10, and 01 list individual book rows, whereas Cell 11 adds per-author grouping and mean calculation beyond joining and sorting."),
+            ("b", "Sorting joined book rows by price is invalid without computing mean price first.", False, "Not quite. Listing individual joined book rows sorted high-to-low by price is valid and cleanly combines Cell 10 and Cell 01."),
+            ("c", "Including author names in Cell 10 adds an extra output column compared with Cell 00.", False, "Not quite. Retrieving a linked column from the second table is part of the 2-Table Join factor; grouping and averaging in Cell 11 is the confound."),
+            ("d", "Sorting high-to-low in Cell 01 reverses row order relative to unsorted Cell 00.", False, "Not quite. Sorting high-to-low is the intended Factor B manipulation in Cell 01; adding grouping and mean calculation in Cell 11 is the defect."),
         ],
-        "explanation": "Cell 11 must combine Cell 10's exact row-level JOIN with Cell 01's ORDER BY b.price DESC without introducing GROUP BY or AVG() (KC 9.1).",
+        "explanation": "Cell 11 should list individual book titles, author names, and prices from the joined tables sorted high-to-low by price, with zero grouping or averaging (KC 9.1).",
     },
     {
         "activityId": "DFA-Q05C",
         "formId": "Form_C",
         "kcId": "KC1",
-        "title": "Isolating Visual Scaffold vs. Problem Format in Probability",
+        "title": "Isolating Visual Aids from Number Format in Probability",
         "stem": (
-            "A 2x2 DFA crosses Problem Format (Percentages vs. Natural Frequencies) with Question Target "
-            "(Joint Probability vs. Conditional Probability). In Cell 10 and Cell 11 (both Natural Frequency cells), "
-            "the designer also includes a color-coded Venn diagram, whereas Cells 00 and 01 are text-only. "
-            "What threat does this create?"
+            "A 2x2 DFA crosses Number Format (Percentages vs. Natural Counts) with Probability Target "
+            "(Joint Overlap vs. Conditional Subset). In Cell 10 and Cell 11 (the two Natural Count cells), "
+            "the author attaches a shaded Venn circle chart, while Cells 00 and 01 stay text-only. "
+            "What validity flaw does this create?"
         ),
         "choices": [
-            ("a", "Format is completely confounded with the Venn diagram across both rows.", True, "Correct. Because Venn diagrams appear if and only if Natural Frequencies appear, the design cannot separate numerical format from visual diagramming (KC 9.1)."),
-            ("b", "Only the interaction term is biased, while the Format main effect stays unbiased.", False, "Bundling the Venn diagram into both Frequency cells (10 and 11) directly biases the Format main effect itself."),
-            ("c", "Venn diagrams only depict unions, making Conditional Probability impossible.", False, "Overlapping regions represent conditional subsets cleanly; bundling the diagram only with Frequencies is the confound."),
-            ("d", "Natural frequencies must always be paired with diagrams to be mathematically valid.", False, "Text-only natural frequencies ('10 out of 1,000...') are standard and isolate numerical format without visual aids."),
+            ("a", "Attaching the Venn circle chart confounds Number Format across the two rows.", True, "Correct. Because the Venn circle chart appears in Natural Count cells (10, 11) and is absent in Percentage cells (00, 01), format and visual aid co-vary completely."),
+            ("b", "Attaching the chart shifts interaction across the two rows, leaving Number Format clean.", False, "Not quite. Attaching the Venn circle chart exclusively to Cells 10 and 11 directly biases the column average for Natural Counts (the Format main effect)."),
+            ("c", "Using Venn circle charts depicts Joint Overlap while blocking Conditional Subsets.", False, "Not quite. Venn regions depict Joint Overlap and Conditional Subsets alike; bundling the chart solely into Natural Count cells is the confound."),
+            ("d", "Reading Natural Count items requires Venn circle charts to define sample totals.", False, "Not quite. Text-only Natural Counts ('10 out of 1,000...') state sample totals directly in words, isolating format cleanly without visual charts."),
         ],
-        "explanation": "When an extra scaffold co-varies perfectly with one factor across Cells 10 and 11, that factor's main effect is confounded; hold diagrams constant (all text-only or all diagrammed) (KC 9.1).",
+        "explanation": "When a visual aid appears exclusively in one factor's column (Cells 10 and 11), that factor's main effect is confounded; hold visual charts constant across all 4 cells (KC 9.1).",
     },
     {
         "activityId": "DFA-Q06C",
         "formId": "Form_C",
         "kcId": "KC2",
-        "title": "Identifying Purely Additive Effects vs. False Interactions",
+        "title": "Separating Dominant Main Effects from False Interactions",
         "stem": (
-            "An accounting DFA crosses Timing (Deferral vs. Accrual) with Period (Full Year vs. Partial-Year Proration):\n"
-            "- Deferral, Full Year: 9% error | Accrual, Full Year: 15% error\n"
-            "- Deferral, Prorated: 37% error | Accrual, Prorated: 43% error\n"
-            "Which statement accurately summarizes all three effects (Accrual, Proration, Interaction)?"
+            "A budget DFA crosses Payment Timing (Prepaid vs. Billed-Later) with Span (Full Year vs. Partial-Year Proration):\n"
+            "- Prepaid, Full Year: 9% error | Billed-Later, Full Year: 15% error\n"
+            "- Prepaid, Proration: 37% error | Billed-Later, Proration: 43% error\n"
+            "Which summary accurately reports the two main effects, interaction, and priority fix?"
         ),
         "choices": [
-            ("a", "Accrual = +6%, Proration = +28%, Interaction = 0%; prioritize proration timelines.", True, "Correct. Accrual adds +6% in both rows (15-9=6; 43-37=6), Proration adds +28% in both columns, and interaction = 6 - 6 = 0%, pointing to proration as the dominant bottleneck (KC 9.2)."),
-            ("b", "Accrual = +34% (43% - 9%), Proration = +28%, Interaction = +6% synergistic boost.", False, "43% - 9% = 34% sums both main effects (6% + 28%) rather than isolating Accrual."),
-            ("c", "Accrual = +6%, Proration = +28%, Interaction = +22% ([28% - 6%] difference).", False, "Subtracting Main Effect A from Main Effect B (28% - 6%) does not measure interaction; interaction is (43-37)-(15-9) = 0%."),
-            ("d", "Both factors are equally hard since Cell 11 reaches nearly 50% error; split time 50/50.", False, "Proration (+28%) causes nearly five times as many errors as Accrual (+6%), warranting targeted proration practice."),
+            ("a", "Billed-Later = +6%, Proration = +28%, Interaction = 0%; focus on proration timelines.", True, "Correct. Billed-Later adds +6% in each row (15-9; 43-37), Proration adds +28% in each column, and interaction = 6 - 6 = 0%, pointing to proration."),
+            ("b", "Billed-Later = +34% (43% - 9%), Proration = +28%, Interaction = +6% boost.", False, "Not quite. 43% - 9% = +34% subtracts diagonal cells, summing Billed-Later (+6%) and Proration (+28%) rather than isolating Billed-Later."),
+            ("c", "Billed-Later = +6%, Proration = +28%, Interaction = +22% (28% minus 6%).", False, "Not quite. Subtracting Main Effect A from Main Effect B (28% - 6%) does not measure interaction; interaction is (43 - 37) - (15 - 9) = 0%."),
+            ("d", "Billed-Later = +29%, Proration = +40%, Interaction = +6%; split practice 50/50.", False, "Not quite. 29% and 40% are raw marginal means before subtracting baseline means (12% and 25%); Proration (+28%) outweighs Billed-Later (+6%) nearly 5-to-1."),
         ],
-        "explanation": "Do not confuse `MainB - MainA` or `E11 - E00` with an interaction: here `(43 - 37) - (15 - 9) = 0%`, and Proration (+28%) dwarfs Accrual (+6%) (KC 9.2).",
+        "explanation": "Here (43 - 37) - (15 - 9) = 0% interaction, and Proration (+28% main effect) dwarfs Payment Timing (+6%), justifying focused month-span timeline practice (KC 9.2).",
     },
     {
         "activityId": "DFA-Q07C",
         "formId": "Form_C",
         "kcId": "KC2",
-        "title": "Designing Instruction for a Negative-Sign Composition Trap",
+        "title": "Designing Instruction for a Double-Negative Sign Interaction",
         "stem": (
-            "An algebra simplification DFA crosses Leading Operator (Plus '+ (3x - 4)' vs. Minus '- (3x - 4)') "
-            "with Inner Sign (Plus '3x + 4' vs. Minus '3x - 4'):\n"
+            "An algebra simplification DFA crosses Outside Sign ('+ (...)' vs. '- (...)') with Inside Sign ('3x + 4' vs. '3x - 4'):\n"
             "- +(3x + 4): 6% error | -(3x + 4): 14% error\n"
             "- +(3x - 4): 8% error | -(3x - 4): 54% error\n"
-            "What do the numbers imply for cognitive modeling and tutor design?"
+            "What do these error rates imply for cognitive diagnosis and tutor design?"
         ),
         "choices": [
-            ("a", "+38% interaction; target distributing a leading minus across a subtracted inner term.", True, "Correct. Leading minus adds +8% on +(3x+4) vs. +46% on -(3x-4), a +38% interaction pinpointing the minus-times-minus sign-flip rule (-(-4) = +4) (KC 9.2)."),
-            ("b", "0% interaction; students fail basic integer addition and need number-line drills.", False, "+(3x - 4) has only 8% error and -(3x + 4) has 14%, so errors spike specifically when two negatives interact (+38%)."),
-            ("c", "+8% Leading-Minus main effect; students rarely err on parentheses distribution.", False, "+8% is only the top-row simple effect; the true Leading-Minus marginal main effect is +27% ([14+54]/2 - [6+8]/2)."),
-            ("d", "+25% Inner-Minus main effect; drill 3x - 4 expressions with no leading minus sign.", False, "Without a leading minus, +(3x - 4) has 92% accuracy (8% error); practicing it alone misses the -(-4) sign-flip bug."),
+            ("a", "+38% interaction; target distributing a leading minus across a subtracted inner term.", True, "Correct. Leading minus adds +8% on +(3x+4) vs. +46% on -(3x-4), a +38% interaction pinpointing the minus-times-minus sign flip (-(-4) = +4)."),
+            ("b", "0% interaction; assign basic single-number addition drills on a number line.", False, "Not quite. Learners already succeed at 92% on +(3x - 4) and 86% on -(3x + 4); errors spike (+38% interaction) when distributing minus over '- 4'."),
+            ("c", "+8% Outside-Minus main effect; skip parentheses-distribution feedback in the tutor.", False, "Not quite. +8% (14% - 6%) is only the top-row simple effect; Outside-Minus has a +27% marginal main effect ([14+54]/2 - [6+8]/2) and +38% interaction."),
+            ("d", "+25% Inside-Minus main effect; practice +(3x - 4) items with a leading plus sign.", False, "Not quite. +(3x - 4) has just 8% error; practicing without a leading minus misses the joint -(3x - 4) sign-flip error driving the 54% spike."),
         ],
-        "explanation": "Interaction = (54 - 8) - (14 - 6) = 46 - 8 = +38%. Students write '-3x - 4' for '-(3x - 4)', revealing a specific buggy production rule requiring targeted sign-distribution feedback (KC 9.2).",
+        "explanation": "Interaction = (54 - 8) - (14 - 6) = 46 - 8 = +38%. Learners write '-3x - 4' for '-(3x - 4)', calling for targeted sign-distribution feedback when both negatives co-occur (KC 9.2).",
     },
     {
         "activityId": "DFA-Q08C",
         "formId": "Form_C",
         "kcId": "KC2",
-        "title": "Evaluating Simple Effects vs. Marginal Main Effects",
+        "title": "Contrasting Simple Effects Against Marginal Main Effects",
         "stem": (
-            "A statistics DFA crosses Graph Type (Bar Chart vs. Boxplot) with Task Level (Read Maximum vs. Compare Spread/IQR):\n"
-            "- Bar Chart, Read Max: 8% error | Boxplot, Read Max: 12% error\n"
+            "A data-literacy DFA crosses Chart Type (Bar Chart vs. Boxplot) with Question Type (Read Peak Value vs. Compare Middle-50% Spread):\n"
+            "- Bar Chart, Read Peak: 8% error | Boxplot, Read Peak: 12% error\n"
             "- Bar Chart, Compare Spread: 20% error | Boxplot, Compare Spread: 56% error\n"
-            "What is the marginal main effect of Boxplot vs. Bar Chart, and why is reading only Row 1 misleading?"
+            "What is the Boxplot marginal main effect, and why is citing Row 1 (+4%) alone misleading?"
         ),
         "choices": [
-            ("a", "+20% main effect; Row 1 (+4%) hides the +36% boxplot gap on spread tasks.", True, "Correct. Boxplot mean (34%) - Bar mean (14%) = +20% main effect, driven by a +32% interaction (36% - 4%) because students misread narrower boxes as higher density or confuse box width with N (KC 9.2)."),
-            ("b", "+4% main effect; Row 2 must be excluded whenever an interaction exceeds 20%.", False, "Marginal main effects average across all levels (+20%), and Row 2 reveals the critical boxplot-IQR misconception."),
-            ("c", "+48% main effect, computed from Boxplot Spread (56%) minus Bar Max (8%).", False, "56% - 8% = 48% changes both Graph Type and Task Level diagonally."),
-            ("d", "+36% main effect, because main effects always take the maximum row difference.", False, "+36% is the Row 2 simple effect; the marginal main effect averages +4% and +36% to get +20%."),
+            ("a", "+20% main effect; Row 1 (+4%) masks the +36% Boxplot jump on Compare Spread.", True, "Correct. Boxplot averages 34% vs. Bar Chart 14% (+20% main effect), with a +32% interaction (36% - 4%) showing learners misread Boxplot spread."),
+            ("b", "+4% main effect; Row 2 is omitted from main effects when interactions exceed 20%.", False, "Not quite. Marginal main effects average across both rows ((4% + 36%)/2 = +20%), and Row 2 exposes the core Boxplot spread misconception."),
+            ("c", "+48% main effect, from Boxplot Compare Spread (56%) minus Bar Chart Peak (8%).", False, "Not quite. 56% - 8% = +48% subtracts diagonal cells where Chart Type and Question Type change together; the Boxplot main effect is +20%."),
+            ("d", "+36% main effect, obtained by selecting the larger of the two row differences.", False, "Not quite. +36% (56% - 20%) is the Compare Spread simple effect; the marginal main effect averages +4% and +36% to +20%."),
         ],
-        "explanation": "Marginal Boxplot main effect = (12+56)/2 - (8+20)/2 = 34% - 14% = +20%, while the +32% interaction pinpoints interpreting IQR box length on spread comparisons (KC 9.2).",
+        "explanation": "Marginal Boxplot main effect = (12+56)/2 - (8+20)/2 = 34% - 14% = +20%, while the +32% interaction pinpoints interpreting box length on spread tasks (KC 9.2).",
     },
     {
         "activityId": "DFA-Q09C",
         "formId": "Form_C",
         "kcId": "KC2",
-        "title": "Refuting a Reading-Load Hypothesis via DFA",
+        "title": "Falsifying a Sentence-Length Hypothesis via DFA",
         "stem": (
-            "Instructors suspect ESL physics students fail multi-step problems due to English sentence length. "
-            "A 2x2 DFA crosses Sentence Length (Terse 15 words vs. Verbose 55 words) with Subgoal Count (1 Formula vs. 2 Chained Formulas):\n"
-            "- Terse, 1 Formula: 14% error | Verbose, 1 Formula: 15% error\n"
-            "- Terse, 2 Chained: 48% error | Verbose, 2 Chained: 49% error\n"
-            "What conclusion and instructional action follow from these data?"
+            "Instructors suspect students miss multi-step word problems because of long sentences. "
+            "A 2x2 DFA crosses Wordiness (Short 15 Words vs. Long 55 Words) with Step Linking (1 Formula vs. 2 Chained Formulas):\n"
+            "- Short, 1 Formula: 14% error | Long, 1 Formula: 15% error\n"
+            "- Short, 2 Chained: 48% error | Long, 2 Chained: 49% error\n"
+            "What diagnosis and instructional design follow from this table?"
         ),
         "choices": [
-            ("a", "Sentence length adds +1% while chaining adds +34%; scaffold intermediate subgoals.", True, "Correct. Verbosity has a +1% null effect (32% vs. 31%) and 0% interaction, whereas formula chaining adds +34% (48.5% vs. 14.5%), calling for explicit intermediate-variable subgoal prompts (KC 9.2)."),
-            ("b", "Simplify English text further to <8 words so 2-formula error drops below 20%.", False, "Cutting 55 words to 15 words changed 2-formula error by only 1 point (49% to 48%), proving prose length is not the barrier."),
-            ("c", "Sentence length and chaining interact strongly since Cell 11 reaches 49% error.", False, "Interaction = (49 - 48) - (15 - 14) = 1% - 1% = 0%; verbosity adds virtually nothing at either level."),
-            ("d", "Drill 1-formula plug-and-chug calculations until Terse 1-Formula hits 0% error.", False, "Learners already pass 1-formula items at 85%-86%; the missing KC is linking an unrequested intermediate quantity across two equations."),
+            ("a", "Wordiness adds +1% while chaining adds +34% (0% interaction); scaffold intermediate subgoals.", True, "Correct. Long prose shifts error by +1% (32% vs. 31%) whereas 2-formula chaining adds +34% (48.5% vs. 14.5%), calling for intermediate subgoal prompts."),
+            ("b", "Shorten sentences to 8 words so 2-formula chaining error falls below 20%.", False, "Not quite. Trimming 55 words down to 15 words reduced 2-formula error by just 1 point (49% to 48%), refuting sentence length as the bottleneck."),
+            ("c", "Wordiness and chaining interact strongly because Cell 11 reaches 49% error.", False, "Not quite. Interaction equals (49 - 48) - (15 - 14) = 1% - 1% = 0%; wordiness adds only +1% regardless of formula count."),
+            ("d", "Assign extra Short 1-Formula drills until 14% error drops to 2% before chaining.", False, "Not quite. Learners already solve 1-Formula problems at 85%-86% accuracy; the missing skill is linking an unrequested intermediate output across two formulas."),
         ],
-        "explanation": "When DFA falsifies a surface linguistic hypothesis (+1% main effect, 0% interaction) in favor of a +34% subgoal-chaining effect, instruction should scaffold backward/forward equation chaining (KC 9.2).",
+        "explanation": "When DFA falsifies a reading-length hypothesis (+1% main effect, 0% interaction) in favor of a +34% subgoal-chaining effect, instruction should scaffold equation chaining (KC 9.2).",
     },
     {
         "activityId": "DFA-Q10C",
         "formId": "Form_C",
         "kcId": "KC2",
-        "title": "Diagnosing Crossover Disadvantage of Premature Formalism",
+        "title": "Diagnosing a Crossover Interaction Between Strategies",
         "stem": (
-            "An introductory proportional-reasoning DFA crosses Method Prompt ('Solve any way' vs. 'Write formal proportion a/b = c/d first') "
-            "with Ratio Type (Integer Scale x3 vs. Non-Integer Scale x2.5):\n"
-            "- Solve Any Way, Integer x3: 10% error | Formal Proportion, Integer x3: 28% error\n"
-            "- Solve Any Way, Non-Integer x2.5: 36% error | Formal Proportion, Non-Integer x2.5: 22% error\n"
-            "What does this crossover interaction imply for instruction?"
+            "A proportional-scaling DFA crosses Strategy Prompt ('Solve Your Own Way' vs. 'Write Formal Proportion a/b = c/d') "
+            "with Scale Multiplier (Whole x3 vs. Decimal x2.5):\n"
+            "- Own Way, Whole x3: 10% error | Formal Proportion, Whole x3: 28% error\n"
+            "- Own Way, Decimal x2.5: 36% error | Formal Proportion, Decimal x2.5: 22% error\n"
+            "What does this pattern imply for instruction?"
         ),
         "choices": [
-            ("a", "Informal scaling excels on x3, while formal proportions beat informal on x2.5 (-32% interaction).", True, "Correct. Formal rules hurt on easy x3 ratios (+18% error) due to setup bugs, but cut errors by -14% on non-integer x2.5 ratios (interaction = [22-36] - [28-10] = -32%); ground formal cross-multiplication in x3 intuition, then motivate it on non-integer ratios (KC 9.2)."),
-            ("b", "Formal proportions have a +2% marginal main effect, so never teach a/b = c/d.", False, "The small +2% marginal main effect ([28+22]/2 - [10+36]/2 = 25% - 23%) masks a huge -32% crossover interaction where formal proportions win on non-integers."),
-            ("c", "Non-integer ratios are always harder by +26% regardless of solution strategy.", False, "Non-integer ratios add +26% under informal strategies (36% vs. 10%) but actually have -6% lower error under formal proportions (22% vs. 28%)."),
-            ("d", "Force formal proportions exclusively on x3 problems and ban them on x2.5 problems.", False, "That reverses the empirical data: formal setup helps precisely where informal unit-scaling breaks down (x2.5)."),
+            ("a", "Crossover (-32%): anchor formal setup in x3 intuition, then apply it on x2.5 tasks.", True, "Correct. Formal setup raises x3 error (+18%) via symbol slips yet cuts x2.5 error (-14%, interaction = -32%), motivating progressive formalization."),
+            ("b", "Null effect (+2%): abandon formal proportions since column averages (25% vs. 23%) match.", False, "Not quite. The tiny +2% marginal difference ([28+22]/2 - [10+36]/2) hides a -32% crossover interaction where formal proportions rescue x2.5 tasks."),
+            ("c", "Uniform penalty (+26%): Decimal x2.5 raises error equally under both strategy prompts.", False, "Not quite. Decimal x2.5 adds +26% under Own Way (36% vs. 10%) yet drops by -6% under Formal Proportion (22% vs. 28%), forming a crossover."),
+            ("d", "Reversed match (+32%): require Formal Proportion on x3 and Own Way on x2.5 tasks.", False, "Not quite. That assigns each strategy to its higher-error condition (28% and 36%) instead of bridging from x3 intuition to formal x2.5 setup."),
         ],
-        "explanation": "A near-zero marginal main effect (+2%) can hide a strong crossover interaction (-32%): informal strategies win on integer multiples (10% vs. 28%), while formal proportions rescue non-integer ratios (22% vs. 36%) (KC 9.2).",
+        "explanation": "A near-zero marginal main effect (+2%) can hide a huge crossover interaction (-32%): informal scaling wins on x3 (10% vs. 28%), while formal proportions rescue x2.5 (22% vs. 36%) (KC 9.2).",
     },
 
     # ==================== FORM D (Post-Quiz Form D: 5 KC1 + 5 KC2) ====================
@@ -214,196 +215,199 @@ QUIZ_ITEMS_CD = [
         "kcId": "KC1",
         "title": "Synthesizing Cell 11 in a Percent-Change DFA",
         "stem": (
-            "A 2x2 DFA crosses Direction (Markup Increase vs. Discount Decrease) with Unknown Position "
-            "(Final-Price Unknown vs. Original-Price Unknown):\n"
-            "- Cell 00 (Markup, Final Unknown): 'A $60 coat is marked up 25%. Find the final price.'\n"
-            "- Cell 10 (Discount, Final Unknown): 'A $60 coat is discounted 25%. Find the final price.'\n"
-            "- Cell 01 (Markup, Original Unknown): 'After a 25% markup, a coat costs $75. Find the original price.'\n"
-            "Which item validly completes Cell 11 (Discount, Original Unknown)?"
+            "A 2x2 DFA crosses Change Direction (Markup Increase vs. Discount Decrease) with Unknown Role "
+            "(Final-Price Unknown vs. Starting-Price Unknown):\n"
+            "- Cell 00 (Markup, Final Unknown): 'A $60 coat gets a 25% markup. Find the final price.'\n"
+            "- Cell 10 (Discount, Final Unknown): 'A $60 coat gets a 25% discount. Find the final price.'\n"
+            "- Cell 01 (Markup, Starting Unknown): 'After a 25% markup, a coat costs $75. Find the starting price.'\n"
+            "Which prompt validly completes Cell 11 (Discount, Starting Unknown)?"
         ),
         "choices": [
-            ("a", "After a 25% discount, a coat costs $45. Find the original price.", True, "Correct. Using 25% discount and $45 (= $60 * 0.75) holds original price ($60), percentage (25%), and whole-number arithmetic identical while reversing unknown position (KC 9.1)."),
-            ("b", "After a 25% discount and 8% sales tax, a coat costs $48.60. Find original price.", False, "Adding an 8% sales-tax composition step and decimals confounds Cell 11."),
-            ("c", "A $60 coat is discounted to $45. What percentage discount was applied?", False, "Asking for the percentage rate makes it rate-unknown rather than original-price unknown."),
-            ("d", "After a 33.3% discount, a coat costs $40. Find the original price.", False, "Switching from 25% to repeating decimal 33.3% alters numerical complexity relative to the other three cells."),
+            ("a", "After a 25% discount, a coat costs $45. Find the starting price.", True, "Correct. Using 25% discount and $45 (= $60 * 0.75) holds starting price ($60), rate (25%), and integer values constant while inverting the unknown."),
+            ("b", "After a 25% discount and 8% tax, a coat costs $48.60. Find the starting price.", False, "Not quite. Bundling an extra 8% sales-tax step and decimals ($48.60) adds multi-step decimal factors absent from Cells 00, 10, and 01."),
+            ("c", "A $60 coat is discounted down to $45. Find what percentage discount was taken.", False, "Not quite. Supplying $60 and $45 to ask for the percentage rate switches the task to rate-unknown rather than starting-price unknown."),
+            ("d", "After a 33.3% discount, a coat costs $40. Find the starting price.", False, "Not quite. Changing 25% to repeating decimal 33.3% alters numerical complexity relative to the clean 25% quarter-fraction in Cells 00-01."),
         ],
-        "explanation": "Cell 11 must invert Cell 10's exact $60 * (1 - 0.25) = $45 relationship to ask for the unknown original price from $45 and 25% discount (KC 9.1).",
+        "explanation": "Cell 11 must invert Cell 10's exact $60 * (1 - 0.25) = $45 relationship to ask for the unknown starting price from $45 and 25% discount (KC 9.1).",
     },
     {
         "activityId": "DFA-Q02D",
         "formId": "Form_D",
         "kcId": "KC1",
-        "title": "Auditing a Confounded Chemistry Equilibrium DFA",
+        "title": "Auditing a Chart-Type Confound in Data Reading",
         "stem": (
-            "A chemistry DFA crosses Stress Type (Add Reactant vs. Compress Volume) with Reaction Stoichiometry "
-            "(Equal Gas Moles 1:1 vs. Unequal Gas Moles 1:3) to test Le Chatelier shift predictions. "
-            "In Cell 11 (Compress Volume, Unequal Moles), the author also makes one reactant a solid S(s) instead of all gases. "
-            "Why does this spoil Cell 11?"
+            "A data-reading DFA crosses Display (Table vs. Bar Chart) with Operation (Read One Month vs. Subtract Two Months):\n"
+            "- Cell 00 (Table, Read One): Read March sales ($40k) from a 4-month dollar table.\n"
+            "- Cell 10 (Bar Chart, Read One): Read March sales ($40k) from a 4-month dollar bar chart.\n"
+            "- Cell 01 (Table, Subtract Two): Subtract Jan ($25k) from March ($40k) in the dollar table.\n"
+            "- Cell 11 (Bar Chart, Subtract Two): Subtract Jan from March using a pie chart of percentage shares of $160k annual sales.\n"
+            "Why does Cell 11 break the 2x2 contrast?"
         ),
         "choices": [
-            ("a", "Adding a solid introduces heterogeneous phase-exclusion rules only in Cell 11.", True, "Correct. Excluding pure solids from gas-mole counts is a distinct high-error KC absent from the three all-gas cells (KC 9.1)."),
-            ("b", "Volume compression never shifts equilibrium even when gas moles are unequal.", False, "Compression shifts toward fewer gas moles on unequal-mole reactions; adding a pure solid confounds phase rules with stoichiometry."),
-            ("c", "Le Chatelier shifts are qualitative, whereas DFA applies only to numeric answers.", False, "DFA applies to any objectively scored task (selected-response or open-ended) when factor cells are unconfounded."),
-            ("d", "Adding reactant in Cell 00 violates mass conservation in closed vessels.", False, "Injecting reactant at constant volume is standard; introducing a solid phase exclusively in Cell 11 is the flaw."),
+            ("a", "Switching to a percentage pie chart adds percent-of-total multiplication in Cell 11.", True, "Correct. Cells 00, 10, and 01 show direct dollar amounts, whereas Cell 11 swaps the bar chart for a percentage pie chart requiring share * $160k multiplication."),
+            ("b", "Subtracting Jan from March requires reading two values instead of one value.", False, "Not quite. Subtracting two months is the intended Factor B operation already matched in Cell 01; switching to a percentage pie chart is the confound."),
+            ("c", "Using $40k and $25k across cells keeps the subtraction difference at $15k.", False, "Not quite. Keeping underlying numbers ($40k and $25k) matched across counterbalanced forms is proper experimental control."),
+            ("d", "Displaying four months in Cell 10 requires converting bars into a percentage pie chart.", False, "Not quite. Both the 4-month table (Cell 00) and 4-month bar chart (Cell 10) show direct dollar amounts; Cell 11 alone swapped in a percentage pie chart."),
         ],
-        "explanation": "All 4 cells must stay homogeneous all-gas reactions (e.g., N2(g) + 3H2(g) <-> 2NH3(g)) so Cell 11 isolates Volume Compression x Unequal Gas Moles without solid-phase exclusion (KC 9.1).",
+        "explanation": "Cell 11 must display the same 4-month dollar bar chart from Cell 10 and ask for March minus Jan, without introducing pie-chart percentage multiplication (KC 9.1).",
     },
     {
         "activityId": "DFA-Q03D",
         "formId": "Form_D",
         "kcId": "KC1",
-        "title": "Balancing Item Order and Stories Across DFA Forms",
+        "title": "Counterbalancing Serial Item Position Across Timed Forms",
         "stem": (
-            "A researcher builds a 4-form Latin-square DFA with 4 stories (A, B, C, D) and 4 cells (00, 10, 01, 11). "
-            "However, on all 4 forms, Cell 00 is always Question 1, Cell 10 is Question 2, Cell 01 is Question 3, "
-            "and hardest Cell 11 is always Question 4 at the end of a timed 5-minute quiz. What confound remains?"
+            "A researcher rotates 4 scenarios (A, B, C, D) across 4 forms in a Latin square. "
+            "However, on each form, Cell 00 sits at Item 1, Cell 10 at Item 2, Cell 01 at Item 3, "
+            "and Cell 11 sits last at Item 4 on a strict 4-minute timed test. What confound persists?"
         ),
         "choices": [
-            ("a", "Serial position and end-of-quiz time pressure are confounded with Cell 11.", True, "Correct. Placing Cell 11 last on every form confounds factor difficulty with fatigue or running out of time; counterbalance serial order across forms too (KC 9.1)."),
-            ("b", "Rotating stories across forms cancels out any time-pressure effect on Question 4.", False, "Rotating stories balances cover-story difficulty, not serial position if Cell 11 sits at Position 4 on all four forms."),
-            ("c", "Putting easiest Cell 00 last is required so warmup effects boost Cell 11.", False, "Locking any cell to a fixed position biases it; rotating cell positions across forms neutralizes both warmup and fatigue."),
-            ("d", "Timed quizzes cannot be used in online learning platforms.", False, "Timed or untimed quizzes work cleanly once both story pairing and item order are counterbalanced across forms."),
+            ("a", "Placing Cell 11 last on each form confounds factor difficulty with time pressure.", True, "Correct. Keeping Cell 11 at Item 4 across forms means fatigue or clock run-out inflates Cell 11 errors; rotate item positions across forms as well."),
+            ("b", "Rotating scenarios A-D across forms already cancels out Item 4 clock run-out.", False, "Not quite. Scenario rotation balances cover-story difficulty across cells, yet Cell 11 still absorbs Item 4 time pressure on each form."),
+            ("c", "Moving Cell 00 last to Item 4 on each form removes serial-position bias cleanly.", False, "Not quite. Locking any cell into Item 4 biases that cell; counterbalancing item order so each cell appears once at Items 1-4 neutralizes position effects."),
+            ("d", "Using a 4-minute timer invalidates binary scoring even when order is rotated.", False, "Not quite. Timed assessments remain valid once both cover-scenario pairing and item serial order are counterbalanced across forms."),
         ],
-        "explanation": "Complete Latin-square form design counterbalances both cover-story pairing and serial item position across forms so fatigue/omission at the end of a quiz never inflates Cell 11 errors (KC 9.1).",
+        "explanation": "Rigorous form design counterbalances both scenario pairing and serial item order across forms so end-of-test fatigue or time pressure does not inflate Cell 11 errors (KC 9.1).",
     },
     {
         "activityId": "DFA-Q04D",
         "formId": "Form_D",
         "kcId": "KC1",
-        "title": "Detecting a Hidden Subgoal Shift in Recursion Tracing",
+        "title": "Detecting Bundled Complexity in Step-Rule Tracing",
         "stem": (
-            "A CS DFA crosses Base-Case Value (f(0) = 0 vs. f(0) = 2) with Recursive Call Count "
-            "(Linear Single Call f(n-1) + 3 vs. Branching Two Calls f(n-1) + f(n-2)) evaluated at n = 3:\n"
-            "- Cell 00: f(0)=0; f(n)=f(n-1)+3; find f(3).\n"
-            "- Cell 10: f(0)=2; f(n)=f(n-1)+3; find f(3).\n"
-            "- Cell 01: f(0)=0, f(1)=1; f(n)=f(n-1)+f(n-2); find f(3).\n"
-            "- Cell 11: f(0)=2, f(1)=1; f(n)=2*f(n-1) - f(n-2); find f(5).\n"
-            "Which confounds invalidate Cell 11?"
+            "A sequence-tracing DFA crosses Starting Value (Start = 0 vs. Start = 2) with Update Rule "
+            "(Add Previous Term + 3 vs. Sum Previous Two Terms) evaluated at Step 3:\n"
+            "- Cell 00: Term(0)=0; Term(n) = Term(n-1) + 3; find Term(3).\n"
+            "- Cell 10: Term(0)=2; Term(n) = Term(n-1) + 3; find Term(3).\n"
+            "- Cell 01: Term(0)=0, Term(1)=1; Term(n) = Term(n-1) + Term(n-2); find Term(3).\n"
+            "- Cell 11: Term(0)=2, Term(1)=1; Term(n) = 2 * Term(n-1) - Term(n-2); find Term(5).\n"
+            "Which unintended changes confound Cell 11?"
         ),
         "choices": [
-            ("a", "Cell 11 changes recursion depth to n=5 and adds multiplication and subtraction.", True, "Correct. Raising n from 3 to 5 expands the call tree from 5 calls to 15 calls, and 2*f(n-1) - f(n-2) alters arithmetic operators relative to Cell 01 (KC 9.1)."),
-            ("b", "Branching recursion f(n-1)+f(n-2) requires two base cases (f(0), f(1)) in Cells 01 and 11.", False, "Cells 01 and 11 share the two-base-case requirement for second-order recurrence; jumping to n=5 and 2*f(n-1)-f(n-2) is the Cell 11 confound."),
-            ("c", "Setting f(0) = 2 in Cell 10 makes f(3) odd instead of divisible by 3.", False, "Testing non-zero base-case initialization (f(0)=2 vs. 0) is the intended Factor A manipulation."),
-            ("d", "Recursive functions must use loop variables i and j to be traced on paper.", False, "Recursion uses call frames rather than i/j loops; Cell 11 simply needed f(0)=2, f(1)=1, f(n)=f(n-1)+f(n-2) at n=3."),
+            ("a", "Extending evaluation to Step 5 and changing addition into 2*Term(n-1) - Term(n-2).", True, "Correct. Jumping from Step 3 to Step 5 triples tracing steps, and multiplying by 2 then subtracting alters arithmetic relative to Cell 01."),
+            ("b", "Supplying two starting terms (Term(0) and Term(1)) in Cell 01 and Cell 11.", False, "Not quite. Summing the previous two terms inherently requires two starting values, and Cell 01 and Cell 11 share that structure equally."),
+            ("c", "Changing Term(0) from 0 to 2 so Cell 10 produces an odd output at Step 3.", False, "Not quite. Varying Starting Value between 0 and 2 is the intended Factor A manipulation; jumping to Step 5 and changing operators confounds Cell 11."),
+            ("d", "Writing Term(n) notation instead of drawing a four-row spreadsheet column.", False, "Not quite. All four cells use identical Term(n) notation; Cell 11 simply needs Term(n) = Term(n-1) + Term(n-2) evaluated at Term(3)."),
         ],
-        "explanation": "Cell 11 must hold call depth n = 3 and recurrence rule f(n-1) + f(n-2) identical to Cell 01, changing only f(0) from 0 to 2 (KC 9.1).",
+        "explanation": "Cell 11 must hold evaluation depth Term(3) and update rule Term(n-1) + Term(n-2) identical to Cell 01, changing only Term(0) from 0 to 2 (KC 9.1).",
     },
     {
         "activityId": "DFA-Q05D",
         "formId": "Form_D",
         "kcId": "KC1",
-        "title": "Preserving Arithmetic Equivalence in Logarithm DFAs",
+        "title": "Preserving Arithmetic Equivalence in Rate-Time-Distance DFAs",
         "stem": (
-            "A precalculus DFA crosses Notation (Exponential 2^x = 8 vs. Logarithmic log_2(8) = x) with Unknown Position "
-            "(Exponent-Unknown vs. Argument-Unknown):\n"
-            "- Cell 00 (Exp, Exponent Unknown): Solve 2^x = 8\n"
-            "- Cell 10 (Log, Exponent Unknown): Solve log_2(8) = x\n"
-            "- Cell 01 (Exp, Argument Unknown): Solve 2^3 = x\n"
-            "Which task validly completes Cell 11 (Log, Argument Unknown)?"
+            "A 2x2 DFA crosses Format (Bare Formula vs. Travel Story) with Unknown Quantity "
+            "(Distance Unknown [Speed * Time = d] vs. Time Unknown [Speed * t = Distance]):\n"
+            "- Cell 00 (Formula, Distance Unknown): Given 15 * 4 = d, find d.\n"
+            "- Cell 10 (Story, Distance Unknown): Cycling at 15 km/h for 4 hours covers how many km?\n"
+            "- Cell 01 (Formula, Time Unknown): Given 15 * t = 60, find t.\n"
+            "Which prompt validly completes Cell 11 (Story, Time Unknown)?"
         ),
         "choices": [
-            ("a", "Solve log_2(x) = 3 for x.", True, "Correct. log_2(x) = 3 uses logarithmic notation while making the argument x (= 2^3 = 8) the unknown, matching Cell 01's exact triple (2, 3, 8) (KC 9.1)."),
-            ("b", "Solve log_x(8) = 3 for the base x.", False, "Putting x in the subscript tests base-unknown rather than argument-unknown."),
-            ("c", "Solve log_2(x) = -3 for fractional x.", False, "Introducing a negative exponent (-3 -> 1/8) adds reciprocal-fraction difficulty absent from Cells 00, 10, and 01."),
-            ("d", "Solve ln(x) + ln(2) = 3 using natural base e.", False, "Switching base 2 to e and adding log-sum rules confounds multiple new KCs into Cell 11."),
+            ("a", "Cycling at 15 km/h covers 60 km. Find the number of hours the ride took.", True, "Correct. Pairing the cycling story with 15 km/h and 60 km preserves exact numbers (15, 4, 60) while making hours t the unknown just like 15 * t = 60."),
+            ("b", "Cycling for 4 hours covers 60 km. Find the cyclist's speed in km/h.", False, "Not quite. Supplying 4 hours and 60 km makes speed the unknown rather than matching Cell 01's time-unknown structure (15 * t = 60)."),
+            ("c", "Cycling at 15 km/h for 240 minutes covers 60 km. Convert minutes to hours.", False, "Not quite. Giving 240 minutes eliminates the rate-inversion step and introduces unit conversion absent from Cells 00, 10, and 01."),
+            ("d", "Cycling at 15.5 km/h covers 62 km against a headwind. Find hours ridden.", False, "Not quite. Changing 15 and 60 to decimal 15.5 and 62 alters numerical difficulty relative to the matched integer triple (15, 4, 60)."),
         ],
-        "explanation": "In `2^3 = 8`, 2 is the base, 3 is the exponent, and 8 is the argument. Cell 01 asks `2^3 = x` (argument unknown), so Cell 11 must ask `log_2(x) = 3` (KC 9.1).",
+        "explanation": "Cell 11 (Story, Time Unknown) must pair Cell 10's cycling context with Cell 01's exact integer triple (15 * t = 60) asking for unknown hours t (KC 9.1).",
     },
     {
         "activityId": "DFA-Q06D",
         "formId": "Form_D",
         "kcId": "KC2",
-        "title": "Computing Main Effects and Interaction in Logarithm Solving",
+        "title": "Computing Main Effect and Interaction in Inverse Operations",
         "stem": (
-            "Using the clean 2x2 Logarithm DFA from above, student error rates (n=160 per cell) are:\n"
-            "- Exp, Exponent Unknown (2^x = 8): 12% | Log, Exponent Unknown (log_2(8) = x): 30%\n"
-            "- Exp, Argument Unknown (2^3 = x): 4% | Log, Argument Unknown (log_2(x) = 3): 54%\n"
-            "What are the Log-Notation main effect and the Notation x Unknown interaction?"
+            "A 2x2 DFA crosses Notation (Direct Formula `8 * 4 = x` vs. Inverse Symbol `x / 8 = 4` or `32 / x = 4`) "
+            "with Unknown Position (Result Isolated vs. Divisor Embedded), yielding equal-sample error rates:\n"
+            "- Direct, Result Isolated: 12% error | Inverse Symbol, Result Isolated: 30% error\n"
+            "- Direct, Divisor Embedded: 4% error | Inverse Symbol, Divisor Embedded: 54% error\n"
+            "What are the Inverse-Symbol marginal main effect and the 2x2 interaction?"
         ),
         "choices": [
-            ("a", "Log main effect = +34%; Interaction = +32% ([54 - 4] - [30 - 12] = 50 - 18).", True, "Correct. Mean Log (42%) - Mean Exp (8%) = +34%, and Log hurts far more when inverting log_2(x)=3 (+50%) than evaluating log_2(8)=x (+18%), yielding a +32% interaction (KC 9.2)."),
-            ("b", "Log main effect = +18%; Interaction = -8% because Argument Unknown drops on Exp.", False, "+18% is only the Row 1 simple effect; Row 2 shows a +50% Log penalty, creating a large positive +32% interaction."),
-            ("c", "Log main effect = +50%; Interaction = 0% because Log is harder in both rows.", False, "Being harder in both rows does not mean 0% interaction when the penalty nearly triples from +18% to +50% (+32% interaction)."),
-            ("d", "Log main effect = +42%; Interaction = +24% ([54 - 30] column difference).", False, "42% is the Log marginal mean before subtracting Exp's 8% mean, and 54% - 30% is a simple effect of Unknown inside Log."),
+            ("a", "Inverse main effect = +34%; Interaction = +32% ([54 - 4] minus [30 - 12]).", True, "Correct. Inverse mean (42%) minus Direct mean (8%) = +34%, and the Inverse penalty jumps from +18% to +50%, giving a +32% interaction."),
+            ("b", "Inverse main effect = +18%; Interaction = -8% since Row 2 drops on Direct.", False, "Not quite. +18% (30% - 12%) is only the Row 1 simple effect; Row 2 shows a +50% Inverse jump (54% - 4%), yielding a +32% interaction."),
+            ("c", "Inverse main effect = +50%; Interaction = 0% since Inverse is harder on each row.", False, "Not quite. Being harder on both rows still produces a +32% interaction when the penalty nearly triples from +18% (Row 1) to +50% (Row 2)."),
+            ("d", "Inverse main effect = +42%; Interaction = +24% ([54 - 30] column difference).", False, "Not quite. 42% is the Inverse column average before subtracting Direct's 8% average (+34%), and 54% - 30% is a within-column simple effect."),
         ],
-        "explanation": "Log main effect = (30+54)/2 - (12+4)/2 = 42% - 8% = +34%. Interaction = (54 - 4) - (30 - 12) = 50% - 18% = +32%, pinpointing inverse rewriting of `log_b(x) = y` into `b^y = x` (KC 9.2).",
+        "explanation": "Inverse main effect = (30+54)/2 - (12+4)/2 = 42% - 8% = +34%. Interaction = (54 - 4) - (30 - 12) = 50% - 18% = +32%, pinpointing unknown-divisor inversion (KC 9.2).",
     },
     {
         "activityId": "DFA-Q07D",
         "formId": "Form_D",
         "kcId": "KC2",
-        "title": "Targeting Instruction When Only One Factor Drives Errors",
+        "title": "Targeting Instruction When One Factor Drives Errors",
         "stem": (
-            "A fraction-division DFA crosses Problem Context (Bare Numbers vs. Cooking Story) with Divisor Type "
-            "(Unit Fraction 1/4 vs. Non-Unit Fraction 3/4):\n"
-            "- Bare, Divide by 1/4: 18% error | Story, Divide by 1/4: 16% error\n"
-            "- Bare, Divide by 3/4: 50% error | Story, Divide by 3/4: 48% error\n"
-            "Which instructional redesign aligns with this 2x2 table?"
+            "A fraction-division DFA crosses Framing (Bare Numbers vs. Recipe Context) with Divisor Type "
+            "(Unit Fraction 1/4 vs. Multi-Part Fraction 3/4):\n"
+            "- Bare Numbers, Divide by 1/4: 18% error | Recipe Context, Divide by 1/4: 16% error\n"
+            "- Bare Numbers, Divide by 3/4: 50% error | Recipe Context, Divide by 3/4: 48% error\n"
+            "Which instructional redesign aligns best with this error table?"
         ),
         "choices": [
-            ("a", "Focus on two-step non-unit fraction scaling (+32% effect), not story reading (-2%).", True, "Correct. Non-unit divisor 3/4 adds +32% error (49% vs. 17%) with 0% interaction, while stories are slightly easier (-2%); scaffold 'find how many 1/4s, then group by 3' -> multiply by 4/3 (KC 9.2)."),
-            ("b", "Remove cooking stories because real-world measurement units confuse fraction division.", False, "Stories slightly lowered error (-2%: 16% vs. 18% and 48% vs. 50%), refuting story context as a difficulty source."),
-            ("c", "Drill dividing by 1/4 on bare numbers until error drops from 18% to 5%.", False, "Mastering unit-fraction measurement alone leaves the +32% non-unit numerator grouping/invert-and-multiply gap unaddressed."),
-            ("d", "Teach cooking stories and 3/4 divisors only together due to a +30% interaction.", False, "Interaction = (48 - 50) - (16 - 18) = (-2) - (-2) = 0%; the +32% divisor bottleneck applies equally to bare and story items."),
+            ("a", "Scaffold multi-part 3/4 divisor scaling (+32% main effect) rather than recipe reading (-2%).", True, "Correct. Dividing by 3/4 adds +32% error (49% vs. 17%) with 0% interaction while Recipe Context lowers error by -2%; target two-step 3/4 scaling."),
+            ("b", "Strip Recipe Context from lessons because real-world units confuse fraction division.", False, "Not quite. Recipe Context lowered errors slightly (-2%: 16% vs. 18% and 48% vs. 50%), refuting story context as a source of difficulty."),
+            ("c", "Drill Bare Numbers with 1/4 divisors until 18% error drops below 5% first.", False, "Not quite. Practicing 1/4 divisors alone leaves the +32% jump on multi-part 3/4 divisors (grouping fourths in sets of 3) unaddressed."),
+            ("d", "Practice Recipe Context with multi-part 3/4 divisor items due to a +30% interaction.", False, "Not quite. Interaction equals (48 - 50) - (16 - 18) = (-2) - (-2) = 0%; the +32% 3/4 divisor bottleneck applies equally to Bare Numbers and Recipes."),
         ],
-        "explanation": "Non-unit divisors (+32% main effect, 0% interaction) require coordinating partition size (fourths) with group size (3 fourths), whereas story context slightly helps (-2%) (KC 9.2).",
+        "explanation": "Multi-part divisors (+32% main effect, 0% interaction) require coordinating fourths with groups of 3, whereas Recipe Context slightly helps (-2%) (KC 9.2).",
     },
     {
         "activityId": "DFA-Q08D",
         "formId": "Form_D",
         "kcId": "KC2",
-        "title": "Recognizing Symmetrical Sub-Skill Bottlenecks",
+        "title": "Recognizing Two Symmetrical Additive Bottlenecks",
         "stem": (
-            "A statistics confidence-interval DFA crosses Parameter (Mean vs. Proportion) with Critical Value "
-            "(Given z* = 1.96 vs. Must Look Up Confidence Level 90%):\n"
-            "- Mean, Given z*: 14% error | Proportion, Given z*: 34% error\n"
-            "- Mean, Look Up 90%: 36% error | Proportion, Look Up 90%: 56% error\n"
-            "What do the main effects and interaction indicate for curriculum design?"
+            "A margin-of-error DFA crosses Estimate Type (Sample Average vs. Sample Percent) with Multiplier Step "
+            "(Multiplier Supplied vs. Table Lookup Required):\n"
+            "- Sample Average, Multiplier Supplied: 14% error | Sample Percent, Multiplier Supplied: 34% error\n"
+            "- Sample Average, Lookup Required: 36% error | Sample Percent, Lookup Required: 56% error\n"
+            "What do the factor effects and interaction imply for practice design?"
         ),
         "choices": [
-            ("a", "Two independent main effects (+20% Proportion, +22% Lookup, 0% interaction); practice both KCs.", True, "Correct. Proportion SE sqrt(p(1-p)/n) adds +20% in both rows and tail-lookup adds +22% in both columns (interaction = [56-36]-[34-14] = 0%), warranting targeted drills on each sub-skill (KC 9.2)."),
-            ("b", "A +42% interaction proving z* table lookup works differently for proportions than means.", False, "z* lookup adds +22% for Means (36-14) and the exact same +22% for Proportions (56-34), so interaction is 0%."),
-            ("c", "Only Proportion formulas matter since 34% is more than double Mean's 14% baseline.", False, "Critical-value lookup adds +22% error (+2 points more than Proportion's +20%), so ignoring it leaves half the errors."),
-            ("d", "Always supply z* = 1.96 on exams because lookup errors cannot be remediated.", False, "Confusing 90% central area with 0.90 cumulative one-tail area (vs. 0.95 -> 1.645) is a classic teachable KC."),
+            ("a", "Additive effects (+20% Percent, +22% Lookup, 0% interaction); practice each skill modularly.", True, "Correct. Sample Percent adds +20% in each row and Lookup adds +22% in each column ((56-36)-(34-14) = 0%), supporting focused practice on each skill."),
+            ("b", "Synergistic +42% interaction; combine practice since lookup effects change on percents.", False, "Not quite. Lookup adds +22% on Sample Average (36-14) and +22% on Sample Percent (56-34), so interaction is 0%; 56% - 14% = 42% sums two main effects."),
+            ("c", "Single +20% Percent bottleneck; table lookup errors reflect random arithmetic slips.", False, "Not quite. Table Lookup adds +22% error across columns (slightly larger than Sample Percent's +20%), making Lookup an equally important target skill."),
+            ("d", "Fixed lookup barrier; supply the multiplier on exams rather than teaching table lookup.", False, "Not quite. A +22% DFA jump identifies a concrete teachable sub-skill (reading two-sided confidence columns) ideal for targeted tutor feedback."),
         ],
-        "explanation": "Purely additive main effects (+20% and +22%, 0% interaction) show two separate component bottlenecks: computing `sqrt(p(1-p)/n)` and mapping central `1 - alpha` to two-tailed `1 - alpha/2` (KC 9.2).",
+        "explanation": "Purely additive main effects (+20% and +22%, 0% interaction) reveal two independent sub-skill bottlenecks that can each be practiced to mastery before combining (KC 9.2).",
     },
     {
         "activityId": "DFA-Q09D",
         "formId": "Form_D",
         "kcId": "KC2",
-        "title": "Detecting Subgoal Interference (Super-Additive Interaction)",
+        "title": "Detecting Working-Memory Overload via Super-Additive Interaction",
         "stem": (
-            "A working-memory DFA in mental math crosses Multi-Digit Carry (No Carry 23 + 14 vs. Carry 27 + 18) "
-            "with Presentation (Written Vertically vs. Spoken Audio Only):\n"
-            "- Written, No Carry: 5% error | Audio, No Carry: 9% error\n"
-            "- Written, Carry: 9% error | Audio, Carry: 45% error\n"
-            "Why is concluding 'Audio adds only +4% error' or 'Carrying adds only +4% error' flawed?"
+            "A mental-addition DFA crosses Tens Carrying (Zero Carry `23 + 14` vs. Carry Needed `27 + 18`) "
+            "with Presentation (Written on Screen vs. Spoken Audio):\n"
+            "- Written, Zero Carry: 5% error | Spoken Audio, Zero Carry: 9% error\n"
+            "- Written, Carry Needed: 9% error | Spoken Audio, Carry Needed: 45% error\n"
+            "Why is concluding 'Spoken Audio adds +4%' or 'Carry Needed adds +4%' incomplete?"
         ),
         "choices": [
-            ("a", "Each simple effect is +4%, but a +32% interaction spikes error when carry meets audio.", True, "Correct. Holding intermediate tens-carry in working memory without paper triggers a +32% super-additive interaction ([45-9] - [9-5] = 36 - 4 = +32%); marginal main effects are +20% each (KC 9.2)."),
-            ("b", "Both factors actually have +40% main effects since 45% minus 5% equals 40%.", False, "45% - 5% = 40% sums both marginal main effects (+20% + +20%) rather than giving either factor's main effect."),
-            ("c", "Audio Carry errors reflect hearing loss rather than working-memory subgoal load.", False, "Audio No-Carry has 91% accuracy (9% error), ruling out basic hearing failure and isolating working-memory retention during carry."),
-            ("d", "Written Carry (9%) is higher than Written No Carry (5%), proving paper hurts carrying.", False, "Paper keeps Carry error at 9% compared with 45% on Audio; offloading intermediate digits onto external notation prevents overload."),
+            ("a", "Baseline simple effects are +4%, yet a +32% interaction spikes error when carry meets audio.", True, "Correct. Holding operands plus a carried ten without visual digits triggers a +32% interaction ([45-9]-[9-5] = 36-4), raising both marginal main effects to +20%."),
+            ("b", "Each factor actually has a +40% marginal main effect because 45% minus 5% equals 40%.", False, "Not quite. 45% - 5% = 40% sums the two +20% marginal main effects ([9+45]/2 - [5+9]/2 = 20%); neither factor has a +40% main effect alone."),
+            ("c", "Spoken Audio Carry errors stem from poor speaker volume rather than memory load.", False, "Not quite. Learners reach 91% accuracy (9% error) on Spoken Audio Zero Carry, ruling out audio audibility and pinpointing working-memory retention during carry."),
+            ("d", "Written Carry (9% error) exceeds Written Zero Carry (5%), showing visual digits hurt.", False, "Not quite. Written display holds Carry error at 9% versus 45% on Spoken Audio, demonstrating how visual notation offloads working memory."),
         ],
-        "explanation": "Inspecting only baseline simple effects (+4% and +4%) misses the +32% interaction in Cell 11 (45% error), where holding operands + carry digit simultaneously exceeds phonological working memory (KC 9.2).",
+        "explanation": "Reading only baseline simple effects (+4% and +4%) misses the +32% super-additive interaction in Cell 11 (45% error), where retaining digits + carry overloads working memory (KC 9.2).",
     },
     {
         "activityId": "DFA-Q10D",
         "formId": "Form_D",
         "kcId": "KC2",
-        "title": "Connecting Empirical DFA Results to Production-Rule Q-Matrices",
+        "title": "Updating Tutor Skill Models (Q-Matrices) from DFA Results",
         "stem": (
-            "In a 2x2 DFA on solving linear equations, Factor A (Variable on Right: `14 = 2x + 4` vs. `2x + 4 = 14`) "
-            "has a +1% main effect, Factor B (Negative Coefficient: `14 - 2x = 4` vs. `2x + 4 = 14`) has a +31% main effect, "
-            "and the interaction is +1%. How should the tutor's KC model (Q-matrix) be updated?"
+            "In a 2x2 DFA on linear equations, Factor A (Unknown on Right `14 = 2x + 4` vs. Left `2x + 4 = 14`) "
+            "shows a +1% main effect, Factor B (Subtracted Term `14 - 2x = 4` vs. Added `2x + 4 = 14`) shows a +31% main effect, "
+            "and interaction is +1%. How should the tutor's skill model (Q-matrix) treat these tasks?"
         ),
         "choices": [
-            ("a", "Split Negative-Coefficient equations into a distinct KC; merge Variable-on-Right.", True, "Correct. A +31% difficulty jump shows Negative Coefficient requires a distinct unmastered production rule (detaching '-' with '-2x'), whereas +1% shows Variable-on-Right transfers seamlessly (KC 9.2)."),
-            ("b", "Create four separate KCs (one per cell) so every surface variant is tracked alone.", False, "Splitting zero-effect surface variants (+1% Variable-on-Right) fragments DataShop learning curves and wastes practice time."),
-            ("c", "Merge all four cells into one KC because linear equations share one algebra standard.", False, "Lumping a +31% bottleneck with easy equations causes premature mastery credit on positive items while negative items fail."),
-            ("d", "Split Variable-on-Right into its own KC and drop Negative-Coefficient items.", False, "That splits a +1% non-factor while ignoring the +31% cognitive bottleneck students actually struggle to learn."),
+            ("a", "Track Subtracted-Term equations as a separate skill while merging Unknown-on-Right.", True, "Correct. A +31% error jump justifies a distinct skill for detached minus signs (-2x), whereas +1% shows Unknown-on-Right transfers with no separate tracking."),
+            ("b", "Split the four cells into four separate skills so each surface layout has its own bar.", False, "Not quite. Splitting +1% surface variants fragments learning curves and forces redundant practice on skills learners transfer automatically."),
+            ("c", "Combine the four cells into one single skill since linear equations share one topic.", False, "Not quite. Merging a +31% bottleneck into easy positive equations awards premature mastery on 2x + 4 = 14 while 14 - 2x = 4 stays unmastered."),
+            ("d", "Split Unknown-on-Right into a separate skill while merging Subtracted-Term items.", False, "Not quite. That tracks a +1% surface variant while hiding the +31% negative-coefficient bottleneck where learners actually need targeted practice."),
         ],
-        "explanation": "In CMU's KLI/DataShop workflow (Baker, Corbett & Koedinger, 2007), large DFA main effects (+31%) justify distinct KCs in the Q-matrix, while null factors (+1%) are merged as one KC (KC 9.2).",
+        "explanation": "In CMU's KLI/DataShop workflow (Baker, Corbett & Koedinger, 2007), large DFA main effects (+31%) split into distinct KCs, whereas near-zero surface factors (+1%) merge (KC 9.2).",
     },
 ]

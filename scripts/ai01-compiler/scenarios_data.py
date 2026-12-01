@@ -2,14 +2,13 @@
 12 isomorphic two-flaw Quantitative CTA / Difficulty Factors Assessment (DFA) scenarios (P01..P12)
 for Study AI 01 (CMU 05-823 Module 9: Quantitative CTA - Difficulty Factors Assessment).
 
-Enforces the Global KLI Fixed-Time KC Scope & Zero-Breadth-Confound Law:
-- Targets EXACTLY 2 pure, homogeneous Knowledge Components (KC1 and KC2) for the 20:00 arena.
+Audited against Learning Engineer (LE) Agent Rubric v0.5.0 (O1-O7, I1, P1-P5, OE-01..11, FB-O1..O4, PK-1)
+and Global KLI Fixed-Time KC Scope & Zero-Breadth-Confound Law:
+- Targets EXACTLY 2 pure, homogeneous Knowledge Components (KC1 = 9.1, KC2 = 9.2) for the 20:00 arena.
 - 100% of assessed KCs ({KC1, KC2}) are practiced starting in Scenario 1 (P01).
-- Scenarios P02..P12 introduce ZERO new KCs; every scenario embeds:
-  (1) 1 KC1 flaw in the 2x2 factorial DFA task matrix or form counterbalancing, AND
-  (2) 1 KC2 flaw in interpreting main effects / interactions / targeted instruction from the 2x2 error table.
-  Learners who invest deeper Socratic deliberation per KC are never disadvantaged by unseen-KC breadth
-  compared with learners who complete more scenarios.
+- Scenarios P02..P12 introduce ZERO new KCs; every scenario embeds 1 KC1 flaw + 1 KC2 flaw.
+- Self-contained domain explanations eliminate unstated specialist prerequisites (PK-1 / S4), and
+  rubricCriteria honor equivalent plain-language DFA explanations alongside technical terms (OE-09).
 """
 
 OBJECTIVES = {
@@ -22,13 +21,13 @@ OBJECTIVES = {
     "KC1": {
         "id": "KC1",
         "code": "9.1",
-        "title": "9.1: Construct unconfounded 2x2 factorial DFA task contrasts",
+        "title": "9.1: Audit and construct unconfounded 2x2 factorial DFA task sets and counterbalanced forms",
         "parentId": "OBJ_ROOT",
     },
     "KC2": {
         "id": "KC2",
         "code": "9.2",
-        "title": "9.2: Diagnose main effects, interactions, and targeted instruction from 2x2 DFA error tables",
+        "title": "9.2: Diagnose main effects, interactions, and bottleneck-targeted instruction from 2x2 DFA error tables",
         "parentId": "OBJ_ROOT",
     },
 }
@@ -40,40 +39,40 @@ SCENARIOS = [
         "domainBadge": "Algebra Problem Solving",
         "objectiveIds": ["KC1", "KC2"],
         "stem": (
-            "A curriculum team runs a 2x2 DFA crossing Representation (Equation vs. Story) with Unknown Position "
-            "(Result-Unknown vs. Start-Unknown):\n"
+            "A curriculum team runs a 2x2 DFA crossing Representation (0 = Equation vs. 1 = Story) with Unknown Position "
+            "(0 = Result-Unknown [answer isolated on right] vs. 1 = Start-Unknown [input x embedded in equation]):\n"
             "- Cell 00 (Equation, Result-Unknown): Solve 6 * 3 + 66 = x\n"
             "- Cell 10 (Story, Result-Unknown): Waiter Ted earns $6/hr plus $66 tips for 3 hours. Find total pay.\n"
             "- Cell 01 (Equation, Start-Unknown): Solve 6x + 66 = 84\n"
             "- Cell 11 (Story, Start-Unknown): Waiter Ted earns $6.50/hr plus $66.40 tips and makes $85.90 total. Find hours.\n\n"
-            "After fixing the item numbers on a follow-up pilot (n=200 across Latin-square forms), error rates are:\n"
-            "Equation Result-Unknown: 10% | Story Result-Unknown: 12%\n"
-            "Equation Start-Unknown: 54% | Story Start-Unknown: 26%\n"
-            "The team concludes: 'Story context always hurts algebra performance, so we should drill keyword-to-symbol story translation first.'"
+            "After fixing Cell 11's numbers on a counterbalanced pilot (n=200), equal-sample error rates are:\n"
+            "Equation Result-Unknown (E00): 10% | Story Result-Unknown (E10): 12%\n"
+            "Equation Start-Unknown (E01): 54% | Story Start-Unknown (E11): 26%\n"
+            "The team concludes: 'Story context makes algebra harder, so we should drill keyword-to-symbol story translation first.'"
         ),
         "rubricCriteria": [
             {
                 "kcId": "KC1",
                 "flawName": "Decimal arithmetic confounded into Cell 11",
-                "requiredConcept": "Cell 11 introduces decimal numbers ($6.50, $66.40, $85.90) while the other three cells use whole numbers (6, 66, 84), confounding Story x Start-Unknown with decimal arithmetic.",
+                "requiredConcept": "Cell 11 introduces decimal numbers ($6.50, $66.40, $85.90) while Cells 00, 10, and 01 use whole numbers (6, 66, 84), confounding Story x Start-Unknown with decimal computation. Repair Cell 11 to use $6/hr, $66 tips, and $84 total.",
                 "detectionKeywords": ["decimal", "6.50", "66.40", "85.90", "whole", "integer", "number", "cell 11", "confound"],
                 "socraticQuestion": "Compare the numbers in Cell 11 ($6.50, $66.40, $85.90) against Cells 00, 10, and 01 (6, 66, 84): what extra difficulty factor slipped into Cell 11?",
-                "conciseDiagnosis": "Cell 11 switches from whole numbers (6, 66, 84) to decimals ($6.50, $66.40, $85.90), confounding Story x Start-Unknown with decimal computation.",
+                "conciseDiagnosis": "Cell 11 switches from whole numbers (6, 66, 84) to decimals ($6.50, $66.40, $85.90), confounding Story x Start-Unknown with decimal arithmetic.",
             },
             {
                 "kcId": "KC2",
-                "flawName": "Missed Representation x Unknown interaction and inverted instructional fix",
-                "requiredConcept": "Start-Unknown has a large +29% main effect, and there is a strong interaction: on Start-Unknown, Equation has HIGHER error (54%) than Story (26%), refuting the claim that story text is the bottleneck; instruction should bridge informal story reasoning into formal symbolic equation solving (inductive support).",
-                "detectionKeywords": ["54", "26", "easier", "lower", "equation", "symbol", "interact", "start-unknown", "informal", "inductive", "formal"],
-                "socraticQuestion": "Check the Start-Unknown row closely (Equation 54% error vs. Story 26% error): which representation actually caused more errors, and what skill bottleneck should instruction target?",
-                "conciseDiagnosis": "Start-Unknown drives a +29% error jump and interacts with Representation: Equation (54% error) is much harder than Story (26%), so instruction should scaffold formal equation manipulation from intuitive story solutions.",
+                "flawName": "Missed -30% Representation x Unknown interaction and inverted instructional target",
+                "requiredConcept": "Start-Unknown has a +29% main effect (40% vs 11%), Story has a -13% main effect (19% vs 32%), and the -30% interaction ([26-54] - [12-10]) shows formal Start-Unknown Equations have HIGHER error (54%) than Stories (26%); instruction should bridge informal story reasoning into formal symbolic equation solving (inductive support) rather than drilling story-keyword translation.",
+                "detectionKeywords": ["54", "26", "easier", "lower", "equation", "symbol", "interact", "start-unknown", "informal", "inductive", "formal", "29", "30"],
+                "socraticQuestion": "Check the Start-Unknown row closely (Equation 54% error vs. Story 26% error): which representation actually caused more errors, and what bottleneck should instruction target?",
+                "conciseDiagnosis": "Start-Unknown drives a +29% main effect and interacts with Representation (-30%): Equation (54% error) is much harder than Story (26%), so instruction should scaffold formal equation solving from grounded story reasoning.",
             },
         ],
         "workedRedesign": {
             "summaryTitle": "Worked DFA Audit & Redesign (Scenario 1)",
             "flaw1Fix": "Repair Cell 11 Contrast (KC 9.1): Keep exact whole numbers matched to Cell 01 ('Waiter Ted earns $6/hr plus $66 in tips and makes $84 total. How many hours did Ted work?') so only Representation and Unknown Position vary.",
-            "flaw2Fix": "Diagnose Table & Target Bottleneck (KC 9.2): Unknown Position has a +29% main effect ([40% - 11%]), Representation has a -13% main effect ([19% - 32%]), and the -30% interaction ([26-54] - [12-10]) shows formal equations (54%), not stories (26%), are the bottleneck. Use inductive-support sequencing (solve concrete story first, then symbolize and solve 6x + 66 = 84).",
-            "cleanDesignProtocol": "Match whole-number structure (6, 66, 84) across all four 2x2 cells on Latin-square forms, and sequence instruction from grounded story reasoning into formal start-unknown equation solving.",
+            "flaw2Fix": "Diagnose Table & Target Bottleneck (KC 9.2): Unknown Position main effect = +29% ([54+26]/2 - [10+12]/2 = 40% - 11%), Story main effect = -13% (19% - 32%), and Interaction = (26 - 54) - (12 - 10) = -30%. Formal equations (54%), not stories (26%), are the bottleneck; use inductive support (solve concrete story first, then connect steps to 6x + 66 = 84).",
+            "cleanDesignProtocol": "Match whole-number structure (6, 66, 84) across all four 2x2 cells on counterbalanced Latin-square forms, and sequence instruction from grounded story reasoning into formal start-unknown equation manipulation.",
         },
     },
     {
@@ -83,38 +82,38 @@ SCENARIOS = [
         "objectiveIds": ["KC1", "KC2"],
         "stem": (
             "Researchers test why learners struggle to write algebraic expressions from word problems using a 2x2 DFA crossing "
-            "Operator Count (1-Op vs. 2-Op Composition) with Reading Hint (No Hint vs. Comprehension Hint):\n"
+            "Operator Count (0 = 1-Op vs. 1 = 2-Op Composition) with Reading Hint (0 = No Hint vs. 1 = Comprehension Hint):\n"
             "- Cell 00 (1-Op, No Hint): 'Ann has $72 and spends m dollars. Write an expression for money left.'\n"
             "- Cell 10 (2-Op, No Hint): 'Ann has $72, spends m dollars, and splits the rest equally among 4 jars. Write jar amount.'\n"
             "- Cell 01 (1-Op, Hint): Same as Cell 00 + hint restating how spending reduces $72.\n"
             "- Cell 11 (2-Op, Hint): 'Ann has $72, spends $12, and splits the rest equally among 4 jars. Calculate jar amount.' + hint.\n\n"
-            "After fixing Cell 11 to keep variable m, error rates are:\n"
-            "1-Op No Hint: 14% | 2-Op No Hint: 48%\n"
-            "1-Op Hint: 12% | 2-Op Hint: 46%\n"
-            "The team concludes: 'Both factors matter, so we should add longer reading-comprehension glossaries to every 2-op story.'"
+            "After repairing Cell 11 to preserve variable m, equal-sample error rates are:\n"
+            "1-Op No Hint (E00): 14% | 2-Op No Hint (E10): 48%\n"
+            "1-Op Hint (E01): 12% | 2-Op Hint (E11): 46%\n"
+            "The team concludes: 'Both factors drive errors, so we should add longer reading-comprehension glossaries to 2-op problems.'"
         ),
         "rubricCriteria": [
             {
                 "kcId": "KC1",
-                "flawName": "Replaced variable m with constant $12 in Cell 11",
-                "requiredConcept": "Cell 11 replaces algebraic variable m with concrete number $12 ('Calculate jar amount'), turning algebraic symbolization into arithmetic.",
+                "flawName": "Replaced algebraic variable m with constant $12 in Cell 11",
+                "requiredConcept": "Cell 11 replaces variable m with concrete constant $12 ('Calculate jar amount'), eliminating algebraic symbolization and turning the cell into pure arithmetic. Repair Cell 11 to keep 'spends m dollars' and ask for an expression.",
                 "detectionKeywords": ["12", "variable", "m", "constant", "arithmetic", "calculat", "expression", "symbol", "cell 11", "confound"],
                 "socraticQuestion": "Look at Cell 11 ('spends $12... Calculate jar amount') versus Cell 10 ('spends m dollars... Write jar amount'): what happened to the algebraic variable m?",
-                "conciseDiagnosis": "Cell 11 replaces variable m with concrete $12 and asks for arithmetic instead of an algebraic expression, eliminating the symbolizing requirement.",
+                "conciseDiagnosis": "Cell 11 replaces variable m with concrete $12 and asks for arithmetic instead of an algebraic expression, removing the target symbolizing skill.",
             },
             {
                 "kcId": "KC2",
-                "flawName": "Ignored +34% composition main effect vs. -2% hint null effect",
-                "requiredConcept": "2-Op Composition adds +34 percentage points of error (47% vs 13%) while Comprehension Hints change error by only -2% (29% vs 31%) with 0% interaction; instruction must target symbolic expression composition/substitution (e.g., substituting 72 - m into w/4), not reading glossaries.",
-                "detectionKeywords": ["34", "composition", "2-op", "two", "hint", "2%", "negligible", "no effect", "substitut", "parenthes", "combine"],
-                "socraticQuestion": "Compare the marginal error change for 2-Op vs. 1-Op (47% vs. 13%) against Hint vs. No Hint (29% vs. 31%): is reading comprehension really the bottleneck?",
-                "conciseDiagnosis": "2-Op composition drives a +34% main effect while reading hints reduce error by just 2% (0% interaction); instruction should drill symbolic substitution like replacing w with (72 - m) in w/4.",
+                "flawName": "Ignored +34% composition main effect vs. -2% reading-hint null effect",
+                "requiredConcept": "2-Op Composition adds +34% error (47% vs 13%) while Comprehension Hints change error by only -2% (29% vs 31%) with 0% interaction ([46-48] - [12-14] = 0%); instruction must target composing/substituting nested 2-op expressions like (72 - m)/4 rather than reading glossaries.",
+                "detectionKeywords": ["34", "composition", "2-op", "two", "hint", "2%", "negligible", "no effect", "substitut", "parenthes", "combine", "nested"],
+                "socraticQuestion": "Compare the marginal error jump for 2-Op vs. 1-Op (47% vs. 13%) against Hint vs. No Hint (29% vs. 31%): is reading comprehension really the bottleneck?",
+                "conciseDiagnosis": "2-Op composition drives a +34% main effect while reading hints change error by just -2% (0% interaction); instruction should drill symbolic substitution such as replacing w with (72 - m) in w/4.",
             },
         ],
         "workedRedesign": {
             "summaryTitle": "Worked DFA Audit & Redesign (Scenario 2)",
             "flaw1Fix": "Preserve Algebraic Variable in Cell 11 (KC 9.1): Keep 'spends m dollars... Write an expression for the amount in each jar' identical to Cell 10, adding only the comprehension hint.",
-            "flaw2Fix": "Target Symbolic Composition, Not Reading (KC 9.2): Operator Count has a +34% main effect ([48+46]/2 - [14+12]/2 = 34%), whereas Reading Hint is -2% with 0% interaction ([46-12] - [48-14] = 0%). Replace reading glossaries with focused symbolic-substitution drills ('Substitute 72 - m for w in w/4').",
+            "flaw2Fix": "Target Symbolic Composition, Not Reading (KC 9.2): 2-Op main effect = +34% ([48+46]/2 - [14+12]/2 = 47% - 13%), Hint main effect = -2% (29% - 31%), Interaction = (46 - 12) - (48 - 14) = 0%. Replace reading glossaries with focused symbolic-substitution practice ('Substitute 72 - m for w in w/4').",
             "cleanDesignProtocol": "Hold variable m constant across all four cells and dedicate tutor practice to composing nested two-operation expressions like (72 - m)/4.",
         },
     },
@@ -124,121 +123,121 @@ SCENARIOS = [
         "domainBadge": "Data Visualization",
         "objectiveIds": ["KC1", "KC2"],
         "stem": (
-            "A statistics team designs a 2x2 DFA crossing Nominal Distractor Column (Absent vs. Present) with Quantitative "
-            "Distractor Column (Absent vs. Present) when students plot two continuous variables on a scatterplot:\n"
-            "- All 4 cells use the exact same 'Campus Coffee Shop' data table and are placed back-to-back on Page 1 of every student's quiz.\n\n"
-            "When re-run on counterbalanced multi-story forms, scatterplot error rates are:\n"
-            "No Nominal, No Quant Distractor: 12% | Nominal Present, No Quant: 40%\n"
-            "No Nominal, Quant Present: 14% | Nominal Present, Quant Present: 42%\n"
-            "The team concludes: 'Because Cell 11 reaches 42% error vs. 12% in Cell 00, Nominal and Quantitative distractors strongly interact, so we must teach multi-column correlation formulas.'"
+            "A statistics team designs a 2x2 DFA crossing Nominal Text Distractor Column (0 = Absent vs. 1 = Present, e.g., Store Name) "
+            "with Extra Numeric Distractor Column (0 = Absent vs. 1 = Present) when students choose two numeric variables to plot on a scatterplot:\n"
+            "- All 4 cells use the exact same 'Campus Coffee Shop' data table and appear back-to-back as Questions 1-4 on every student's quiz.\n\n"
+            "When re-run on counterbalanced 4-story forms, equal-sample scatterplot error rates are:\n"
+            "No Nominal, No Extra Numeric (E00): 12% | Nominal Present, No Extra Numeric (E10): 40%\n"
+            "No Nominal, Extra Numeric Present (E01): 14% | Nominal Present, Extra Numeric Present (E11): 42%\n"
+            "The team concludes: 'Because Cell 11 reaches 42% error vs. 12% in Cell 00, Nominal and Extra Numeric distractors strongly interact, so we must teach multi-column correlation formulas.'"
         ),
         "rubricCriteria": [
             {
                 "kcId": "KC1",
-                "flawName": "Same cover story repeated 4 times on one form without Latin-square counterbalancing",
-                "requiredConcept": "Giving every student all 4 cells of the identical 'Campus Coffee Shop' table back-to-back on the same form creates severe carryover/practice effects instead of counterbalancing 4 stories across 4 Latin-square forms.",
-                "detectionKeywords": ["same", "coffee", "all 4", "back-to-back", "latin", "counterbalanc", "form", "carryover", "repeat", "memory"],
+                "flawName": "Same cover dataset repeated 4 times on one form without Latin-square counterbalancing",
+                "requiredConcept": "Giving every student all 4 cells of the identical 'Campus Coffee Shop' dataset back-to-back on one quiz causes solution carryover; instead, pair 4 matched cover datasets with the 4 cells across 4 counterbalanced Latin-square forms.",
+                "detectionKeywords": ["same", "coffee", "all 4", "back-to-back", "latin", "counterbalanc", "form", "carryover", "repeat", "memory", "dataset"],
                 "socraticQuestion": "If one student solves all four 'Campus Coffee Shop' scatterplot variants in a row on the same quiz page, how will earlier items contaminate later cells?",
-                "conciseDiagnosis": "Putting all 4 variants of the same 'Campus Coffee Shop' stem on one student's quiz causes carryover; use 4 matched stories counterbalanced across 4 Latin-square forms.",
+                "conciseDiagnosis": "Putting all 4 variants of the 'Campus Coffee Shop' dataset on one student's quiz causes carryover; rotate 4 matched datasets across 4 counterbalanced Latin-square forms.",
             },
             {
                 "kcId": "KC2",
-                "flawName": "Confused single dominant main effect (+28%) with a two-factor interaction (0%)",
-                "requiredConcept": "Nominal Distractor has a +28% main effect (41% vs 13%), Quantitative Distractor has only a +2% effect (28% vs 26%), and the interaction is 0% ([42-14] - [40-12] = 28 - 28 = 0%); instruction should target distinguishing categorical/nominal labels from continuous axes, not correlation formulas.",
-                "detectionKeywords": ["28", "0%", "zero", "no interaction", "additive", "nominal", "categorical", "2%", "axis", "axes"],
-                "socraticQuestion": "Compute the Nominal effect when Quant is absent (40% - 12%) versus when Quant is present (42% - 14%): is there actually an interaction, and which distractor drives errors?",
-                "conciseDiagnosis": "Interaction is 0% (28% vs. 28%): Nominal distractors alone drive a +28% main effect while Quantitative distractors add +2%. Target filtering out categorical columns when choosing scatterplot axes.",
+                "flawName": "Confused single +28% Nominal main effect with a two-factor interaction (0%)",
+                "requiredConcept": "Nominal Text Distractor has a +28% main effect (41% vs 13%), Extra Numeric Distractor adds only +2% (28% vs 26%), and the interaction is 0% ([42-14] - [40-12] = 28 - 28 = 0%); instruction should target rejecting categorical/text columns when selecting quantitative scatterplot axes, not correlation formulas.",
+                "detectionKeywords": ["28", "0%", "zero", "no interaction", "additive", "nominal", "categorical", "text", "2%", "axis", "axes"],
+                "socraticQuestion": "Compute the Nominal-distractor jump when Extra Numeric is absent (40% - 12%) versus present (42% - 14%): is there any interaction, and which column type drives errors?",
+                "conciseDiagnosis": "Interaction is 0% (28% vs. 28%): Nominal text distractors drive a +28% main effect while Extra Numeric distractors add +2%. Target distinguishing categorical labels from quantitative scatterplot axes.",
             },
         ],
         "workedRedesign": {
             "summaryTitle": "Worked DFA Audit & Redesign (Scenario 3)",
-            "flaw1Fix": "Counterbalance Stories via Latin Square (KC 9.1): Author 4 matched datasets (e.g., Coffee, Bike Share, Weather, Library) and rotate them across 4 forms so each student sees each DFA cell once on a distinct dataset.",
-            "flaw2Fix": "Separate Main Effects from Interaction (KC 9.2): Nominal Distractor main effect = +28% (41% vs. 13%), Quant Distractor = +2% (28% vs. 26%), Interaction = (42 - 14) - (40 - 12) = 0%. Add immediate error feedback when learners place categorical labels on a quantitative scatterplot axis.",
-            "cleanDesignProtocol": "Assign 4 matched datasets across 4 Latin-square forms and focus tutor practice on rejecting nominal/categorical columns during scatterplot axis selection.",
+            "flaw1Fix": "Counterbalance Datasets via Latin Square (KC 9.1): Author 4 matched datasets (Coffee, Bike Share, Weather, Library) and rotate them across 4 forms (including item order) so each student sees each DFA cell once on a distinct dataset.",
+            "flaw2Fix": "Separate Main Effects from Interaction (KC 9.2): Nominal main effect = +28% (41% - 13%), Extra Numeric = +2% (28% - 26%), Interaction = (42 - 14) - (40 - 12) = 0%. Provide targeted practice and immediate feedback on excluding categorical text columns from quantitative scatterplot axes.",
+            "cleanDesignProtocol": "Assign 4 matched datasets across 4 counterbalanced Latin-square forms and focus tutor practice on filtering out categorical columns during axis selection.",
         },
     },
     {
         "activityId": "P04",
-        "title": "Scenario 4: Python Loop Indexing & Nesting DFA",
-        "domainBadge": "CS1 Programming",
+        "title": "Scenario 4: Loop Boundary & Nesting Tracing DFA",
+        "domainBadge": "Introductory Programming",
         "objectiveIds": ["KC1", "KC2"],
         "stem": (
-            "A CS1 team builds a 2x2 code-tracing DFA crossing Loop Bound Style (Inclusive <= vs. Exclusive range(n)) "
-            "with Loop Depth (Single Loop vs. Nested 2D Loop):\n"
-            "- Cell 00 (Inclusive, Single): Trace sum over i from 0 to 3 inclusive.\n"
-            "- Cell 10 (Exclusive, Single): Trace sum over for i in range(4).\n"
-            "- Cell 01 (Inclusive, Nested): Trace count of pairs over i in 0..2, j in 0..2.\n"
-            "- Cell 11 (Exclusive, Nested): Trace count of pairs over for i in range(3): for j in range(i): with break on even j.\n\n"
-            "After repairing Cell 11 on a clean administration, tracing error rates are:\n"
-            "Inclusive Single: 15% | Exclusive Single: 33%\n"
-            "Inclusive Nested: 35% | Exclusive Nested: 53%\n"
-            "The team concludes: 'The 53% error in Cell 11 proves Exclusive bounds and Nesting interact multiplicatively, so beginners should skip single-loop range(n) drills and practice only nested loops.'"
+            "A programming team builds a 2x2 step-tracing DFA crossing Loop Stop Rule (0 = Inclusive 'stop at 3' vs. 1 = Exclusive 'stop before 3') "
+            "with Loop Depth (0 = Single Loop vs. 1 = Nested Outer-and-Inner Loop):\n"
+            "- Cell 00 (Inclusive, Single): Count steps for i from 0 through 2 inclusive (3 iterations).\n"
+            "- Cell 10 (Exclusive, Single): Count steps for i from 0 stopping before 3 (3 iterations).\n"
+            "- Cell 01 (Inclusive, Nested): Count pairs for i in 0..2 inclusive and j in 0..2 inclusive (9 pairs).\n"
+            "- Cell 11 (Exclusive, Nested): Count pairs for i stopping before 3 and j stopping before i, exiting early if j is even.\n\n"
+            "After repairing Cell 11 to match the 3x3 loop body with no early exit, equal-sample error rates are:\n"
+            "Inclusive Single (E00): 15% | Exclusive Single (E10): 33%\n"
+            "Inclusive Nested (E01): 35% | Exclusive Nested (E11): 53%\n"
+            "The team concludes: 'The 53% error in Cell 11 proves Exclusive bounds and Nesting interact multiplicatively, so beginners should skip single-loop drills and practice only nested loops.'"
         ),
         "rubricCriteria": [
             {
                 "kcId": "KC1",
-                "flawName": "Dependent inner bound range(i) and break statement confounded into Cell 11",
-                "requiredConcept": "Cell 11 changes fixed rectangular bounds (0..2) to a triangular dependent bound range(i) and adds a conditional 'break on even j', confounding Exclusive x Nested with triangular bounds and early loop exit.",
-                "detectionKeywords": ["range(i)", "break", "even", "dependent", "triangular", "range(3)", "condition", "cell 11", "confound"],
-                "socraticQuestion": "Compare Cell 01 (j in 0..2 with no break) to Cell 11 (for j in range(i) with break on even j): what extra control-flow changes entered Cell 11?",
-                "conciseDiagnosis": "Cell 11 introduces a dependent inner bound range(i) and a conditional break statement absent from Cell 01, confounding loop bound style and depth.",
+                "flawName": "Dependent inner limit (before i) and early-exit rule confounded into Cell 11",
+                "requiredConcept": "Cell 11 changes the fixed inner bound (3 steps) to a variable bound ('stopping before i') and adds an early-exit 'if j is even' rule absent from Cells 00, 10, and 01. Repair Cell 11 to use fixed 'i stopping before 3 and j stopping before 3' with no early exit.",
+                "detectionKeywords": ["before i", "range(i)", "early", "exit", "break", "even", "dependent", "fixed", "3x3", "cell 11", "confound"],
+                "socraticQuestion": "Compare Cell 01 (fixed 0..2 inner loop with no early exit) to Cell 11 ('j stopping before i, exiting early if j is even'): what extra logic entered Cell 11?",
+                "conciseDiagnosis": "Cell 11 adds a dependent inner limit ('before i') and a conditional early-exit rule absent from Cell 01, confounding loop stop style and nesting depth.",
             },
             {
                 "kcId": "KC2",
-                "flawName": "Mistook two purely additive main effects (+18% and +20%) for an interaction",
-                "requiredConcept": "Exclusive range(n) adds +18% error at both depths (33-15=18%; 53-35=18%) and Nesting adds +20% error (35-15=20%; 53-33=20%), so the interaction is 0%; instruction should teach both KCs modularly (master exclusive range(n) stops in single loops before nested tracing).",
-                "detectionKeywords": ["18", "20", "additive", "0%", "zero", "no interaction", "independent", "both", "single", "modular"],
-                "socraticQuestion": "Check the Exclusive-bound penalty on Single loops (33% - 15%) versus Nested loops (53% - 35%): are the two factors interacting or adding independently?",
-                "conciseDiagnosis": "The effects are purely additive (+18% for Exclusive bounds and +20% for Nesting; 0% interaction), so instruction should build single-loop range(n) mastery first and then layer 2D nesting.",
+                "flawName": "Mistook two purely additive main effects (+18% and +20%) for an interaction (0%)",
+                "requiredConcept": "Exclusive stop rules add +18% error in both rows (33-15=18%; 53-35=18%) and Nesting adds +20% error in both columns (35-15=20%; 53-33=20%), so the interaction is 0% (18 - 18 = 0%); instruction should sequence modular practice on single-loop exclusive endpoints before nested tracing.",
+                "detectionKeywords": ["18", "20", "additive", "0%", "zero", "no interaction", "independent", "both", "single", "modular", "before"],
+                "socraticQuestion": "Check the Exclusive-stop penalty on Single loops (33% - 15%) versus Nested loops (53% - 35%): are the two factors interacting or adding independently?",
+                "conciseDiagnosis": "The effects are purely additive (+18% for Exclusive bounds and +20% for Nesting; 0% interaction), so instruction should build single-loop endpoint mastery first and then add nested tracking.",
             },
         ],
         "workedRedesign": {
             "summaryTitle": "Worked DFA Audit & Redesign (Scenario 4)",
-            "flaw1Fix": "Match Rectangular Loop Body in Cell 11 (KC 9.1): Use 'for i in range(3): for j in range(3):' counting pairs with no break statement, matching Cell 01's exact iteration count and body.",
-            "flaw2Fix": "Recognize Additive Main Effects (KC 9.2): Exclusive bound main effect = +18%, Nested loop main effect = +20%, Interaction = (53 - 35) - (33 - 15) = 0%. Because the two bottlenecks are independent, sequence focused single-loop range(n) boundary practice before nested loop tracing.",
-            "cleanDesignProtocol": "Hold loop body and rectangular 3x3 iteration structure constant across all cells, and sequence modular practice on exclusive range(n) endpoints followed by 2D loop state tracking.",
+            "flaw1Fix": "Match Rectangular 3x3 Loop Body in Cell 11 (KC 9.1): Keep 'i from 0 stopping before 3 and j from 0 stopping before 3' with no early-exit rule, matching Cell 01's exact 9-pair iteration count.",
+            "flaw2Fix": "Recognize Purely Additive Main Effects (KC 9.2): Exclusive-bound main effect = +18% (43% - 25%), Nesting main effect = +20% (44% - 24%), Interaction = (53 - 35) - (33 - 15) = 0%. Sequence focused single-loop exclusive-endpoint practice before combining with nested loops.",
+            "cleanDesignProtocol": "Hold the 3x3 loop body constant across all four cells and sequence modular sub-skill mastery on exclusive stop bounds followed by nested loop tracing.",
         },
     },
     {
         "activityId": "P05",
-        "title": "Scenario 5: SQL JOIN Type & WHERE Filter DFA",
-        "domainBadge": "Database Queries",
+        "title": "Scenario 5: Table-Join & Filter Null-Preservation DFA",
+        "domainBadge": "Database & Data Tables",
         "objectiveIds": ["KC1", "KC2"],
         "stem": (
-            "A database course runs a 2x2 query-writing DFA crossing Join Type (INNER JOIN vs. LEFT JOIN keeping unmatched customers) "
-            "with Row Filter Location (No Filter vs. Filtering Right-Table Column):\n"
-            "- Cell 00 (INNER, No Filter): List customers and order totals for matching orders.\n"
-            "- Cell 10 (LEFT, No Filter): List all customers and order totals, showing NULL if no orders.\n"
-            "- Cell 01 (INNER, Filter): List customers with matching orders from 2026.\n"
-            "- Cell 11 (LEFT, Filter): List all customers, grouping by region with HAVING SUM(total) > 500 for 2026.\n\n"
-            "After repairing Cell 11 to remove aggregation, query error rates are:\n"
-            "INNER No Filter: 14% | LEFT No Filter: 18%\n"
-            "INNER Filter: 16% | LEFT Filter: 62%\n"
-            "The team concludes: 'Students fail LEFT JOIN syntax in general, so we should assign 20 unfiltered LEFT JOIN drills.'"
+            "A data-skills course runs a 2x2 query DFA crossing Join Type (0 = Matched-Only INNER JOIN vs. 1 = Keep-All-Customers LEFT JOIN "
+            "with blank/NULL if no orders) and Year Filter (0 = No Filter vs. 1 = Restrict Orders to 2026, where filtering in the wrong place accidentally drops customers with blank orders):\n"
+            "- Cell 00 (Matched-Only, No Filter): List customers and order amounts for matching orders.\n"
+            "- Cell 10 (Keep-All LEFT, No Filter): List all customers and order amounts, keeping blank rows if no orders.\n"
+            "- Cell 01 (Matched-Only, 2026 Filter): List customers with matching 2026 order amounts.\n"
+            "- Cell 11 (Keep-All LEFT, 2026 Filter): Group customers by region and filter regions where total 2026 orders exceed $500.\n\n"
+            "After repairing Cell 11 to remove regional grouping and $500 totals, equal-sample error rates are:\n"
+            "Matched-Only, No Filter (E00): 14% | Keep-All LEFT, No Filter (E10): 18%\n"
+            "Matched-Only, 2026 Filter (E01): 16% | Keep-All LEFT, 2026 Filter (E11): 62%\n"
+            "The team concludes: 'Students fail Keep-All LEFT JOINs in general, so assign 20 unfiltered LEFT JOIN drills.'"
         ),
         "rubricCriteria": [
             {
                 "kcId": "KC1",
-                "flawName": "Added GROUP BY and HAVING SUM aggregation only to Cell 11",
-                "requiredConcept": "Cell 11 introduces GROUP BY region and HAVING SUM(total) > 500 aggregation, which do not appear in Cells 00, 10, or 01.",
-                "detectionKeywords": ["group by", "having", "sum", "aggregat", "region", "500", "cell 11", "confound"],
-                "socraticQuestion": "Look at Cell 11 compared with Cells 01 and 10: what SQL clauses were added beyond LEFT JOIN and the 2026 filter?",
-                "conciseDiagnosis": "Cell 11 adds GROUP BY and HAVING SUM(total) > 500 clauses absent from the other three cells, confounding LEFT JOIN filtering with aggregation.",
+                "flawName": "Regional grouping and $500 sum threshold confounded into Cell 11",
+                "requiredConcept": "Cell 11 adds regional grouping and a > $500 sum threshold absent from Cells 00, 10, and 01. Repair Cell 11 to list all customers and their 2026 order amounts (showing blank/NULL if no 2026 orders) without grouping or summing.",
+                "detectionKeywords": ["group", "region", "500", "sum", "total", "exceed", "having", "aggregat", "cell 11", "confound"],
+                "socraticQuestion": "Look at Cell 11 compared with Cells 01 and 10: what extra grouping and $500 threshold steps were added beyond Keep-All LEFT JOIN and the 2026 filter?",
+                "conciseDiagnosis": "Cell 11 adds regional grouping and a > $500 sum threshold absent from the other three cells, confounding filtered joins with multi-row aggregation.",
             },
             {
                 "kcId": "KC2",
-                "flawName": "Missed +42% super-additive interaction (WHERE null-rejection trap on LEFT JOIN)",
-                "requiredConcept": "Unfiltered LEFT JOIN adds only +4% error (18% vs 14%), whereas combining LEFT JOIN + Right-Table Filter spikes error to 62% (+42% interaction: [62-16]-[18-14]=42%) because putting WHERE orders.year=2026 strips NULL rows instead of filtering inside ON; unfiltered LEFT JOIN drills miss the bottleneck.",
-                "detectionKeywords": ["62", "18", "interact", "where", "on ", "on-", "null", "unfiltered", "both", "42", "combine"],
-                "socraticQuestion": "Notice that unfiltered LEFT JOIN has only 18% error while filtered LEFT JOIN jumps to 62%: will 20 unfiltered LEFT JOIN drills fix why Cell 11 fails?",
-                "conciseDiagnosis": "There is a +42% super-additive interaction (18% unfiltered vs. 62% filtered LEFT JOIN): learners put the 2026 condition in WHERE instead of ON, stripping NULLs. Practice must target ON-clause vs. WHERE-clause predicates.",
+                "flawName": "Missed +42% super-additive interaction on Filtered Keep-All Joins",
+                "requiredConcept": "Unfiltered Keep-All LEFT JOIN adds only +4% error (18% vs 14%), whereas combining Keep-All LEFT JOIN + 2026 Filter spikes error to 62% (+42% interaction: [62-16] - [18-14] = 42%); unfiltered drills miss the bottleneck, so practice must target combining Keep-All LEFT JOINs with filters without dropping blank/NULL customers (e.g., ON-clause vs WHERE-clause filtering).",
+                "detectionKeywords": ["62", "18", "interact", "42", "unfiltered", "both", "combine", "filter", "null", "blank", "where", "on"],
+                "socraticQuestion": "Notice that unfiltered Keep-All LEFT JOIN has only 18% error while filtered Keep-All LEFT JOIN jumps to 62%: will 20 unfiltered drills fix why Cell 11 fails?",
+                "conciseDiagnosis": "A +42% super-additive interaction ([62-16] - [18-14] = 42%) shows unfiltered LEFT JOINs are already mastered (18% error); instruction must target filtering Keep-All joins while preserving blank/NULL customer rows.",
             },
         ],
         "workedRedesign": {
             "summaryTitle": "Worked DFA Audit & Redesign (Scenario 5)",
-            "flaw1Fix": "Remove Aggregation from Cell 11 (KC 9.1): Rewrite Cell 11 as 'List all customers and their 2026 order totals, showing NULL if a customer has no 2026 orders' with zero GROUP BY or HAVING clauses.",
-            "flaw2Fix": "Target the Interaction Bottleneck (KC 9.2): Main effects (+25% LEFT, +23% Filter) mask a +42% interaction ([62-16] - [18-14] = 42%). Unfiltered LEFT JOIN is already mastered (18% error); design contrasting exercises comparing ON o.year = 2026 vs. WHERE o.year = 2026 on LEFT JOINs.",
-            "cleanDesignProtocol": "Match row-level SELECT columns across all 4 cells and target instruction directly at preserving NULL-extended rows via ON-clause predicates.",
+            "flaw1Fix": "Remove Grouping & Sum Threshold from Cell 11 (KC 9.1): Rewrite Cell 11 as 'List all customers and their 2026 order amounts, showing blank/NULL if a customer has no 2026 orders' with zero regional grouping or $500 thresholds.",
+            "flaw2Fix": "Target the +42% Super-Additive Interaction (KC 9.2): Main effects (+25% Keep-All LEFT, +23% Filter) reflect a +42% interaction ([62 - 16] - [18 - 14] = 46% - 4% = +42%). Skip extra unfiltered drills (18% error) and practice contrasting filter placement on Keep-All LEFT JOINs so unmatched customers stay preserved.",
+            "cleanDesignProtocol": "Match row-level customer/order outputs across all 4 cells and focus practice directly on the joint Keep-All Join + Year Filter interaction.",
         },
     },
     {
@@ -247,82 +246,82 @@ SCENARIOS = [
         "domainBadge": "High School Geometry",
         "objectiveIds": ["KC1", "KC2"],
         "stem": (
-            "A geometry team runs a 2x2 DFA on finding a missing angle in an isosceles triangle, crossing Figure Orientation "
-            "(Upright Base at Bottom vs. Tilted 37 Degrees) with Given Angle Role (Vertex Angle Given vs. Base Angle Given):\n"
-            "- Cell 00 (Upright, Vertex Given): Apex angle = 40 deg; find one base angle.\n"
-            "- Cell 10 (Tilted, Vertex Given): Tilted isosceles triangle, apex angle = 40 deg; find one base angle.\n"
-            "- Cell 01 (Upright, Base Given): Base angle = 40 deg; find apex angle.\n"
-            "- Cell 11 (Tilted, Base Given): Tilted isosceles triangle inscribed inside a tangent circle; base angle = 40 deg; find exterior secant angle.\n\n"
-            "Once Cell 11 is repaired to remove the circle/secant, error rates are:\n"
-            "Upright Vertex Given: 12% | Tilted Vertex Given: 15%\n"
-            "Upright Base Given: 16% | Tilted Base Given: 51%\n"
-            "The team concludes: 'Tilting figures adds only 3% error (15% vs. 12%), so orientation does not matter; just review subtracting from 180 on upright triangles.'"
+            "A geometry team runs a 2x2 DFA on finding a missing angle in an isosceles triangle (two equal legs and two equal base angles, angles sum to 180 deg), "
+            "crossing Figure Orientation (0 = Upright Base at Bottom vs. 1 = Tilted 37 Degrees) with Given Angle Role (0 = Top Vertex Given vs. 1 = Base Angle Given):\n"
+            "- Cell 00 (Upright, Vertex Given): Vertex angle = 40 deg; find one base angle.\n"
+            "- Cell 10 (Tilted, Vertex Given): Tilted isosceles triangle, vertex angle = 40 deg; find one base angle.\n"
+            "- Cell 01 (Upright, Base Given): Base angle = 40 deg; find vertex angle.\n"
+            "- Cell 11 (Tilted, Base Given): Tilted isosceles triangle inscribed inside a tangent circle; base angle = 40 deg; find exterior circle-secant angle.\n\n"
+            "Once Cell 11 is repaired to remove the circle and secant, equal-sample error rates are:\n"
+            "Upright Vertex Given (E00): 12% | Tilted Vertex Given (E10): 15%\n"
+            "Upright Base Given (E01): 16% | Tilted Base Given (E11): 51%\n"
+            "The team concludes: 'Tilting figures adds only 3% error (15% vs. 12%), so orientation barely matters; just drill subtracting from 180 on upright triangles.'"
         ),
         "rubricCriteria": [
             {
                 "kcId": "KC1",
-                "flawName": "Circle tangent/secant theorem confounded into Cell 11",
-                "requiredConcept": "Cell 11 embeds a tangent circle and asks for an exterior secant angle instead of the triangle's apex angle, introducing extra circle-geometry KCs.",
-                "detectionKeywords": ["circle", "tangent", "secant", "exterior", "apex", "vertex", "inscrib", "cell 11", "confound"],
-                "socraticQuestion": "Compare what Cell 11 draws and asks for ('tangent circle... exterior secant angle') with Cell 01 ('find apex angle'): what extra geometry theorems were added?",
-                "conciseDiagnosis": "Cell 11 adds an inscribed tangent circle and asks for an exterior secant angle instead of the apex angle, confounding orientation and angle role with circle theorems.",
+                "flawName": "Inscribed circle and exterior secant angle confounded into Cell 11",
+                "requiredConcept": "Cell 11 embeds a tangent circle and asks for an exterior secant angle instead of the triangle's vertex angle, confounding Orientation x Angle Role with circle theorems. Repair Cell 11 to show only the tilted triangle and ask for its vertex angle.",
+                "detectionKeywords": ["circle", "tangent", "secant", "exterior", "vertex", "apex", "inscrib", "cell 11", "confound"],
+                "socraticQuestion": "Compare what Cell 11 draws and asks for ('tangent circle... exterior circle-secant angle') with Cell 01 ('find vertex angle'): what extra geometry features entered Cell 11?",
+                "conciseDiagnosis": "Cell 11 adds an inscribed tangent circle and asks for an exterior secant angle instead of the vertex angle, confounding orientation and angle role with circle theorems.",
             },
             {
                 "kcId": "KC2",
-                "flawName": "Read only simple effect (15% vs 12%) and missed +32% Orientation x Role interaction",
-                "requiredConcept": "Comparing only Cell 10 vs Cell 00 (15% vs 12%) ignores the Base-Given row (51% vs 16% = +35%), yielding a +19% Orientation main effect and a +32% interaction; students identify equal base angles visually by 'bottom horizontal corners' unless trained to locate opposite equal sides on tilted triangles.",
-                "detectionKeywords": ["51", "16", "interact", "both", "base", "side", "equal", "tilted", "rotat", "32", "19", "marginal"],
+                "flawName": "Read only Row 1 simple effect (+3%) and missed +19% Orientation main effect and +32% interaction",
+                "requiredConcept": "Comparing only Cell 10 vs Cell 00 (15% vs 12% = +3%) ignores the Base-Given row (51% vs 16% = +35%), yielding a +19% Orientation main effect (33% vs 14%) and a +32% interaction (35% - 3%); upright drills fail because students need practice identifying equal base angles opposite marked equal legs on tilted/rotated triangles.",
+                "detectionKeywords": ["51", "16", "interact", "both", "base", "side", "leg", "equal", "tilted", "rotat", "32", "19", "marginal"],
                 "socraticQuestion": "Look at the second row (Upright Base-Given 16% vs. Tilted Base-Given 51%): why did looking only at 15% vs. 12% miss the real bottleneck, and will upright-only drills fix it?",
-                "conciseDiagnosis": "Reading only 15% vs. 12% missed the +32% interaction (Tilted Base-Given spikes to 51% vs. 16%): learners rely on 'bottom corners look equal' and need practice pairing angles opposite marked congruent sides on rotated figures.",
+                "conciseDiagnosis": "Reading only Row 1 (+3%) missed the +19% Orientation main effect and +32% interaction (Tilted Base-Given hits 51% vs. 16%): train learners to locate equal angles opposite congruent legs on rotated triangles.",
             },
         ],
         "workedRedesign": {
             "summaryTitle": "Worked DFA Audit & Redesign (Scenario 6)",
-            "flaw1Fix": "Isolate Triangle Orientation in Cell 11 (KC 9.1): Present the standalone tilted isosceles triangle with marked congruent legs, base angle = 40 deg, and ask for the apex angle.",
-            "flaw2Fix": "Compute Full Marginal & Interaction Effects (KC 9.2): Orientation main effect = +19% ([15+51]/2 - [12+16]/2), Role main effect = +20%, Interaction = (51 - 16) - (15 - 12) = +32%. Train learners to mark angles opposite congruent legs across varied rotations before applying 180 - 2(40).",
-            "cleanDesignProtocol": "Keep triangle angle structure identical across all 4 cells and target perceptual-feature training on rotated triangles where a base angle is given.",
+            "flaw1Fix": "Isolate Triangle Orientation in Cell 11 (KC 9.1): Present the standalone tilted isosceles triangle with marked equal legs, base angle = 40 deg, and ask for the vertex angle.",
+            "flaw2Fix": "Compute Marginal & Interaction Effects Across Both Rows (KC 9.2): Orientation main effect = +19% ([15+51]/2 - [12+16]/2 = 33% - 14%), Role main effect = +20% (33.5% - 13.5%), Interaction = (51 - 16) - (15 - 12) = +32%. Train learners to highlight angles opposite equal legs on rotated triangles before subtracting from 180.",
+            "cleanDesignProtocol": "Keep standalone triangle structure constant across all 4 cells and target visual feature-mapping practice on rotated triangles where a base angle is given.",
         },
     },
     {
         "activityId": "P07",
-        "title": "Scenario 7: Bayesian Medical Base-Rate DFA",
+        "title": "Scenario 7: Medical Screening Frequency vs. Percentage DFA",
         "domainBadge": "Statistical Reasoning",
         "objectiveIds": ["KC1", "KC2"],
         "stem": (
-            "A statistics team designs a 2x2 DFA on positive predictive value, crossing Numerical Format "
-            "(Percentages vs. Natural Frequencies 'out of 1,000') with Base-Rate Salience (Standard Rare 1% vs. Common 40%):\n"
-            "- Cell 00 (Percentage, Rare 1%): 1% prevalence, 90% sensitivity, 9% false-positive rate. Find P(Disease | Positive).\n"
-            "- Cell 10 (Frequency, Rare 1%): 10 of 1,000 have disease; 9 test positive; 89 of 990 healthy test positive, and a pre-filled 2x2 tree diagram is drawn.\n"
-            "- Cell 01 (Percentage, Common 40%): 40% prevalence, 90% sensitivity, 9% false-positive rate.\n"
-            "- Cell 11 (Frequency, Common 40%): 400 of 1,000 have disease; 360 test positive; 54 of 600 healthy test positive (text only, no tree).\n\n"
-            "After removing the tree diagram from Cell 10, error rates are:\n"
-            "Percentage Rare: 76% | Frequency Rare: 28%\n"
-            "Percentage Common: 44% | Frequency Common: 20%\n"
-            "The team concludes: 'Because Frequency Rare still has 28% error vs. 20% in Frequency Common, natural frequencies barely help; we should drill algebraic memorization of Bayes formula.'"
+            "A statistics team designs a 2x2 DFA on medical test accuracy, crossing Numerical Format "
+            "(0 = Percentages vs. 1 = Natural Frequencies 'out of 1,000 patients') with Condition Rarity (0 = Rare 1% vs. 1 = Common 40%):\n"
+            "- Cell 00 (Percentage, Rare 1%): 1% have disease; 90% true-positive rate; 9% false-positive rate (text only).\n"
+            "- Cell 10 (Frequency, Rare 1%): 10 of 1,000 have disease (9 test positive); 89 of 990 healthy test positive, PLUS a pre-drawn visual tree diagram.\n"
+            "- Cell 01 (Percentage, Common 40%): 40% have disease; 90% true-positive rate; 9% false-positive rate (text only).\n"
+            "- Cell 11 (Frequency, Common 40%): 400 of 1,000 have disease (360 test positive); 54 of 600 healthy test positive (text only, no tree).\n\n"
+            "After removing the visual tree diagram from Cell 10, equal-sample error rates are:\n"
+            "Percentage Rare (E00): 76% | Frequency Rare (E10): 28%\n"
+            "Percentage Common (E01): 44% | Frequency Common (E11): 20%\n"
+            "The team concludes: 'Because Frequency Rare still has 28% error vs. 20% in Frequency Common, natural frequencies barely help; we should drill rote memorization of the symbolic probability formula.'"
         ),
         "rubricCriteria": [
             {
                 "kcId": "KC1",
-                "flawName": "Visual tree diagram confounded into Cell 10 only",
-                "requiredConcept": "Cell 10 adds a pre-filled visual tree diagram while Cell 11 (and Cells 00/01) are text-only, confounding Natural Frequency format with external visual scaffolding.",
+                "flawName": "Visual tree diagram confounded exclusively into Cell 10",
+                "requiredConcept": "Cell 10 adds a pre-drawn visual tree diagram while Cells 00, 01, and 11 are text-only, confounding Natural Frequency text format with a visual diagram scaffold. Remove the tree diagram from Cell 10 (or hold diagram presence constant across all four cells).",
                 "detectionKeywords": ["tree", "diagram", "visual", "cell 10", "text only", "scaffold", "confound"],
                 "socraticQuestion": "Compare Cell 10 and Cell 11 carefully: besides Rare vs. Common prevalence, what visual aid appeared in Cell 10 alone?",
-                "conciseDiagnosis": "Cell 10 bundles a pre-filled visual tree diagram absent from the other cells, confounding natural-frequency text with visual diagramming.",
+                "conciseDiagnosis": "Cell 10 bundles a pre-drawn visual tree diagram absent from the other cells, confounding natural-frequency text with visual diagramming.",
             },
             {
                 "kcId": "KC2",
-                "flawName": "Ignored massive -36% Natural Frequency main effect and -24% interaction",
-                "requiredConcept": "Natural Frequencies cut errors by 36 percentage points overall (24% vs 60%), with an even larger -48% drop on Rare base rates (76% -> 28%, a 24-point interaction); instruction should teach learners to translate percentage word problems into natural-frequency counts (e.g., per 1,000) before computing ratios.",
-                "detectionKeywords": ["76", "28", "36", "48", "24", "frequenc", "1,000", "1000", "translate", "convert", "count"],
-                "socraticQuestion": "Compare the Percentage vs. Frequency columns across both rows (76% vs. 28% and 44% vs. 20%): how big is the Frequency main effect, and how can learners bridge Percentage problems?",
-                "conciseDiagnosis": "Natural Frequencies reduce error by -36% overall (and -48% on rare base rates: 76% to 28%); teach learners to convert percentage inputs into a 1,000-person frequency table rather than rote formula memorization.",
+                "flawName": "Ignored -36% Natural Frequency main effect and +24% interaction (48-point drop on Rare)",
+                "requiredConcept": "Natural Frequencies reduce error by -36 percentage points overall (24% vs 60%), with an even larger 48-point error drop on Rare base rates (76% -> 28%, vs 24-point drop on Common 44% -> 20%; interaction = +24% or 24 points); instruction should teach learners to convert percentage word problems into concrete 'out of 1,000' frequency counts rather than rote formula memorization.",
+                "detectionKeywords": ["76", "28", "36", "48", "24", "frequenc", "1,000", "1000", "translate", "convert", "count", "table"],
+                "socraticQuestion": "Compare the Percentage vs. Frequency columns across both rows (76% vs. 28% and 44% vs. 20%): how large is the Frequency main effect, and how can instruction help learners solve Percentage problems?",
+                "conciseDiagnosis": "Natural Frequencies cut errors by 36 points overall (and by 48 points on rare base rates: 76% down to 28%); teach learners to translate percentage inputs into a 1,000-person frequency count rather than memorizing abstract symbols.",
             },
         ],
         "workedRedesign": {
             "summaryTitle": "Worked DFA Audit & Redesign (Scenario 7)",
-            "flaw1Fix": "Remove Visual Tree from Cell 10 (KC 9.1): Present all four cells as text-only problem statements (or include the same blank structure across all four) so Format and Prevalence vary orthogonally.",
-            "flaw2Fix": "Leverage the -36% Frequency Advantage (KC 9.2): Format main effect = -36% ([28+20]/2 - [76+44]/2 = 24% - 60%), Prevalence main effect = -20%, Interaction = 24%. Scaffold progressive translation from percentages into natural-frequency sets ('Imagine 1,000 patients...') especially under rare base rates.",
-            "cleanDesignProtocol": "Keep presentation modality text-only across all 4 cells and train percentage-to-frequency representation conversion.",
+            "flaw1Fix": "Remove Visual Tree from Cell 10 (KC 9.1): Keep all four cells text-only (or provide the exact same blank template in all four) so Format and Rarity vary without visual-scaffold confounds.",
+            "flaw2Fix": "Leverage the -36% Frequency Advantage (KC 9.2): Frequency main effect = -36% ([28+20]/2 - [76+44]/2 = 24% - 60%), Common vs. Rare main effect = -20% (32% - 52%), Interaction = (20 - 44) - (28 - 76) = +24% (a 48-point rescue on Rare items vs. 24 points on Common). Train learners to convert percentage prompts into concrete 1,000-case frequency counts.",
+            "cleanDesignProtocol": "Hold presentation modality text-only across all 4 cells and scaffold percentage-to-frequency representation translation.",
         },
     },
     {
@@ -331,209 +330,209 @@ SCENARIOS = [
         "domainBadge": "Middle School Math",
         "objectiveIds": ["KC1", "KC2"],
         "stem": (
-            "A math team runs a 2x2 DFA on fraction subtraction crossing Denominator Relation (Like vs. Unlike Denominators) "
-            "with Whole-Number Borrowing (No Borrowing: first fraction part larger vs. Borrowing Needed: first fraction part smaller):\n"
-            "- Cell 00 (Like, No Borrow): 4 5/8 - 1 2/8\n"
-            "- Cell 10 (Unlike, No Borrow): 4 3/4 - 1 1/2 (note: 3/4 > 1/2)\n"
-            "- Cell 01 (Like, Borrow): 4 2/8 - 1 5/8\n"
-            "- Cell 11 (Unlike, Borrow): 4 3/4 - 1 1/3\n\n"
-            "After fixing Cell 11 so borrowing is genuinely required (e.g., 4 1/4 - 1 2/3), error rates are:\n"
-            "Like No Borrow: 8% | Unlike No Borrow: 14%\n"
-            "Like Borrow: 42% | Unlike Borrow: 48%\n"
-            "The team concludes: 'Students fail Cell 11 (48% error) primarily because finding least common denominators is too hard, so we should double LCD worksheet practice.'"
+            "A math team runs a 2x2 DFA on mixed-number subtraction crossing Denominator Match (0 = Like Denominators vs. 1 = Unlike Denominators) "
+            "with Whole-Number Borrowing (0 = Unneeded [first fraction part larger] vs. 1 = Borrowing Needed [first fraction part smaller]):\n"
+            "- Cell 00 (Like, Borrow Unneeded): 4 5/8 - 1 2/8\n"
+            "- Cell 10 (Unlike, Borrow Unneeded): 4 3/4 - 1 1/2 (note: 3/4 > 1/2)\n"
+            "- Cell 01 (Like, Borrowing Needed): 4 2/8 - 1 5/8\n"
+            "- Cell 11 (Unlike, Borrowing Needed): 4 3/4 - 1 1/3\n\n"
+            "After repairing Cell 11 so borrowing is genuinely required (4 1/4 - 1 2/3, since 3/12 < 8/12), equal-sample error rates are:\n"
+            "Like, Borrow Unneeded (E00): 8% | Unlike, Borrow Unneeded (E10): 14%\n"
+            "Like, Borrowing Needed (E01): 42% | Unlike, Borrowing Needed (E11): 48%\n"
+            "The team concludes: 'Students fail Cell 11 (48% error) mainly because common denominators are hard, so double common-denominator drills.'"
         ),
         "rubricCriteria": [
             {
                 "kcId": "KC1",
-                "flawName": "Cell 11 failed to instantiate Borrowing (3/4 > 1/3 requires no borrow)",
-                "requiredConcept": "In Cell 11 (4 3/4 - 1 1/3), 3/4 = 9/12 is GREATER than 1/3 = 4/12, so no borrowing is needed; Cell 11 accidentally duplicates Cell 10 (Unlike, No Borrow).",
-                "detectionKeywords": ["3/4", "1/3", "9/12", "4/12", "greater", "larger", "no borrow", "not require", "doesn't borrow", "cell 11"],
+                "flawName": "Cell 11 failed to instantiate Borrowing (3/4 = 9/12 exceeds 1/3 = 4/12)",
+                "requiredConcept": "In Cell 11 (4 3/4 - 1 1/3), 3/4 = 9/12 is greater than 1/3 = 4/12, so zero borrowing is required and Cell 11 duplicates Cell 10. Replace with an item like 4 1/4 - 1 2/3 where the first fractional part is smaller.",
+                "detectionKeywords": ["3/4", "1/3", "9/12", "4/12", "greater", "larger", "no borrow", "unneeded", "smaller", "1/4", "2/3", "cell 11"],
                 "socraticQuestion": "Convert the fractional parts of Cell 11 (3/4 and 1/3) to twelfths: is 9/12 smaller than 4/12, or did Cell 11 fail to require borrowing?",
-                "conciseDiagnosis": "In 4 3/4 - 1 1/3, 9/12 > 4/12 so zero borrowing occurs; Cell 11 must have a smaller first fraction part (such as 4 1/4 - 1 2/3) to instantiate Borrowing.",
+                "conciseDiagnosis": "In 4 3/4 - 1 1/3, 9/12 > 4/12 so no borrowing occurs; Cell 11 needs a smaller first fraction part (such as 4 1/4 - 1 2/3) to instantiate Borrowing.",
             },
             {
                 "kcId": "KC2",
-                "flawName": "Blamed +6% LCD factor instead of +34% Whole-Number Borrowing bottleneck",
-                "requiredConcept": "Unlike Denominators add only +6% error (31% vs 25%), whereas Borrowing adds +34% error (45% vs 11%) with 0% interaction ([48-42]-[14-8]=0%); instruction must target regrouping 1 whole into n/n fractional units (e.g., rewriting 4 2/8 as 3 10/8), not extra LCD drills.",
-                "detectionKeywords": ["34", "6%", "borrow", "regroup", "whole", "lcd", "denominator", "0%", "zero", "42"],
-                "socraticQuestion": "Compare the Borrowing main effect (45% vs. 11% error) against the Unlike-Denominator main effect (31% vs. 25% error): which cognitive step is actually causing most mistakes?",
-                "conciseDiagnosis": "Borrowing drives a +34% error jump (45% vs. 11%) while Unlike Denominators add just +6% (0% interaction); focus instruction on regrouping 1 whole as n/n rather than extra LCD worksheets.",
+                "flawName": "Blamed +6% Unlike-Denominator factor instead of +34% Borrowing main effect",
+                "requiredConcept": "Unlike Denominators add only +6% error (31% vs 25%), whereas Borrowing adds +34% error (45% vs 11%) with 0% interaction ([48-42] - [14-8] = 0%); instruction must target regrouping 1 whole into n/n fractional parts (e.g., rewriting 4 2/8 as 3 10/8) rather than extra common-denominator drills.",
+                "detectionKeywords": ["34", "6%", "borrow", "regroup", "whole", "lcd", "denominator", "0%", "zero", "42", "45"],
+                "socraticQuestion": "Compare the Borrowing main effect (45% vs. 11% error) against the Unlike-Denominator main effect (31% vs. 25% error): which cognitive step causes most errors?",
+                "conciseDiagnosis": "Borrowing drives a +34% main effect (45% vs. 11%) while Unlike Denominators add just +6% (0% interaction); focus instruction on regrouping 1 whole into n/n rather than common-denominator worksheets.",
             },
         ],
         "workedRedesign": {
             "summaryTitle": "Worked DFA Audit & Redesign (Scenario 8)",
-            "flaw1Fix": "Ensure Cell 11 Requires Regrouping (KC 9.1): Replace 4 3/4 - 1 1/3 with 4 1/4 - 1 2/3 (since 3/12 < 8/12) so Borrowing is truly active alongside Unlike Denominators.",
-            "flaw2Fix": "Target Whole-to-Fraction Regrouping (KC 9.2): Borrowing main effect = +34% ([42+48]/2 - [8+14]/2), Denominator main effect = +6%, Interaction = 0%. Dedicate step-level tutor hints and practice to decomposing 1 whole into n/n (e.g., 4 1/4 = 3 + 4/4 + 1/4 = 3 5/4) before subtracting.",
-            "cleanDesignProtocol": "Verify fraction inequalities across all 4 cells and concentrate instructional practice on mixed-number regrouping.",
+            "flaw1Fix": "Ensure Cell 11 Genuinely Requires Regrouping (KC 9.1): Replace 4 3/4 - 1 1/3 with 4 1/4 - 1 2/3 (since 3/12 < 8/12) so Borrowing is active alongside Unlike Denominators.",
+            "flaw2Fix": "Target Whole-to-Fraction Regrouping (KC 9.2): Borrowing main effect = +34% ([42+48]/2 - [8+14]/2 = 45% - 11%), Unlike-Denominator main effect = +6% (31% - 25%), Interaction = (48 - 42) - (14 - 8) = 0%. Focus step-level hints and practice on decomposing 1 whole into n/n (e.g., 4 1/4 -> 3 5/4) before subtracting.",
+            "cleanDesignProtocol": "Verify fraction inequalities across all 4 cells and concentrate tutor practice on mixed-number regrouping.",
         },
     },
     {
         "activityId": "P09",
-        "title": "Scenario 9: Chemistry Stoichiometry DFA",
-        "domainBadge": "General Chemistry",
+        "title": "Scenario 9: Recipe & Chemistry Proportional-Limiting DFA",
+        "domainBadge": "Science Problem Solving",
         "objectiveIds": ["KC1", "KC2"],
         "stem": (
-            "A chemistry team runs a 2x2 DFA on predicting product yield, crossing Reactant Input Unit (Moles Given vs. Grams Given "
-            "requiring molar mass) with Stoichiometric Setup (Excess Reactant Specified vs. Limiting Reactant Unspecified):\n"
-            "- Cell 00 (Moles, Excess Specified): 2H2 + O2 -> 2H2O; given 4 mol H2 and excess O2, find mol H2O.\n"
-            "- Cell 10 (Grams, Excess Specified): 2H2 + O2 -> 2H2O; given 8 g H2 (M=2 g/mol) and excess O2, find mol H2O.\n"
-            "- Cell 01 (Moles, Limiting Unspecified): 2H2 + O2 -> 2H2O; given 4 mol H2 and 3 mol O2, find mol H2O.\n"
-            "- Cell 11 (Grams, Limiting Unspecified): Unbalanced H2 + O2 -> H2O; given 8 g H2 and 96 g O2 (no molar masses provided), find grams H2O.\n\n"
-            "After fixing Cell 11 on a clean test, error rates are:\n"
-            "Moles + Excess: 10% | Grams + Excess: 16%\n"
-            "Moles + Limiting: 44% | Grams + Limiting: 52%\n"
-            "The team concludes: 'Because Grams + Limiting hits 52% error vs. 10% in Moles + Excess, gram-to-mole conversion is the main barrier; drill periodic-table molar mass lookups.'"
+            "A chemistry team runs a 2x2 DFA on predicting water batches formed in the balanced reaction 2 H2 + 1 O2 -> 2 H2O, crossing "
+            "Input Unit (0 = Moles Given Directly vs. 1 = Grams Given with unit weights supplied) and Limiting Check "
+            "(0 = Excess O2 Stated vs. 1 = Both Amounts Given so learners must check which runs out first):\n"
+            "- Cell 00 (Moles, Excess Stated): Given 4 mol H2 and plenty of O2, find mol H2O.\n"
+            "- Cell 10 (Grams, Excess Stated): Given 8 g H2 (weight = 2 g/mol) and plenty of O2, find mol H2O.\n"
+            "- Cell 01 (Moles, Limiting Unstated): Given 4 mol H2 and 3 mol O2, find mol H2O.\n"
+            "- Cell 11 (Grams, Limiting Unstated): Unbalanced H2 + O2 -> H2O; given 8 g H2 and 96 g O2 (unit weights omitted), find grams H2O.\n\n"
+            "After repairing Cell 11 to match the balanced equation, supplied weights, and mole output, equal-sample error rates are:\n"
+            "Moles, Excess Stated (E00): 10% | Grams, Excess Stated (E10): 16%\n"
+            "Moles, Limiting Unstated (E01): 44% | Grams, Limiting Unstated (E11): 52%\n"
+            "The team concludes: 'Because Cell 11 hits 52% error vs. 10% in Cell 00, gram-to-mole conversion is the main barrier; drill unit-weight division.'"
         ),
         "rubricCriteria": [
             {
                 "kcId": "KC1",
-                "flawName": "Unbalanced equation, omitted molar masses, and grams-output confounded into Cell 11",
-                "requiredConcept": "Cell 11 leaves the chemical equation unbalanced, withholds molar masses, and asks for grams H2O instead of moles H2O, adding three extra steps absent from Cells 00, 10, and 01.",
-                "detectionKeywords": ["unbalanc", "balanc", "molar mass", "grams h2o", "mol h2o", "output", "provided", "cell 11", "confound"],
-                "socraticQuestion": "Check Cell 11 against Cells 10 and 01: besides giving both reactants in grams, what three extra changes crept into the equation, given constants, and requested output unit?",
-                "conciseDiagnosis": "Cell 11 uses an unbalanced equation, omits molar masses, and asks for grams H2O instead of moles H2O, confounding the 2x2 contrast.",
+                "flawName": "Unbalanced reaction, omitted unit weights, and grams-output confounded into Cell 11",
+                "requiredConcept": "Cell 11 removes reaction coefficients (unbalanced), omits unit weights (g/mol), and asks for grams H2O instead of moles H2O, adding three extra steps absent from Cells 00, 10, and 01.",
+                "detectionKeywords": ["unbalanc", "balanc", "weight", "molar", "grams h2o", "mol h2o", "omitted", "output", "cell 11", "confound"],
+                "socraticQuestion": "Check Cell 11 against Cells 10 and 01: besides giving both inputs in grams, what three extra changes crept into the reaction equation, supplied weights, and requested output unit?",
+                "conciseDiagnosis": "Cell 11 uses an unbalanced reaction, omits unit weights, and asks for grams H2O instead of moles H2O, confounding the 2x2 contrast.",
             },
             {
                 "kcId": "KC2",
-                "flawName": "Compared diagonal extremes (52% vs 10%) and misidentified +7% Grams effect over +35% Limiting-Reactant effect",
-                "requiredConcept": "Comparing Cell 11 to Cell 00 (52% vs 10%) conflates both factors; marginal main effects show Limiting Reactant adds +35% error (48% vs 13%) while Grams-to-Moles adds only +7% (34% vs 27%) with minimal interaction (+2%); instruction should target mole-to-coefficient ratio comparison to identify the limiting reactant.",
-                "detectionKeywords": ["35", "7%", "limiting", "ratio", "coefficient", "diagonal", "cell 00", "44", "16", "molar mass"],
-                "socraticQuestion": "Separate the two marginal main effects (Grams vs. Moles: 34% vs. 27%; Limiting vs. Excess: 48% vs. 13%): why did comparing 52% to 10% point to the wrong instructional drill?",
-                "conciseDiagnosis": "Comparing 52% vs. 10% conflated both factors: Grams adds only +7% error whereas Limiting Reactant adds +35% (interaction +2%). Target dividing reactant moles by stoichiometric coefficients to identify the limiting reagent.",
+                "flawName": "Compared diagonal extremes (52% vs 10%) and misidentified +7% Grams effect over +35% Limiting-Check effect",
+                "requiredConcept": "Comparing Cell 11 to Cell 00 (52% vs 10%) changes both factors at once; marginal main effects show Limiting Check adds +35% error (48% vs 13%) while Grams adds only +7% (34% vs 27%) with +2% interaction ([52-44] - [16-10] = 2%); instruction should target comparing input-to-recipe ratios to find which reactant runs out first.",
+                "detectionKeywords": ["35", "7%", "limiting", "runs out", "ratio", "coefficient", "diagonal", "cell 00", "44", "16", "48"],
+                "socraticQuestion": "Separate the two marginal main effects (Grams vs. Moles: 34% vs. 27%; Limiting vs. Excess: 48% vs. 13%): why did comparing 52% to 10% point to the wrong drill?",
+                "conciseDiagnosis": "Comparing 52% vs. 10% conflated both factors: Grams adds only +7% error whereas identifying the limiting reactant adds +35% (interaction +2%). Target comparing mole-to-coefficient ratios to see which input runs out first.",
             },
         ],
         "workedRedesign": {
             "summaryTitle": "Worked DFA Audit & Redesign (Scenario 9)",
-            "flaw1Fix": "Standardize Equation, Constants & Output in Cell 11 (KC 9.1): Keep balanced '2H2 + O2 -> 2H2O', supply M(H2)=2 g/mol and M(O2)=32 g/mol, and ask for 'mol H2O' just like Cells 00, 10, and 01.",
-            "flaw2Fix": "Compute Marginal Main Effects Properly (KC 9.2): Limiting-Reactant main effect = +35% ([44+52]/2 - [10+16]/2), Grams main effect = +7% ([16+52]/2 - [10+44]/2), Interaction = (52-44)-(16-10) = +2%. Focus tutor scaffolding on comparing mol/coefficient ratios rather than molar-mass arithmetic.",
-            "cleanDesignProtocol": "Hold balanced reaction, provided molar masses, and mole output constant across cells, and focus practice on limiting-reactant mole-ratio comparison.",
+            "flaw1Fix": "Standardize Equation, Supplied Weights & Output in Cell 11 (KC 9.1): Keep balanced '2 H2 + 1 O2 -> 2 H2O', supply 2 g/mol and 32 g/mol, and ask for 'mol H2O' just like Cells 00, 10, and 01.",
+            "flaw2Fix": "Compute Marginal Main Effects Properly (KC 9.2): Limiting-Check main effect = +35% ([44+52]/2 - [10+16]/2 = 48% - 13%), Grams main effect = +7% (34% - 27%), Interaction = (52 - 44) - (16 - 10) = +2%. Focus tutor practice on comparing available moles per required reaction coefficient.",
+            "cleanDesignProtocol": "Hold balanced equation, supplied weights, and mole output constant across all 4 cells, and target instruction at limiting-reactant ratio comparison.",
         },
     },
     {
         "activityId": "P10",
-        "title": "Scenario 10: Physics Kinematics Graph-to-Motion DFA",
-        "domainBadge": "Introductory Physics",
+        "title": "Scenario 10: Speed-Time Graph vs. Formula DFA",
+        "domainBadge": "Physics & Quantitative Graphs",
         "objectiveIds": ["KC1", "KC2"],
         "stem": (
-            "A physics team runs a 2x2 DFA on finding displacement over 4 seconds, crossing Input Representation "
-            "(Algebraic Velocity Formula vs. Velocity-Time Graph) with Acceleration Sign (Positive Speeding Up vs. Negative Slowing Down):\n"
-            "- Cell 00 (Formula, Positive): v(t) = 2 + 3t from t=0 to 4 s; find displacement.\n"
-            "- Cell 10 (Graph, Positive): Straight line v(t) from 2 m/s at t=0 to 14 m/s at t=4 s; find displacement.\n"
-            "- Cell 01 (Formula, Negative): v(t) = 14 - 3t from t=0 to 4 s; find displacement.\n"
-            "- Cell 11 (Graph, Negative): Straight line v(t) from 10 m/s at t=0 to -6 m/s at t=4 s (crossing v=0 at t=2.5 s); find total distance walked.\n\n"
-            "Once Cell 11 is matched to v(t) from 14 m/s down to 2 m/s asking for displacement, error rates are:\n"
-            "Formula Positive: 18% | Graph Positive: 20%\n"
-            "Formula Negative: 22% | Graph Negative: 56%\n"
-            "The team concludes: 'Graph reading and negative signs add small equal penalties, so assign more positive-slope area-under-curve worksheets.'"
+            "A physics team runs a 2x2 DFA on finding forward displacement (area under velocity over 4 seconds), crossing Representation "
+            "(0 = Velocity Formula vs. 1 = Velocity-Time Graph) with Trend (0 = Speeding Up vs. 1 = Slowing Down while still moving forward, v > 0):\n"
+            "- Cell 00 (Formula, Speeding Up): v(t) = 2 + 3t from t=0 to 4 s (goes from 2 to 14 m/s); find net forward displacement.\n"
+            "- Cell 10 (Graph, Speeding Up): Straight line v(t) from 2 m/s at t=0 to 14 m/s at t=4 s; find net forward displacement.\n"
+            "- Cell 01 (Formula, Slowing Down): v(t) = 14 - 3t from t=0 to 4 s (goes from 14 down to 2 m/s); find net forward displacement.\n"
+            "- Cell 11 (Graph, Slowing Down): Straight line v(t) from 10 m/s at t=0 to -6 m/s at t=4 s (crossing v=0 into reverse motion); find total footsteps walked.\n\n"
+            "Once Cell 11 is matched to 14 m/s down to 2 m/s asking for net forward displacement, equal-sample error rates are:\n"
+            "Formula, Speeding Up (E00): 18% | Graph, Speeding Up (E10): 20%\n"
+            "Formula, Slowing Down (E01): 22% | Graph, Slowing Down (E11): 56%\n"
+            "The team concludes: 'Graph reading and negative slopes add small equal penalties, so assign more upward-sloping graph area worksheets.'"
         ),
         "rubricCriteria": [
             {
                 "kcId": "KC1",
-                "flawName": "Zero-crossing direction reversal and distance-vs-displacement confounded into Cell 11",
-                "requiredConcept": "Cell 11 changes endpoints (10 to -6 m/s so velocity crosses zero into negative direction) and switches the question from net displacement to total distance walked.",
-                "detectionKeywords": ["cross", "zero", "-6", "distance", "displacement", "14", "2 m/s", "direction", "cell 11", "confound"],
-                "socraticQuestion": "Compare Cell 01 (14 down to 2 m/s, find displacement) with Cell 11 (10 down to -6 m/s, find total distance walked): what two extra changes entered Cell 11?",
-                "conciseDiagnosis": "Cell 11 introduces a v=0 sign reversal (10 to -6 m/s) and asks for scalar distance instead of displacement, breaking numerical and conceptual equivalence with Cell 01.",
+                "flawName": "Zero-crossing reverse motion (-6 m/s) and total-distance prompt confounded into Cell 11",
+                "requiredConcept": "Cell 11 alters velocities (10 to -6 m/s so velocity crosses zero into reverse motion) and changes the target from net displacement to total distance walked. Repair Cell 11 to plot 14 m/s down to 2 m/s and ask for net forward displacement.",
+                "detectionKeywords": ["cross", "zero", "-6", "reverse", "distance", "footstep", "displacement", "14", "2 m/s", "cell 11", "confound"],
+                "socraticQuestion": "Compare Cell 01 (14 down to 2 m/s, find net forward displacement) with Cell 11 (10 down to -6 m/s, find total footsteps walked): what two extra changes entered Cell 11?",
+                "conciseDiagnosis": "Cell 11 introduces a v=0 direction reversal (10 to -6 m/s) and switches from net displacement to total distance walked, breaking equivalence with Cell 01.",
             },
             {
                 "kcId": "KC2",
-                "flawName": "Missed +32% Graph x Negative-Slope interaction (slope-height confusion on downward velocity graphs)",
-                "requiredConcept": "Graph Positive is 20% vs 18% (+2%), whereas Graph Negative jumps to 56% vs 22% (+34%), a +32% interaction; learners confuse a downward-sloping positive velocity line with 'moving backward/subtracting area' and need targeted practice distinguishing v>0 (forward motion) from dv/dt<0 (negative slope) when computing trapezoid area.",
-                "detectionKeywords": ["56", "22", "20", "32", "interact", "downward", "negative", "slope", "trapezoid", "area", "positive-slope"],
-                "socraticQuestion": "If Graph Positive already has low error (20%), why does Graph Negative spike to 56%, and would more positive-slope graph worksheets address that misconception?",
-                "conciseDiagnosis": "A +32% interaction ([56-22] - [20-18]) shows errors spike specifically on downward-sloping v-t graphs (56%): learners misread negative slope as negative displacement. Contrast positive velocity height vs. negative slope on decelerating v-t graphs.",
+                "flawName": "Missed +32% Graph x Slowing-Down interaction (confusing downward slope with backward motion)",
+                "requiredConcept": "Graph adds only +2% when Speeding Up (20% vs 18%) but +34% when Slowing Down (56% vs 22%), a +32% interaction; upward-sloping graph worksheets miss the misconception (already 20% error), so instruction must target downward-sloping positive velocity graphs (distinguishing positive height v > 0 from negative slope).",
+                "detectionKeywords": ["56", "22", "20", "32", "34", "interact", "downward", "slowing", "negative", "slope", "upward", "area"],
+                "socraticQuestion": "If upward-sloping Speeding-Up graphs already have low error (20%), why do downward-sloping Slowing-Down graphs spike to 56%, and will upward-sloping worksheets fix that?",
+                "conciseDiagnosis": "A +32% interaction ([56-22] - [20-18] = 32%) shows errors spike specifically on downward-sloping velocity graphs (56%): contrast positive graph height (forward motion) against negative slope (slowing down).",
             },
         ],
         "workedRedesign": {
             "summaryTitle": "Worked DFA Audit & Redesign (Scenario 10)",
-            "flaw1Fix": "Match Endpoints & Target Quantity in Cell 11 (KC 9.1): Plot v(t) linearly from 14 m/s at t=0 to 2 m/s at t=4 s and ask for net displacement, matching Cell 01's exact kinematics.",
-            "flaw2Fix": "Target the Graph x Negative-Slope Interaction (KC 9.2): Graph main effect = +18%, Negative-slope main effect = +20%, Interaction = (56 - 22) - (20 - 18) = +32%. Positive-slope graphs are already mastered (20% error); design targeted practice computing positive trapezoid area under downward-sloping v(t) > 0 lines.",
-            "cleanDesignProtocol": "Equate initial/final velocities (14 to 2 m/s) and displacement prompt across cells, and target instruction at separating graph height (v > 0) from graph slope (a < 0).",
+            "flaw1Fix": "Match Endpoints & Target Quantity in Cell 11 (KC 9.1): Plot v(t) linearly from 14 m/s at t=0 down to 2 m/s at t=4 s and ask for net forward displacement, matching Cell 01.",
+            "flaw2Fix": "Target the +32% Graph x Slowing-Down Interaction (KC 9.2): Graph main effect = +18% (38% - 20%), Slowing-Down main effect = +20% (39% - 19%), Interaction = (56 - 22) - (20 - 18) = +32%. Skip extra upward-sloping drills and target positive area calculation under downward-sloping v(t) > 0 graphs.",
+            "cleanDesignProtocol": "Equate velocities (14 to 2 m/s) and displacement prompt across cells, and target instruction at separating graph height (v > 0) from graph slope.",
         },
     },
     {
         "activityId": "P11",
-        "title": "Scenario 11: Sentence Comprehension Relative-Clause DFA",
-        "domainBadge": "Academic Reading & ESL",
+        "title": "Scenario 11: Academic Sentence Comprehension DFA",
+        "domainBadge": "Reading Comprehension",
         "objectiveIds": ["KC1", "KC2"],
         "stem": (
-            "A language-learning team runs a 2x2 DFA on identifying 'who performed the action' in academic English, crossing "
-            "Clause Extraction (Subject-Extracted 'that [verb] NP' vs. Object-Extracted 'that NP [verb]') with Main Verb Voice "
-            "(Active vs. Passive):\n"
-            "- Cell 00 (Subject Clause, Active): 'The senator that praised the reporter wrote the bill.'\n"
-            "- Cell 10 (Object Clause, Active): 'The senator that the reporter praised wrote the bill.'\n"
-            "- Cell 01 (Subject Clause, Passive): 'The senator that praised the reporter was interviewed by the host.'\n"
-            "- Cell 11 (Object Clause, Passive): 'Unless the committee intervened, the legislation that the lobbyist drafted was vetoed.'\n\n"
-            "After rewriting Cell 11 with the matched animate nouns ('senator/reporter/host') and no 'Unless' clause, error rates are:\n"
-            "Subject Active: 9% | Object Active: 37%\n"
-            "Subject Passive: 15% | Object Passive: 45%\n"
-            "The team concludes: 'Passive voice is the primary culprit behind the 45% error rate, so spend most class time converting simple active sentences to passive.'"
+            "A reading-comprehension team runs a 2x2 DFA asking 'Who praised/drafted whom?', crossing Embedded Clause Order "
+            "(0 = Subject-First 'that praised the reporter' vs. 1 = Object-First 'that the reporter praised') with Main Verb Voice "
+            "(0 = Active 'wrote the bill' vs. 1 = Passive 'was interviewed by the host'):\n"
+            "- Cell 00 (Subject-First, Active): 'The senator that praised the reporter wrote the bill.'\n"
+            "- Cell 10 (Object-First, Active): 'The senator that the reporter praised wrote the bill.'\n"
+            "- Cell 01 (Subject-First, Passive): 'The senator that praised the reporter was interviewed by the host.'\n"
+            "- Cell 11 (Object-First, Passive): 'Unless the committee intervened, the bill that the lobbyist drafted was vetoed.'\n\n"
+            "After rewriting Cell 11 with matched two-person nouns ('senator/reporter/host') and no 'Unless' clause, equal-sample error rates are:\n"
+            "Subject-First, Active (E00): 9% | Object-First, Active (E10): 37%\n"
+            "Subject-First, Passive (E01): 15% | Object-First, Passive (E11): 45%\n"
+            "The team concludes: 'Passive voice is the primary cause of the 45% error rate, so spend class time converting simple active sentences to passive.'"
         ),
         "rubricCriteria": [
             {
                 "kcId": "KC1",
-                "flawName": "Added conditional 'Unless' clause and switched animate/inanimate nouns in Cell 11",
-                "requiredConcept": "Cell 11 prepends a subordinate 'Unless...' conditional clause and replaces reversible animate nouns (senator/reporter) with inanimate 'legislation' (semantic plausibility cue), confounding syntax with extra clauses and animacy.",
-                "detectionKeywords": ["unless", "legislation", "inanimate", "animate", "senator", "plausib", "conditional", "clause", "cell 11", "confound"],
-                "socraticQuestion": "Compare Cell 11 to Cells 00-01: besides Object Clause + Passive Voice, what changed about the opening clause and 'legislation' vs. 'senator'?",
-                "conciseDiagnosis": "Cell 11 adds an 'Unless...' conditional clause and switches to inanimate 'legislation' (giving away who drafted what semantically), confounding syntactic structure.",
+                "flawName": "Added 'Unless' conditional clause and inanimate noun ('the bill') shortcut in Cell 11",
+                "requiredConcept": "Cell 11 prepends an extra 'Unless...' conditional clause and replaces reversible human nouns (senator/reporter) with inanimate 'the bill' (since bills cannot draft lobbyists, world knowledge gives away the answer without grammar parsing). Repair Cell 11 to 'The senator that the reporter praised was interviewed by the host.'",
+                "detectionKeywords": ["unless", "bill", "inanimate", "animate", "person", "senator", "plausib", "conditional", "clause", "cell 11", "confound"],
+                "socraticQuestion": "Compare Cell 11 to Cells 00-01: besides Object-First + Passive Voice, what changed about the opening 'Unless...' clause and inanimate 'bill' vs. two human roles?",
+                "conciseDiagnosis": "Cell 11 adds an 'Unless...' clause and uses inanimate 'bill' (letting readers guess who drafted what without parsing word order), confounding syntax.",
             },
             {
                 "kcId": "KC2",
-                "flawName": "Blamed +7% Passive Voice effect instead of +29% Object-Relative Clause main effect",
-                "requiredConcept": "Object-Extracted Relative Clauses add +29% error ([37+45]/2 - [9+15]/2 = 41% - 12%), whereas Passive Voice adds only +7% (30% vs 23%) with near-zero interaction (+2%); instruction should target parsing center-embedded object-relative clauses ('The X [that the Y verbed]...'), not simple passive drills.",
-                "detectionKeywords": ["29", "28", "30", "7%", "6%", "object", "relative", "embedded", "passive", "37", "15"],
-                "socraticQuestion": "Compute the marginal main effect of Object vs. Subject Clause (41% vs. 12%) and compare it to Passive vs. Active Voice (30% vs. 23%): which syntactic structure actually drives most errors?",
-                "conciseDiagnosis": "Object-extracted relative clauses drive a +29% error increase (41% vs. 12%) while Passive Voice adds only +7% (interaction +2%); target unpacking center-embedded 'that NP verbed' clauses.",
+                "flawName": "Blamed +7% Passive-Voice effect instead of +29% Object-First Embedded-Clause main effect",
+                "requiredConcept": "Object-First Clauses drive a +29% main effect ([37+45]/2 - [9+15]/2 = 41% - 12%), whereas Passive Voice adds only +7% (30% vs 23%) with +2% interaction ([45-15] - [37-9] = 2%); instruction should target unpacking center-embedded 'that [Person B] [verbed]' clauses rather than simple passive-voice drills.",
+                "detectionKeywords": ["29", "28", "30", "7%", "6%", "object", "embedded", "clause", "passive", "37", "15", "41"],
+                "socraticQuestion": "Compute the marginal main effect of Object-First vs. Subject-First Clause (41% vs. 12%) and compare it to Passive vs. Active Voice (30% vs. 23%): which structure drives most errors?",
+                "conciseDiagnosis": "Object-First embedded clauses drive a +29% main effect (41% vs. 12%) while Passive Voice adds only +7% (interaction +2%); target parsing embedded 'that [Person] [verbed]' clauses.",
             },
         ],
         "workedRedesign": {
             "summaryTitle": "Worked DFA Audit & Redesign (Scenario 11)",
-            "flaw1Fix": "Match Lexical Nouns & Clause Count in Cell 11 (KC 9.1): Use 'The senator that the reporter praised was interviewed by the host' so reversible animate nouns and clause count match Cells 00, 10, and 01.",
-            "flaw2Fix": "Focus Instruction on the +29% Object-Clause Bottleneck (KC 9.2): Object-Clause main effect = +29%, Passive main effect = +7%, Interaction = (45-15)-(37-9) = +2%. Prioritize bracket-and-agent mapping drills on center-embedded object-relative clauses.",
-            "cleanDesignProtocol": "Keep reversible animate noun triples identical across Latin-square forms and focus practice on parsing object-extracted relative clauses.",
+            "flaw1Fix": "Match Human Nouns & Clause Count in Cell 11 (KC 9.1): Use 'The senator that the reporter praised was interviewed by the host' so reversible human nouns and clause count match Cells 00, 10, and 01.",
+            "flaw2Fix": "Focus Instruction on the +29% Object-Clause Bottleneck (KC 9.2): Object-Clause main effect = +29% (41% - 12%), Passive main effect = +7% (30% - 23%), Interaction = (45 - 15) - (37 - 9) = +2%. Prioritize bracket-and-subject mapping practice on embedded object-first clauses.",
+            "cleanDesignProtocol": "Keep reversible human noun triples constant across counterbalanced forms and focus practice on parsing object-first embedded clauses.",
         },
     },
     {
         "activityId": "P12",
-        "title": "Scenario 12: Financial Accounting Accrual Adjustment DFA",
-        "domainBadge": "Business & Accounting",
+        "title": "Scenario 12: Budget Proration & Payment-Timing DFA",
+        "domainBadge": "Business & Budgeting",
         "objectiveIds": ["KC1", "KC2"],
         "stem": (
-            "An accounting team runs a 2x2 DFA on year-end adjusting entries, crossing Cash Timing "
-            "(Deferral: Cash Paid/Received Earlier vs. Accrual: Cash Paid/Received Later) with Multi-Month Proration "
-            "(Full Period Given vs. Partial-Year Month Counting Required):\n"
-            "- Cell 00 (Deferral, Full Period): $1,200 prepaid insurance used in full this year; record expense.\n"
-            "- Cell 10 (Accrual, Full Period): $1,200 wages earned this year to be paid in January; record expense.\n"
-            "- Cell 01 (Deferral, Prorated): $1,200 12-month policy bought Oct 1; record Dec 31 adjusting entry.\n"
-            "- Cell 11 (Accrual, Prorated): $10,000 note borrowed Oct 1 at 9% annual interest compounded quarterly with a 2% origination fee; record Dec 31 entry.\n\n"
-            "After simplifying Cell 11 to a $1,200 12-month service contract started Oct 1 billed next Oct, error rates are:\n"
-            "Deferral Full: 12% | Accrual Full: 16%\n"
-            "Deferral Prorated: 38% | Accrual Prorated: 42%\n"
-            "The team concludes: 'Accruals are inherently confusing (42% error), so replace proration timelines with flashcards defining Accrual vs. Deferral.'"
+            "A business-math team runs a 2x2 DFA on computing 2026 calendar-year expense, crossing Cash Timing "
+            "(0 = Prepaid Upfront vs. 1 = Billed Later) with Month Span (0 = Full 12-Month Year vs. 1 = Partial Year starting Oct 1 through Dec 31, which spans 3 months: Oct, Nov, Dec):\n"
+            "- Cell 00 (Prepaid, Full Year): $1,200 annual service paid Jan 1 and used all 12 months of 2026; find 2026 expense.\n"
+            "- Cell 10 (Billed Later, Full Year): $1,200 annual service used all 12 months of 2026, billed next Jan; find 2026 expense.\n"
+            "- Cell 01 (Prepaid, Partial Year): $1,200 12-month service paid Oct 1, 2026; find 2026 expense for Oct 1 through Dec 31.\n"
+            "- Cell 11 (Billed Later, Partial Year): $10,000 loan taken Oct 1 at 9% compound quarterly interest plus a 2% fee; find 2026 cost.\n\n"
+            "After repairing Cell 11 to a $1,200 12-month service started Oct 1 and billed next year, equal-sample error rates are:\n"
+            "Prepaid, Full Year (E00): 12% | Billed Later, Full Year (E10): 16%\n"
+            "Prepaid, Partial Year (E01): 38% | Billed Later, Partial Year (E11): 42%\n"
+            "The team concludes: 'Billed-Later timing confuses learners (42% error), so replace calendar timelines with vocabulary flashcards on Prepaid vs. Billed-Later.'"
         ),
         "rubricCriteria": [
             {
                 "kcId": "KC1",
-                "flawName": "Compound interest rate and origination-fee math confounded into Cell 11",
-                "requiredConcept": "Cell 11 introduces percentage interest (9%), quarterly compounding, and a 2% loan origination fee instead of a simple $1,200 12-month linear amount matching Cell 01.",
-                "detectionKeywords": ["interest", "9%", "compound", "quarterly", "fee", "2%", "10,000", "1,200", "cell 11", "confound"],
-                "socraticQuestion": "Compare the financial arithmetic in Cell 01 ($1,200 over 12 months from Oct 1) with Cell 11 (9% quarterly compound interest + 2% fee): what extra KCs entered Cell 11?",
-                "conciseDiagnosis": "Cell 11 introduces compound percentage interest and loan origination fees absent from Cell 01, confounding accrual proration with financial-math formulas.",
+                "flawName": "Compound interest rate (9%) and 2% fee math confounded into Cell 11",
+                "requiredConcept": "Cell 11 replaces the $1,200 linear 12-month contract with a $10,000 loan involving 9% quarterly compound interest and a 2% fee. Repair Cell 11 to a $1,200 12-month service started Oct 1 and billed later.",
+                "detectionKeywords": ["interest", "9%", "compound", "quarterly", "fee", "2%", "10,000", "1,200", "loan", "cell 11", "confound"],
+                "socraticQuestion": "Compare the arithmetic in Cell 01 ($1,200 over 12 months from Oct 1) with Cell 11 ($10,000 at 9% compound interest + 2% fee): what extra math entered Cell 11?",
+                "conciseDiagnosis": "Cell 11 introduces compound percentage interest and loan fees absent from Cell 01, confounding partial-year proration with financial-interest formulas.",
             },
             {
                 "kcId": "KC2",
-                "flawName": "Misattributed +26% Proration timeline bottleneck (Oct 1 -> Dec 31 = 3 months, not 2) to +4% Accrual label",
-                "requiredConcept": "Accrual vs Deferral adds only +4% error (29% vs 25%), while Partial-Year Month Proration adds +26% error (40% vs 14%) with 0% interaction ([42-38]-[16-12]=0%), typically from miscounting Oct 1 to Dec 31 as 2 months instead of 3; keep and strengthen inclusive month-counting timelines rather than vocabulary flashcards.",
-                "detectionKeywords": ["26", "4%", "prorat", "month", "timeline", "oct", "3 month", "0%", "zero", "flashcard"],
-                "socraticQuestion": "Compare the Accrual vs. Deferral difference (+4%) against the Prorated vs. Full-Period difference (+26%): would vocabulary flashcards fix why students miss Oct 1 to Dec 31 entries?",
-                "conciseDiagnosis": "Proration drives a +26% main effect while Accrual vs. Deferral adds only +4% (0% interaction); target inclusive month-span counting (Oct, Nov, Dec = 3/12) with visual timelines, not definition flashcards.",
+                "flawName": "Misattributed +26% Partial-Year Month-Counting bottleneck to +4% Cash-Timing factor",
+                "requiredConcept": "Billed-Later vs Prepaid adds only +4% error (29% vs 25%), while Partial-Year Month Counting adds +26% error (40% vs 14%) with 0% interaction ([42-38] - [16-12] = 0%), typically from subtracting 12 - 10 = 2 months instead of counting Oct, Nov, Dec = 3 months; keep and strengthen visual month-span timelines rather than vocabulary flashcards.",
+                "detectionKeywords": ["26", "4%", "prorat", "partial", "month", "timeline", "oct", "3 month", "0%", "zero", "flashcard", "40"],
+                "socraticQuestion": "Compare the Billed-Later vs. Prepaid difference (+4%) against the Partial-Year vs. Full-Year difference (+26%): will vocabulary flashcards fix why learners miss Oct 1 through Dec 31?",
+                "conciseDiagnosis": "Partial-year proration drives a +26% main effect while payment timing adds only +4% (0% interaction); target inclusive month-span counting (Oct, Nov, Dec = 3/12) with visual timelines rather than vocabulary flashcards.",
             },
         ],
         "workedRedesign": {
             "summaryTitle": "Worked DFA Audit & Redesign (Scenario 12)",
-            "flaw1Fix": "Match Linear Dollar Structure in Cell 11 (KC 9.1): Use '$1,200 12-month maintenance service begun Oct 1, cash payable upon completion next year; record Dec 31 entry' matching Cell 01's exact $1,200 * (3/12) arithmetic.",
-            "flaw2Fix": "Target Inclusive Month-Counting Proration (KC 9.2): Proration main effect = +26% ([38+42]/2 - [12+16]/2), Accrual main effect = +4%, Interaction = 0%. Provide interactive timeline scaffolds highlighting inclusive partial-year months (Oct 1 through Dec 31 = 3 months).",
+            "flaw1Fix": "Match Linear $1,200 Structure in Cell 11 (KC 9.1): Use '$1,200 12-month service started Oct 1, 2026, billed next year; find 2026 expense' matching Cell 01's exact $1,200 * (3/12) arithmetic.",
+            "flaw2Fix": "Target Inclusive Month-Span Counting (KC 9.2): Partial-Year main effect = +26% ([38+42]/2 - [12+16]/2 = 40% - 14%), Cash-Timing main effect = +4% (29% - 25%), Interaction = (42 - 38) - (16 - 12) = 0%. Provide interactive calendar-timeline practice highlighting inclusive partial-year spans (Oct, Nov, Dec = 3 months).",
             "cleanDesignProtocol": "Keep $1,200 12-month linear terms constant across all 4 cells and focus tutor feedback on inclusive month-span proration.",
         },
     },
