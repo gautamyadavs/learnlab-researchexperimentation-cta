@@ -33,7 +33,7 @@ async function main() {
     `SELECT s.id, s.status
        FROM studies s
        JOIN conditions c ON c.study_id = s.id
-      WHERE c.delivery_mode = 'native_course' AND c.course_package_id = 'ab_debugging_ai01_v1'
+      WHERE c.delivery_mode = 'native_course' AND c.course_package_id = 'dfa_ai01_v1'
       LIMIT 1`
   )
   if (existing.length > 0) {
@@ -66,7 +66,7 @@ async function main() {
     p_researcher_id: String(owner.id),
     p_study: {
       course_domain: '05-823 E-Learning Design Principles and Methods',
-      learning_topic: 'Designing and Debugging Online A/B Learning Experiments',
+      learning_topic: 'Quantitative Cognitive Task Analysis: Difficulty Factors Assessment',
       estimated_minutes: 60,
       session_count: 1,
       access_window: '1 month',
@@ -78,21 +78,21 @@ async function main() {
     },
     p_conditions: [
       {
-        label: 'Early Personalized Diagnosis + Worked Redesign (20-min Fixed Clock)',
+        label: 'Early Personalized Diagnosis + Worked DFA Redesign (20-min Fixed Clock)',
         delivery_mode: 'native_course',
-        course_package_id: 'ab_debugging_ai01_v1',
+        course_package_id: 'dfa_ai01_v1',
         route_variant: 'early_worked',
         internal_notes:
-          'Study AI 01 Arm A: Silent Pre-Test (Form_A) -> 5 Core Principles -> 20:00 latency-paused AI Debugging Arena (1-turn Gemini 2.5 Flash error diagnosis + immediate Worked Redesign + extra scenarios) -> Post-Quiz (Forms B..D).',
+          'Study AI 01 Arm A (05-823 M9 DFA): Silent Pre-Test (Form_A) -> 2 Core DFA Principles -> 20:00 latency-paused AI DFA Audit Arena (1-turn Gemini 2.5 Flash error diagnosis + immediate Worked Redesign + extra isomorphic scenarios) -> Post-Quiz (Forms B..D).',
         max_enrollments: 500,
       },
       {
-        label: 'Multi-Turn Socratic Error Probing + Worked Redesign (20-min Fixed Clock)',
+        label: 'Multi-Turn Socratic Error Probing + Worked DFA Redesign (20-min Fixed Clock)',
         delivery_mode: 'native_course',
-        course_package_id: 'ab_debugging_ai01_v1',
+        course_package_id: 'dfa_ai01_v1',
         route_variant: 'socratic',
         internal_notes:
-          'Study AI 01 Arm B: Silent Pre-Test (Form_A) -> 5 Core Principles -> 20:00 latency-paused AI Debugging Arena (up to 3 single-question Gemini 2.5 Flash Socratic turns before Worked Redesign) -> Post-Quiz (Forms B..D).',
+          'Study AI 01 Arm B (05-823 M9 DFA): Silent Pre-Test (Form_A) -> 2 Core DFA Principles -> 20:00 latency-paused AI DFA Audit Arena (up to 3 single-question Gemini 2.5 Flash Socratic turns before Worked Redesign) -> Post-Quiz (Forms B..D).',
         max_enrollments: 500,
       },
     ],

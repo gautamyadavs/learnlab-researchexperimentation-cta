@@ -23,22 +23,22 @@ export const NATIVE_COURSE_OPTIONS = [
     syntheticCourseUrl: 'learnlab://course/theoretical_cta_v1/active_emphasis',
   },
   {
-    packageId: 'ab_debugging_ai01_v1' as const,
+    packageId: 'dfa_ai01_v1' as const,
     routeVariant: 'early_worked' as const,
-    label: 'A/B Debugging AI 01 v1: Early Personalized Diagnosis + Worked Redesign (20-min Gemini)',
-    syntheticCourseUrl: 'learnlab://course/ab_debugging_ai01_v1/early_worked',
+    label: 'Quantitative CTA (DFA) AI 01 v1: Early Personalized Diagnosis + Worked Redesign (20-min Gemini)',
+    syntheticCourseUrl: 'learnlab://course/dfa_ai01_v1/early_worked',
   },
   {
-    packageId: 'ab_debugging_ai01_v1' as const,
+    packageId: 'dfa_ai01_v1' as const,
     routeVariant: 'socratic' as const,
-    label: 'A/B Debugging AI 01 v1: Multi-Turn Socratic Error Probing + Worked Redesign (20-min Gemini)',
-    syntheticCourseUrl: 'learnlab://course/ab_debugging_ai01_v1/socratic',
+    label: 'Quantitative CTA (DFA) AI 01 v1: Multi-Turn Socratic Error Probing + Worked Redesign (20-min Gemini)',
+    syntheticCourseUrl: 'learnlab://course/dfa_ai01_v1/socratic',
   },
 ] as const
 
 const REGISTERED_NATIVE_PACKAGES: Record<string, readonly string[]> = {
   theoretical_cta_v1: ['passive_emphasis', 'active_emphasis'],
-  ab_debugging_ai01_v1: ['early_worked', 'socratic'],
+  dfa_ai01_v1: ['early_worked', 'socratic'],
 }
 
 export function isValidCourseCondition(condition: {

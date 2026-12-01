@@ -7,16 +7,16 @@ import type { AiArenaClientState, AiTurnClientRecord } from '@/lib/courses/engin
 
 const QUICK_AUDIT_PRINCIPLES = [
   {
-    code: 'KC 19.1 · Input Control',
-    title: 'Isolate One Variable & Equate Study Exposure',
+    code: 'KC 9.1 · 2x2 Task Matrix & Forms',
+    title: 'Construct Unconfounded 2x2 Contrasts & Latin-Square Forms',
     summary:
-      'Hold total study time, media format (text vs. audio/video), reference sheets, TA/peer chat, and base task difficulty constant across randomized arms so only the single target feature varies.',
+      'Vary only Factor A across rows and only Factor B down columns while holding numbers (whole vs. decimal), variables, operator count, unknown position, and visual aids constant. Rotate 4 matched stories across 4 Latin-square forms.',
   },
   {
-    code: 'KC 19.2 · Outcome Test',
-    title: 'Measure Unassisted Transfer on Fair Unseen Tasks',
+    code: 'KC 9.2 · Error Table & Redesign',
+    title: 'Diagnose Main Effects, Interactions & Bottleneck Instruction',
     summary:
-      'Test every learner individually and closed-book on neutral, unseen transfer problems rather than clarity/liking surveys, UI clicks, hint-aided training speed, verbatim practice items, or coined arm jargon.',
+      'Compute Marginal Main Effect A = (E10 + E11)/2 - (E00 + E01)/2, Main Effect B = (E01 + E11)/2 - (E00 + E10)/2, and Interaction = (E11 - E01) - (E10 - E00). Target practice at the empirical error driver, not near-zero intuitive factors.',
   },
 ]
 
@@ -195,11 +195,11 @@ export function TimedAiPracticeArena({
     if (submitting || arenaState.status === 'completed' || isCurrentResolved) return
 
     if (diagnosisDraft.trim().length < 10) {
-      setFormError('Please describe the experimental validity flaws (at least a full phrase) before submitting.')
+      setFormError('Please describe both the 2x2 task-contrast flaw and the error-table issue before submitting.')
       return
     }
     if (redesignDraft.trim().length < 10) {
-      setFormError('Please specify your clean experimental redesign before submitting.')
+      setFormError('Please specify your repaired DFA cell/form and targeted instructional fix before submitting.')
       return
     }
 
@@ -379,11 +379,11 @@ export function TimedAiPracticeArena({
           <div className="space-y-1">
             <h2 className="text-base font-bold text-emerald-950">
               {arenaState.completedReason === 'all_scenarios_completed'
-                ? 'All 12 A/B Debugging Scenarios Completed!'
+                ? 'All 12 DFA Audit Scenarios Completed!'
                 : '20-Minute Active Practice Session Complete!'}
             </h2>
             <p className="text-sm text-emerald-900">
-              Great work practicing experimental flaw diagnosis and redesign. Continue to the 10-question Post-Quiz when ready.
+              Great work practicing 2x2 task-contrast auditing and error-table diagnosis. Continue to the 10-question Post-Quiz when ready.
             </p>
           </div>
           <button
@@ -429,7 +429,7 @@ export function TimedAiPracticeArena({
           <div className="space-y-2">
             <div className="flex items-center justify-between gap-2 flex-wrap">
               <span className="inline-flex items-center rounded-md bg-slate-100 px-2.5 py-0.5 text-xs font-semibold text-slate-700">
-                {currentActivity.domainBadge ?? 'A/B Experiment Vignette'}
+                {currentActivity.domainBadge ?? 'DFA Study Vignette'}
               </span>
               {isCurrentResolved && (
                 <span className="inline-flex items-center rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-semibold text-emerald-800">
@@ -438,7 +438,7 @@ export function TimedAiPracticeArena({
               )}
             </div>
             <h2 className="text-lg font-bold text-slate-950">{currentActivity.title}</h2>
-            <p className="text-sm sm:text-[15px] leading-7 text-slate-800 bg-slate-50/90 border border-slate-200/90 rounded-xl p-4">
+            <p className="text-sm sm:text-[15px] leading-7 text-slate-800 bg-slate-50/90 border border-slate-200/90 rounded-xl p-4 whitespace-pre-wrap">
               {currentActivity.stem}
             </p>
           </div>
@@ -459,7 +459,7 @@ export function TimedAiPracticeArena({
                       Your Submission (Turn {turn.turnNumber}):
                     </p>
                     <p>
-                      <span className="font-medium text-slate-700">Flaws:</span>{' '}
+                      <span className="font-medium text-slate-700">Diagnosis:</span>{' '}
                       {turn.learnerDiagnosisText}
                     </p>
                     <p>
@@ -479,7 +479,7 @@ export function TimedAiPracticeArena({
                   >
                     <p className="text-xs font-bold uppercase tracking-wider mb-1 text-slate-700">
                       {turn.allCriteriaMet
-                        ? 'AI Tutor — Complete Diagnosis & Redesign'
+                        ? 'AI Tutor — Complete DFA Audit & Redesign'
                         : turn.scenarioResolved
                           ? 'AI Tutor — Personalized Error Diagnosis'
                           : `AI Tutor — Socratic Probe (Turn ${turn.turnNumber} of ${maxSocraticTurns})`}
@@ -506,7 +506,7 @@ export function TimedAiPracticeArena({
                   htmlFor={`diag-input-${currentScenarioId}`}
                   className="block text-sm font-semibold text-slate-900"
                 >
-                  1. Diagnose the Two Experimental Validity Flaws
+                  1. Diagnose the 2x2 Task Flaw &amp; Error-Table Misinterpretation
                 </label>
                 <textarea
                   id={`diag-input-${currentScenarioId}`}
@@ -514,7 +514,7 @@ export function TimedAiPracticeArena({
                   disabled={submitting}
                   value={diagnosisDraft}
                   onChange={e => updateCurrentDraft({ diagnosis: e.target.value })}
-                  placeholder="Identify both distinct design or measurement flaws in this study..."
+                  placeholder="Identify (a) what confounded the 2x2 task cells or forms, and (b) how the team misread main effects, interactions, or bottleneck KCs..."
                   className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm leading-6 text-slate-900 focus:border-blue-600 focus:outline-none disabled:bg-slate-100"
                 />
               </div>
@@ -524,7 +524,7 @@ export function TimedAiPracticeArena({
                   htmlFor={`redesign-input-${currentScenarioId}`}
                   className="block text-sm font-semibold text-slate-900"
                 >
-                  2. Specify Your Clean Experimental Redesign
+                  2. Specify the Repaired Task/Form &amp; Targeted Instructional Fix
                 </label>
                 <textarea
                   id={`redesign-input-${currentScenarioId}`}
@@ -532,7 +532,7 @@ export function TimedAiPracticeArena({
                   disabled={submitting}
                   value={redesignDraft}
                   onChange={e => updateCurrentDraft({ redesign: e.target.value })}
-                  placeholder="Explain specifically how you would redesign assignment, study conditions, or outcome testing to fix both flaws..."
+                  placeholder="Write the clean matched cell/Latin-square fix AND the instructional practice/scaffolding targeting the true empirical bottleneck..."
                   className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm leading-6 text-slate-900 focus:border-blue-600 focus:outline-none disabled:bg-slate-100"
                 />
               </div>

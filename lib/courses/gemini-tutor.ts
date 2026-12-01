@@ -34,7 +34,7 @@ export interface EvaluateAiTutorTurnResult {
   fallbackUsed: boolean
 }
 
-export const AI_TUTOR_PROMPT_VERSION = 'ai01_gemini_v1.0'
+export const AI_TUTOR_PROMPT_VERSION = 'ai01_dfa_gemini_v1.2'
 const DEFAULT_GEMINI_MODEL = 'gemini-2.5-flash'
 const GEMINI_TIMEOUT_MS = 8_000
 
@@ -73,10 +73,10 @@ export function evaluateDeterministicRubric(params: {
   learnerRedesign: string
 }): { satisfiedKcIds: string[]; missingCriteria: AiTutorRubricCriterion[] } {
   const combinedLower = `${params.learnerDiagnosis} ${params.learnerRedesign}`.toLowerCase()
-  // Require substantive redesign text too (at least 15 chars referencing a fix action)
+  // Require substantive redesign text too (at least 15 chars referencing a task/instructional fix action)
   const hasRedesignSubstance =
     params.learnerRedesign.trim().length >= 15 &&
-    /\b(?:random|equat|same|equal|match|hold|constant|post-?test|individual|unaided|counterbalanc|cluster|multilevel|intention|itt|blind|unseen|novel|remove|replace|control|fix|assign|test)/i.test(
+    /\b(?:keep|hold|match|same|equal|equat|replace|rewrite|remove|isolat|counterbalanc|latin|whole|integer|variable|substitut|decompos|practice|scaffold|target|drill|inductive|symbol|sequence|bridge|on-clause|where|regroup|borrow|ratio|prorat|timeline|clause|convert|translate|cell|fix)/i.test(
       params.learnerRedesign
     )
 
@@ -125,8 +125,8 @@ function buildFallbackResult(params: {
 
   if (params.tutorMode === 'early_worked' || params.tutorMode === 'template_feedback') {
     const tutorMessage = allCriteriaMet
-      ? 'Strong analysis! You identified both experimental validity flaws and proposed a clean redesign. Compare your protocol with the Worked Experimental Redesign below.'
-      : `${missingCriteria.map(c => c.conciseDiagnosis).join(' ')} Review the Worked Experimental Redesign below before moving to the next scenario.`
+      ? 'Strong DFA audit! You caught both the 2x2 task-contrast flaw and the error-table misinterpretation, and specified a clean redesign. Compare your solution with the Worked DFA Audit & Redesign below.'
+      : `${missingCriteria.map(c => c.conciseDiagnosis).join(' ')} Review the Worked DFA Audit & Redesign below before moving to the next scenario.`
 
     return {
       allCriteriaMet,
@@ -153,7 +153,7 @@ function buildFallbackResult(params: {
       missingKcIds: [],
       errorLabel: 'complete_diagnosis_and_redesign',
       tutorMessage:
-        'Spot on! You diagnosed both validity threats and specified a clean redesign. Compare your solution with the Worked Experimental Redesign below.',
+        'Spot on! You diagnosed both the 2x2 task-contrast flaw and the error-table bottleneck, with a clean redesign. Compare your work with the Worked DFA Audit & Redesign below.',
       workedSolutionShown: true,
       scenarioResolved: true,
       modelId: params.modelId,
@@ -173,7 +173,7 @@ function buildFallbackResult(params: {
       missingKcIds,
       errorLabel,
       tutorMessage: clampWords(
-        `Good effort across ${maxTurns} turns. ${summary} Study the Worked Experimental Redesign below to consolidate both fixes.`,
+        `Good effort across ${maxTurns} turns. ${summary} Study the Worked DFA Audit & Redesign below to consolidate both fixes.`,
         75
       ),
       workedSolutionShown: true,
@@ -191,7 +191,7 @@ function buildFallbackResult(params: {
   const targetCriterion = missingCriteria[0]
   const praisePrefix =
     satisfiedKcIds.length > 0
-      ? `You caught one key flaw (${satisfiedKcIds.join(', ')}). Now for the second threat: `
+      ? `You nailed one core part (${satisfiedKcIds.join(', ')}). Now for the remaining DFA issue: `
       : ''
   return {
     allCriteriaMet: false,
@@ -239,7 +239,7 @@ export async function evaluateWithGeminiTutor(
   const rubricText = params.activity.rubricCriteria
     .map(
       (c, idx) =>
-        `Flaw ${idx + 1} [${c.kcId} - ${c.flawName}]: ${c.requiredConcept} (Reference fix: ${
+        `Criterion ${idx + 1} [${c.kcId} - ${c.flawName}]: ${c.requiredConcept} (Reference fix: ${
           idx === 0 ? params.activity.workedRedesign.flaw1Fix : params.activity.workedRedesign.flaw2Fix
         })`
     )
@@ -259,13 +259,13 @@ export async function evaluateWithGeminiTutor(
 
   const modeInstruction =
     params.tutorMode === 'early_worked' || isFinalSocraticTurn
-      ? 'MODE: CONCISE PERSONALIZED DIAGNOSIS (<= 55 words). Briefly acknowledge any flaw the learner got right, clearly name and explain any missing/inaccurate flaw or redesign gap in plain instructional language, and invite them to study the Worked Experimental Redesign card shown below. Do NOT ask open questions.'
-      : 'MODE: SOCRATIC ERROR PROBING (<= 50 words). If ALL rubric flaws AND clean redesign fixes are satisfied, praise briefly and invite them to check the Worked Redesign below. Otherwise, acknowledge any flaw already satisfied in <= 12 words, then ask EXACTLY ONE concrete, pointed Socratic question targeting the highest-priority missing flaw or missing redesign step WITHOUT naming the answer or giving away the fix.'
+      ? 'MODE: CONCISE PERSONALIZED DIAGNOSIS (<= 55 words). Briefly acknowledge any criterion the learner got right, clearly name and explain any missing/inaccurate 2x2 task-contrast flaw or error-table/instructional gap in plain language, and invite them to study the Worked DFA Audit & Redesign card shown below. Do NOT ask open questions.'
+      : 'MODE: SOCRATIC ERROR PROBING (<= 50 words). If BOTH KC1 (2x2 task/form contrast + repair) AND KC2 (2x2 error-table main effect/interaction diagnosis + targeted instructional fix) are satisfied, praise briefly and invite them to check the Worked Redesign below. Otherwise, acknowledge any KC already satisfied in <= 12 words, then ask EXACTLY ONE concrete, pointed Socratic question targeting the highest-priority missing flaw or missing fix WITHOUT naming the answer or giving away the fix.'
 
   const systemInstruction = [
-    'You are an instructional tutor for Carnegie Mellon University learning-engineering students studying Online A/B Experimental Design.',
-    'Evaluate whether the learner has BOTH diagnosed each of the two validity flaws AND proposed a valid experimental redesign for each flaw.',
-    `Only return kcIds from [${validKcIds.join(', ')}] in satisfiedKcIds when BOTH the diagnosis AND redesign fix for that KC are substantively correct.`,
+    'You are an instructional tutor for Carnegie Mellon University learning-engineering students studying Quantitative Cognitive Task Analysis: Difficulty Factors Assessment (DFA).',
+    'Evaluate whether the learner has BOTH diagnosed and repaired (1) the KC1 2x2 factorial task-contrast or Latin-square form confound AND (2) the KC2 2x2 error-rate table main-effect/interaction misinterpretation and bottleneck-matched instructional redesign.',
+    `Only return kcIds from [${validKcIds.join(', ')}] in satisfiedKcIds when BOTH the diagnosis AND concrete repair/instructional fix for that KC are substantively correct.`,
     'Never use em-dashes (—). Keep tone encouraging, rigorous, and concise.',
     modeInstruction,
   ].join(' ')
@@ -280,8 +280,8 @@ export async function evaluateWithGeminiTutor(
     `PRIOR TURNS ON THIS SCENARIO:\n${historyText}`,
     '',
     `CURRENT SUBMISSION (Turn ${params.turnNumber}):`,
-    `1. Learner Flaw Diagnosis: ${cleanDiagnosis}`,
-    `2. Learner Experimental Redesign: ${cleanRedesign}`,
+    `1. Learner DFA Flaw & Table Diagnosis: ${cleanDiagnosis}`,
+    `2. Learner Repaired Cell & Instructional Redesign: ${cleanRedesign}`,
   ].join('\n')
 
   const fetchFn = customFetchOverride ?? globalThis.fetch

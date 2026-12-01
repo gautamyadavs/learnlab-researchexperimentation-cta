@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """
-Compiles and audits lib/courses/ab-debugging-ai01-v1.json for Study AI 01
-(05-823 Module 19 + 05-738 Module 11: Designing & Debugging Online A/B Learning Experiments).
+Compiles and audits lib/courses/dfa-ai01-v1.json for Study AI 01
+(CMU 05-823 Module 9: Quantitative CTA - Difficulty Factors Assessment).
 
 Enforces both Psychometric (19-IWF) & Global KLI Fixed-Time KC Scope Invariants:
-1. Max 2 focal KCs (KC1, KC2) for a 20:00 open-ended AI practice arena.
+1. Max 2 focal KCs (KC1 = 9.1, KC2 = 9.2) for a 20:00 open-ended AI practice arena.
 2. 100% of assessed KCs appear in Scenario 1 (P01), and Scenarios P02..P12 introduce ZERO new KCs
    (purely isomorphic transfer across domains so faster learners gain no unseen-KC breadth advantage).
 3. 40 scenario MCQs across Form_A (silent Pre-Test) and Form_B..Form_D (Post-Quiz),
@@ -24,7 +24,7 @@ from quiz_items_cd import QUIZ_ITEMS_CD
 from scenarios_data import OBJECTIVES, SCENARIOS
 
 ROOT = Path(__file__).resolve().parents[2]
-OUT_PATH = ROOT / "lib" / "courses" / "ab-debugging-ai01-v1.json"
+OUT_PATH = ROOT / "lib" / "courses" / "dfa-ai01-v1.json"
 
 FOCAL_KCS = ["KC1", "KC2"]
 MAX_KCS_FOR_20_MIN_ARENA = 2
@@ -68,67 +68,71 @@ def reorder_choices_for_target_key(
 
 def build_pages() -> dict:
     welcome_common_tail = [
-        "Study the 2 Core Principles of A/B Experimentation: A focused 3-minute guide to (1) isolating a single variable with equal study exposure and (2) measuring unassisted transfer on fair unseen tasks.",
-        "Complete the 20-Minute AI Debugging Arena: Practice diagnosing and fixing those two core flaws across real-world scenarios. Every scenario reinforces the exact same two skills, so thoughtful depth matters more than rushing through extra items. Your 20:00 timer pauses automatically while the AI tutor responds.",
-        "Complete the Post-Quiz: Take a 10-question closed-book transfer assessment (5 questions on each of the 2 core skills) with full item explanations and parallel retry forms.",
+        "Study the 2 Core Principles of Difficulty Factors Assessment (DFA): A focused 4-minute guide to (1) constructing unconfounded 2x2 factorial task contrasts and Latin-square forms, and (2) diagnosing main effects, interactions, and targeted instruction from 2x2 error tables.",
+        "Complete the 20-Minute AI DFA Audit Arena: Practice auditing flawed 2x2 task matrices and error-table conclusions across real-world domains. Every scenario reinforces the exact same two skills, so thoughtful depth matters more than rushing through extra items. Your 20:00 timer pauses automatically while the AI tutor responds.",
+        "Complete the Post-Quiz: Take a 10-question closed-book transfer assessment (5 questions on each of the 2 core DFA skills) with full item explanations and parallel retry forms.",
     ]
 
     pretraining_blocks = [
         {
             "kind": "paragraph",
             "text": (
-                "Online A/B learning experiments let learning engineers test instructional ideas with real learners. "
-                "In this module, we focus deeply on the two foundational validity skills that make or break an A/B study: "
-                "(1) isolating one manipulated variable with equal study exposure, and (2) measuring unassisted learning transfer fairly."
+                "Expert intuition often misjudges why learners struggle ('expert blind spot'). "
+                "A Difficulty Factors Assessment (DFA) tests cognitive hypotheses empirically by varying two candidate difficulty factors "
+                "in a 2x2 task matrix (Cells 00, 10, 01, 11) and analyzing student error rates to pinpoint what instruction should target."
             ),
         },
         {
             "kind": "concept_cards",
-            "title": "Two Core Principles for Valid Online A/B Learning Experiments",
+            "title": "Two Core Principles of Quantitative CTA: Difficulty Factors Assessment",
             "cards": [
                 {
-                    "badge": "Principle 1 (KC 19.1)",
-                    "title": "Isolate One Variable & Equate Study Exposure",
+                    "badge": "Principle 1 (KC 9.1)",
+                    "title": "Construct Unconfounded 2x2 Task Contrasts & Forms",
                     "body": (
-                        "Change only the single target instructional feature between Condition A and Condition B. "
-                        "Hold total study time, media format (text vs. audio/animation), reference aids, instructor/peer support, and base problem difficulty identical across randomized arms so bundled extras never confound the cause."
+                        "Cross Factor A (0 vs. 1) with Factor B (0 vs. 1) so moving across a row changes ONLY Factor A and moving down a column changes ONLY Factor B. "
+                        "Hold numbers (whole vs. decimal), variables, operator count, unknown position, and visual aids strictly constant. "
+                        "Across quiz forms, pair 4 matched cover stories with the 4 cells in a Latin square so no student repeats the same story stem and no story is locked to a single cell."
                     ),
                     "example": (
-                        "Flawed: 25 min silent problems vs. 45 min narrated animated worked examples. "
-                        "Clean: 30 min silent problems vs. 30 min silent worked-example/problem pairs."
+                        "Confounded Cell 11: Switching 6x + 66 = 84 to a story that also introduces decimals ($6.50, $85.90) or drops variable x. "
+                        "Clean Cell 11: Adding the story cover while keeping exact whole numbers 6, 66, and 84 with unknown x."
                     ),
                 },
                 {
-                    "badge": "Principle 2 (KC 19.2)",
-                    "title": "Measure Unassisted Transfer on Fair Unseen Tasks",
+                    "badge": "Principle 2 (KC 9.2)",
+                    "title": "Diagnose Main Effects, Interactions & Bottleneck Instruction",
                     "body": (
-                        "Evaluate both conditions individually and closed-book on the exact same unseen transfer problems. "
-                        "Never rely on 1-5 clarity/satisfaction surveys, UI click speed, accuracy while hints are still active, shared group tests, verbatim-leaked practice items, or condition-specific jargon."
+                        "From equal-sample 2x2 error rates (E00, E10, E01, E11), compute: "
+                        "(1) Marginal Main Effect of A = (E10 + E11)/2 - (E00 + E01)/2; "
+                        "(2) Marginal Main Effect of B = (E01 + E11)/2 - (E00 + E10)/2; "
+                        "(3) Interaction (Difference of Differences) = (E11 - E01) - (E10 - E00). "
+                        "Target instruction at the true empirical bottleneck rather than near-zero intuitive factors."
                     ),
                     "example": (
-                        "Flawed: Concluding a lesson taught better from a 4.7/5 clarity rating or 95% hint-aided practice score. "
-                        "Clean: Scoring both arms unaided and individually on unseen transfer problems."
+                        "Additive (0% Interaction): E00=12%, E10=30% (+18%), E01=26%, E11=44% (+18%) -> teach both KCs modularly. "
+                        "Super-Additive (+38% Interaction): E00=10%, E10=14% (+4%), E01=12%, E11=54% (+42%) -> target the joint combination."
                     ),
                 },
             ],
         },
         {
             "kind": "comparison_grid",
-            "title": "Two-Step Audit Checklist: Spotting & Fixing Both Flaws",
-            "columns": ["Audit Question", "Common Flaw Signal", "Clean Redesign Fix"],
+            "title": "Two-Step DFA Audit Checklist: Task Contrasts & Error-Table Math",
+            "columns": ["DFA Dimension", "Classic Novice Trap", "Rigorous Learning-Engineering Rule"],
             "rows": [
                 {
-                    "label": "1. Input Control (KC 19.1)",
+                    "label": "1. 2x2 Task Matrix & Forms (KC 9.1)",
                     "cells": [
-                        "One arm bundles extra minutes, richer media, extra cheat sheets, live TA/peer chat, or easier/harder tasks alongside the focal feature.",
-                        "Match time caps, media modality, reference sheets, and base tasks across arms so only the single target variable differs.",
+                        "Cell 11 sneaks in extra steps (decimals, extra clauses, dropped variable, failed borrow) OR one student gets all 4 cells of the same cover story.",
+                        "Verify single-factor change along every row/column edge and rotate 4 matched stories across 4 Latin-square forms (including item position).",
                     ],
                 },
                 {
-                    "label": "2. Outcome Test (KC 19.2)",
+                    "label": "2. Error Table & Redesign (KC 9.2)",
                     "cells": [
-                        "Measuring 1-5 fluency/liking surveys, UI clicks, scaffold-aided training speed, partner-assisted tests, verbatim practice items, or coined arm jargon.",
-                        "Administer the exact same individual, closed-book post-test of neutral, unseen transfer tasks aligned to the target skill.",
+                        "Subtracting diagonal Cell 11 - Cell 00 as a 'main effect', mistaking two additive main effects for an interaction, or drilling a +2% factor.",
+                        "Average across rows/columns for main effects, check (E11 - E01) - (E10 - E00) for interaction, and focus practice/scaffolds on the high-error KC.",
                     ],
                 },
             ],
@@ -145,14 +149,14 @@ def build_pages() -> dict:
                 {
                     "kind": "paragraph",
                     "text": (
-                        "Welcome! In this focused module (adapted from CMU's E-Learning Design Principles and Educational Goals courses), "
-                        "you will master two core skills for designing and debugging online A/B learning experiments."
+                        "Welcome! In this focused module (adapted from CMU's 05-823 E-Learning Design Principles and Methods course), "
+                        "you will master Quantitative Cognitive Task Analysis using Difficulty Factors Assessment (DFA)."
                     ),
                 },
                 {
                     "kind": "ordered_list",
                     "items": [
-                        "Complete the 10-question Pre-Test: Share your starting intuitions before instruction begins (scores and item feedback are withheld on this baseline check).",
+                        "Complete the 10-question Pre-Test: Share your starting intuitions on 2x2 task design and error-rate tables (scores and item feedback are withheld on this baseline check).",
                         *welcome_common_tail,
                     ],
                 },
@@ -180,14 +184,14 @@ def build_pages() -> dict:
                 {
                     "kind": "paragraph",
                     "text": (
-                        "Welcome! In this focused module (adapted from CMU's E-Learning Design Principles and Educational Goals courses), "
-                        "you will master two core skills for designing and debugging online A/B learning experiments."
+                        "Welcome! In this focused module (adapted from CMU's 05-823 E-Learning Design Principles and Methods course), "
+                        "you will master Quantitative Cognitive Task Analysis using Difficulty Factors Assessment (DFA)."
                     ),
                 },
                 {
                     "kind": "ordered_list",
                     "items": [
-                        "Complete the 10-question Pre-Test: Share your starting intuitions before instruction begins (scores and item feedback are withheld on this baseline check).",
+                        "Complete the 10-question Pre-Test: Share your starting intuitions on 2x2 task design and error-rate tables (scores and item feedback are withheld on this baseline check).",
                         *welcome_common_tail,
                     ],
                 },
@@ -215,29 +219,29 @@ def build_pages() -> dict:
                 {
                     "kind": "paragraph",
                     "text": (
-                        "Answer these 10 baseline scenario questions using your current intuition. "
-                        "Scores and item explanations are not shown on the Pre-Test so you can approach the upcoming lessons fresh."
+                        "Answer these 10 baseline Difficulty Factors Assessment questions using your current reasoning. "
+                        "Scores and item explanations are withheld on the Pre-Test so you can approach the upcoming module fresh."
                     ),
                 }
             ],
             "primaryAction": {
-                "targetSlug": "how_ab_experiments_work",
-                "label": "Continue to Core Principles",
+                "targetSlug": "how_dfa_works",
+                "label": "Continue to Core DFA Principles",
                 "trigger": "finish_pre_test",
             },
             "optionalAction": None,
             "optionalDrawer": None,
         },
-        "how_ab_experiments_work": {
-            "slug": "how_ab_experiments_work",
-            "title": "Two Core Principles of Online A/B Experiments",
+        "how_dfa_works": {
+            "slug": "how_dfa_works",
+            "title": "Two Core Principles of Difficulty Factors Assessment",
             "routeKind": "pretraining",
             "containerLabel": "Conceptual Foundation",
             "blocks": pretraining_blocks,
             "primaryAction": {
                 "targetSlug": "practice_arena",
-                "label": "Enter 20-Minute Debugging Arena",
-                "description": "Practice diagnosing and fixing both flaw types with interactive AI feedback.",
+                "label": "Enter 20-Minute DFA Audit Arena",
+                "description": "Practice diagnosing 2x2 task confounds and error-table misinterpretations with interactive AI feedback.",
                 "trigger": "enter_practice_arena",
             },
             "optionalAction": None,
@@ -245,20 +249,20 @@ def build_pages() -> dict:
         },
         "practice_arena": {
             "slug": "practice_arena",
-            "title": "A/B Experiment Debugging Arena",
+            "title": "Difficulty Factors Assessment (DFA) Audit Arena",
             "routeKind": "primary_topic",
             "topicNumber": 1,
-            "containerLabel": "Timed AI Debugging Practice",
+            "containerLabel": "Timed AI DFA Practice",
             "blocks": [
                 {
                     "kind": "callout",
                     "paragraphs": [
-                        "Depth over speed: Every scenario below practices the exact same two core principles in a new domain: (1) Variable Isolation & Equal Exposure (KC 19.1) and (2) Fair, Unassisted Transfer Measurement (KC 19.2). Take time to diagnose both flaws thoroughly rather than rushing through extra scenarios. Your 20:00 active timer pauses automatically whenever the AI tutor is generating feedback."
+                        "Depth over speed: Every scenario below practices the exact same two core skills in a new domain: (1) Unconfounded 2x2 Task Contrasts & Latin-Square Forms (KC 9.1) and (2) Main Effects, Interactions & Bottleneck Instruction from 2x2 Error Tables (KC 9.2). Take time to verify cell contrasts and compute row/column differences carefully rather than rushing through extra scenarios. Your 20:00 active timer pauses automatically whenever the AI tutor is generating feedback."
                     ],
                 },
                 {
                     "kind": "timed_ai_arena",
-                    "arenaId": "ab_debugging_arena_v1",
+                    "arenaId": "dfa_audit_arena_v1",
                     "durationSeconds": 1200,
                     "scenarioIds": [s["activityId"] for s in SCENARIOS],
                 },
@@ -281,7 +285,7 @@ def build_pages() -> dict:
                 {
                     "kind": "paragraph",
                     "text": (
-                        "Complete this 10-question closed-book assessment (5 questions on Variable Isolation & Exposure, 5 questions on Unassisted Transfer Measurement) on unseen scenarios. "
+                        "Complete this 10-question closed-book assessment (5 questions on 2x2 Factorial Task Contrasts, 5 questions on 2x2 Error-Table Effects & Instructional Redesign) on unseen scenarios. "
                         "After submitting, you can review full explanations and take fresh 10-item forms to strengthen mastery."
                     ),
                 }
@@ -325,7 +329,7 @@ def main() -> None:
         kc_labels = [build_kc_label(k) for k in obj_ids]
         activities[aid] = {
             "activityId": aid,
-            "oliResourceId": f"ai01_scenario_{idx:02d}",
+            "oliResourceId": f"dfa_ai01_scenario_{idx:02d}",
             "title": sc["title"],
             "subtype": "oli_ai_tutor",
             "tutorFlag": "tutor",
@@ -403,34 +407,34 @@ def main() -> None:
     )
 
     pkg = {
-        "packageId": "ab_debugging_ai01_v1",
-        "version": "1.1.0",
-        "compiledAt": "2026-12-01T20:25:00Z",
-        "datasetName": "ab_debugging_ai01_study_v1",
-        "title": "Designing & Debugging Online A/B Learning Experiments",
+        "packageId": "dfa_ai01_v1",
+        "version": "1.2.0",
+        "compiledAt": "2026-12-01T21:15:00Z",
+        "datasetName": "quantitative_cta_dfa_ai01_v1",
+        "title": "Quantitative CTA: Difficulty Factors Assessment",
         "practiceFeedbackMode": "end_of_question",
         "contactEmail": "gyadav@andrew.cmu.edu",
         "routes": {
             "early_worked": {
                 "variantId": "early_worked",
-                "label": "Condition A: Early Personalized Diagnosis + Worked Redesign",
+                "label": "Condition A: Early Personalized Diagnosis + Worked DFA Redesign",
                 "entryPageSlug": "welcome_early_worked",
                 "primarySequence": [
                     "welcome_early_worked",
                     "pre_test",
-                    "how_ab_experiments_work",
+                    "how_dfa_works",
                     "practice_arena",
                     "post_quiz",
                 ],
             },
             "socratic": {
                 "variantId": "socratic",
-                "label": "Condition B: Multi-Turn Socratic Error Probing + Worked Redesign",
+                "label": "Condition B: Multi-Turn Socratic Error Probing + Worked DFA Redesign",
                 "entryPageSlug": "welcome_socratic",
                 "primarySequence": [
                     "welcome_socratic",
                     "pre_test",
-                    "how_ab_experiments_work",
+                    "how_dfa_works",
                     "practice_arena",
                     "post_quiz",
                 ],
@@ -457,7 +461,7 @@ def main() -> None:
 
     OUT_PATH.write_text(serialized, encoding="utf-8")
     print(
-        f"Compiled {OUT_PATH.relative_to(ROOT)} (v1.1.0, 2-KC Isomorphic Scope): "
+        f"Compiled {OUT_PATH.relative_to(ROOT)} (v1.2.0, M09 DFA 2-KC Isomorphic Scope): "
         f"{len(SCENARIOS)} AI scenarios (KC coverage: {dict(kc_scenario_counts)}, 100% in P01), "
         f"40 MCQs across Form_A..Form_D (5 KC1 + 5 KC2/form; strictly-longest-key: {longest_is_correct_count}/40 = {longest_ratio:.1%}), "
         f"0 em-dashes."

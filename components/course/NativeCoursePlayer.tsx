@@ -566,6 +566,8 @@ export function NativeCoursePlayer({
       {activePage.routeKind === 'post_quiz' && (
         <PostModuleQuizSection
           participantId={participantId}
+          packageId={sessionData.packageId}
+          courseTitle={sessionData.courseTitle}
           mode={mode}
           contactEmail={sessionData.contactEmail}
           masteryThresholdPct={sessionData.masteryThresholdPct}
@@ -2117,6 +2119,8 @@ function PreTestSection({
 
 function PostModuleQuizSection({
   participantId,
+  packageId,
+  courseTitle,
   mode,
   contactEmail,
   masteryThresholdPct,
@@ -2130,6 +2134,8 @@ function PostModuleQuizSection({
   submittingFinish,
 }: {
   participantId: string
+  packageId?: string
+  courseTitle?: string
   mode: 'active_study' | 'revisit' | 'withdrawn'
   contactEmail: string
   masteryThresholdPct: number
@@ -2239,6 +2245,10 @@ function PostModuleQuizSection({
 
   // 1. Landing state before Attempt 1 is started
   if (quizAttempts.length === 0) {
+    const masteryTopic =
+      packageId && packageId !== 'theoretical_cta_v1' && courseTitle
+        ? courseTitle
+        : 'Theoretical Cognitive Task Analysis'
     return (
       <div
         id="post-quiz-intro-card"
@@ -2249,7 +2259,7 @@ function PostModuleQuizSection({
             Quiz · 10 Questions per Attempt
           </p>
           <h2 className="text-lg font-bold text-slate-950">
-            Check your mastery of Theoretical Cognitive Task Analysis
+            Check your mastery of {masteryTopic}
           </h2>
         </div>
 

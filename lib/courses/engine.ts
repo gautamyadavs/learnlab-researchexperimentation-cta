@@ -3162,7 +3162,7 @@ export async function exportStudyCourseTelemetry(params: {
         ...Object.values(pkg?.routes ?? {}).map(route => route.entryPageSlug),
         'pre_test',
         'what_is_cta',
-        'how_ab_experiments_work',
+        'how_dfa_works',
         'p1',
         'p2',
         'p3',

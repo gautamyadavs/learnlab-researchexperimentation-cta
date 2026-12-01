@@ -1,12 +1,12 @@
 import ctaPackageRaw from './theoretical-cta-v1.json'
-import ai01PackageRaw from './ab-debugging-ai01-v1.json'
+import ai01PackageRaw from './dfa-ai01-v1.json'
 
 export type NativeRouteVariant =
   | 'passive_emphasis'
   | 'active_emphasis'
   | 'early_worked'
   | 'socratic'
-export type NativePackageId = 'theoretical_cta_v1' | 'ab_debugging_ai01_v1'
+export type NativePackageId = 'theoretical_cta_v1' | 'dfa_ai01_v1'
 export type PracticeFeedbackMode = 'end_of_question' | 'end_of_topic'
 export type AssessmentPhase = 'pre_test' | 'post_test'
 
@@ -217,7 +217,7 @@ export interface ClientSafeActivity {
 
 const PACKAGES: Record<string, CoursePackageSpec> = {
   theoretical_cta_v1: ctaPackageRaw as unknown as CoursePackageSpec,
-  ab_debugging_ai01_v1: ai01PackageRaw as unknown as CoursePackageSpec,
+  dfa_ai01_v1: ai01PackageRaw as unknown as CoursePackageSpec,
 }
 
 export const NATIVE_COURSE_OPTIONS = [
@@ -234,16 +234,16 @@ export const NATIVE_COURSE_OPTIONS = [
     syntheticCourseUrl: 'learnlab://course/theoretical_cta_v1/active_emphasis',
   },
   {
-    packageId: 'ab_debugging_ai01_v1' as const,
+    packageId: 'dfa_ai01_v1' as const,
     routeVariant: 'early_worked' as const,
-    label: 'A/B Debugging AI 01 v1: Early Personalized Diagnosis + Worked Redesign (20-min Gemini)',
-    syntheticCourseUrl: 'learnlab://course/ab_debugging_ai01_v1/early_worked',
+    label: 'Quantitative CTA (DFA) AI 01 v1: Early Personalized Diagnosis + Worked Redesign (20-min Gemini)',
+    syntheticCourseUrl: 'learnlab://course/dfa_ai01_v1/early_worked',
   },
   {
-    packageId: 'ab_debugging_ai01_v1' as const,
+    packageId: 'dfa_ai01_v1' as const,
     routeVariant: 'socratic' as const,
-    label: 'A/B Debugging AI 01 v1: Multi-Turn Socratic Error Probing + Worked Redesign (20-min Gemini)',
-    syntheticCourseUrl: 'learnlab://course/ab_debugging_ai01_v1/socratic',
+    label: 'Quantitative CTA (DFA) AI 01 v1: Multi-Turn Socratic Error Probing + Worked Redesign (20-min Gemini)',
+    syntheticCourseUrl: 'learnlab://course/dfa_ai01_v1/socratic',
   },
 ] as const
 

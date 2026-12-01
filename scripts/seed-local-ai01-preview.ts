@@ -87,7 +87,7 @@ async function main() {
 
   const existingStudies = await rows(
     getPool(),
-    "SELECT id FROM studies WHERE learning_topic='Designing and Debugging Online A/B Learning Experiments' LIMIT 1"
+    "SELECT id FROM studies WHERE learning_topic='Quantitative Cognitive Task Analysis: Difficulty Factors Assessment' LIMIT 1"
   )
   if (existingStudies.length > 0) {
     console.log(
@@ -98,7 +98,7 @@ async function main() {
 
   const studyInfo = {
     course_domain: '05-823 E-Learning Design Principles and Methods',
-    learning_topic: 'Designing and Debugging Online A/B Learning Experiments',
+    learning_topic: 'Quantitative Cognitive Task Analysis: Difficulty Factors Assessment',
     estimated_minutes: 60,
     session_count: 1,
     access_window: '1 month',
@@ -116,21 +116,21 @@ async function main() {
     },
     p_conditions: [
       {
-        label: 'Early Personalized Diagnosis + Worked Redesign (20-min Fixed Clock)',
+        label: 'Early Personalized Diagnosis + Worked DFA Redesign (20-min Fixed Clock)',
         delivery_mode: 'native_course',
-        course_package_id: 'ab_debugging_ai01_v1',
+        course_package_id: 'dfa_ai01_v1',
         route_variant: 'early_worked',
         internal_notes:
-          'Study AI 01 Arm A: 1-turn Gemini 2.5 Flash personalized error diagnosis + immediate Worked Redesign card.',
+          'Study AI 01 Arm A (05-823 M9 DFA): 1-turn Gemini 2.5 Flash personalized error diagnosis + immediate Worked DFA Redesign card.',
         max_enrollments: 500,
       },
       {
-        label: 'Multi-Turn Socratic Error Probing + Worked Redesign (20-min Fixed Clock)',
+        label: 'Multi-Turn Socratic Error Probing + Worked DFA Redesign (20-min Fixed Clock)',
         delivery_mode: 'native_course',
-        course_package_id: 'ab_debugging_ai01_v1',
+        course_package_id: 'dfa_ai01_v1',
         route_variant: 'socratic',
         internal_notes:
-          'Study AI 01 Arm B: Up to 3 single-question Gemini 2.5 Flash Socratic turns before Worked Redesign card.',
+          'Study AI 01 Arm B (05-823 M9 DFA): Up to 3 single-question Gemini 2.5 Flash Socratic turns before Worked DFA Redesign card.',
         max_enrollments: 500,
       },
     ],

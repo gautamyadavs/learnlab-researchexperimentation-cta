@@ -41,7 +41,7 @@ flowchart TD
 - **Why choose this:** Directly executes Ranks `#3` and `#4` from your `Paper shortlist` tab — giving you one crisp engineering/deployment paper (`AI 02`: templates vs. live generation) and one marquee learning-theory paper (`AI 01`: Socratic depth vs. problem-solving breadth under a fixed clock).
 - **Recommended Module Pair:**
   - **`AI 02`** → **`05-738` M2 (*Restatement vs. Actionable Implication*)** (or **`05-823` M6 *MCQ Flaws***).
-  - **`AI 01`** → **`05-823` M19 (*Debugging A/B Confounds*)** (if keeping 100% MSLE) **OR Learnvia Calculus I `4.8 Applied optimization`** (if co-authors want exact task continuity with `arXiv:2611.20061`).
+  - **`AI 01` (Locked-In & Built: `dfa_ai01_v1`)** → **`05-823` M9 (*Quantitative CTA: Difficulty Factors Assessment*)** (selected over M19 to eliminate Pre/Post ceiling compression under the `20:00` 2-KC isomorphic scope rule).
 
 ---
 

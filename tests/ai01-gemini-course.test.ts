@@ -46,9 +46,9 @@ test.after(async () => {
   if (enabled) await getPool().end()
 })
 
-test('AI 01 package structure, client sanitization, and zero-PII Gemini evaluator + fallback', async () => {
-  const pkg = getCoursePackage('ab_debugging_ai01_v1')
-  assert.ok(pkg, 'ab_debugging_ai01_v1 must be registered')
+test('AI 01 DFA package structure, client sanitization, and zero-PII Gemini evaluator + fallback', async () => {
+  const pkg = getCoursePackage('dfa_ai01_v1')
+  assert.ok(pkg, 'dfa_ai01_v1 must be registered')
   assert.equal(pkg.preTestForm.formId, 'Form_A')
   assert.equal(pkg.preTestForm.activityIds.length, 10)
   assert.equal(pkg.quizForms.length, 3)
@@ -89,11 +89,11 @@ test('AI 01 package structure, client sanitization, and zero-PII Gemini evaluato
   const safeP01 = sanitizeActivityForClient(p01) as unknown as Record<string, unknown>
   assert.equal(safeP01.rubricCriteria, undefined)
   assert.equal(safeP01.workedRedesign, undefined)
-  assert.equal(safeP01.domainBadge, 'K-12 Math Tutor')
+  assert.equal(safeP01.domainBadge, 'Algebra Problem Solving')
 
   // Verify PII scrubber strips accidental emails and phone numbers
   const scrubbed = scrubAccidentalPii(
-    'Contact me at student@andrew.cmu.edu or 412-555-0199: Condition B changed study time.'
+    'Contact me at student@andrew.cmu.edu or 412-555-0199: Cell 11 added decimal numbers.'
   )
   assert.equal(scrubbed.includes('student@andrew.cmu.edu'), false)
   assert.equal(scrubbed.includes('412-555-0199'), false)
@@ -107,8 +107,8 @@ test('AI 01 package structure, client sanitization, and zero-PII Gemini evaluato
     activity: p01,
     tutorMode: 'socratic',
     turnNumber: 1,
-    learnerDiagnosis: 'Condition B had 45 minutes instead of 25 minutes and added audio narration.',
-    learnerRedesign: 'Equate total study time at 30 minutes and keep silent text in both arms.',
+    learnerDiagnosis: 'Cell 11 switched to decimal numbers ($6.50, $66.40, $85.90) instead of whole numbers.',
+    learnerRedesign: 'Keep whole numbers 6, 66, and 84 matched across all four cells.',
   })
   assert.equal(fallbackSocraticTurn1.fallbackUsed, true)
   assert.equal(fallbackSocraticTurn1.allCriteriaMet, false)
@@ -135,9 +135,9 @@ test('AI 01 package structure, client sanitization, and zero-PII Gemini evaluato
                 {
                   text: JSON.stringify({
                     satisfiedKcIds: ['KC1'],
-                    errorLabel: 'missing_kc2_transfer_test',
+                    errorLabel: 'missing_kc2_error_table_interaction',
                     tutorMessage:
-                      'You nailed the study-time confound. How does a 1-to-5 clarity survey differ from an unaided fraction post-test?',
+                      'You nailed the decimal confound in Cell 11. On Start-Unknown (54% Equation vs. 26% Story), which representation actually caused more errors?',
                   }),
                 },
               ],
@@ -155,8 +155,8 @@ test('AI 01 package structure, client sanitization, and zero-PII Gemini evaluato
       activity: p01,
       tutorMode: 'socratic',
       turnNumber: 1,
-      learnerDiagnosis: 'My email is leak@andrew.cmu.edu and Condition B studied 45 min vs 25 min.',
-      learnerRedesign: 'Match study time at 30 minutes across both conditions.',
+      learnerDiagnosis: 'My email is leak@andrew.cmu.edu and Cell 11 added decimal numbers.',
+      learnerRedesign: 'Hold whole numbers 6, 66, and 84 constant across all four cells.',
     })
     assert.equal(capturedHeaders['x-goog-api-key'], 'test-gemini-key-not-real-000000')
     assert.equal(capturedBody.includes('leak@andrew.cmu.edu'), false, 'Outbound Gemini payload must never contain learner email')
@@ -173,8 +173,8 @@ test('AI 01 package structure, client sanitization, and zero-PII Gemini evaluato
       activity: p01,
       tutorMode: 'early_worked',
       turnNumber: 1,
-      learnerDiagnosis: 'Condition B had 45 minutes instead of 25 minutes.',
-      learnerRedesign: 'Hold study time equal at 30 minutes across both conditions.',
+      learnerDiagnosis: 'Cell 11 added decimal numbers instead of whole numbers.',
+      learnerRedesign: 'Keep whole numbers 6, 66, and 84 constant in Cell 11.',
     })
     assert.equal(fallbackEarlyWorked.fallbackUsed, true)
     assert.equal(fallbackEarlyWorked.workedSolutionShown, true)
@@ -189,7 +189,7 @@ test('AI 01 package structure, client sanitization, and zero-PII Gemini evaluato
 const pass = 'Synthetic-AI01-Pass-123!'
 const studyInfo = {
   course_domain: '05-823 E-Learning Design Principles and Methods',
-  learning_topic: 'Designing and Debugging Online A/B Learning Experiments',
+  learning_topic: 'Quantitative Cognitive Task Analysis: Difficulty Factors Assessment',
   estimated_minutes: 60,
   session_count: 1,
   access_window: '1 month',
@@ -285,9 +285,9 @@ test(
       },
       p_conditions: [
         {
-          label: 'Early Worked Redesign',
+          label: 'Early Worked DFA Redesign',
           delivery_mode: 'native_course',
-          course_package_id: 'ab_debugging_ai01_v1',
+          course_package_id: 'dfa_ai01_v1',
           route_variant: 'early_worked',
           internal_notes: 'Arm A',
           max_enrollments: 50,
@@ -295,7 +295,7 @@ test(
         {
           label: 'Socratic Error Probing',
           delivery_mode: 'native_course',
-          course_package_id: 'ab_debugging_ai01_v1',
+          course_package_id: 'dfa_ai01_v1',
           route_variant: 'socratic',
           internal_notes: 'Arm B',
           max_enrollments: 50,
@@ -356,7 +356,7 @@ test(
     const socraticLearner = enrolledLearners.find(l => l.variant === 'socratic')!
     assert.ok(earlyLearner && socraticLearner, 'Both arms must receive 1 randomized learner')
 
-    const pkg = getCoursePackage('ab_debugging_ai01_v1')!
+    const pkg = getCoursePackage('dfa_ai01_v1')!
 
     // 1. Silent Form_A Pre-Test for Early-Worked learner
     const startPreRes = await postCourseInteraction(
@@ -414,7 +414,9 @@ test(
     process.env.GEMINI_API_KEY = 'test-gemini-live-mock-key-123456'
     setGeminiFetchForTests((async (_url, init) => {
       const bodyStr = String(init?.body ?? '')
-      const bothFixed = bodyStr.includes('unaided post-test') && bodyStr.includes('30 minutes')
+      const submissionSlice = bodyStr.split('CURRENT SUBMISSION')[1] ?? ''
+      const bothFixed =
+        submissionSlice.includes('inductive support') && submissionSlice.includes('whole numbers')
       return new Response(
         JSON.stringify({
           candidates: [
@@ -426,8 +428,8 @@ test(
                       satisfiedKcIds: bothFixed ? ['KC1', 'KC2'] : ['KC1'],
                       errorLabel: bothFixed ? 'complete_diagnosis_and_redesign' : 'missing_kc2',
                       tutorMessage: bothFixed
-                        ? 'Excellent diagnosis and redesign of both flaws!'
-                        : 'You caught the study-time confound. Does a 1-to-5 clarity survey measure actual fraction skill?',
+                        ? 'Excellent DFA task-contrast audit and error-table redesign!'
+                        : 'You caught the decimal confound in Cell 11. On Start-Unknown (54% vs. 26%), is Story really harder than Equation?',
                     }),
                   },
                 ],
@@ -448,8 +450,8 @@ test(
           action: 'ai_tutor_turn',
           pageSlug: 'practice_arena',
           activityId: 'P01',
-          learnerDiagnosis: 'Condition B had 45 minutes vs 25 minutes and extra narration.',
-          learnerRedesign: 'Match total time to 30 minutes silent text in both arms.',
+          learnerDiagnosis: 'Cell 11 introduced decimal numbers ($6.50, $85.90) instead of whole numbers.',
+          learnerRedesign: 'Keep whole numbers 6, 66, and 84 matched across all four cells.',
           elapsedActiveMs: 45_000,
         })
       )
@@ -475,8 +477,8 @@ test(
           action: 'ai_tutor_turn',
           pageSlug: 'practice_arena',
           activityId: 'P01',
-          learnerDiagnosis: 'Condition B studied 45 minutes instead of 25 minutes.',
-          learnerRedesign: 'Give both conditions 30 minutes of silent text.',
+          learnerDiagnosis: 'Cell 11 switched from whole numbers to decimals.',
+          learnerRedesign: 'Hold whole numbers 6, 66, and 84 constant in Cell 11.',
           elapsedActiveMs: 50_000,
         })
       )
@@ -493,9 +495,9 @@ test(
           pageSlug: 'practice_arena',
           activityId: 'P01',
           learnerDiagnosis:
-            'Condition B bundled 45 minutes + audio, and the 1-5 clarity survey only measures feeling of learning.',
+            'Cell 11 added decimals, and on Start-Unknown Equation has 54% error vs. 26% on Story (strong interaction).',
           learnerRedesign:
-            'Give both groups 30 minutes of silent text and administer a common unaided post-test.',
+            'Keep whole numbers 6, 66, and 84 matched in Cell 11, and use inductive support bridging story solutions to formal equations.',
           elapsedActiveMs: 95_000,
         })
       )
@@ -523,8 +525,8 @@ test(
           action: 'ai_tutor_turn',
           pageSlug: 'practice_arena',
           activityId: 'P02',
-          learnerDiagnosis: 'Alphabetical assignment and paired post-test.',
-          learnerRedesign: 'Randomly assign and test individually.',
+          learnerDiagnosis: 'Cell 11 replaced variable m with $12.',
+          learnerRedesign: 'Keep variable m and practice symbolic substitution.',
           elapsedActiveMs: 1_200_000,
         })
       )
@@ -593,7 +595,7 @@ test(
     )
     assert.equal(summaryRes.status, 200)
     const summaryJson = await summaryRes.json()
-    assert.equal(summaryJson.packageId, 'ab_debugging_ai01_v1')
+    assert.equal(summaryJson.packageId, 'dfa_ai01_v1')
     assert.equal(summaryJson.totalAiTutorTurns, 3)
 
     const dsRes = await getExportDataShop(
@@ -603,7 +605,7 @@ test(
     const dsXml = await dsRes.text()
     assert.ok(dsXml.includes('<action>AI tutor response submission</action>'))
     assert.ok(dsXml.includes('<tutor_advice>'))
-    assert.ok(dsXml.includes('ab_debugging_ai01_study_v1'))
+    assert.ok(dsXml.includes('quantitative_cta_dfa_ai01_v1'))
     assert.equal(dsXml.includes(earlyLearner.account.email), false)
     assert.equal(dsXml.includes(socraticLearner.account.email), false)
 
