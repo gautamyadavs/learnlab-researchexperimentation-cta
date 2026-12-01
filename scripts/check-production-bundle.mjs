@@ -16,7 +16,7 @@ if (!fs.existsSync(bundleRoot)) {
 
 const envValues = fs.existsSync(envPath) ? parseEnv(fs.readFileSync(envPath, 'utf8')) : {}
 const serviceKey = envValues.SUPABASE_SERVICE_ROLE_KEY || ''
-const secrets = Object.entries(envValues).filter(([key,value]) => /MYSQL_URL|SECRET|SMTP_PASSWORD|ENCRYPTION_KEY/.test(key) && value.length >= 20).map(([,value])=>value)
+const secrets = Object.entries(envValues).filter(([key,value]) => /MYSQL_URL|SECRET|SMTP_PASSWORD|ENCRYPTION_KEY|GEMINI_API_KEY/.test(key) && value.length >= 20).map(([,value])=>value)
 const findings = []
 const cloudProjectHostname = /(?<!\*)\b[a-z0-9-]+\.supabase\.co\b/i
 

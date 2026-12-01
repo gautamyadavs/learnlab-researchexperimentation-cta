@@ -26,7 +26,10 @@
     "mail:deliver": "tsx scripts/send-auth-mail.ts",
     "test:mysql-http": "tsx scripts/mysql-http-smoke.ts",
     "test:native-cta": "tsx --test tests/datashop-xml-v4.test.ts tests/native-cta-course.test.ts",
-    "seed:cta-preview": "tsx scripts/seed-local-cta-preview.ts"
+    "test:ai01": "tsx --test tests/ai01-gemini-course.test.ts",
+    "compile:ai01": "python3 scripts/ai01-compiler/build_learnlab_ai01_json.py",
+    "seed:cta-preview": "tsx scripts/seed-local-cta-preview.ts",
+    "seed:ai01-preview": "tsx scripts/seed-local-ai01-preview.ts"
   },
   "dependencies": {
     "better-auth": "^1.7.14",

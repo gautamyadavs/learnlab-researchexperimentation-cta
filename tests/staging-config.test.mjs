@@ -63,6 +63,7 @@ test('browser API calls are scoped to the configured base path', () => {
     'app/dashboard/studies/[id]/background-check/page.tsx',
     'app/dashboard/studies/[id]/conditions/page.tsx',
     'app/dashboard/studies/[id]/surveys/page.tsx',
+    'components/course/TimedAiPracticeArena.tsx',
   ]
 
   for (const file of files) {

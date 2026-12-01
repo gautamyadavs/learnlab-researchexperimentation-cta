@@ -9,8 +9,36 @@ export function isOliCourseUrl(value: unknown) {
   } catch { return false }
 }
 
+export const NATIVE_COURSE_OPTIONS = [
+  {
+    packageId: 'theoretical_cta_v1' as const,
+    routeVariant: 'passive_emphasis' as const,
+    label: 'Theoretical CTA v1: Passive Emphasis (Video Explanations + Optional Practice)',
+    syntheticCourseUrl: 'learnlab://course/theoretical_cta_v1/passive_emphasis',
+  },
+  {
+    packageId: 'theoretical_cta_v1' as const,
+    routeVariant: 'active_emphasis' as const,
+    label: 'Theoretical CTA v1: Active Emphasis (Guided Practice + Optional Video Review)',
+    syntheticCourseUrl: 'learnlab://course/theoretical_cta_v1/active_emphasis',
+  },
+  {
+    packageId: 'ab_debugging_ai01_v1' as const,
+    routeVariant: 'early_worked' as const,
+    label: 'A/B Debugging AI 01 v1: Early Personalized Diagnosis + Worked Redesign (20-min Gemini)',
+    syntheticCourseUrl: 'learnlab://course/ab_debugging_ai01_v1/early_worked',
+  },
+  {
+    packageId: 'ab_debugging_ai01_v1' as const,
+    routeVariant: 'socratic' as const,
+    label: 'A/B Debugging AI 01 v1: Multi-Turn Socratic Error Probing + Worked Redesign (20-min Gemini)',
+    syntheticCourseUrl: 'learnlab://course/ab_debugging_ai01_v1/socratic',
+  },
+] as const
+
 const REGISTERED_NATIVE_PACKAGES: Record<string, readonly string[]> = {
   theoretical_cta_v1: ['passive_emphasis', 'active_emphasis'],
+  ab_debugging_ai01_v1: ['early_worked', 'socratic'],
 }
 
 export function isValidCourseCondition(condition: {

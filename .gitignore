@@ -49,3 +49,7 @@ next-env.d.ts
 # Supabase CLI state and superseded local migration draft
 /supabase/.temp/
 /supabase/add_marketplace_robustness.sql
+
+# Python compiler bytecode
+__pycache__/
+*.pyc

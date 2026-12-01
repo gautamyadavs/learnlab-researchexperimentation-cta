@@ -1,0 +1,2753 @@
+{
+  "packageId": "ab_debugging_ai01_v1",
+  "version": "1.1.0",
+  "compiledAt": "2026-12-01T20:25:00Z",
+  "datasetName": "ab_debugging_ai01_study_v1",
+  "title": "Designing & Debugging Online A/B Learning Experiments",
+  "practiceFeedbackMode": "end_of_question",
+  "contactEmail": "gyadav@andrew.cmu.edu",
+  "routes": {
+    "early_worked": {
+      "variantId": "early_worked",
+      "label": "Condition A: Early Personalized Diagnosis + Worked Redesign",
+      "entryPageSlug": "welcome_early_worked",
+      "primarySequence": [
+        "welcome_early_worked",
+        "pre_test",
+        "how_ab_experiments_work",
+        "practice_arena",
+        "post_quiz"
+      ]
+    },
+    "socratic": {
+      "variantId": "socratic",
+      "label": "Condition B: Multi-Turn Socratic Error Probing + Worked Redesign",
+      "entryPageSlug": "welcome_socratic",
+      "primarySequence": [
+        "welcome_socratic",
+        "pre_test",
+        "how_ab_experiments_work",
+        "practice_arena",
+        "post_quiz"
+      ]
+    }
+  },
+  "objectives": {
+    "OBJ_ROOT": {
+      "id": "OBJ_ROOT",
+      "code": "M19",
+      "title": "M19: Design and debug controlled online A/B learning experiments",
+      "parentId": null
+    },
+    "KC1": {
+      "id": "KC1",
+      "code": "19.1",
+      "title": "19.1: Isolate a single manipulated variable and equate study exposure",
+      "parentId": "OBJ_ROOT"
+    },
+    "KC2": {
+      "id": "KC2",
+      "code": "19.2",
+      "title": "19.2: Measure unassisted learning transfer on fair unseen tasks",
+      "parentId": "OBJ_ROOT"
+    }
+  },
+  "preTestForm": {
+    "formId": "Form_A",
+    "label": "Form A",
+    "activityIds": [
+      "AB-Q01A",
+      "AB-Q06A",
+      "AB-Q02A",
+      "AB-Q07A",
+      "AB-Q03A",
+      "AB-Q08A",
+      "AB-Q04A",
+      "AB-Q09A",
+      "AB-Q05A",
+      "AB-Q10A"
+    ]
+  },
+  "quizForms": [
+    {
+      "formId": "Form_B",
+      "label": "Form B",
+      "activityIds": [
+        "AB-Q01B",
+        "AB-Q06B",
+        "AB-Q02B",
+        "AB-Q07B",
+        "AB-Q03B",
+        "AB-Q08B",
+        "AB-Q04B",
+        "AB-Q09B",
+        "AB-Q05B",
+        "AB-Q10B"
+      ]
+    },
+    {
+      "formId": "Form_C",
+      "label": "Form C",
+      "activityIds": [
+        "AB-Q01C",
+        "AB-Q06C",
+        "AB-Q02C",
+        "AB-Q07C",
+        "AB-Q03C",
+        "AB-Q08C",
+        "AB-Q04C",
+        "AB-Q09C",
+        "AB-Q05C",
+        "AB-Q10C"
+      ]
+    },
+    {
+      "formId": "Form_D",
+      "label": "Form D",
+      "activityIds": [
+        "AB-Q01D",
+        "AB-Q06D",
+        "AB-Q02D",
+        "AB-Q07D",
+        "AB-Q03D",
+        "AB-Q08D",
+        "AB-Q04D",
+        "AB-Q09D",
+        "AB-Q05D",
+        "AB-Q10D"
+      ]
+    }
+  ],
+  "masteryThresholdPct": 80,
+  "pages": {
+    "welcome_early_worked": {
+      "slug": "welcome_early_worked",
+      "title": "Welcome",
+      "routeKind": "welcome",
+      "containerLabel": "Early Worked Redesign Guidance",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "Welcome! In this focused module (adapted from CMU's E-Learning Design Principles and Educational Goals courses), you will master two core skills for designing and debugging online A/B learning experiments."
+        },
+        {
+          "kind": "ordered_list",
+          "items": [
+            "Complete the 10-question Pre-Test: Share your starting intuitions before instruction begins (scores and item feedback are withheld on this baseline check).",
+            "Study the 2 Core Principles of A/B Experimentation: A focused 3-minute guide to (1) isolating a single variable with equal study exposure and (2) measuring unassisted transfer on fair unseen tasks.",
+            "Complete the 20-Minute AI Debugging Arena: Practice diagnosing and fixing those two core flaws across real-world scenarios. Every scenario reinforces the exact same two skills, so thoughtful depth matters more than rushing through extra items. Your 20:00 timer pauses automatically while the AI tutor responds.",
+            "Complete the Post-Quiz: Take a 10-question closed-book transfer assessment (5 questions on each of the 2 core skills) with full item explanations and parallel retry forms."
+          ]
+        },
+        {
+          "kind": "callout",
+          "paragraphs": [
+            "Please work independently without external AI tools, search engines, or notes during assessments. Focusing thoughtfully on each scenario builds stronger transfer than rushing."
+          ]
+        }
+      ],
+      "primaryAction": {
+        "targetSlug": "pre_test",
+        "label": "Start Pre-Test",
+        "trigger": "start_pre_test"
+      },
+      "optionalAction": null,
+      "optionalDrawer": null
+    },
+    "welcome_socratic": {
+      "slug": "welcome_socratic",
+      "title": "Welcome",
+      "routeKind": "welcome",
+      "containerLabel": "Socratic Error-Probing Guidance",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "Welcome! In this focused module (adapted from CMU's E-Learning Design Principles and Educational Goals courses), you will master two core skills for designing and debugging online A/B learning experiments."
+        },
+        {
+          "kind": "ordered_list",
+          "items": [
+            "Complete the 10-question Pre-Test: Share your starting intuitions before instruction begins (scores and item feedback are withheld on this baseline check).",
+            "Study the 2 Core Principles of A/B Experimentation: A focused 3-minute guide to (1) isolating a single variable with equal study exposure and (2) measuring unassisted transfer on fair unseen tasks.",
+            "Complete the 20-Minute AI Debugging Arena: Practice diagnosing and fixing those two core flaws across real-world scenarios. Every scenario reinforces the exact same two skills, so thoughtful depth matters more than rushing through extra items. Your 20:00 timer pauses automatically while the AI tutor responds.",
+            "Complete the Post-Quiz: Take a 10-question closed-book transfer assessment (5 questions on each of the 2 core skills) with full item explanations and parallel retry forms."
+          ]
+        },
+        {
+          "kind": "callout",
+          "paragraphs": [
+            "Please work independently without external AI tools, search engines, or notes during assessments. Focusing thoughtfully on each scenario builds stronger transfer than rushing."
+          ]
+        }
+      ],
+      "primaryAction": {
+        "targetSlug": "pre_test",
+        "label": "Start Pre-Test",
+        "trigger": "start_pre_test"
+      },
+      "optionalAction": null,
+      "optionalDrawer": null
+    },
+    "pre_test": {
+      "slug": "pre_test",
+      "title": "Pre-Test",
+      "routeKind": "pre_test",
+      "containerLabel": "Baseline Check",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "Answer these 10 baseline scenario questions using your current intuition. Scores and item explanations are not shown on the Pre-Test so you can approach the upcoming lessons fresh."
+        }
+      ],
+      "primaryAction": {
+        "targetSlug": "how_ab_experiments_work",
+        "label": "Continue to Core Principles",
+        "trigger": "finish_pre_test"
+      },
+      "optionalAction": null,
+      "optionalDrawer": null
+    },
+    "how_ab_experiments_work": {
+      "slug": "how_ab_experiments_work",
+      "title": "Two Core Principles of Online A/B Experiments",
+      "routeKind": "pretraining",
+      "containerLabel": "Conceptual Foundation",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "Online A/B learning experiments let learning engineers test instructional ideas with real learners. In this module, we focus deeply on the two foundational validity skills that make or break an A/B study: (1) isolating one manipulated variable with equal study exposure, and (2) measuring unassisted learning transfer fairly."
+        },
+        {
+          "kind": "concept_cards",
+          "title": "Two Core Principles for Valid Online A/B Learning Experiments",
+          "cards": [
+            {
+              "badge": "Principle 1 (KC 19.1)",
+              "title": "Isolate One Variable & Equate Study Exposure",
+              "body": "Change only the single target instructional feature between Condition A and Condition B. Hold total study time, media format (text vs. audio/animation), reference aids, instructor/peer support, and base problem difficulty identical across randomized arms so bundled extras never confound the cause.",
+              "example": "Flawed: 25 min silent problems vs. 45 min narrated animated worked examples. Clean: 30 min silent problems vs. 30 min silent worked-example/problem pairs."
+            },
+            {
+              "badge": "Principle 2 (KC 19.2)",
+              "title": "Measure Unassisted Transfer on Fair Unseen Tasks",
+              "body": "Evaluate both conditions individually and closed-book on the exact same unseen transfer problems. Never rely on 1-5 clarity/satisfaction surveys, UI click speed, accuracy while hints are still active, shared group tests, verbatim-leaked practice items, or condition-specific jargon.",
+              "example": "Flawed: Concluding a lesson taught better from a 4.7/5 clarity rating or 95% hint-aided practice score. Clean: Scoring both arms unaided and individually on unseen transfer problems."
+            }
+          ]
+        },
+        {
+          "kind": "comparison_grid",
+          "title": "Two-Step Audit Checklist: Spotting & Fixing Both Flaws",
+          "columns": [
+            "Audit Question",
+            "Common Flaw Signal",
+            "Clean Redesign Fix"
+          ],
+          "rows": [
+            {
+              "label": "1. Input Control (KC 19.1)",
+              "cells": [
+                "One arm bundles extra minutes, richer media, extra cheat sheets, live TA/peer chat, or easier/harder tasks alongside the focal feature.",
+                "Match time caps, media modality, reference sheets, and base tasks across arms so only the single target variable differs."
+              ]
+            },
+            {
+              "label": "2. Outcome Test (KC 19.2)",
+              "cells": [
+                "Measuring 1-5 fluency/liking surveys, UI clicks, scaffold-aided training speed, partner-assisted tests, verbatim practice items, or coined arm jargon.",
+                "Administer the exact same individual, closed-book post-test of neutral, unseen transfer tasks aligned to the target skill."
+              ]
+            }
+          ]
+        }
+      ],
+      "primaryAction": {
+        "targetSlug": "practice_arena",
+        "label": "Enter 20-Minute Debugging Arena",
+        "description": "Practice diagnosing and fixing both flaw types with interactive AI feedback.",
+        "trigger": "enter_practice_arena"
+      },
+      "optionalAction": null,
+      "optionalDrawer": null
+    },
+    "practice_arena": {
+      "slug": "practice_arena",
+      "title": "A/B Experiment Debugging Arena",
+      "routeKind": "primary_topic",
+      "topicNumber": 1,
+      "containerLabel": "Timed AI Debugging Practice",
+      "blocks": [
+        {
+          "kind": "callout",
+          "paragraphs": [
+            "Depth over speed: Every scenario below practices the exact same two core principles in a new domain: (1) Variable Isolation & Equal Exposure (KC 19.1) and (2) Fair, Unassisted Transfer Measurement (KC 19.2). Take time to diagnose both flaws thoroughly rather than rushing through extra scenarios. Your 20:00 active timer pauses automatically whenever the AI tutor is generating feedback."
+          ]
+        },
+        {
+          "kind": "timed_ai_arena",
+          "arenaId": "ab_debugging_arena_v1",
+          "durationSeconds": 1200,
+          "scenarioIds": [
+            "P01",
+            "P02",
+            "P03",
+            "P04",
+            "P05",
+            "P06",
+            "P07",
+            "P08",
+            "P09",
+            "P10",
+            "P11",
+            "P12"
+          ]
+        }
+      ],
+      "primaryAction": {
+        "targetSlug": "post_quiz",
+        "label": "Proceed to Post-Quiz",
+        "description": "Available once the 20:00 practice window completes or all 12 scenarios are resolved.",
+        "trigger": "finish_practice_arena"
+      },
+      "optionalAction": null,
+      "optionalDrawer": null
+    },
+    "post_quiz": {
+      "slug": "post_quiz",
+      "title": "Post-Quiz",
+      "routeKind": "post_quiz",
+      "containerLabel": "Mastery Assessment",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "Complete this 10-question closed-book assessment (5 questions on Variable Isolation & Exposure, 5 questions on Unassisted Transfer Measurement) on unseen scenarios. After submitting, you can review full explanations and take fresh 10-item forms to strengthen mastery."
+        }
+      ],
+      "primaryAction": null,
+      "optionalAction": null,
+      "optionalDrawer": null
+    }
+  },
+  "activities": {
+    "P01": {
+      "activityId": "P01",
+      "oliResourceId": "ai01_scenario_01",
+      "title": "Scenario 1: Fraction Worked Examples Trial",
+      "subtype": "oli_ai_tutor",
+      "tutorFlag": "tutor",
+      "domainBadge": "K-12 Math Tutor",
+      "stem": "An edtech team wants to test whether adding step-by-step worked examples improves fraction division learning. 200 learners are randomly assigned to two conditions. Condition A completes silent text-based fraction problem sets for 25 minutes. Condition B studies narrated animated worked examples paired with problem sets for 45 minutes. Immediately afterward, both groups rate on a 1 to 5 scale how clearly they understood fraction division, and Condition B scores higher.",
+      "maxSocraticTurns": 3,
+      "rubricCriteria": [
+        {
+          "kcId": "KC1",
+          "flawName": "Bundled modality and study-time confound",
+          "requiredConcept": "Condition B changes audio narration, animation, and total study time (45 vs 25 minutes) alongside worked examples, confounding the manipulation.",
+          "detectionKeywords": [
+            "time",
+            "45",
+            "25",
+            "minute",
+            "narrat",
+            "animat",
+            "audio",
+            "confound",
+            "multiple variable",
+            "more than one",
+            "bundle"
+          ],
+          "socraticQuestion": "Compare Condition A and Condition B side by side: besides worked examples, what other features or time differences changed at the same time?",
+          "conciseDiagnosis": "Condition B bundles audio narration, animation, and 20 extra minutes of study time (45 vs. 25 min) with worked examples, confounding the manipulation."
+        },
+        {
+          "kcId": "KC2",
+          "flawName": "Perceived fluency survey instead of unaided transfer test",
+          "requiredConcept": "A 1-5 self-reported clarity rating measures perceived understanding (feeling of learning), not actual unaided fraction-division transfer.",
+          "detectionKeywords": [
+            "survey",
+            "self-report",
+            "clarity",
+            "rating",
+            "feeling",
+            "perceiv",
+            "actual learning",
+            "post-test",
+            "posttest",
+            "solve",
+            "transfer",
+            "unaided"
+          ],
+          "socraticQuestion": "Look at how the outcome was measured at the end: does a 1-to-5 clarity rating prove learners can actually solve new fraction-division problems unaided?",
+          "conciseDiagnosis": "A 1-to-5 clarity rating captures subjective feeling of learning rather than objective skill; both arms need the same unaided fraction-division post-test."
+        }
+      ],
+      "workedRedesign": {
+        "summaryTitle": "Worked Experimental Redesign (Scenario 1)",
+        "flaw1Fix": "Isolate Worked Examples (KC 19.1): Keep silent text presentation and a fixed 30-minute time budget identical in both conditions, varying only problem-only practice vs. alternating worked examples and problems.",
+        "flaw2Fix": "Measure Unassisted Transfer (KC 19.2): Replace the 1-to-5 clarity survey as the primary endpoint with a common, closed-book post-test of unseen fraction-division problems.",
+        "cleanDesignProtocol": "Randomly assign 200 learners to 30 minutes of silent text problem sets vs. 30 minutes of silent text worked-example/problem pairs, then score both groups individually on the same unseen fraction-division post-test."
+      },
+      "objectiveIds": [
+        "KC1",
+        "KC2"
+      ],
+      "kcLabels": [
+        "19.1: Isolate a single manipulated variable and equate study exposure",
+        "19.2: Measure unassisted learning transfer on fair unseen tasks"
+      ]
+    },
+    "P02": {
+      "activityId": "P02",
+      "oliResourceId": "ai01_scenario_02",
+      "title": "Scenario 2: Peer Dialogue vs. Solo Language Practice",
+      "subtype": "oli_ai_tutor",
+      "tutorFlag": "tutor",
+      "domainBadge": "Adult Language App",
+      "stem": "A team tests whether peer dialogue improves Spanish subjunctive mastery compared to solo practice across 180 randomized learners. Solo learners practice for 20 minutes without reference notes, while Paired Dialogue learners practice for 40 minutes and also receive an instructor-annotated grammar cheat sheet. At the end of the session, Solo learners take the final grammar test individually, whereas Paired learners complete the final grammar test together with their partner.",
+      "maxSocraticTurns": 3,
+      "rubricCriteria": [
+        {
+          "kcId": "KC1",
+          "flawName": "Unequal study duration and bundled grammar cheat sheet",
+          "requiredConcept": "Paired learners receive double the practice time (40 vs 20 minutes) plus an annotated grammar cheat sheet that Solo learners do not get.",
+          "detectionKeywords": [
+            "40",
+            "20",
+            "minute",
+            "time",
+            "cheat sheet",
+            "cheatsheet",
+            "note",
+            "extra",
+            "bundle",
+            "confound"
+          ],
+          "socraticQuestion": "Compare the resources and study duration given to Solo vs. Paired learners during training: what changed besides working solo vs. in pairs?",
+          "conciseDiagnosis": "Paired learners received twice the study time (40 vs. 20 min) and an extra grammar cheat sheet, confounding peer dialogue with time and reference support."
+        },
+        {
+          "kcId": "KC2",
+          "flawName": "Collaborative vs. individual post-test administration",
+          "requiredConcept": "Testing Paired learners together with their partner measures assisted joint performance rather than what each individual learned unaided.",
+          "detectionKeywords": [
+            "individual",
+            "alone",
+            "partner",
+            "together",
+            "pair",
+            "same test",
+            "collaborat",
+            "unaided",
+            "independent"
+          ],
+          "socraticQuestion": "Look at how the final grammar test is taken: if Paired learners answer together while Solo learners answer alone, does that measure individual unaided mastery fairly?",
+          "conciseDiagnosis": "Allowing partners to take the post-test together conflates partner help with individual learning; every learner must take the unseen post-test alone."
+        }
+      ],
+      "workedRedesign": {
+        "summaryTitle": "Worked Experimental Redesign (Scenario 2)",
+        "flaw1Fix": "Equate Time & Materials (KC 19.1): Give both Solo and Paired conditions the exact same 30-minute time cap and identical prompt materials (with or without the cheat sheet in both).",
+        "flaw2Fix": "Standardized Individual Post-Test (KC 19.2): Administer the same unseen Spanish subjunctive post-test to every participant working independently without partner assistance.",
+        "cleanDesignProtocol": "Randomly assign learners to 30 minutes of Solo vs. Paired practice on identical materials, then test every learner individually and closed-book on unseen subjunctive items."
+      },
+      "objectiveIds": [
+        "KC1",
+        "KC2"
+      ],
+      "kcLabels": [
+        "19.1: Isolate a single manipulated variable and equate study exposure",
+        "19.2: Measure unassisted learning transfer on fair unseen tasks"
+      ]
+    },
+    "P03": {
+      "activityId": "P03",
+      "oliResourceId": "ai01_scenario_03",
+      "title": "Scenario 3: Clinical ECG Interpretation Tutor",
+      "subtype": "oli_ai_tutor",
+      "tutorFlag": "tutor",
+      "domainBadge": "Medical Training",
+      "stem": "A medical school compares its Legacy ECG Tutor against a Redesigned ECG Tutor with 120 nursing students randomly assigned 1:1. The Redesigned Tutor introduces a zoomable high-contrast waveform viewer AND adds expert diagnostic error explanations after every practice strip. Logs show students in the Redesigned Tutor click 40% fewer buttons per strip and rate interface usability 4.7/5 vs. 3.2/5, so the school concludes it improved diagnostic learning.",
+      "maxSocraticTurns": 3,
+      "rubricCriteria": [
+        {
+          "kcId": "KC1",
+          "flawName": "UI viewer redesign bundled with diagnostic error explanations",
+          "requiredConcept": "Changing both the zoomable waveform viewer and adding diagnostic error explanations prevents isolating whether UI display or pedagogical feedback caused any effect.",
+          "detectionKeywords": [
+            "zoom",
+            "ui",
+            "interface",
+            "viewer",
+            "diagnostic",
+            "explanation",
+            "feedback",
+            "both",
+            "two",
+            "confound",
+            "bundle"
+          ],
+          "socraticQuestion": "What two distinct changes were bundled together inside the Redesigned Tutor compared to the Legacy Tutor?",
+          "conciseDiagnosis": "The redesign simultaneously upgrades the waveform viewer UI and adds diagnostic error explanations, confounding visual interface changes with instructional feedback."
+        },
+        {
+          "kcId": "KC2",
+          "flawName": "Button-click efficiency and usability rating used instead of diagnostic transfer",
+          "requiredConcept": "Fewer UI clicks and higher 1-5 usability ratings measure interface convenience, not whether students can accurately diagnose unseen ECG strips unaided.",
+          "detectionKeywords": [
+            "click",
+            "usability",
+            "ux",
+            "learnability",
+            "4.7",
+            "satisfaction",
+            "diagnos",
+            "accuracy",
+            "post-test",
+            "unseen",
+            "transfer"
+          ],
+          "socraticQuestion": "Do fewer button clicks and a 4.7/5 usability score prove that students learned to diagnose novel ECG arrhythmias accurately on their own?",
+          "conciseDiagnosis": "Click counts and usability ratings measure UX convenience rather than clinical mastery; both groups must be tested unaided on unseen ECG arrhythmia strips."
+        }
+      ],
+      "workedRedesign": {
+        "summaryTitle": "Worked Experimental Redesign (Scenario 3)",
+        "flaw1Fix": "Isolate Diagnostic Explanations (KC 19.1): Use the exact same zoomable waveform viewer and session time in both arms, varying only correctness-only vs. diagnostic error explanations.",
+        "flaw2Fix": "Measure Unseen Diagnostic Accuracy (KC 19.2): Score both arms on a closed-book post-test of novel ECG strips with all tutor feedback turned off.",
+        "cleanDesignProtocol": "Randomly assign students to identical zoomable ECG viewers with vs. without diagnostic error explanations, then measure unaided diagnostic accuracy on unseen ECG cases."
+      },
+      "objectiveIds": [
+        "KC1",
+        "KC2"
+      ],
+      "kcLabels": [
+        "19.1: Isolate a single manipulated variable and equate study exposure",
+        "19.2: Measure unassisted learning transfer on fair unseen tasks"
+      ]
+    },
+    "P04": {
+      "activityId": "P04",
+      "oliResourceId": "ai01_scenario_04",
+      "title": "Scenario 4: AI Hint Sidebar in SQL Query Practice",
+      "subtype": "oli_ai_tutor",
+      "tutorFlag": "tutor",
+      "domainBadge": "CS Database Course",
+      "stem": "A database course randomly assigns 240 beginners to Control (compiler error messages only) or Treatment (an on-demand AI Hint sidebar PLUS 6 worked SQL schema templates). During practice, Treatment students can click the AI Hint sidebar to reveal the exact SQL query solution, achieving 95% practice completion accuracy vs. 68% in Control. Based on that 95% vs. 68% practice-phase gap, the team concludes the AI Hint sidebar built superior SQL mastery.",
+      "maxSocraticTurns": 3,
+      "rubricCriteria": [
+        {
+          "kcId": "KC1",
+          "flawName": "Six worked SQL schema templates bundled only into Treatment",
+          "requiredConcept": "Providing 6 worked SQL schema templates only in Treatment confounds the AI Hint sidebar with extra static worked examples.",
+          "detectionKeywords": [
+            "template",
+            "schema",
+            "6",
+            "six",
+            "worked",
+            "extra",
+            "plus",
+            "bundle",
+            "confound",
+            "both"
+          ],
+          "socraticQuestion": "Look at what Treatment received besides the AI Hint sidebar: could those 6 worked SQL schema templates explain differences between the groups?",
+          "conciseDiagnosis": "Bundling 6 worked SQL schema templates exclusively into Treatment confounds AI hints with extra static reference examples."
+        },
+        {
+          "kcId": "KC2",
+          "flawName": "Measuring hint-assisted practice accuracy instead of unaided transfer",
+          "requiredConcept": "95% accuracy while bottom-out solution hints are active measures assisted copying/performance, not whether learners can write new SQL queries unaided.",
+          "detectionKeywords": [
+            "practice",
+            "95%",
+            "assisted",
+            "hint",
+            "reveal",
+            "exact",
+            "while",
+            "unaided",
+            "post-test",
+            "without",
+            "transfer"
+          ],
+          "socraticQuestion": "Why does 95% accuracy while learners can click to reveal the exact SQL solution fail to prove they learned to write SQL queries on their own?",
+          "conciseDiagnosis": "Practice accuracy while solution-revealing hints are active measures assisted performance rather than learning; both arms need an unassisted SQL post-test."
+        }
+      ],
+      "workedRedesign": {
+        "summaryTitle": "Worked Experimental Redesign (Scenario 4)",
+        "flaw1Fix": "Hold Base Templates Constant (KC 19.1): Give both Control and Treatment the exact same SQL schema reference materials and practice duration so only the AI Hint sidebar varies.",
+        "flaw2Fix": "Administer an Unassisted SQL Post-Test (KC 19.2): Evaluate both groups on unseen SQL join/aggregation problems with all AI hints and templates disabled.",
+        "cleanDesignProtocol": "Randomly assign learners to matched base materials and fixed practice time with vs. without the AI Hint sidebar, then score unaided query accuracy on unseen database problems."
+      },
+      "objectiveIds": [
+        "KC1",
+        "KC2"
+      ],
+      "kcLabels": [
+        "19.1: Isolate a single manipulated variable and equate study exposure",
+        "19.2: Measure unassisted learning transfer on fair unseen tasks"
+      ]
+    },
+    "P05": {
+      "activityId": "P05",
+      "oliResourceId": "ai01_scenario_05",
+      "title": "Scenario 5: Contrasting Cases in Physics Free-Body Diagrams",
+      "subtype": "oli_ai_tutor",
+      "tutorFlag": "tutor",
+      "domainBadge": "Introductory Physics",
+      "stem": "A physics team tests Standard Worked Examples (Condition A) against Side-by-Side Contrasting Cases (Condition B) across 160 randomized undergraduates. Condition A studies solo for 25 minutes, whereas Condition B studies for 25 minutes with a live graduate TA answering questions in chat and coins the custom term 'Force-Pair Traps.' On the final post-test, half the items ask students to 'identify the Force-Pair Trap in the diagram,' and Condition B scores higher.",
+      "maxSocraticTurns": 3,
+      "rubricCriteria": [
+        {
+          "kcId": "KC1",
+          "flawName": "Live graduate TA chat bundled only into Condition B",
+          "requiredConcept": "Adding live TA Q&A support only to Condition B confounds contrasting cases with human tutoring.",
+          "detectionKeywords": [
+            "ta",
+            "graduate",
+            "chat",
+            "live",
+            "human",
+            "question",
+            "bundle",
+            "confound",
+            "only",
+            "solo"
+          ],
+          "socraticQuestion": "Check the human support available during the 25-minute lesson: what resource did Condition B get that Condition A did not?",
+          "conciseDiagnosis": "Giving Condition B a live graduate TA in chat confounds contrasting-case design with human tutoring support."
+        },
+        {
+          "kcId": "KC2",
+          "flawName": "Condition-specific coined jargon ('Force-Pair Trap') biasing the post-test",
+          "requiredConcept": "Using proprietary terminology taught only in Condition B ('Force-Pair Trap') penalizes Condition A learners even if they understand the underlying physics.",
+          "detectionKeywords": [
+            "jargon",
+            "term",
+            "force-pair trap",
+            "coined",
+            "vocab",
+            "wording",
+            "neutral",
+            "unfair",
+            "bias",
+            "only in condition b"
+          ],
+          "socraticQuestion": "Look at the phrasing on the post-test: how does asking for a 'Force-Pair Trap' disadvantage Condition A students who never saw that coined label?",
+          "conciseDiagnosis": "Using Condition B's proprietary label ('Force-Pair Trap') on the post-test introduces jargon bias; post-test stems must use neutral physics language fair to both arms."
+        }
+      ],
+      "workedRedesign": {
+        "summaryTitle": "Worked Experimental Redesign (Scenario 5)",
+        "flaw1Fix": "Remove Unshared TA Support (KC 19.1): Run both conditions as self-paced 25-minute lessons without live TA chat so only Standard vs. Contrasting example structure varies.",
+        "flaw2Fix": "Neutral Unseen Physics Transfer Items (KC 19.2): Phrase all post-test items in standard physics terminology (net force and Newton's third law) unseen by either group.",
+        "cleanDesignProtocol": "Randomly assign students to 25-minute solo Standard Examples vs. Contrasting Cases, then test both arms on neutral, unseen free-body diagram transfer problems."
+      },
+      "objectiveIds": [
+        "KC1",
+        "KC2"
+      ],
+      "kcLabels": [
+        "19.1: Isolate a single manipulated variable and equate study exposure",
+        "19.2: Measure unassisted learning transfer on fair unseen tasks"
+      ]
+    },
+    "P06": {
+      "activityId": "P06",
+      "oliResourceId": "ai01_scenario_06",
+      "title": "Scenario 6: Vocabulary Flashcards vs. Context Stories",
+      "subtype": "oli_ai_tutor",
+      "tutorFlag": "tutor",
+      "domainBadge": "Academic English",
+      "stem": "Researchers randomly assign 200 ESL learners to Context-Story Reading (Condition A, 15 minutes, 1 exposure per word) or Digital Flashcard Drill (Condition B, 35 minutes, 4 exposures per word). During practice, Condition B drills the exact 20 multiple-choice stems and distractors that later appear verbatim on the final vocabulary post-test, whereas Condition A reads narrative paragraphs.",
+      "maxSocraticTurns": 3,
+      "rubricCriteria": [
+        {
+          "kcId": "KC1",
+          "flawName": "Unequal study time (35 vs. 15 min) and word exposure count (4x vs. 1x)",
+          "requiredConcept": "Condition B receives more than double the study duration (35 vs 15 minutes) and quadruple the repetitions alongside the flashcard format.",
+          "detectionKeywords": [
+            "35",
+            "15",
+            "minute",
+            "time",
+            "4 exposure",
+            "1 exposure",
+            "repetit",
+            "more",
+            "confound",
+            "equat"
+          ],
+          "socraticQuestion": "Compare study duration and repetitions in Condition A vs. Condition B: did only the instructional format change, or did dosage change too?",
+          "conciseDiagnosis": "Condition B confounds flashcard format with 35 vs. 15 minutes of study time and 4x vs. 1x word exposures."
+        },
+        {
+          "kcId": "KC2",
+          "flawName": "Verbatim post-test item leakage into Condition B practice",
+          "requiredConcept": "Practicing the exact post-test stems and distractors lets Condition B score high via rote item memorization rather than transferable word comprehension.",
+          "detectionKeywords": [
+            "exact",
+            "verbatim",
+            "memoriz",
+            "rote",
+            "leak",
+            "teach to the test",
+            "same item",
+            "novel",
+            "unseen",
+            "new"
+          ],
+          "socraticQuestion": "If Condition B practiced the exact multiple-choice questions that appear verbatim on the post-test, does a higher score reflect vocabulary transfer or item memorization?",
+          "conciseDiagnosis": "Reusing Condition B's verbatim flashcards as the post-test measures rote item recall rather than vocabulary mastery; the post-test must use brand-new contexts."
+        }
+      ],
+      "workedRedesign": {
+        "summaryTitle": "Worked Experimental Redesign (Scenario 6)",
+        "flaw1Fix": "Equate Time & Exposures (KC 19.1): Match both Context-Story and Flashcard arms to a fixed 25-minute session with an equal number of encounters per target word.",
+        "flaw2Fix": "Unseen Transfer Assessment (KC 19.2): Evaluate both arms on novel sentence-completion and inference items that neither arm saw during training.",
+        "cleanDesignProtocol": "Randomly assign learners to 25-minute exposure-matched Story vs. Flashcard practice, then test both arms closed-book on novel vocabulary transfer items."
+      },
+      "objectiveIds": [
+        "KC1",
+        "KC2"
+      ],
+      "kcLabels": [
+        "19.1: Isolate a single manipulated variable and equate study exposure",
+        "19.2: Measure unassisted learning transfer on fair unseen tasks"
+      ]
+    },
+    "P07": {
+      "activityId": "P07",
+      "oliResourceId": "ai01_scenario_07",
+      "title": "Scenario 7: Gamified Phishing Detection Training",
+      "subtype": "oli_ai_tutor",
+      "tutorFlag": "tutor",
+      "domainBadge": "Workplace Security",
+      "stem": "An enterprise security team tests whether adding a points leaderboard improves employees' ability to spot spear-phishing emails across 400 randomized staff. Standard Training reviews 10 sample emails solo in 15 minutes, while Gamified Training includes a leaderboard, live peer Slack discussion, and 25 sample emails over 35 minutes. At the end, both groups answer a 5-item survey asking 'How confident do you feel about spotting suspicious emails this quarter?'",
+      "maxSocraticTurns": 3,
+      "rubricCriteria": [
+        {
+          "kcId": "KC1",
+          "flawName": "Leaderboard bundled with peer Slack chat, 2.5x emails, and extra time",
+          "requiredConcept": "Gamified Training adds peer chat, 25 vs 10 practice emails, and 35 vs 15 minutes alongside the leaderboard, confounding the manipulation.",
+          "detectionKeywords": [
+            "25",
+            "10",
+            "35",
+            "15",
+            "slack",
+            "peer",
+            "chat",
+            "more email",
+            "time",
+            "bundle",
+            "confound"
+          ],
+          "socraticQuestion": "If Gamified Training wins, how could you tell whether the leaderboard, the Slack chat, or practicing 25 vs. 10 emails over 35 minutes caused the difference?",
+          "conciseDiagnosis": "Gamified Training bundles the leaderboard with peer Slack chat, 2.5x more emails (25 vs. 10), and 20 extra minutes, confounding the leaderboard effect."
+        },
+        {
+          "kcId": "KC2",
+          "flawName": "Self-reported confidence survey instead of phishing classification test",
+          "requiredConcept": "Self-reported confidence measures perceived readiness rather than actual accuracy discriminating unseen phishing vs. legitimate emails.",
+          "detectionKeywords": [
+            "confiden",
+            "survey",
+            "feel",
+            "self-report",
+            "detect",
+            "spot",
+            "classify",
+            "accuracy",
+            "unseen",
+            "actual",
+            "post-test"
+          ],
+          "socraticQuestion": "Does feeling 'confident' on a survey prove an employee can accurately distinguish a deceptive spear-phishing email from a legitimate work email?",
+          "conciseDiagnosis": "A confidence survey captures subjective perception rather than detection skill; both groups need an unaided classification test on unseen phishing and legitimate emails."
+        }
+      ],
+      "workedRedesign": {
+        "summaryTitle": "Worked Experimental Redesign (Scenario 7)",
+        "flaw1Fix": "Isolate the Leaderboard (KC 19.1): Keep solo workflow, 20-minute duration, and the exact same 15 practice emails in both arms, varying only leaderboard presence.",
+        "flaw2Fix": "Objective Email Classification Test (KC 19.2): Measure hit rate and false-alarm rate on an unseen set of 12 legitimate and spear-phishing emails without hints.",
+        "cleanDesignProtocol": "Randomly assign staff to 15 identical solo training emails (20 min) with vs. without a leaderboard, then test unaided classification accuracy on unseen emails."
+      },
+      "objectiveIds": [
+        "KC1",
+        "KC2"
+      ],
+      "kcLabels": [
+        "19.1: Isolate a single manipulated variable and equate study exposure",
+        "19.2: Measure unassisted learning transfer on fair unseen tasks"
+      ]
+    },
+    "P08": {
+      "activityId": "P08",
+      "oliResourceId": "ai01_scenario_08",
+      "title": "Scenario 8: Recursion Debugging Guidance Study",
+      "subtype": "oli_ai_tutor",
+      "tutorFlag": "tutor",
+      "domainBadge": "CS2 Programming",
+      "stem": "To compare Direct Explanations (Condition A) vs. Socratic Prompts (Condition B) in recursion across 150 randomized CS students, Condition A practices on simple 4-line factorial functions while Condition B practices on complex 28-line mutual-recursion tree traversals. After 30 minutes, both groups rate 'How enjoyable and smooth was your tutoring session?' from 1 to 7, and Condition A scores much higher.",
+      "maxSocraticTurns": 3,
+      "rubricCriteria": [
+        {
+          "kcId": "KC1",
+          "flawName": "Guidance style confounded with unequal practice-problem complexity",
+          "requiredConcept": "Giving 4-line factorial tasks to Condition A and 28-line mutual-recursion trees to Condition B confounds tutoring style with task difficulty.",
+          "detectionKeywords": [
+            "4-line",
+            "28-line",
+            "complex",
+            "difficult",
+            "harder",
+            "easier",
+            "different problem",
+            "same problem",
+            "factorial",
+            "tree",
+            "confound"
+          ],
+          "socraticQuestion": "Compare the recursion problems assigned to Condition A vs. Condition B: were both tutoring styles tested on equally complex tasks?",
+          "conciseDiagnosis": "Assigning easy 4-line functions to Condition A and hard 28-line tree traversals to Condition B confounds guidance style with problem complexity."
+        },
+        {
+          "kcId": "KC2",
+          "flawName": "Session enjoyment/smoothness rating instead of recursion transfer test",
+          "requiredConcept": "Enjoyment and perceived smoothness reflect affective comfort (especially on easier tasks) rather than unaided recursion debugging mastery.",
+          "detectionKeywords": [
+            "enjoy",
+            "smooth",
+            "rating",
+            "1 to 7",
+            "survey",
+            "feel",
+            "satisfaction",
+            "post-test",
+            "debug",
+            "transfer",
+            "unaided"
+          ],
+          "socraticQuestion": "Why is a 1-to-7 'enjoyable and smooth' rating a misleading measure of which tutoring style taught recursion debugging better?",
+          "conciseDiagnosis": "Enjoyment and smoothness ratings capture affective comfort rather than skill; both arms must complete the same unaided recursion debugging post-test."
+        }
+      ],
+      "workedRedesign": {
+        "summaryTitle": "Worked Experimental Redesign (Scenario 8)",
+        "flaw1Fix": "Match Practice Tasks & Time (KC 19.1): Give both Direct Explanation and Socratic arms the exact same sequence of recursion functions and a 30-minute cap.",
+        "flaw2Fix": "Unseen Recursion Debugging Post-Test (KC 19.2): Evaluate both arms unaided on novel buggy recursive functions, treating enjoyment ratings only as secondary UX data.",
+        "cleanDesignProtocol": "Randomly assign students to identical recursion problems for 30 minutes under Direct vs. Socratic guidance, then score unaided bug fixes on unseen recursive code."
+      },
+      "objectiveIds": [
+        "KC1",
+        "KC2"
+      ],
+      "kcLabels": [
+        "19.1: Isolate a single manipulated variable and equate study exposure",
+        "19.2: Measure unassisted learning transfer on fair unseen tasks"
+      ]
+    },
+    "P09": {
+      "activityId": "P09",
+      "oliResourceId": "ai01_scenario_09",
+      "title": "Scenario 9: Pre-Training Glossary in Cellular Biology",
+      "subtype": "oli_ai_tutor",
+      "tutorFlag": "tutor",
+      "domainBadge": "Introductory Biology",
+      "stem": "Researchers test Mayer's pre-training principle across 180 randomized biology students. Condition A watches a 20-minute cellular respiration animation once (20 minutes total). Condition B completes a 15-minute interactive organelle glossary PLUS watches the 20-minute animation PLUS keeps the glossary open during the final post-test (while Condition A takes the post-test closed-book).",
+      "maxSocraticTurns": 3,
+      "rubricCriteria": [
+        {
+          "kcId": "KC1",
+          "flawName": "35 minutes vs. 20 minutes unequal total instructional time",
+          "requiredConcept": "Adding a 15-minute glossary on top of the 20-minute animation gives Condition B 75% more total study time (35 vs 20 min), confounding pre-training sequence with study duration.",
+          "detectionKeywords": [
+            "35",
+            "20",
+            "15",
+            "minute",
+            "total time",
+            "longer",
+            "more time",
+            "duration",
+            "exposure",
+            "equat",
+            "confound"
+          ],
+          "socraticQuestion": "Compare total instructional minutes in Condition A (20 min) vs. Condition B (35 min): could sheer extra study time explain a higher score?",
+          "conciseDiagnosis": "Condition B receives 35 total study minutes vs. 20 minutes in Condition A, confounding pre-training structure with 75% extra time-on-task."
+        },
+        {
+          "kcId": "KC2",
+          "flawName": "Unequal open-glossary aid allowed during Condition B's post-test",
+          "requiredConcept": "Allowing Condition B to keep the glossary open during the post-test while testing Condition A closed-book measures aided lookup vs. unaided memory/transfer.",
+          "detectionKeywords": [
+            "open",
+            "during the final",
+            "closed-book",
+            "glossary",
+            "aid",
+            "unequal",
+            "unassisted",
+            "unaided",
+            "lookup",
+            "post-test"
+          ],
+          "socraticQuestion": "Check the rules during the final post-test itself: is it fair if Condition B keeps the glossary open while Condition A tests closed-book?",
+          "conciseDiagnosis": "Leaving the glossary open during the post-test for only Condition B confounds internalized learning with test-time lookup; both arms must test closed-book."
+        }
+      ],
+      "workedRedesign": {
+        "summaryTitle": "Worked Experimental Redesign (Scenario 9)",
+        "flaw1Fix": "Equate Total Study Time (KC 19.1): Give both arms 30 minutes total (e.g., 10-min glossary BEFORE 20-min animation vs. 20-min animation followed by 10-min review of the same terms).",
+        "flaw2Fix": "Identical Closed-Book Transfer Test (KC 19.2): Close all glossaries and notes for both arms and administer the same unseen cellular-respiration mechanism problems.",
+        "cleanDesignProtocol": "Randomly assign learners to 30-minute time-equated Pre-Training vs. Post-Review conditions, then test both arms closed-book on novel respiration transfer questions."
+      },
+      "objectiveIds": [
+        "KC1",
+        "KC2"
+      ],
+      "kcLabels": [
+        "19.1: Isolate a single manipulated variable and equate study exposure",
+        "19.2: Measure unassisted learning transfer on fair unseen tasks"
+      ]
+    },
+    "P10": {
+      "activityId": "P10",
+      "oliResourceId": "ai01_scenario_10",
+      "title": "Scenario 10: AI Fact-Checking Literacy Module",
+      "subtype": "oli_ai_tutor",
+      "tutorFlag": "tutor",
+      "domainBadge": "Higher-Ed Media Literacy",
+      "stem": "A university randomizes 220 students to Passive Slide Reading (Arm A, 20 minutes) or Interactive Claim-Checking Practice with an expert-curated source-evaluation checklist and 35 minutes of study time (Arm B). On the final test, both arms write a short opinion paragraph on whether AI is good for society, graded solely on spelling, punctuation, and essay length.",
+      "maxSocraticTurns": 3,
+      "rubricCriteria": [
+        {
+          "kcId": "KC1",
+          "flawName": "Active practice confounded with expert checklist and 35 vs. 20 min study time",
+          "requiredConcept": "Arm B changes three things at once: interactive practice, an expert checklist absent from Arm A, and 15 extra minutes of study time (35 vs 20 min).",
+          "detectionKeywords": [
+            "35",
+            "20",
+            "minute",
+            "time",
+            "checklist",
+            "curated",
+            "extra",
+            "bundle",
+            "three",
+            "confound"
+          ],
+          "socraticQuestion": "Look at Arm B vs. Arm A: besides interactive practice vs. passive reading, what extra tool and time difference were bundled into Arm B?",
+          "conciseDiagnosis": "Arm B bundles interactive practice with an unshared expert checklist and 15 extra minutes of study time (35 vs. 20 min), confounding the contrast."
+        },
+        {
+          "kcId": "KC2",
+          "flawName": "Post-test grades spelling and length on an opinion prompt instead of claim verification",
+          "requiredConcept": "Grading an opinion essay on spelling and length fails to measure the taught skill of verifying AI claims against primary sources.",
+          "detectionKeywords": [
+            "spelling",
+            "punctuation",
+            "length",
+            "opinion",
+            "align",
+            "verify",
+            "fact",
+            "source",
+            "claim",
+            "target skill",
+            "construct"
+          ],
+          "socraticQuestion": "Does grading an opinion paragraph on spelling and word count measure whether students learned to verify AI claims against primary sources?",
+          "conciseDiagnosis": "Grading an opinion prompt on spelling and length misses the target verification skill; the post-test must score accuracy verifying unseen AI claims against source tables."
+        }
+      ],
+      "workedRedesign": {
+        "summaryTitle": "Worked Experimental Redesign (Scenario 10)",
+        "flaw1Fix": "Equate Time & Checklist Content (KC 19.1): Include the exact same source-evaluation criteria and a 25-minute cap in both Passive Reading and Interactive Practice arms.",
+        "flaw2Fix": "Aligned Source-Verification Post-Test (KC 19.2): Test both arms blind and unaided on unseen AI-generated passages paired with primary source tables.",
+        "cleanDesignProtocol": "Randomly assign students to 25-minute content-matched Passive vs. Interactive lessons, then score accuracy detecting unsupported claims on unseen passages."
+      },
+      "objectiveIds": [
+        "KC1",
+        "KC2"
+      ],
+      "kcLabels": [
+        "19.1: Isolate a single manipulated variable and equate study exposure",
+        "19.2: Measure unassisted learning transfer on fair unseen tasks"
+      ]
+    },
+    "P11": {
+      "activityId": "P11",
+      "oliResourceId": "ai01_scenario_11",
+      "title": "Scenario 11: Interactive Simulation in Stoichiometry",
+      "subtype": "oli_ai_tutor",
+      "tutorFlag": "tutor",
+      "domainBadge": "College Chemistry",
+      "stem": "Chemists compare Static Textbook Diagrams (Condition A) against an Interactive Molecule Simulation (Condition B) across 160 randomized students for 30 minutes. Condition B's simulation also pops up step-by-step limiting-reagent hints whenever a student hesitates, while Condition A gets zero hints. Because Condition B finishes the training worksheet faster (14 min vs. 26 min) while hints auto-highlight the limiting reagent, the team concludes the 3D simulation produced deeper stoichiometry learning.",
+      "maxSocraticTurns": 3,
+      "rubricCriteria": [
+        {
+          "kcId": "KC1",
+          "flawName": "Interactive visual simulation bundled with adaptive limiting-reagent hints",
+          "requiredConcept": "Adding step-by-step hesitation hints only in Condition B confounds interactive molecule visuals with just-in-time scaffolding.",
+          "detectionKeywords": [
+            "hint",
+            "pop up",
+            "hesitat",
+            "limiting-reagent",
+            "zero hint",
+            "no hint",
+            "bundle",
+            "confound",
+            "scaffold"
+          ],
+          "socraticQuestion": "Look closely at Condition B's software: besides interactive molecule visuals, what instructional support popped up only for Condition B?",
+          "conciseDiagnosis": "Condition B bundles interactive visuals with automatic limiting-reagent hints absent from Condition A, confounding visual interactivity with hint scaffolding."
+        },
+        {
+          "kcId": "KC2",
+          "flawName": "Worksheet completion speed under active hints mistaken for durable transfer",
+          "requiredConcept": "Finishing a training worksheet faster while hints auto-highlight answers reflects scaffolded task speed, not independent stoichiometry mastery.",
+          "detectionKeywords": [
+            "faster",
+            "14 min",
+            "speed",
+            "auto-highlight",
+            "assisted",
+            "worksheet",
+            "while",
+            "unaided",
+            "post-test",
+            "transfer"
+          ],
+          "socraticQuestion": "Does finishing the training worksheet faster while hints auto-highlight the limiting reagent prove students can solve new stoichiometry problems unaided?",
+          "conciseDiagnosis": "Faster worksheet completion while hints auto-highlight answers measures assisted speed rather than learning; both arms need an unaided stoichiometry post-test."
+        }
+      ],
+      "workedRedesign": {
+        "summaryTitle": "Worked Experimental Redesign (Scenario 11)",
+        "flaw1Fix": "Match Hint Policy & Exposure (KC 19.1): Keep hint rules and 30-minute study time identical across both Static Diagram and Interactive Simulation conditions.",
+        "flaw2Fix": "Unassisted Stoichiometry Transfer Test (KC 19.2): Administer an unseen, closed-book limiting-reagent calculation post-test with all hints and simulations turned off.",
+        "cleanDesignProtocol": "Randomly assign students to 30-minute hint-matched Static Diagrams vs. Interactive Simulation, then score unaided accuracy on unseen stoichiometry word problems."
+      },
+      "objectiveIds": [
+        "KC1",
+        "KC2"
+      ],
+      "kcLabels": [
+        "19.1: Isolate a single manipulated variable and equate study exposure",
+        "19.2: Measure unassisted learning transfer on fair unseen tasks"
+      ]
+    },
+    "P12": {
+      "activityId": "P12",
+      "oliResourceId": "ai01_scenario_12",
+      "title": "Scenario 12: Error-Analysis Prompts in Financial Accounting",
+      "subtype": "oli_ai_tutor",
+      "tutorFlag": "tutor",
+      "domainBadge": "Business School",
+      "stem": "An accounting team randomizes 190 MBA students to study Correct Balance Sheets Only (Arm A, 20 minutes) or Correct + Flawed Balance Sheets with Error-Explanation Prompts and a downloadable video walkthrough by the course head (Arm B, 40 minutes). Immediately after the last slide, students are asked to type back the 1-sentence textbook definition of 'retained earnings' shown 10 seconds earlier, and both arms score 94%.",
+      "maxSocraticTurns": 3,
+      "rubricCriteria": [
+        {
+          "kcId": "KC1",
+          "flawName": "Error prompts bundled with downloadable instructor video and double study time",
+          "requiredConcept": "Arm B adds a downloadable instructor video walkthrough and doubles study time (40 vs 20 minutes) alongside flawed examples and error prompts.",
+          "detectionKeywords": [
+            "video",
+            "walkthrough",
+            "40",
+            "20",
+            "minute",
+            "double",
+            "time",
+            "download",
+            "bundle",
+            "confound"
+          ],
+          "socraticQuestion": "Check everything that changed between Arm A and Arm B: besides flawed balance sheets with error prompts, what extra media and time did Arm B receive?",
+          "conciseDiagnosis": "Arm B bundles error-explanation prompts with an instructor video walkthrough and double the study time (40 vs. 20 min), confounding the manipulation."
+        },
+        {
+          "kcId": "KC2",
+          "flawName": "10-second verbatim definition recall ceiling instead of balance-sheet transfer",
+          "requiredConcept": "Recalling a 1-sentence definition 10 seconds after viewing tests short-term echo (creating a 94% ceiling) rather than transferable balance-sheet auditing skill.",
+          "detectionKeywords": [
+            "10 second",
+            "definition",
+            "verbatim",
+            "recall",
+            "short-term",
+            "working memory",
+            "94%",
+            "ceiling",
+            "transfer",
+            "novel",
+            "audit",
+            "post-test"
+          ],
+          "socraticQuestion": "Why does typing back a 1-sentence definition seen 10 seconds ago (where everyone scores 94%) fail to measure transferable balance-sheet auditing skill?",
+          "conciseDiagnosis": "Typing a definition 10 seconds later measures working-memory echo at a 94% ceiling rather than transfer; test both arms unaided on unseen balance-sheet cases."
+        }
+      ],
+      "workedRedesign": {
+        "summaryTitle": "Worked Experimental Redesign (Scenario 12)",
+        "flaw1Fix": "Equate Time, Case Count & Format (KC 19.1): Give both arms 30 minutes of text-only study on the same total number of balance sheets (all correct vs. half correct / half flawed).",
+        "flaw2Fix": "Unseen Balance-Sheet Transfer Test (KC 19.2): Replace the 10-second definition check with a closed-book post-test requiring learners to audit and repair unseen balance sheets.",
+        "cleanDesignProtocol": "Randomly assign MBA students to 30-minute text-only Correct-Only vs. Correct+Flawed balance sheets, then score unaided error detection and repair on unseen cases."
+      },
+      "objectiveIds": [
+        "KC1",
+        "KC2"
+      ],
+      "kcLabels": [
+        "19.1: Isolate a single manipulated variable and equate study exposure",
+        "19.2: Measure unassisted learning transfer on fair unseen tasks"
+      ]
+    },
+    "AB-Q01A": {
+      "activityId": "AB-Q01A",
+      "oliResourceId": "ai01_ab_q01a",
+      "title": "Isolating Self-Explanation Prompts in Geometry",
+      "subtype": "oli_multiple_choice",
+      "tutorFlag": "test",
+      "stem": "A team tests whether adding a self-explanation prompt after each geometry proof improves learning. Condition A solves 12 proofs in 25 minutes with static diagrams. Condition B solves the 12 proofs with self-explanation prompts, interactive dynamic diagrams, and 45 minutes of study time. Which change best isolates the causal effect of the self-explanation prompt?",
+      "choices": [
+        {
+          "id": "a",
+          "text": "Add a third condition that reads static textbook proofs with no practice problems at all.",
+          "isCorrect": false,
+          "feedback": "Adding an unpracticed textbook arm does not remove the diagram and time confounds between Conditions A and B."
+        },
+        {
+          "id": "b",
+          "text": "Give both conditions static diagrams and a 30-minute cap, varying only the prompt.",
+          "isCorrect": true,
+          "feedback": "Correct. Holding diagram interactivity and total study time constant isolates the self-explanation prompt as the single manipulated factor (KC 19.1)."
+        },
+        {
+          "id": "c",
+          "text": "Double the sample size in both conditions so random assignment averages out extra features.",
+          "isCorrect": false,
+          "feedback": "Increasing sample size reduces random noise, not systematic confounding from bundled diagrams and study time."
+        },
+        {
+          "id": "d",
+          "text": "Let Condition A learners optionally unlock dynamic diagrams if they finish under 20 minutes.",
+          "isCorrect": false,
+          "feedback": "Optional diagram access introduces uneven feature exposure without equating time or visual scaffolds."
+        }
+      ],
+      "explanation": "To isolate a single instructional principle (KC 19.1), both arms must match on visual representation and study exposure so only the prompt differs.",
+      "objectiveIds": [
+        "KC1"
+      ],
+      "kcLabels": [
+        "19.1: Isolate a single manipulated variable and equate study exposure"
+      ]
+    },
+    "AB-Q06A": {
+      "activityId": "AB-Q06A",
+      "oliResourceId": "ai01_ab_q06a",
+      "title": "Distinguishing Assisted Practice Accuracy from Transfer",
+      "subtype": "oli_multiple_choice",
+      "tutorFlag": "test",
+      "stem": "Condition A practices SQL joins with immediate bottom-out query hints on every mistake, while Condition B practices with conceptual prompts. During training, Condition A solves 94% of items within two tries compared to 71% in Condition B. Why is training-phase accuracy an invalid primary measure of which condition learned more?",
+      "choices": [
+        {
+          "id": "a",
+          "text": "SQL join queries cannot be graded automatically without human rubric scoring.",
+          "isCorrect": false,
+          "feedback": "SQL query results grade objectively; measuring performance while hints remain active is the validity flaw."
+        },
+        {
+          "id": "b",
+          "text": "Training accuracy above 90% violates linear regression normality assumptions.",
+          "isCorrect": false,
+          "feedback": "Statistical distribution shape is secondary to conflating hint-assisted performance with unassisted learning."
+        },
+        {
+          "id": "c",
+          "text": "Conceptual prompts always confuse beginners and corrupt practice-log timestamps.",
+          "isCorrect": false,
+          "feedback": "Productive struggle often lowers immediate training accuracy while improving later unaided transfer."
+        },
+        {
+          "id": "d",
+          "text": "Bottom-out hints inflate aided training scores without showing unaided transfer.",
+          "isCorrect": true,
+          "feedback": "Correct. Accuracy while hints are active measures scaffolded performance rather than durable independent competence (KC 19.2)."
+        }
+      ],
+      "explanation": "Scaffolds that supply answers boost training performance while masking unassisted skill; learning requires an unaided transfer post-test (KC 19.2).",
+      "objectiveIds": [
+        "KC2"
+      ],
+      "kcLabels": [
+        "19.2: Measure unassisted learning transfer on fair unseen tasks"
+      ]
+    },
+    "AB-Q02A": {
+      "activityId": "AB-Q02A",
+      "oliResourceId": "ai01_ab_q02a",
+      "title": "Unbundling Adaptive Hints from 3D Chemistry Visuals",
+      "subtype": "oli_multiple_choice",
+      "tutorFlag": "test",
+      "stem": "Researchers randomly assign learners to static molecular drawings (Condition A) or a 3D titration simulation (Condition B) for 30 minutes. Condition B also displays hints naming the limiting reagent whenever a learner pauses for 10 seconds, while Condition A gives no hints. If Condition B scores higher on a valid post-test, what can the researchers conclude?",
+      "choices": [
+        {
+          "id": "a",
+          "text": "Nothing about 3D visuals alone, since hints were bundled only into Condition B.",
+          "isCorrect": true,
+          "feedback": "Correct. Bundling adaptive hints exclusively into Condition B confounds visual modality with just-in-time scaffolding (KC 19.1)."
+        },
+        {
+          "id": "b",
+          "text": "The 3D simulation caused the gain, provided learners were randomly assigned at sign-up.",
+          "isCorrect": false,
+          "feedback": "Random assignment equates baseline learner traits, not extra instructional features bundled inside one treatment."
+        },
+        {
+          "id": "c",
+          "text": "Adaptive hints caused the gain, because hints always outweigh visual representations in STEM.",
+          "isCorrect": false,
+          "feedback": "When two variables co-vary perfectly across arms, the experiment cannot separate which variable drove the difference."
+        },
+        {
+          "id": "d",
+          "text": "Both features contributed equally, allowing the team to credit half the gain to each.",
+          "isCorrect": false,
+          "feedback": "A two-arm bundled comparison cannot partition causal credit between two completely co-occurring features."
+        }
+      ],
+      "explanation": "When 3D visuals and adaptive hints change simultaneously (KC 19.1), their causal effects are confounded even under valid randomization.",
+      "objectiveIds": [
+        "KC1"
+      ],
+      "kcLabels": [
+        "19.1: Isolate a single manipulated variable and equate study exposure"
+      ]
+    },
+    "AB-Q07A": {
+      "activityId": "AB-Q07A",
+      "oliResourceId": "ai01_ab_q07a",
+      "title": "Subjective Fluency Ratings vs. Objective Skill",
+      "subtype": "oli_multiple_choice",
+      "tutorFlag": "test",
+      "stem": "An online statistics study compares polished passive video lectures against active error-diagnosis exercises over 30 minutes. Afterward, learners rate 'How well did you master confidence intervals today?' from 1 to 7, and video learners rate mastery much higher. How should the researchers evaluate which lesson actually taught better?",
+      "choices": [
+        {
+          "id": "a",
+          "text": "Adopt the passive video, because self-rated mastery closely tracks transfer skill.",
+          "isCorrect": false,
+          "feedback": "Smooth passive lectures routinely inflate illusions of fluency while yielding weaker transfer than active practice."
+        },
+        {
+          "id": "b",
+          "text": "Combine the 1-to-7 confidence rating with page-viewing speed into an index score.",
+          "isCorrect": false,
+          "feedback": "Averaging subjective confidence with browsing speed still omits any direct test of statistical problem solving."
+        },
+        {
+          "id": "c",
+          "text": "Treat the rating as perceived fluency only, and test unaided transfer problems.",
+          "isCorrect": true,
+          "feedback": "Correct. Judgments of learning reflect subjective fluency rather than objective skill; an unaided transfer test is required (KC 19.2)."
+        },
+        {
+          "id": "d",
+          "text": "Convert the 1-to-7 self-ratings into z-scores so both conditions share unit variance.",
+          "isCorrect": false,
+          "feedback": "Rescaling a self-report survey does not turn perceived fluency into an objective transfer measure."
+        }
+      ],
+      "explanation": "Effortful active learning often lowers subjective fluency ratings while improving actual post-test transfer (KC 19.2).",
+      "objectiveIds": [
+        "KC2"
+      ],
+      "kcLabels": [
+        "19.2: Measure unassisted learning transfer on fair unseen tasks"
+      ]
+    },
+    "AB-Q03A": {
+      "activityId": "AB-Q03A",
+      "oliResourceId": "ai01_ab_q03a",
+      "title": "Equating Study Dosage in Spaced Vocabulary Practice",
+      "subtype": "oli_multiple_choice",
+      "tutorFlag": "test",
+      "stem": "An app team tests spaced practice in medical terminology: Condition A studies 30 terms once in a single 15-minute block. Condition B studies the same 30 terms across three 15-minute blocks (45 minutes total, triple the exposures). Why does this comparison fail to isolate spacing?",
+      "choices": [
+        {
+          "id": "a",
+          "text": "Medical terminology relies on rote memorization where temporal spacing never applies.",
+          "isCorrect": false,
+          "feedback": "Spacing benefits lexical retention strongly once total study time and repetitions are equated across arms."
+        },
+        {
+          "id": "b",
+          "text": "Condition B triples total study time and repetitions alongside temporal spacing.",
+          "isCorrect": true,
+          "feedback": "Correct. Changing total exposure from 15 to 45 minutes confounds spacing schedule with sheer practice dosage (KC 19.1)."
+        },
+        {
+          "id": "c",
+          "text": "Fifteen-minute blocks are too brief to record accurate response timestamps online.",
+          "isCorrect": false,
+          "feedback": "Millisecond logging works at any duration; the flaw is unequal total study time (15 vs. 45 minutes)."
+        },
+        {
+          "id": "d",
+          "text": "Both conditions studied the exact same 30 terms instead of distinct word lists.",
+          "isCorrect": false,
+          "feedback": "Studying the same target terms across conditions is desirable; total study exposure must also match."
+        }
+      ],
+      "explanation": "To isolate spacing cleanly (KC 19.1), massed and spaced learners must receive equal total study time and exposures (e.g., one 45-min block vs. three 15-min blocks).",
+      "objectiveIds": [
+        "KC1"
+      ],
+      "kcLabels": [
+        "19.1: Isolate a single manipulated variable and equate study exposure"
+      ]
+    },
+    "AB-Q08A": {
+      "activityId": "AB-Q08A",
+      "oliResourceId": "ai01_ab_q08a",
+      "title": "Preventing Verbatim Practice-Item Leakage",
+      "subtype": "oli_multiple_choice",
+      "tutorFlag": "test",
+      "stem": "A vocabulary study compares Context Paragraphs (Condition A) against Flashcard Drills (Condition B) for 25 minutes on 20 target words. Condition B's practice flashcards use the exact multiple-choice stems and distractors that later appear verbatim on the final post-test, whereas Condition A reads stories. What measurement flaw invalidates the post-test?",
+      "choices": [
+        {
+          "id": "a",
+          "text": "Verbatim overlap lets Condition B score via item recall rather than word transfer.",
+          "isCorrect": true,
+          "feedback": "Correct. Exposing one arm to the exact post-test stems measures rote item memorization rather than transferable word mastery (KC 19.2)."
+        },
+        {
+          "id": "b",
+          "text": "Condition A has an unfair advantage because reading stories builds reading stamina.",
+          "isCorrect": false,
+          "feedback": "Condition B, not Condition A, receives verbatim exposure to the exact post-test questions."
+        },
+        {
+          "id": "c",
+          "text": "Twenty vocabulary words are too few to calculate a percentage score on a post-test.",
+          "isCorrect": false,
+          "feedback": "Twenty items yield clean percentage scores; differential verbatim item leakage into Condition B is the flaw."
+        },
+        {
+          "id": "d",
+          "text": "Flashcard drills can only be assessed using oral interviews rather than written tests.",
+          "isCorrect": false,
+          "feedback": "Written transfer MCQs work cleanly whenever post-test contexts are unseen by both conditions."
+        }
+      ],
+      "explanation": "Fair transfer measurement (KC 19.2) requires unseen post-test items that neither condition memorized verbatim during training.",
+      "objectiveIds": [
+        "KC2"
+      ],
+      "kcLabels": [
+        "19.2: Measure unassisted learning transfer on fair unseen tasks"
+      ]
+    },
+    "AB-Q04A": {
+      "activityId": "AB-Q04A",
+      "oliResourceId": "ai01_ab_q04a",
+      "title": "Matching Problem Difficulty Across Tutoring Arms",
+      "subtype": "oli_multiple_choice",
+      "tutorFlag": "test",
+      "stem": "To testWorked-Example Fading (Condition B) vs. Fixed Worked Examples (Condition A) in algebra, Condition A practices simple one-step equations while Condition B practices multi-step word problems. What design defect makes any post-test difference ambiguous?",
+      "choices": [
+        {
+          "id": "a",
+          "text": "Algebra equations cannot be randomized across browser-based tutoring conditions.",
+          "isCorrect": false,
+          "feedback": "Online platforms randomize learners cleanly; assigning different practice problems across arms is the flaw."
+        },
+        {
+          "id": "b",
+          "text": "One-step equations execute too quickly for databases to store learner keystrokes.",
+          "isCorrect": false,
+          "feedback": "Databases log simple items easily; confounding example structure with problem complexity is the defect."
+        },
+        {
+          "id": "c",
+          "text": "Worked examples only support advanced calculus topics rather than introductory algebra.",
+          "isCorrect": false,
+          "feedback": "Worked examples are well established in algebra when both arms solve matched problem sets."
+        },
+        {
+          "id": "d",
+          "text": "Example fading is confounded with unequal practice-problem complexity across arms.",
+          "isCorrect": true,
+          "feedback": "Correct. Giving simple equations to Condition A and multi-step word problems to Condition B confounds fading policy with task difficulty (KC 19.1)."
+        }
+      ],
+      "explanation": "Both conditions must practice on identical underlying problem sets so only the instructional fading policy varies (KC 19.1).",
+      "objectiveIds": [
+        "KC1"
+      ],
+      "kcLabels": [
+        "19.1: Isolate a single manipulated variable and equate study exposure"
+      ]
+    },
+    "AB-Q09A": {
+      "activityId": "AB-Q09A",
+      "oliResourceId": "ai01_ab_q09a",
+      "title": "Eliminating Condition-Specific Jargon on Post-Tests",
+      "subtype": "oli_multiple_choice",
+      "tutorFlag": "test",
+      "stem": "Two randomized lessons teach Bayes' theorem for 30 minutes: Condition A labels tree branches 'Pathway Nodes,' while Condition B teaches standard probability formulas without that coined label. Half of the post-test items ask students to 'compute the Pathway Node ratio.' Why is this post-test biased?",
+      "choices": [
+        {
+          "id": "a",
+          "text": "Probability ratios involve decimals that automated grading scripts cannot score.",
+          "isCorrect": false,
+          "feedback": "Numeric tolerances grade decimals easily; using proprietary terminology from one arm is the bias."
+        },
+        {
+          "id": "b",
+          "text": "Tree diagrams and algebraic formulas target unrelated domains that cannot share tests.",
+          "isCorrect": false,
+          "feedback": "Both representations teach conditional probability updating and can be tested with neutral domain phrasing."
+        },
+        {
+          "id": "c",
+          "text": "Using Condition A's coined label penalizes Condition B learners who know the math.",
+          "isCorrect": true,
+          "feedback": "Correct. Proprietary jargon taught only in one arm introduces construct-irrelevant bias against the other arm (KC 19.2)."
+        },
+        {
+          "id": "d",
+          "text": "Probability post-tests must ask historical trivia before applied calculation items.",
+          "isCorrect": false,
+          "feedback": "Applied calculation items are appropriate when written in standard, neutral domain language."
+        }
+      ],
+      "explanation": "Common post-tests must use neutral domain terminology accessible to both arms rather than coined labels unique to one condition (KC 19.2).",
+      "objectiveIds": [
+        "KC2"
+      ],
+      "kcLabels": [
+        "19.2: Measure unassisted learning transfer on fair unseen tasks"
+      ]
+    },
+    "AB-Q05A": {
+      "activityId": "AB-Q05A",
+      "oliResourceId": "ai01_ab_q05a",
+      "title": "Separating Feedback Timing from Feedback Richness",
+      "subtype": "oli_multiple_choice",
+      "tutorFlag": "test",
+      "stem": "A tutor team compares Immediate Binary Right/Wrong Flags (Condition A) against Delayed Step-by-Step Explanations (Condition B) across 200 randomized students. When Condition B wins on a post-test, a designer claims 'delaying feedback caused the learning gain.' Why is that claim unwarranted?",
+      "choices": [
+        {
+          "id": "a",
+          "text": "Condition B varied both feedback timing and explanation depth at the same time.",
+          "isCorrect": true,
+          "feedback": "Correct. Varying timing (immediate vs. delayed) and content richness (flag vs. explanation) simultaneously confounds both factors (KC 19.1)."
+        },
+        {
+          "id": "b",
+          "text": "Binary right/wrong flags cannot be rendered accurately on mobile web browsers.",
+          "isCorrect": false,
+          "feedback": "Binary flags render reliably everywhere; changing two instructional dimensions at once is the flaw."
+        },
+        {
+          "id": "c",
+          "text": "Delayed explanations always lose to immediate flags unless sample size exceeds 500.",
+          "isCorrect": false,
+          "feedback": "Sample size does not cause or cure a two-variable confound between timing and explanation richness."
+        },
+        {
+          "id": "d",
+          "text": "Feedback timing can only be studied using eye-tracking lab equipment in person.",
+          "isCorrect": false,
+          "feedback": "Online experiments isolate timing cleanly whenever both arms receive identical explanation text."
+        }
+      ],
+      "explanation": "To isolate feedback timing (KC 19.1), both arms must deliver the exact same explanation content, differing only in when it appears.",
+      "objectiveIds": [
+        "KC1"
+      ],
+      "kcLabels": [
+        "19.1: Isolate a single manipulated variable and equate study exposure"
+      ]
+    },
+    "AB-Q10A": {
+      "activityId": "AB-Q10A",
+      "oliResourceId": "ai01_ab_q10a",
+      "title": "Standardizing Closed-Book Rules Across Conditions",
+      "subtype": "oli_multiple_choice",
+      "tutorFlag": "test",
+      "stem": "In a 30-minute statistics study, Condition A practices with a digital formula sheet that stays open during the final post-test, whereas Condition B takes the final post-test closed-book without any formula sheet. Why does this invalidate the outcome comparison?",
+      "choices": [
+        {
+          "id": "a",
+          "text": "Digital formula sheets only assist qualitative essays, never numerical statistics.",
+          "isCorrect": false,
+          "feedback": "Formula sheets directly aid equation selection and calculation on statistics post-tests."
+        },
+        {
+          "id": "b",
+          "text": "Leaving an aid open for only Condition A measures assisted lookup vs. unaided skill.",
+          "isCorrect": true,
+          "feedback": "Correct. Allowing test-time scaffolds in only one arm confounds internalized learning with aided lookup (KC 19.2)."
+        },
+        {
+          "id": "c",
+          "text": "Introductory statistics experiments should never include multi-step calculations.",
+          "isCorrect": false,
+          "feedback": "Multi-step items are valid transfer tasks when testing rules are identical across conditions."
+        },
+        {
+          "id": "d",
+          "text": "Closed-book assessments violate open-science data archiving guidelines in education.",
+          "isCorrect": false,
+          "feedback": "Closed-book testing is standard for measuring internalized skill and unrelated to data archiving."
+        }
+      ],
+      "explanation": "Measuring unassisted transfer fairly (KC 19.2) requires identical closed-book administration rules across both experimental arms.",
+      "objectiveIds": [
+        "KC2"
+      ],
+      "kcLabels": [
+        "19.2: Measure unassisted learning transfer on fair unseen tasks"
+      ]
+    },
+    "AB-Q01B": {
+      "activityId": "AB-Q01B",
+      "oliResourceId": "ai01_ab_q01b",
+      "title": "Unbundling Instructor Differences from Lab Manuals",
+      "subtype": "oli_multiple_choice",
+      "tutorFlag": "test",
+      "stem": "A physics department tests a new Inquiry Lab manual against its Traditional Lab manual across randomized sections. A senior award-winning professor teaches all Inquiry sections in morning slots, while first-year TAs teach all Traditional sections at 8:00 PM. Which redesign best isolates the effect of the Inquiry Lab manual?",
+      "choices": [
+        {
+          "id": "a",
+          "text": "Ask students on an exit survey whether they preferred their instructor or lab manual.",
+          "isCorrect": false,
+          "feedback": "Opinion surveys cannot causally separate completely confounded instructor and time-of-day assignments."
+        },
+        {
+          "id": "b",
+          "text": "Administer a day-one pre-test so regression models remove 8:00 PM student fatigue.",
+          "isCorrect": false,
+          "feedback": "Day-one pre-tests occur before evening labs start and cannot remove ongoing instructor or schedule confounds."
+        },
+        {
+          "id": "c",
+          "text": "Have each instructor teach matched time slots balanced across both lab manuals.",
+          "isCorrect": true,
+          "feedback": "Correct. Balancing instructors and schedules across both manuals removes instructor skill and evening-fatigue confounds (KC 19.1)."
+        },
+        {
+          "id": "d",
+          "text": "Add two more first-year TAs to the 8:00 PM Traditional sections to increase N.",
+          "isCorrect": false,
+          "feedback": "Increasing sample size leaves instructor seniority and evening schedule completely confounded with manual type."
+        }
+      ],
+      "explanation": "Isolating the curriculum manual (KC 19.1) requires holding instructor assignment and time-of-day constant (balanced) across both arms.",
+      "objectiveIds": [
+        "KC1"
+      ],
+      "kcLabels": [
+        "19.1: Isolate a single manipulated variable and equate study exposure"
+      ]
+    },
+    "AB-Q06B": {
+      "activityId": "AB-Q06B",
+      "oliResourceId": "ai01_ab_q06b",
+      "title": "Dashboard Click Counts vs. Domain Learning",
+      "subtype": "oli_multiple_choice",
+      "tutorFlag": "test",
+      "stem": "A product team randomizes learners to Plain Quiz Feedback (Condition A) vs. Animated Badge Fireworks Feedback (Condition B) for 25 minutes. Condition B clicks 28% more badge tabs and spends 4 extra minutes admiring trophies, so the team concludes Condition B learned more math. Why is this conclusion invalid?",
+      "choices": [
+        {
+          "id": "a",
+          "text": "Badge clicks and trophy browsing measure UI engagement, not math transfer.",
+          "isCorrect": true,
+          "feedback": "Correct. UI clickstream interaction reflects surface engagement or distraction rather than mastery of math concepts (KC 19.2)."
+        },
+        {
+          "id": "b",
+          "text": "Animated badge graphics corrupt relational database timestamps in web apps.",
+          "isCorrect": false,
+          "feedback": "Timestamps log cleanly alongside animations; mistaking UI clicks for domain learning is the construct error."
+        },
+        {
+          "id": "c",
+          "text": "A 28% click increase is too small to reach statistical significance online.",
+          "isCorrect": false,
+          "feedback": "Even highly significant click increases do not show whether students learned to solve unseen math problems."
+        },
+        {
+          "id": "d",
+          "text": "Gamification studies can only be evaluated with qualitative interviews.",
+          "isCorrect": false,
+          "feedback": "Gamification impacts on learning can and should be tested quantitatively with a common math transfer post-test."
+        }
+      ],
+      "explanation": "Surface UI clicks and dwell time often reflect distraction; learning claims require an unaided domain transfer post-test (KC 19.2).",
+      "objectiveIds": [
+        "KC2"
+      ],
+      "kcLabels": [
+        "19.2: Measure unassisted learning transfer on fair unseen tasks"
+      ]
+    },
+    "AB-Q02B": {
+      "activityId": "AB-Q02B",
+      "oliResourceId": "ai01_ab_q02b",
+      "title": "Isolating Contrasting Cases from Live TA Support",
+      "subtype": "oli_multiple_choice",
+      "tutorFlag": "test",
+      "stem": "An accounting study compares studying correct balance sheets only (Condition A, 25 min) against comparing correct and flawed balance sheets (Condition B, 40 min plus a live TA chat widget). How should the team revise Condition B before launching the experiment?",
+      "choices": [
+        {
+          "id": "a",
+          "text": "Keep the TA chat in Condition B, because flawed examples require live supervision.",
+          "isCorrect": false,
+          "feedback": "Providing live human tutoring in only one arm confounds example structure with TA assistance."
+        },
+        {
+          "id": "b",
+          "text": "Allow Condition A students to email the TA after submitting the final post-test.",
+          "isCorrect": false,
+          "feedback": "Post-test emails happen after measurement and leave the training-phase time and TA confounds intact."
+        },
+        {
+          "id": "c",
+          "text": "Instruct Condition B students to use TA chat only during the last 15 minutes.",
+          "isCorrect": false,
+          "feedback": "Even restricted TA chat and 15 extra minutes still confound Condition B with extra time and human help."
+        },
+        {
+          "id": "d",
+          "text": "Remove TA chat and cap both arms at 25 minutes on equal total balance sheets.",
+          "isCorrect": true,
+          "feedback": "Correct. Removing the unshared TA widget and matching study time and case volume isolates the contrasting-case design (KC 19.1)."
+        }
+      ],
+      "explanation": "Single-variable isolation (KC 19.1) requires equating total study time, example count, and human support across both arms.",
+      "objectiveIds": [
+        "KC1"
+      ],
+      "kcLabels": [
+        "19.1: Isolate a single manipulated variable and equate study exposure"
+      ]
+    },
+    "AB-Q07B": {
+      "activityId": "AB-Q07B",
+      "oliResourceId": "ai01_ab_q07b",
+      "title": "Five-Second Echo Recall vs. Durable Comprehension",
+      "subtype": "oli_multiple_choice",
+      "tutorFlag": "test",
+      "stem": "Condition A types highlighted biology definitions verbatim 5 seconds after each slide, while Condition B explains how each mechanism predicts cell behavior. Condition A scores 96% on those immediate 5-second typing checks, so designers declare Condition A superior for learning. What is wrong with relying on that 5-second check?",
+      "choices": [
+        {
+          "id": "a",
+          "text": "Typing definitions causes hand fatigue that slows down later biology slides.",
+          "isCorrect": false,
+          "feedback": "Condition A scored 96%; the flaw is that 5-second typing measures short-term echo rather than comprehension."
+        },
+        {
+          "id": "b",
+          "text": "Recall 5 seconds after viewing reflects working memory, not durable transfer.",
+          "isCorrect": true,
+          "feedback": "Correct. Immediate verbatim repetition captures transient working-memory echo rather than consolidated transfer skill (KC 19.2)."
+        },
+        {
+          "id": "c",
+          "text": "Mechanism prediction tasks only work for PhD biologists, never undergraduates.",
+          "isCorrect": false,
+          "feedback": "Generative prediction tasks routinely outperform verbatim copying once measured on unseen transfer post-tests."
+        },
+        {
+          "id": "d",
+          "text": "Typed responses cannot be scored reliably because students make minor typos.",
+          "isCorrect": false,
+          "feedback": "Automated scoring handles minor typos easily; measuring 5-second echo instead of transfer is the defect."
+        }
+      ],
+      "explanation": "Testing verbatim recall seconds after viewing measures short-term rehearsal rather than durable learning or transfer (KC 19.2).",
+      "objectiveIds": [
+        "KC2"
+      ],
+      "kcLabels": [
+        "19.2: Measure unassisted learning transfer on fair unseen tasks"
+      ]
+    },
+    "AB-Q03B": {
+      "activityId": "AB-Q03B",
+      "oliResourceId": "ai01_ab_q03b",
+      "title": "Equating Time-on-Task in Pre-Training Experiments",
+      "subtype": "oli_multiple_choice",
+      "tutorFlag": "test",
+      "stem": "Condition A watches a 20-minute cardiopulmonary animation (20 minutes total). Condition B completes a 10-minute component glossary PLUS watches the 20-minute animation (30 minutes total). If Condition B scores higher on a transfer test, what rival explanation remains open?",
+      "choices": [
+        {
+          "id": "a",
+          "text": "Cardiopulmonary animations only benefit students who already completed anatomy.",
+          "isCorrect": false,
+          "feedback": "Pre-training specifically helps novices, but unequal total study time leaves a dosage rival explanation."
+        },
+        {
+          "id": "b",
+          "text": "Ten-minute glossaries cause visual fatigue that artificially lowers Condition B.",
+          "isCorrect": false,
+          "feedback": "Condition B scored higher, not lower; the rival explanation is 50% more total instructional time."
+        },
+        {
+          "id": "c",
+          "text": "The gain could come from 50% more total study time (30 vs. 20 minutes) alone.",
+          "isCorrect": true,
+          "feedback": "Correct. Adding 10 extra minutes without matching Condition A's total study duration confounds pre-training with time-on-task (KC 19.1)."
+        },
+        {
+          "id": "d",
+          "text": "Random assignment breaks down whenever one condition has two activities.",
+          "isCorrect": false,
+          "feedback": "Randomization at enrollment still works; the confound comes from unequal post-randomization exposure time."
+        }
+      ],
+      "explanation": "Additive designs (30 vs. 20 min) confound instructional structure with total exposure time; equating total duration isolates pre-training (KC 19.1).",
+      "objectiveIds": [
+        "KC1"
+      ],
+      "kcLabels": [
+        "19.1: Isolate a single manipulated variable and equate study exposure"
+      ]
+    },
+    "AB-Q08B": {
+      "activityId": "AB-Q08B",
+      "oliResourceId": "ai01_ab_q08b",
+      "title": "Balancing Representation Formats on Common Post-Tests",
+      "subtype": "oli_multiple_choice",
+      "tutorFlag": "test",
+      "stem": "For 30 minutes, Condition A learns linear functions solely via coordinate graphs while Condition B learns the same functions solely via input-output tables. To test overall mastery of linear rate-of-change, the post-test contains 10 coordinate-graph items and 0 table or word-problem items. Why is this post-test unfair?",
+      "choices": [
+        {
+          "id": "a",
+          "text": "Coordinate graphs cannot display negative slopes without specialized tools.",
+          "isCorrect": false,
+          "feedback": "Coordinate graphs show negative slopes naturally; testing exclusively in Condition A's practiced format is the bias."
+        },
+        {
+          "id": "b",
+          "text": "Ten post-test items are too many to complete after a 30-minute algebra lesson.",
+          "isCorrect": false,
+          "feedback": "Ten items are standard; omitting tables and neutral word problems creates format bias."
+        },
+        {
+          "id": "c",
+          "text": "Each condition should take a separate post-test matching only its own format.",
+          "isCorrect": false,
+          "feedback": "Giving different post-tests across arms destroys outcome comparability."
+        },
+        {
+          "id": "d",
+          "text": "Testing only Condition A's format conflates format familiarity with mastery.",
+          "isCorrect": true,
+          "feedback": "Correct. A fair common post-test balances graphs, tables, and neutral word problems so neither arm wins on surface familiarity alone (KC 19.2)."
+        }
+      ],
+      "explanation": "When arms use distinct representations to teach a shared concept, a fair post-test includes balanced and neutral transfer formats (KC 19.2).",
+      "objectiveIds": [
+        "KC2"
+      ],
+      "kcLabels": [
+        "19.2: Measure unassisted learning transfer on fair unseen tasks"
+      ]
+    },
+    "AB-Q04B": {
+      "activityId": "AB-Q04B",
+      "oliResourceId": "ai01_ab_q04b",
+      "title": "Controlling Extra Reference Sheets in AI Tutor Trials",
+      "subtype": "oli_multiple_choice",
+      "tutorFlag": "test",
+      "stem": "A Python study randomizes novices to Standard Compiler Errors (Arm A) or Socratic AI Hints plus a downloadable Syntax Quick-Reference Guide (Arm B) for 30 minutes. Why cannot a post-test gain in Arm B be attributed cleanly to Socratic AI Hints?",
+      "choices": [
+        {
+          "id": "a",
+          "text": "The unshared Syntax Reference Guide was bundled only into Arm B alongside AI.",
+          "isCorrect": true,
+          "feedback": "Correct. Giving the Syntax Quick-Reference Guide only to Arm B confounds Socratic AI hints with static reference support (KC 19.1)."
+        },
+        {
+          "id": "b",
+          "text": "Python compiler errors vary across operating systems and browser versions.",
+          "isCorrect": false,
+          "feedback": "Web-based sandboxes standardize compiler output; bundling an extra reference guide into Arm B is the flaw."
+        },
+        {
+          "id": "c",
+          "text": "Novice programmers ignore reference guides whenever AI chat is on screen.",
+          "isCorrect": false,
+          "feedback": "Researchers cannot assume bundled materials had zero impact without holding them constant across arms."
+        },
+        {
+          "id": "d",
+          "text": "Thirty minutes is too brief for learners to encounter syntax errors in Python.",
+          "isCorrect": false,
+          "feedback": "Novices encounter syntax errors immediately; the confound is the unshared Syntax Quick-Reference Guide."
+        }
+      ],
+      "explanation": "Both arms must receive identical reference guides so Socratic AI hinting is the sole manipulated variable (KC 19.1).",
+      "objectiveIds": [
+        "KC1"
+      ],
+      "kcLabels": [
+        "19.1: Isolate a single manipulated variable and equate study exposure"
+      ]
+    },
+    "AB-Q09B": {
+      "activityId": "AB-Q09B",
+      "oliResourceId": "ai01_ab_q09b",
+      "title": "Avoiding Off-Target Ceiling Assessments",
+      "subtype": "oli_multiple_choice",
+      "tutorFlag": "test",
+      "stem": "Graduate data-science students are randomized to two 30-minute causal-inference lessons. However, the team reuses a basic middle-school mean/median quiz as the post-test, and both conditions average 99%. Why can this post-test not evaluate which lesson taught causal inference better?",
+      "choices": [
+        {
+          "id": "a",
+          "text": "Graduate students never learn from structured 30-minute online modules.",
+          "isCorrect": false,
+          "feedback": "Graduate learners benefit when assessments align with the taught causal-inference skills."
+        },
+        {
+          "id": "b",
+          "text": "An off-target, trivial quiz misses the taught skills and hits a 99% ceiling.",
+          "isCorrect": true,
+          "feedback": "Correct. The post-test fails both construct alignment (arithmetic vs. causal inference) and sensitivity due to ceiling compression (KC 19.2)."
+        },
+        {
+          "id": "c",
+          "text": "High scores prove both modules achieved complete causal-inference mastery.",
+          "isCorrect": false,
+          "feedback": "Scoring 99% on basic arithmetic says nothing about mastery of causal-inference concepts."
+        },
+        {
+          "id": "d",
+          "text": "Mean and median problems require essay rubrics to separate advanced learners.",
+          "isCorrect": false,
+          "feedback": "Re-grading middle-school arithmetic still fails to measure causal inference."
+        }
+      ],
+      "explanation": "Valid transfer tests must align directly with target objectives at an appropriate difficulty free from trivial ceiling effects (KC 19.2).",
+      "objectiveIds": [
+        "KC2"
+      ],
+      "kcLabels": [
+        "19.2: Measure unassisted learning transfer on fair unseen tasks"
+      ]
+    },
+    "AB-Q05B": {
+      "activityId": "AB-Q05B",
+      "oliResourceId": "ai01_ab_q05b",
+      "title": "Holding Media Modality Constant Across Worked Examples",
+      "subtype": "oli_multiple_choice",
+      "tutorFlag": "test",
+      "stem": "To test whether subgoal labels improve statistics problem solving, Condition A reads plain text steps without subgoal labels, while Condition B watches narrated color-animated videos with subgoal labels for the same 25 minutes. What confound threatens this design?",
+      "choices": [
+        {
+          "id": "a",
+          "text": "Twenty-five minutes is an odd number that complicates per-minute learning rates.",
+          "isCorrect": false,
+          "feedback": "Any fixed duration is fine when matched across arms; bundling audio and animation with subgoal labels is the flaw."
+        },
+        {
+          "id": "b",
+          "text": "Statistics steps cannot be presented in silent text without losing math accuracy.",
+          "isCorrect": false,
+          "feedback": "Both arms can use silent text (or both can use narrated video) so only subgoal labels differ."
+        },
+        {
+          "id": "c",
+          "text": "Color animations prevent randomized assignment from balancing prior GPA.",
+          "isCorrect": false,
+          "feedback": "Media format does not affect baseline randomization; it introduces a treatment-phase modality confound."
+        },
+        {
+          "id": "d",
+          "text": "Subgoal labels are confounded with audio narration and color animation changes.",
+          "isCorrect": true,
+          "feedback": "Correct. Changing modality (silent text to narrated color animation) alongside subgoal labels confounds which factor drove any effect (KC 19.1)."
+        }
+      ],
+      "explanation": "Isolating subgoal labels (KC 19.1) requires keeping presentation modality (either text in both or narrated video in both) identical across arms.",
+      "objectiveIds": [
+        "KC1"
+      ],
+      "kcLabels": [
+        "19.1: Isolate a single manipulated variable and equate study exposure"
+      ]
+    },
+    "AB-Q10B": {
+      "activityId": "AB-Q10B",
+      "oliResourceId": "ai01_ab_q10b",
+      "title": "Individual Mastery vs. Collaborative Post-Testing",
+      "subtype": "oli_multiple_choice",
+      "tutorFlag": "test",
+      "stem": "After 30 minutes of randomized Individual vs. Small-Group chemistry practice on identical problems, Individual learners take the final post-test alone while Small-Group learners submit one shared group post-test per table. What flaw invalidates comparing those post-test scores?",
+      "choices": [
+        {
+          "id": "a",
+          "text": "Chemistry stoichiometry problems have multiple valid rounding conventions.",
+          "isCorrect": false,
+          "feedback": "Standard rounding rules apply equally to everyone; unequal group vs. individual test administration is the flaw."
+        },
+        {
+          "id": "b",
+          "text": "Small-group tables talk loudly and distract students in separate rooms.",
+          "isCorrect": false,
+          "feedback": "Even in isolated rooms, a shared group test fails to measure individual unassisted competence."
+        },
+        {
+          "id": "c",
+          "text": "Group post-tests reflect strongest-member help rather than individual transfer.",
+          "isCorrect": true,
+          "feedback": "Correct. Submitting a shared test allows one strong peer to answer for the table, masking what each learner can do unaided (KC 19.2)."
+        },
+        {
+          "id": "d",
+          "text": "Thirty minutes of chemistry practice is too long for randomized group work.",
+          "isCorrect": false,
+          "feedback": "Thirty minutes is standard; testing one arm in groups and the other individually invalidates the outcome."
+        }
+      ],
+      "explanation": "Even when training involves peer collaboration, transfer learning must be assessed individually and unaided across all arms (KC 19.2).",
+      "objectiveIds": [
+        "KC2"
+      ],
+      "kcLabels": [
+        "19.2: Measure unassisted learning transfer on fair unseen tasks"
+      ]
+    },
+    "AB-Q01C": {
+      "activityId": "AB-Q01C",
+      "oliResourceId": "ai01_ab_q01c",
+      "title": "Unbundling Peer Chat from Gamified Leaderboards",
+      "subtype": "oli_multiple_choice",
+      "tutorFlag": "test",
+      "stem": "A workplace training team tests whether a points leaderboard improves phishing detection across 300 randomized employees. Condition A reviews 15 sample emails solo in 20 minutes. Condition B reviews 30 sample emails with a points leaderboard and a live peer-chat channel over 40 minutes. Which revision isolates the causal effect of the leaderboard?",
+      "choices": [
+        {
+          "id": "a",
+          "text": "Match both arms at 15 solo emails in 20 minutes, varying only the leaderboard.",
+          "isCorrect": true,
+          "feedback": "Correct. Holding solo workflow, email count, and study duration constant isolates the leaderboard manipulation (KC 19.1)."
+        },
+        {
+          "id": "b",
+          "text": "Keep peer chat in Condition B, because leaderboards require social conversation.",
+          "isCorrect": false,
+          "feedback": "Leaving peer chat only in Condition B confounds the leaderboard with social collaboration."
+        },
+        {
+          "id": "c",
+          "text": "Let Condition A view the leaderboard after finishing the final post-test.",
+          "isCorrect": false,
+          "feedback": "Post-test viewing does not remove the 2x email volume, 2x duration, and peer-chat confounds during training."
+        },
+        {
+          "id": "d",
+          "text": "Ask Condition B employees whether they looked at the chat or leaderboard more.",
+          "isCorrect": false,
+          "feedback": "Self-reports cannot disentangle three features bundled exclusively into one experimental arm."
+        }
+      ],
+      "explanation": "Isolating a single feature (KC 19.1) requires matching practice item count, duration, and social support across both conditions.",
+      "objectiveIds": [
+        "KC1"
+      ],
+      "kcLabels": [
+        "19.1: Isolate a single manipulated variable and equate study exposure"
+      ]
+    },
+    "AB-Q06C": {
+      "activityId": "AB-Q06C",
+      "oliResourceId": "ai01_ab_q06c",
+      "title": "Scaffolded Lab Speed vs. Unassisted Diagnostic Skill",
+      "subtype": "oli_multiple_choice",
+      "tutorFlag": "test",
+      "stem": "In a 30-minute network-security trial, Condition A executes pre-written firewall scripts in 8 minutes on average, whereas Condition B debugs broken firewall rules from scratch in 24 minutes. Why is Condition A's faster training speed (8 vs. 24 min) poor evidence of superior learning?",
+      "choices": [
+        {
+          "id": "a",
+          "text": "Firewall sandboxes block browser timers from logging sessions under 10 minutes.",
+          "isCorrect": false,
+          "feedback": "Timers log 8-minute runs accurately; mistaking scaffolded script execution speed for learning is the error."
+        },
+        {
+          "id": "b",
+          "text": "Twenty-four-minute debugging tasks violate university minimal-risk time limits.",
+          "isCorrect": false,
+          "feedback": "A 24-minute lab is well within normal educational session bounds."
+        },
+        {
+          "id": "c",
+          "text": "Pre-written scripts speed up execution by bypassing the reasoning that builds skill.",
+          "isCorrect": true,
+          "feedback": "Correct. Fast completion under heavy automation reflects reduced cognitive work during training, not unaided diagnostic transfer (KC 19.2)."
+        },
+        {
+          "id": "d",
+          "text": "Training completion times must be converted to medians before claiming mastery.",
+          "isCorrect": false,
+          "feedback": "Median training speed still measures assisted execution speed rather than unaided post-test competence."
+        }
+      ],
+      "explanation": "Heavy scaffolding accelerates training execution while often reducing deep learning; transfer must be tested unaided afterward (KC 19.2).",
+      "objectiveIds": [
+        "KC2"
+      ],
+      "kcLabels": [
+        "19.2: Measure unassisted learning transfer on fair unseen tasks"
+      ]
+    },
+    "AB-Q02C": {
+      "activityId": "AB-Q02C",
+      "oliResourceId": "ai01_ab_q02c",
+      "title": "Equating Worked-Example Count Across Representation Arms",
+      "subtype": "oli_multiple_choice",
+      "tutorFlag": "test",
+      "stem": "Researchers compare Algebraic Equations (Condition A, 4 worked examples in 15 minutes) against Visual Bar Models (Condition B, 12 worked examples plus step-check quizzes in 35 minutes). Why is a higher post-test score in Condition B inconclusive about Visual Bar Models?",
+      "choices": [
+        {
+          "id": "a",
+          "text": "Visual bar models cannot represent fractional ratios in middle-school math.",
+          "isCorrect": false,
+          "feedback": "Bar models represent ratios cleanly; bundling extra examples, quizzes, and time into Condition B is the flaw."
+        },
+        {
+          "id": "b",
+          "text": "Condition B tripled worked examples, added quizzes, and more than doubled time.",
+          "isCorrect": true,
+          "feedback": "Correct. Bundling 3x examples, embedded quizzes, and 35 vs. 15 minutes confounds visual representation with dosage and testing (KC 19.1)."
+        },
+        {
+          "id": "c",
+          "text": "Fifteen-minute lessons are blocked by standard school bell-schedule timers.",
+          "isCorrect": false,
+          "feedback": "Logistics are not the issue; unequal instructional exposure across arms undermines causal attribution."
+        },
+        {
+          "id": "d",
+          "text": "Random assignment requires both conditions to have at least 500 learners each.",
+          "isCorrect": false,
+          "feedback": "Even with thousands of learners, systematic exposure confounds remain undiminished."
+        }
+      ],
+      "explanation": "To compare representations cleanly (KC 19.1), both arms must receive the same number of worked examples, quiz checks, and minutes.",
+      "objectiveIds": [
+        "KC1"
+      ],
+      "kcLabels": [
+        "19.1: Isolate a single manipulated variable and equate study exposure"
+      ]
+    },
+    "AB-Q07C": {
+      "activityId": "AB-Q07C",
+      "oliResourceId": "ai01_ab_q07c",
+      "title": "Satisfaction Ratings vs. Novel Problem-Solving Transfer",
+      "subtype": "oli_multiple_choice",
+      "tutorFlag": "test",
+      "stem": "Across 300 randomized learners, Condition A gives warm praise after every answer, while Condition B prompts learners to diagnose why wrong probability setups fail. Condition A wins on 'Would recommend this lesson' (4.8 vs. 3.9), whereas Condition B scores 16 points higher on unseen probability word problems. Which condition produced better learning, and why?",
+      "choices": [
+        {
+          "id": "a",
+          "text": "Condition A, because recommendation ratings best capture deep schema formation.",
+          "isCorrect": false,
+          "feedback": "Affective praise boosts liking scores without building transferable problem-solving skill."
+        },
+        {
+          "id": "b",
+          "text": "Neither arm, because opposite satisfaction and test results cancel each other.",
+          "isCorrect": false,
+          "feedback": "When evaluating instructional effectiveness, objective transfer accuracy supersedes affective liking."
+        },
+        {
+          "id": "c",
+          "text": "Condition A, because a 16-point transfer gain is invalid if learners worked hard.",
+          "isCorrect": false,
+          "feedback": "Productive struggle routinely feels more effortful while generating substantially stronger mastery."
+        },
+        {
+          "id": "d",
+          "text": "Condition B, because unaided accuracy on unseen problems measures true learning.",
+          "isCorrect": true,
+          "feedback": "Correct. Unassisted accuracy on novel transfer items directly measures acquired probability skill, unlike satisfaction surveys (KC 19.2)."
+        }
+      ],
+      "explanation": "User liking and praise ratings frequently diverge from objective transfer gains when active learning requires effortful error diagnosis (KC 19.2).",
+      "objectiveIds": [
+        "KC2"
+      ],
+      "kcLabels": [
+        "19.2: Measure unassisted learning transfer on fair unseen tasks"
+      ]
+    },
+    "AB-Q03C": {
+      "activityId": "AB-Q03C",
+      "oliResourceId": "ai01_ab_q03c",
+      "title": "Isolating Error-Prompting from Instructor Walkthrough Videos",
+      "subtype": "oli_multiple_choice",
+      "tutorFlag": "test",
+      "stem": "In a finance course, randomized Arm A studies 6 correct cash-flow statements in text for 25 minutes. Arm B studies 3 correct + 3 flawed statements with error prompts AND watches a 15-minute video by the lead professor (40 minutes total). What must change to test error-prompting cleanly?",
+      "choices": [
+        {
+          "id": "a",
+          "text": "Use text-only cases and a 25-minute cap in both arms, varying only flawed-case prompts.",
+          "isCorrect": true,
+          "feedback": "Correct. Holding media format, case count, and 25-minute study duration constant isolates flawed-case error prompting (KC 19.1)."
+        },
+        {
+          "id": "b",
+          "text": "Add a second professor video to Arm B so students hear two perspectives.",
+          "isCorrect": false,
+          "feedback": "Adding more video to Arm B worsens the media and duration confound between arms."
+        },
+        {
+          "id": "c",
+          "text": "Replace Arm A's cash-flow statements with unrelated marketing case studies.",
+          "isCorrect": false,
+          "feedback": "Changing domain topics introduces content confounding rather than isolating error prompts."
+        },
+        {
+          "id": "d",
+          "text": "Shorten Arm A to 10 minutes so novices finish before experiencing boredom.",
+          "isCorrect": false,
+          "feedback": "Widening the time gap (10 vs. 40 minutes) severely worsens the exposure-duration confound."
+        }
+      ],
+      "explanation": "Holding media modality and total study time constant across arms ensures only the target error-prompt structure varies (KC 19.1).",
+      "objectiveIds": [
+        "KC1"
+      ],
+      "kcLabels": [
+        "19.1: Isolate a single manipulated variable and equate study exposure"
+      ]
+    },
+    "AB-Q08C": {
+      "activityId": "AB-Q08C",
+      "oliResourceId": "ai01_ab_q08c",
+      "title": "Matching Post-Tests to Target Skills Rather Than Trivia",
+      "subtype": "oli_multiple_choice",
+      "tutorFlag": "test",
+      "stem": "Two 30-minute lessons teach students to spot confounded variables in online A/B vignettes. However, the final post-test asks students only to match historical statisticians (e.g., 'Ronald Fisher, 1925') to textbook titles. What is the primary flaw in this outcome measure?",
+      "choices": [
+        {
+          "id": "a",
+          "text": "Historical publication dates change frequently, breaking automated answer keys.",
+          "isCorrect": false,
+          "feedback": "Publication years are fixed; construct misalignment with diagnostic transfer is the defect."
+        },
+        {
+          "id": "b",
+          "text": "Historical trivia items fail to measure the taught flaw-diagnosis transfer skill.",
+          "isCorrect": true,
+          "feedback": "Correct. Testing bibliographic memorization misses the target skill of diagnosing confounds in novel vignettes (KC 19.2)."
+        },
+        {
+          "id": "c",
+          "text": "Name-matching questions always produce lower scores than essay questions.",
+          "isCorrect": false,
+          "feedback": "Item format is secondary; testing untaught historical trivia instead of vignette diagnosis violates alignment."
+        },
+        {
+          "id": "d",
+          "text": "Ronald Fisher studied agricultural plots rather than browser-based tutors.",
+          "isCorrect": false,
+          "feedback": "Randomized design principles apply across domains; testing citation trivia instead of skill transfer is the flaw."
+        }
+      ],
+      "explanation": "Transfer post-tests must measure the taught cognitive operation on novel scenarios rather than peripheral historical trivia (KC 19.2).",
+      "objectiveIds": [
+        "KC2"
+      ],
+      "kcLabels": [
+        "19.2: Measure unassisted learning transfer on fair unseen tasks"
+      ]
+    },
+    "AB-Q04C": {
+      "activityId": "AB-Q04C",
+      "oliResourceId": "ai01_ab_q04c",
+      "title": "Holding Glossary Access Constant When Testing Practice Format",
+      "subtype": "oli_multiple_choice",
+      "tutorFlag": "test",
+      "stem": "A genetics team compares Drag-and-Drop Punnett Squares (Arm B) against Typed Punnett Squares (Arm A) across randomized learners for 25 minutes. Arm B's interface also includes hover-over definitions for 'heterozygous' and 'recessive,' whereas Arm A has no glossary definitions. What threat compromises this comparison?",
+      "choices": [
+        {
+          "id": "a",
+          "text": "Drag-and-drop interfaces cannot run on standard laptop trackpads.",
+          "isCorrect": false,
+          "feedback": "Trackpads support drag-and-drop normally; bundling vocabulary definitions only into Arm B is the flaw."
+        },
+        {
+          "id": "b",
+          "text": "Genetics vocabulary terms change meaning across introductory biology textbooks.",
+          "isCorrect": false,
+          "feedback": "Standard mendelian terms are consistent; unequal access to hover-over definitions confounds the arms."
+        },
+        {
+          "id": "c",
+          "text": "Input format is confounded with vocabulary glossary hints present only in Arm B.",
+          "isCorrect": true,
+          "feedback": "Correct. Providing hover-over terminology definitions only in Arm B confounds response mechanics with vocabulary scaffolding (KC 19.1)."
+        },
+        {
+          "id": "d",
+          "text": "Twenty-five minutes is too long for students to complete Punnett square problems.",
+          "isCorrect": false,
+          "feedback": "Matched 25-minute caps are appropriate; both arms simply need identical glossary access."
+        }
+      ],
+      "explanation": "Even small UI additions like hover-over glossaries confound an A/B contrast unless held identical across both conditions (KC 19.1).",
+      "objectiveIds": [
+        "KC1"
+      ],
+      "kcLabels": [
+        "19.1: Isolate a single manipulated variable and equate study exposure"
+      ]
+    },
+    "AB-Q09C": {
+      "activityId": "AB-Q09C",
+      "oliResourceId": "ai01_ab_q09c",
+      "title": "Surface Visual Recall vs. Conceptual Physics Transfer",
+      "subtype": "oli_multiple_choice",
+      "tutorFlag": "test",
+      "stem": "In a multimedia physics trial comparing Split-Text Diagrams (Arm A) against Integrated Diagrams (Arm B), half the post-test questions ask students which color border surrounded each text box in Arm B's diagram. Why does this post-test fail fair transfer measurement?",
+      "choices": [
+        {
+          "id": "a",
+          "text": "Color borders render slightly differently across LCD and OLED laptop monitors.",
+          "isCorrect": false,
+          "feedback": "Monitor tint is trivial; testing decorative details unique to Arm B rather than physics concepts is the flaw."
+        },
+        {
+          "id": "b",
+          "text": "Physics diagrams should never use more than one ink color in university courses.",
+          "isCorrect": false,
+          "feedback": "Color coding during instruction is fine, provided the post-test measures neutral physics problem solving."
+        },
+        {
+          "id": "c",
+          "text": "Integrated diagrams prevent students from reading numerical force magnitudes.",
+          "isCorrect": false,
+          "feedback": "Integrated labels aid reading; testing decorative border colors on the post-test is the measurement defect."
+        },
+        {
+          "id": "d",
+          "text": "Border-color recall favors Arm B's surface visuals over shared physics transfer.",
+          "isCorrect": true,
+          "feedback": "Correct. Asking about decorative details unique to one arm biases measurement and misses transferable physics understanding (KC 19.2)."
+        }
+      ],
+      "explanation": "Post-tests must assess shared conceptual transfer in neutral terms rather than decorative surface details unique to one condition (KC 19.2).",
+      "objectiveIds": [
+        "KC2"
+      ],
+      "kcLabels": [
+        "19.2: Measure unassisted learning transfer on fair unseen tasks"
+      ]
+    },
+    "AB-Q05C": {
+      "activityId": "AB-Q05C",
+      "oliResourceId": "ai01_ab_q05c",
+      "title": "Preventing Task-Selection Confounds Between Guidance Styles",
+      "subtype": "oli_multiple_choice",
+      "tutorFlag": "test",
+      "stem": "To compare Conceptual Hints (Condition A) against Worked Examples (Condition B) in stoichiometry, an instructor pulls Condition A's problems from Chapter 2 (single-step molar mass) and Condition B's problems from Chapter 6 (multi-step limiting reagents). Why does this break internal validity?",
+      "choices": [
+        {
+          "id": "a",
+          "text": "Chemistry chapters must always be studied in reverse numerical order online.",
+          "isCorrect": false,
+          "feedback": "Chapter numbering is arbitrary; assigning entirely different subtopics and complexities across arms is the flaw."
+        },
+        {
+          "id": "b",
+          "text": "Instructional support is confounded with different chemistry topics and complexity.",
+          "isCorrect": true,
+          "feedback": "Correct. Assigning Chapter 2 tasks to one arm and Chapter 6 tasks to the other confounds guidance type with content and difficulty (KC 19.1)."
+        },
+        {
+          "id": "c",
+          "text": "Molar mass numbers require scientific notation that web forms cannot parse.",
+          "isCorrect": false,
+          "feedback": "Web inputs parse scientific notation easily; unmatched training content across conditions breaks validity."
+        },
+        {
+          "id": "d",
+          "text": "Worked examples cannot display balanced chemical equations on laptop screens.",
+          "isCorrect": false,
+          "feedback": "Equations render cleanly in both arms; both arms must practice on the exact same stoichiometry problems."
+        }
+      ],
+      "explanation": "Valid single-factor experiments hold the underlying problem set identical so only the instructional support differs (KC 19.1).",
+      "objectiveIds": [
+        "KC1"
+      ],
+      "kcLabels": [
+        "19.1: Isolate a single manipulated variable and equate study exposure"
+      ]
+    },
+    "AB-Q10C": {
+      "activityId": "AB-Q10C",
+      "oliResourceId": "ai01_ab_q10c",
+      "title": "Removing Auto-Calculation Aids During Outcome Testing",
+      "subtype": "oli_multiple_choice",
+      "tutorFlag": "test",
+      "stem": "Nursing students are randomized to practice medication dosages WITH vs. WITHOUT an on-screen unit-conversion calculator for 25 minutes. During practice, the WITH-calculator arm scores 97% while the widget auto-converts milligrams to milliliters, so faculty skip giving an unaided post-test. Why is skipping the unaided post-test a critical error?",
+      "choices": [
+        {
+          "id": "a",
+          "text": "High scores while a widget auto-converts units reflect tool aid, not unaided skill.",
+          "isCorrect": true,
+          "feedback": "Correct. Performance while an automated aid does the conversion cannot show whether learners internalized the skill (KC 19.2)."
+        },
+        {
+          "id": "b",
+          "text": "Milligram-to-milliliter conversions are never needed in clinical nursing work.",
+          "isCorrect": false,
+          "feedback": "Accurate dosage conversion is vital in clinical care, including when automated widgets are unavailable."
+        },
+        {
+          "id": "c",
+          "text": "Ninety-seven percent accuracy leaves too little room to compute standard error.",
+          "isCorrect": false,
+          "feedback": "The core issue is construct validity: aided widget output does not measure what students learned to compute independently."
+        },
+        {
+          "id": "d",
+          "text": "On-screen calculators run slower than handheld calculators during timed quizzes.",
+          "isCorrect": false,
+          "feedback": "Execution speed is irrelevant; measuring tool-assisted output instead of unassisted post-test competence is the flaw."
+        }
+      ],
+      "explanation": "To test whether a scaffold builds lasting competence rather than dependency, all scaffolds must be removed on a common post-test (KC 19.2).",
+      "objectiveIds": [
+        "KC2"
+      ],
+      "kcLabels": [
+        "19.2: Measure unassisted learning transfer on fair unseen tasks"
+      ]
+    },
+    "AB-Q01D": {
+      "activityId": "AB-Q01D",
+      "oliResourceId": "ai01_ab_q01d",
+      "title": "Controlling Example Complexity in Recursion Experiments",
+      "subtype": "oli_multiple_choice",
+      "tutorFlag": "test",
+      "stem": "To test Socratic Questioning (Condition B) vs. Direct Explanation (Condition A) over 25 minutes, Condition A debugs 3-line base-case functions while Condition B debugs 25-line mutual-recursion trees. Why is any post-test difference between conditions ambiguous?",
+      "choices": [
+        {
+          "id": "a",
+          "text": "Recursion cannot be taught in languages that use indentation instead of braces.",
+          "isCorrect": false,
+          "feedback": "Language syntax is irrelevant; assigning unequal problem complexity across conditions confounds the tutor contrast."
+        },
+        {
+          "id": "b",
+          "text": "Direct explanations only help when functions exceed 50 lines of source code.",
+          "isCorrect": false,
+          "feedback": "Both guidance styles work on matched recursion tasks; problem sets must be identical across arms."
+        },
+        {
+          "id": "c",
+          "text": "Three-line recursive functions run too fast for browsers to log stack traces.",
+          "isCorrect": false,
+          "feedback": "Browsers log 3-line functions cleanly; unmatched problem difficulty across arms is the design flaw."
+        },
+        {
+          "id": "d",
+          "text": "Guidance style is confounded with unequal practice-problem difficulty across arms.",
+          "isCorrect": true,
+          "feedback": "Correct. Pairing Direct Explanation with 3-line tasks and Socratic Questioning with 25-line trees confounds guidance with difficulty (KC 19.1)."
+        }
+      ],
+      "explanation": "Both arms must debug the exact same sequence of recursion tasks so only the tutoring policy varies (KC 19.1).",
+      "objectiveIds": [
+        "KC1"
+      ],
+      "kcLabels": [
+        "19.1: Isolate a single manipulated variable and equate study exposure"
+      ]
+    },
+    "AB-Q06D": {
+      "activityId": "AB-Q06D",
+      "oliResourceId": "ai01_ab_q06d",
+      "title": "Near Plug-In Mimicry vs. Conceptual Physics Transfer",
+      "subtype": "oli_multiple_choice",
+      "tutorFlag": "test",
+      "stem": "Condition A drills plugging two given numbers into `F = m * a` where mass and acceleration always appear in that exact order. If the post-test only repeats identical two-number plug-in items rather than unseen multi-force word problems, what measurement risk arises?",
+      "choices": [
+        {
+          "id": "a",
+          "text": "Newton's second law applies only to laboratory carts, never written word problems.",
+          "isCorrect": false,
+          "feedback": "Multi-force word problems are standard conceptual transfer tasks in mechanics."
+        },
+        {
+          "id": "b",
+          "text": "Template plug-in items measure surface mimicry rather than conceptual transfer.",
+          "isCorrect": true,
+          "feedback": "Correct. Narrow surface templates let learners multiply two numbers blindly without understanding net force (KC 19.2)."
+        },
+        {
+          "id": "c",
+          "text": "Multiplication items always yield negative internal reliability on post-tests.",
+          "isCorrect": false,
+          "feedback": "Narrow drills often have high internal consistency while still failing to test conceptual transfer."
+        },
+        {
+          "id": "d",
+          "text": "Web browsers cannot score numerical mechanics items without symbolic algebra.",
+          "isCorrect": false,
+          "feedback": "Numeric scoring is trivial; mistaking rote number-plugging for conceptual transfer is the defect."
+        }
+      ],
+      "explanation": "Valid post-tests include unseen transfer problems that require applying principles rather than repeating a surface plug-in template (KC 19.2).",
+      "objectiveIds": [
+        "KC2"
+      ],
+      "kcLabels": [
+        "19.2: Measure unassisted learning transfer on fair unseen tasks"
+      ]
+    },
+    "AB-Q02D": {
+      "activityId": "AB-Q02D",
+      "oliResourceId": "ai01_ab_q02d",
+      "title": "Isolating Worked Examples from Extra Study Duration",
+      "subtype": "oli_multiple_choice",
+      "tutorFlag": "test",
+      "stem": "In a randomized circuits experiment, Condition A solves 10 resistor problems for 20 minutes. Condition B studies 5 worked examples PLUS solves the same 10 resistor problems over 45 minutes. How should the researchers redesign the session to isolate the worked-example effect?",
+      "choices": [
+        {
+          "id": "a",
+          "text": "Give Condition B an extra 15-minute video lecture so worked examples sink in.",
+          "isCorrect": false,
+          "feedback": "Adding a 15-minute video adds both media and further study-time confounds to Condition B."
+        },
+        {
+          "id": "b",
+          "text": "Keep the 20 vs. 45 minute split, because worked examples always take extra time.",
+          "isCorrect": false,
+          "feedback": "Leaving 45 vs. 20 minutes means any post-test gain could simply reflect 25 extra minutes of study exposure."
+        },
+        {
+          "id": "c",
+          "text": "Equate both arms to 30 minutes total, replacing half of B's problems with examples.",
+          "isCorrect": true,
+          "feedback": "Correct. Matching total study time (e.g., 30 min of problems vs. 30 min of alternating worked examples and problems) isolates worked examples (KC 19.1)."
+        },
+        {
+          "id": "d",
+          "text": "Let Condition A stop after 10 minutes if they feel tired of solving problems.",
+          "isCorrect": false,
+          "feedback": "Allowing early exit widens the exposure gap even further instead of equating study time."
+        }
+      ],
+      "explanation": "Replacing practice problems with worked examples inside an identical time cap isolates example structure from total time-on-task (KC 19.1).",
+      "objectiveIds": [
+        "KC1"
+      ],
+      "kcLabels": [
+        "19.1: Isolate a single manipulated variable and equate study exposure"
+      ]
+    },
+    "AB-Q07D": {
+      "activityId": "AB-Q07D",
+      "oliResourceId": "ai01_ab_q07d",
+      "title": "Blocked Practice Fluency vs. Unseen Mixed Post-Tests",
+      "subtype": "oli_multiple_choice",
+      "tutorFlag": "test",
+      "stem": "Students are randomized to Blocked Practice (grouped by integral rule) or Interleaved Practice (mixed integral rules) for 30 minutes. Blocked students score 91% during training (where every problem uses the rule shown at the top of the page) vs. 68% in Interleaved. Why must the team administer an unseen mixed post-test before drawing conclusions?",
+      "choices": [
+        {
+          "id": "a",
+          "text": "Blocked headers cue the rule during practice, inflating aided performance over transfer.",
+          "isCorrect": true,
+          "feedback": "Correct. Knowing the rule in advance makes training easier without building the skill of selecting the right rule unaided on unseen mixed problems (KC 19.2)."
+        },
+        {
+          "id": "b",
+          "text": "Calculus integrals cannot be graded accurately during interleaved practice blocks.",
+          "isCorrect": false,
+          "feedback": "Practice answers grade identically; the issue is that blocked headers give away which rule to apply during training."
+        },
+        {
+          "id": "c",
+          "text": "Thirty minutes of calculus practice erases baseline pre-test database records.",
+          "isCorrect": false,
+          "feedback": "Database logs persist normally; training-phase accuracy under rule headers confounds cueing with learning."
+        },
+        {
+          "id": "d",
+          "text": "Interleaved practice only benefits elementary arithmetic, never university calculus.",
+          "isCorrect": false,
+          "feedback": "Interleaving strongly improves calculus rule discrimination once measured on an unaided mixed post-test."
+        }
+      ],
+      "explanation": "Blocked practice cues which procedure to use; only an unaided, mixed post-test of unseen problems measures true discrimination and transfer (KC 19.2).",
+      "objectiveIds": [
+        "KC2"
+      ],
+      "kcLabels": [
+        "19.2: Measure unassisted learning transfer on fair unseen tasks"
+      ]
+    },
+    "AB-Q03D": {
+      "activityId": "AB-Q03D",
+      "oliResourceId": "ai01_ab_q03d",
+      "title": "Unbundling Audio Narration from Graphic Organizers",
+      "subtype": "oli_multiple_choice",
+      "tutorFlag": "test",
+      "stem": "A history study compares Plain Text Passages (Arm A, silent reading, 20 min) against Graphic Organizer Maps accompanied by expressive actor voiceover (Arm B, 20 min). If Arm B wins on an unseen comprehension post-test, what confound blocks claiming Graphic Organizers caused the gain?",
+      "choices": [
+        {
+          "id": "a",
+          "text": "History comprehension cannot be measured with unseen multiple-choice passages.",
+          "isCorrect": false,
+          "feedback": "Unseen source-analysis items measure comprehension well; bundling actor voiceover with graphic organizers is the flaw."
+        },
+        {
+          "id": "b",
+          "text": "Twenty minutes is insufficient time to read primary-source history excerpts.",
+          "isCorrect": false,
+          "feedback": "Both arms had an identical 20-minute cap; the issue is changing visual structure and audio narration simultaneously."
+        },
+        {
+          "id": "c",
+          "text": "Silent reading always outperforms audio narration in humanities experiments.",
+          "isCorrect": false,
+          "feedback": "Dual-channel audio can aid or hinder comprehension, making it a potent confound when present in only one arm."
+        },
+        {
+          "id": "d",
+          "text": "Graphic organizers were bundled with actor voiceover absent from Plain Text.",
+          "isCorrect": true,
+          "feedback": "Correct. Adding dual-channel audio narration only to Arm B confounds visual organization with modality/voiceover effects (KC 19.1)."
+        }
+      ],
+      "explanation": "To isolate graphic organizers (KC 19.1), both arms must use silent reading (or both must include identical voiceover).",
+      "objectiveIds": [
+        "KC1"
+      ],
+      "kcLabels": [
+        "19.1: Isolate a single manipulated variable and equate study exposure"
+      ]
+    },
+    "AB-Q08D": {
+      "activityId": "AB-Q08D",
+      "oliResourceId": "ai01_ab_q08d",
+      "title": "Eliminating Length-Cueing Test-Wiseness Defects",
+      "subtype": "oli_multiple_choice",
+      "tutorFlag": "test",
+      "stem": "On a newly drafted 10-item A/B post-test, every correct answer is a detailed 28-word conditional statement while every distractor is a vague 4-word phrase. Why does this item-writing defect undermine valid outcome measurement?",
+      "choices": [
+        {
+          "id": "a",
+          "text": "Twenty-eight-word choices exceed modern relational database text column limits.",
+          "isCorrect": false,
+          "feedback": "SQL text columns hold thousands of characters; test-wiseness cueing is the psychometric defect."
+        },
+        {
+          "id": "b",
+          "text": "Four-word distractors take much longer to read than detailed 28-word options.",
+          "isCorrect": false,
+          "feedback": "Short distractors read faster; the problem is letting test-wise students guess the longest option without domain mastery."
+        },
+        {
+          "id": "c",
+          "text": "Length cueing lets test-wise learners spot keys without KC mastery, dulling sensitivity.",
+          "isCorrect": true,
+          "feedback": "Correct. Systematic length cues inflate non-content guessing, compressing variance and obscuring true treatment effects (KC 19.2)."
+        },
+        {
+          "id": "d",
+          "text": "Multiple-choice tests can never measure conceptual transfer even when well written.",
+          "isCorrect": false,
+          "feedback": "Well-designed scenario MCQs with homogeneous, plausible distractors measure conceptual transfer reliably."
+        }
+      ],
+      "explanation": "Fair transfer measurement (KC 19.2) requires homogeneous, plausible distractors free of test-wise cues like systematically longer keys.",
+      "objectiveIds": [
+        "KC2"
+      ],
+      "kcLabels": [
+        "19.2: Measure unassisted learning transfer on fair unseen tasks"
+      ]
+    },
+    "AB-Q04D": {
+      "activityId": "AB-Q04D",
+      "oliResourceId": "ai01_ab_q04d",
+      "title": "Holding Peer Collaboration Constant When Testing Checklists",
+      "subtype": "oli_multiple_choice",
+      "tutorFlag": "test",
+      "stem": "An engineering design course tests whether a Failure-Mode Checklist improves bridge critiques. Randomized Arm A critiques bridges solo without the checklist for 30 minutes, while Arm B critiques bridges in 3-person teams WITH the checklist for 30 minutes. What flaw confounds the checklist manipulation?",
+      "choices": [
+        {
+          "id": "a",
+          "text": "Three-person engineering teams cannot share a single checklist document online.",
+          "isCorrect": false,
+          "feedback": "Shared cloud docs work easily; changing solo vs. team workflow alongside the checklist is the confound."
+        },
+        {
+          "id": "b",
+          "text": "The checklist is confounded with 3-person team collaboration present only in B.",
+          "isCorrect": true,
+          "feedback": "Correct. Varying checklist availability and solo-vs-team collaboration simultaneously makes their effects inseparable (KC 19.1)."
+        },
+        {
+          "id": "c",
+          "text": "Bridge critique case studies only apply to civil-engineering seniors, not novices.",
+          "isCorrect": false,
+          "feedback": "Case critiques work across levels when experimental factors are cleanly isolated."
+        },
+        {
+          "id": "d",
+          "text": "Thirty-minute caps prevent teams from introducing themselves before working.",
+          "isCorrect": false,
+          "feedback": "Time was held equal; bundling 3-person peer collaboration exclusively with the checklist is the defect."
+        }
+      ],
+      "explanation": "Isolating the Failure-Mode Checklist (KC 19.1) requires testing either solo-with-checklist vs. solo-without-checklist, or teams in both arms.",
+      "objectiveIds": [
+        "KC1"
+      ],
+      "kcLabels": [
+        "19.1: Isolate a single manipulated variable and equate study exposure"
+      ]
+    },
+    "AB-Q09D": {
+      "activityId": "AB-Q09D",
+      "oliResourceId": "ai01_ab_q09d",
+      "title": "Preventing Unbalanced KC Sampling on Outcome Quizzes",
+      "subtype": "oli_multiple_choice",
+      "tutorFlag": "test",
+      "stem": "Both arms in a 20-minute experiment practice two core skills equally: Variable Isolation (KC 1) and Transfer Measurement (KC 2). However, all 10 post-test questions test Variable Isolation and 0 questions test Transfer Measurement. What is the defect in this post-test blueprint?",
+      "choices": [
+        {
+          "id": "a",
+          "text": "Omitting KC 2 underrepresents taught objectives and skews module conclusions.",
+          "isCorrect": true,
+          "feedback": "Correct. Testing 0 items on half of the module's target KCs fails to measure whether learners mastered Transfer Measurement (KC 19.2)."
+        },
+        {
+          "id": "b",
+          "text": "Assessing two knowledge components on one 10-item form violates item independence.",
+          "isCorrect": false,
+          "feedback": "A balanced 5-and-5 item blueprint across two focal KCs preserves item independence and boosts subscale reliability."
+        },
+        {
+          "id": "c",
+          "text": "Transfer-measurement concepts cannot be framed as scenario multiple-choice items.",
+          "isCorrect": false,
+          "feedback": "Scenario MCQs assess measurement flaws cleanly; omitting KC 2 from the blueprint is the alignment failure."
+        },
+        {
+          "id": "d",
+          "text": "Twenty-minute studies require at least 80 post-test items to measure two KCs.",
+          "isCorrect": false,
+          "feedback": "Ten well-targeted items (5 per focal KC) plus parallel retry forms measure two KCs cleanly within session limits."
+        }
+      ],
+      "explanation": "A balanced post-test blueprint (5 items per focal KC across 2 KCs) ensures fair, reliable coverage of all practiced objectives (KC 19.2).",
+      "objectiveIds": [
+        "KC2"
+      ],
+      "kcLabels": [
+        "19.2: Measure unassisted learning transfer on fair unseen tasks"
+      ]
+    },
+    "AB-Q05D": {
+      "activityId": "AB-Q05D",
+      "oliResourceId": "ai01_ab_q05d",
+      "title": "Matching Example Domains Across Feedback Conditions",
+      "subtype": "oli_multiple_choice",
+      "tutorFlag": "test",
+      "stem": "In a 25-minute microeconomics tutor study, Condition A receives terse feedback on Supply-and-Demand curves while Condition B receives elaborated feedback on Game-Theory payoff matrices, followed by a Supply-and-Demand post-test. Why is this a flawed test of terse vs. elaborated feedback?",
+      "choices": [
+        {
+          "id": "a",
+          "text": "Microeconomics graphs require vector monitors to display equilibrium intersections.",
+          "isCorrect": false,
+          "feedback": "Standard screens display economics graphs cleanly; training the two arms on different topics is the flaw."
+        },
+        {
+          "id": "b",
+          "text": "Terse feedback always contains more words than elaborated conceptual feedback.",
+          "isCorrect": false,
+          "feedback": "Terse feedback is shorter by definition; confounding feedback richness with training topic invalidates the study."
+        },
+        {
+          "id": "c",
+          "text": "Feedback depth is confounded with practicing completely different economics topics.",
+          "isCorrect": true,
+          "feedback": "Correct. Training Condition A on Supply-and-Demand and Condition B on Game Theory confounds feedback style with topic alignment (KC 19.1)."
+        },
+        {
+          "id": "d",
+          "text": "Game-theory matrices cannot be randomized in online learning experiments.",
+          "isCorrect": false,
+          "feedback": "Any topic can be randomized, provided both conditions practice the exact same target topic."
+        }
+      ],
+      "explanation": "Both feedback conditions must practice on identical Supply-and-Demand tasks so only feedback elaboration differs (KC 19.1).",
+      "objectiveIds": [
+        "KC1"
+      ],
+      "kcLabels": [
+        "19.1: Isolate a single manipulated variable and equate study exposure"
+      ]
+    },
+    "AB-Q10D": {
+      "activityId": "AB-Q10D",
+      "oliResourceId": "ai01_ab_q10d",
+      "title": "Self-Reported Motivation vs. Behavioral Detection Accuracy",
+      "subtype": "oli_multiple_choice",
+      "tutorFlag": "test",
+      "stem": "After randomized training on spotting fabricated citations in AI-generated essays, both arms answer 'How motivated are you to double-check citations next semester?' on a 1-to-5 scale instead of auditing unseen essays. Why is this survey inadequate as the primary learning outcome?",
+      "choices": [
+        {
+          "id": "a",
+          "text": "Five-point Likert scales cannot be analyzed with standard t-tests or regressions.",
+          "isCorrect": false,
+          "feedback": "Statistical analysis is possible; the flaw is measuring behavioral intention rather than actual citation-auditing skill."
+        },
+        {
+          "id": "b",
+          "text": "Fabricated citations only occur in computer-science papers, never humanities essays.",
+          "isCorrect": false,
+          "feedback": "Hallucinated citations occur across disciplines and can be tested directly with unseen essay excerpts."
+        },
+        {
+          "id": "c",
+          "text": "Students always rate motivation at 1 out of 5 due to social-desirability bias.",
+          "isCorrect": false,
+          "feedback": "Social desirability actually inflates motivation ratings upward without reflecting real verification skill."
+        },
+        {
+          "id": "d",
+          "text": "Motivation intentions do not measure unaided accuracy spotting fake citations.",
+          "isCorrect": true,
+          "feedback": "Correct. Self-reported motivation captures attitude/intention rather than objective transfer performance on unseen essays (KC 19.2)."
+        }
+      ],
+      "explanation": "Measuring learning requires testing unaided verification accuracy on unseen artifacts rather than self-reported future intentions (KC 19.2).",
+      "objectiveIds": [
+        "KC2"
+      ],
+      "kcLabels": [
+        "19.2: Measure unassisted learning transfer on fair unseen tasks"
+      ]
+    }
+  }
+}

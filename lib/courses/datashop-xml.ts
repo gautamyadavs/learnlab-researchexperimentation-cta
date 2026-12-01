@@ -11,7 +11,7 @@ export interface DataShopInteractionRecord {
   pageLabel: string
   activityId: string
   partId: string
-  activitySubtype: 'oli_multiple_choice' | 'oli_ordering'
+  activitySubtype: 'oli_multiple_choice' | 'oli_ordering' | 'oli_ai_tutor'
   tutorFlag: 'tutor' | 'test'
   contextMessageId: string
   transactionId: string
@@ -25,6 +25,9 @@ export interface DataShopInteractionRecord {
   assessmentPhase?: string | null
   quizAttemptNumber?: number | null
   quizFormId?: string | null
+  tutorMode?: string | null
+  errorLabel?: string | null
+  modelId?: string | null
 }
 
 export interface DataShopXmlOptions {
@@ -62,7 +65,7 @@ export function clampDataShopText(value: string, maxChars = 255): string {
  */
 export function formatDataShopLearnerInput(
   rawText: string,
-  subtype: 'oli_multiple_choice' | 'oli_ordering'
+  subtype: 'oli_multiple_choice' | 'oli_ordering' | 'oli_ai_tutor'
 ): string {
   const normalized = rawText.replace(/\s+/g, ' ').trim()
   if (normalized.length <= 255) return normalized
@@ -155,9 +158,12 @@ export function serializeDataShopTutorMessageXmlV4(
     const problemNameXml = escapeXmlText(problemName)
     const ctxIdAttr = escapeXmlAttr(clampDataShopText(row.contextMessageId, 100))
     const txIdAttr = escapeXmlAttr(row.transactionId)
-    const actionLabel = row.activitySubtype === 'oli_ordering'
-      ? 'Ordering submission'
-      : 'Multiple choice submission'
+    const actionLabel =
+      row.activitySubtype === 'oli_ordering'
+        ? 'Ordering submission'
+        : row.activitySubtype === 'oli_ai_tutor'
+          ? 'AI tutor response submission'
+          : 'Multiple choice submission'
 
     if (row.attemptNumberOnItem === 1 || !emittedContextIds.has(row.contextMessageId)) {
       emittedContextIds.add(row.contextMessageId)
@@ -172,6 +178,9 @@ export function serializeDataShopTutorMessageXmlV4(
         if (row.assessmentPhase) pairs.push(['assessment_phase', row.assessmentPhase])
         if (row.quizAttemptNumber != null) pairs.push(['quiz_attempt_number', String(row.quizAttemptNumber)])
         if (row.quizFormId) pairs.push(['quiz_form_id', row.quizFormId])
+        if (row.tutorMode) pairs.push(['ai_tutor_mode', row.tutorMode])
+        if (row.errorLabel) pairs.push(['ai_error_label', row.errorLabel])
+        if (row.modelId) pairs.push(['ai_model_id', row.modelId])
         customFieldsXml = pairs
           .map(
             ([k, v]) =>

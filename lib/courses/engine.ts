@@ -19,12 +19,39 @@ import {
   type CoursePackageSpec,
   type CoursePageSpec,
   type NativeRouteVariant,
+  type WorkedRedesignCard,
 } from './registry'
 import {
   buildAllowedCatalogSets,
   serializeDataShopTutorMessageXmlV4,
   type DataShopInteractionRecord,
 } from './datashop-xml'
+import { evaluateWithGeminiTutor } from './gemini-tutor'
+
+export interface AiTurnClientRecord {
+  turnNumber: number
+  learnerDiagnosisText: string
+  learnerRedesignText: string
+  allCriteriaMet: boolean
+  errorLabel: string
+  tutorMessageText: string
+  workedSolutionShown: boolean
+  scenarioResolved: boolean
+  occurredAt: string
+}
+
+export interface AiArenaClientState {
+  arenaId: string
+  tutorMode: 'early_worked' | 'socratic'
+  durationLimitMs: number
+  elapsedActiveMs: number
+  status: 'active' | 'completed'
+  completedReason: string | null
+  currentScenarioIndex: number
+  completedScenarioIds: string[]
+  turnsByScenario: Record<string, AiTurnClientRecord[]>
+  resolvedRedesigns: Record<string, WorkedRedesignCard>
+}
 
 function shortToken(len = 8): string {
   const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789'
@@ -139,6 +166,10 @@ export function evaluateActivitySubmission(
       feedbackShownText,
       explanationText: act.explanation,
     }
+  }
+
+  if (act.subtype === 'oli_ai_tutor') {
+    throw new StudyError('AI tutor activities must be submitted via ai_tutor_turn.')
   }
 
   // oli_ordering (T04 / T04_opt)
@@ -315,6 +346,121 @@ function formatPostQuizRowsForClient(pkg: CoursePackageSpec, postRows: Row[]): Q
   })
 }
 
+async function loadOrInitializeAiArenaState(
+  db: Connection,
+  ctx: VerifiedCourseContext,
+  pageSpec: CoursePageSpec
+): Promise<AiArenaClientState | null> {
+  const arenaBlock = pageSpec.blocks.find(b => b.kind === 'timed_ai_arena')
+  if (!arenaBlock || arenaBlock.kind !== 'timed_ai_arena') return null
+
+  const tutorMode: 'early_worked' | 'socratic' =
+    ctx.variant === 'socratic' ? 'socratic' : 'early_worked'
+  const durationLimitMs = Math.max(1000, Math.round(arenaBlock.durationSeconds * 1000))
+
+  if (ctx.isWithdrawn || !researchCollectionEnabled()) {
+    return {
+      arenaId: arenaBlock.arenaId,
+      tutorMode,
+      durationLimitMs,
+      elapsedActiveMs: 0,
+      status: 'active',
+      completedReason: null,
+      currentScenarioIndex: 0,
+      completedScenarioIds: [],
+      turnsByScenario: {},
+      resolvedRedesigns: {},
+    }
+  }
+
+  const nowIso = new Date().toISOString()
+  await db.query(
+    `INSERT IGNORE INTO course_practice_timers
+     (id, study_id, participant_id, condition_id, page_slug, duration_limit_ms, elapsed_active_ms,
+      current_scenario_index, completed_scenario_ids_json, status, completed_reason, started_at, last_synced_at, completed_at)
+     VALUES (?, ?, ?, ?, ?, ?, 0, 0, ?, 'active', NULL, ?, ?, NULL)`,
+    [
+      randomUUID(),
+      ctx.participant.study_id,
+      ctx.participant.id,
+      ctx.condition.id,
+      pageSpec.slug,
+      durationLimitMs,
+      sqlValue('completed_scenario_ids_json', []),
+      sqlValue('started_at', nowIso),
+      sqlValue('last_synced_at', nowIso),
+    ]
+  )
+
+  const [timerRow] = await rows(
+    db,
+    'SELECT * FROM course_practice_timers WHERE participant_id=? AND page_slug=? LIMIT 1',
+    [ctx.participant.id, pageSpec.slug]
+  )
+
+  const turnRows = await rows(
+    db,
+    `SELECT * FROM course_ai_tutor_turns
+     WHERE participant_id=? AND page_slug=?
+     ORDER BY turn_number ASC, occurred_at ASC`,
+    [ctx.participant.id, pageSpec.slug]
+  )
+
+  const turnsByScenario: Record<string, AiTurnClientRecord[]> = {}
+  const resolvedSet = new Set<string>(
+    Array.isArray(timerRow?.completed_scenario_ids_json)
+      ? timerRow.completed_scenario_ids_json.map(String)
+      : []
+  )
+
+  for (const tr of turnRows) {
+    const aid = String(tr.activity_id)
+    if (!turnsByScenario[aid]) turnsByScenario[aid] = []
+    const scenarioResolved = Boolean(tr.scenario_resolved)
+    const workedSolutionShown = Boolean(tr.worked_solution_shown)
+    if (scenarioResolved || workedSolutionShown) resolvedSet.add(aid)
+    turnsByScenario[aid].push({
+      turnNumber: Number(tr.turn_number),
+      learnerDiagnosisText: String(tr.learner_diagnosis_text),
+      learnerRedesignText: String(tr.learner_redesign_text),
+      allCriteriaMet: Boolean(tr.all_criteria_met),
+      errorLabel: String(tr.error_label),
+      tutorMessageText: String(tr.tutor_message_text),
+      workedSolutionShown,
+      scenarioResolved,
+      occurredAt: String(tr.occurred_at),
+    })
+  }
+
+  // Only reveal workedRedesign for scenarios that have been resolved on the server
+  const resolvedRedesigns: Record<string, WorkedRedesignCard> = {}
+  for (const sid of resolvedSet) {
+    const act = ctx.pkg.activities[sid]
+    if (act && act.subtype === 'oli_ai_tutor') {
+      resolvedRedesigns[sid] = act.workedRedesign
+    }
+  }
+
+  return {
+    arenaId: arenaBlock.arenaId,
+    tutorMode,
+    durationLimitMs: Number(timerRow?.duration_limit_ms ?? durationLimitMs),
+    elapsedActiveMs: Number(timerRow?.elapsed_active_ms ?? 0),
+    status: (timerRow?.status === 'completed' ? 'completed' : 'active') as 'active' | 'completed',
+    completedReason: timerRow?.completed_reason ? String(timerRow.completed_reason) : null,
+    currentScenarioIndex: Math.max(
+      0,
+      Math.min(
+        arenaBlock.scenarioIds.length - 1,
+        Number(timerRow?.current_scenario_index ?? 0)
+      )
+    ),
+    completedScenarioIds: [...resolvedSet],
+    turnsByScenario,
+    resolvedRedesigns,
+  }
+}
+
 export async function loadNativeCourseSession(params: {
   participantId: string
   userId: string
@@ -362,6 +508,8 @@ export async function loadNativeCourseSession(params: {
       const act = ctx.pkg.activities[aid]
       if (act) pageActivities[aid] = sanitizeActivityForClient(act)
     }
+
+    const aiArenaState = await loadOrInitializeAiArenaState(db, ctx, pageSpec)
 
     // Load saved tutor item state so returning to a topic page preserves progress
     const savedTutorRows = await rows(
@@ -428,6 +576,7 @@ export async function loadNativeCourseSession(params: {
       bestQuizScorePct,
       activePage: pageSpec,
       pageActivities,
+      aiArenaState,
       tutorProgress,
       quizAttempts,
     }
@@ -1757,6 +1906,466 @@ async function getOrCreateAnonMap(db: Connection, participantIds: string[]): Pro
   return map
 }
 
+export async function submitAiTutorTurn(params: {
+  participantId: string
+  userId: string
+  userEmail: string
+  pageSlug: string
+  pageViewId?: string | null
+  activityId: string
+  learnerDiagnosis: string
+  learnerRedesign: string
+  clientElapsedActiveMs?: number
+}) {
+  const cleanDiagnosis = String(params.learnerDiagnosis ?? '').trim()
+  const cleanRedesign = String(params.learnerRedesign ?? '').trim()
+  if (cleanDiagnosis.length < 10) {
+    throw new StudyError('Please describe both validity flaws in at least a full phrase before submitting.')
+  }
+  if (cleanRedesign.length < 10) {
+    throw new StudyError('Please describe your experimental redesign in at least a full phrase before submitting.')
+  }
+
+  // Phase 1: Fast read validation without holding locks across outbound Gemini HTTP
+  const precheck = await transaction(async db => {
+    const ctx = await loadVerifiedParticipantContext(
+      db,
+      params.participantId,
+      params.userId,
+      params.userEmail,
+      false
+    )
+    if (!isSlugAllowedForVariant(ctx.pkg, ctx.variant, params.pageSlug)) {
+      throw new StudyError('Page is not available in your assigned route.')
+    }
+    const pageSpec = resolvePageForVariant(ctx.pkg, ctx.variant, params.pageSlug)
+    const arenaBlock = pageSpec.blocks.find(b => b.kind === 'timed_ai_arena')
+    if (!arenaBlock || arenaBlock.kind !== 'timed_ai_arena' || !arenaBlock.scenarioIds.includes(params.activityId)) {
+      throw new StudyError('Scenario is not part of this practice arena.')
+    }
+    const act = ctx.pkg.activities[params.activityId]
+    if (!act || act.subtype !== 'oli_ai_tutor') {
+      throw new StudyError('Activity is not an AI tutor scenario.')
+    }
+
+    const tutorMode: 'early_worked' | 'socratic' =
+      ctx.variant === 'socratic' ? 'socratic' : 'early_worked'
+    const durationLimitMs = Math.max(1000, Math.round(arenaBlock.durationSeconds * 1000))
+
+    if (ctx.isWithdrawn) {
+      return {
+        isWithdrawn: true as const,
+        act,
+        tutorMode,
+        durationLimitMs,
+        clampedElapsedMs: 0,
+        turnNumber: 1,
+        contextMessageId: `${act.activityId}-part1-${shortToken(8)}`,
+        priorTurns: [] as Array<{
+          turnNumber: number
+          learnerDiagnosis: string
+          learnerRedesign: string
+          tutorMessage: string
+        }>,
+        arenaScenarioIds: arenaBlock.scenarioIds,
+      }
+    }
+
+    if (!researchCollectionEnabled()) {
+      throw new StudyError('Studies are not currently accepting research participation.')
+    }
+
+    const nowIso = new Date().toISOString()
+    await db.query(
+      `INSERT IGNORE INTO course_practice_timers
+       (id, study_id, participant_id, condition_id, page_slug, duration_limit_ms, elapsed_active_ms,
+        current_scenario_index, completed_scenario_ids_json, status, completed_reason, started_at, last_synced_at, completed_at)
+       VALUES (?, ?, ?, ?, ?, ?, 0, 0, ?, 'active', NULL, ?, ?, NULL)`,
+      [
+        randomUUID(),
+        ctx.participant.study_id,
+        ctx.participant.id,
+        ctx.condition.id,
+        params.pageSlug,
+        durationLimitMs,
+        sqlValue('completed_scenario_ids_json', []),
+        sqlValue('started_at', nowIso),
+        sqlValue('last_synced_at', nowIso),
+      ]
+    )
+
+    const [timerRow] = await rows(
+      db,
+      'SELECT * FROM course_practice_timers WHERE participant_id=? AND page_slug=? LIMIT 1',
+      [ctx.participant.id, params.pageSlug]
+    )
+
+    const incomingMs =
+      params.clientElapsedActiveMs != null && Number.isFinite(Number(params.clientElapsedActiveMs))
+        ? Math.max(0, Math.round(Number(params.clientElapsedActiveMs)))
+        : 0
+    const clampedElapsedMs = Math.min(
+      durationLimitMs,
+      Math.max(Number(timerRow?.elapsed_active_ms ?? 0), incomingMs)
+    )
+
+    if (timerRow?.status === 'completed' || clampedElapsedMs >= durationLimitMs) {
+      if (timerRow?.status !== 'completed') {
+        await db.query(
+          `UPDATE course_practice_timers
+           SET elapsed_active_ms = ?, status = 'completed', completed_reason = 'timer_expired',
+               last_synced_at = ?, completed_at = COALESCE(completed_at, ?)
+           WHERE id = ?`,
+          [
+            durationLimitMs,
+            sqlValue('last_synced_at', nowIso),
+            sqlValue('completed_at', nowIso),
+            timerRow.id,
+          ]
+        )
+      }
+      throw new StudyError('The 20-minute practice window has ended. Please proceed to the Post-Quiz.')
+    }
+
+    const priorRows = await rows(
+      db,
+      `SELECT * FROM course_ai_tutor_turns
+       WHERE participant_id=? AND activity_id=?
+       ORDER BY turn_number ASC`,
+      [ctx.participant.id, act.activityId]
+    )
+    if (priorRows.some(r => Boolean(r.scenario_resolved))) {
+      throw new StudyError('This scenario is already resolved. Continue to the next scenario.')
+    }
+
+    const turnNumber = priorRows.length + 1
+    const contextMessageId =
+      priorRows.length > 0
+        ? String(priorRows[0].context_message_id)
+        : `${act.activityId}-part1-${shortToken(8)}`
+
+    return {
+      isWithdrawn: false as const,
+      act,
+      tutorMode,
+      durationLimitMs,
+      clampedElapsedMs,
+      turnNumber,
+      contextMessageId,
+      priorTurns: priorRows.map(r => ({
+        turnNumber: Number(r.turn_number),
+        learnerDiagnosis: String(r.learner_diagnosis_text),
+        learnerRedesign: String(r.learner_redesign_text),
+        tutorMessage: String(r.tutor_message_text),
+      })),
+      arenaScenarioIds: arenaBlock.scenarioIds,
+    }
+  })
+
+  // Phase 2: Outbound Gemini evaluation (zero PII, no DB lock held during network I/O)
+  const evalResult = await evaluateWithGeminiTutor({
+    activity: precheck.act,
+    tutorMode: precheck.tutorMode,
+    turnNumber: precheck.turnNumber,
+    learnerDiagnosis: cleanDiagnosis,
+    learnerRedesign: cleanRedesign,
+    priorTurns: precheck.priorTurns,
+  })
+
+  const nowIso = new Date().toISOString()
+
+  if (precheck.isWithdrawn) {
+    return {
+      operationalOnly: true,
+      turn: {
+        turnNumber: precheck.turnNumber,
+        learnerDiagnosisText: cleanDiagnosis,
+        learnerRedesignText: cleanRedesign,
+        allCriteriaMet: evalResult.allCriteriaMet,
+        errorLabel: evalResult.errorLabel,
+        tutorMessageText: evalResult.tutorMessage,
+        workedSolutionShown: evalResult.workedSolutionShown,
+        scenarioResolved: evalResult.scenarioResolved,
+        occurredAt: nowIso,
+      },
+      workedRedesign: evalResult.workedSolutionShown ? precheck.act.workedRedesign : null,
+      timerStatus: 'active' as const,
+      elapsedActiveMs: 0,
+      completedScenarioIds: evalResult.scenarioResolved ? [precheck.act.activityId] : [],
+    }
+  }
+
+  // Phase 3: Short atomic write transaction
+  return transaction(async db => {
+    const ctx = await loadVerifiedParticipantContext(
+      db,
+      params.participantId,
+      params.userId,
+      params.userEmail,
+      true
+    )
+    const pageSpec = resolvePageForVariant(ctx.pkg, ctx.variant, params.pageSlug)
+    const routeLabel = ctx.pkg.routes[ctx.variant].label
+
+    const priorCheck = await rows(
+      db,
+      'SELECT turn_number, scenario_resolved, context_message_id FROM course_ai_tutor_turns WHERE participant_id=? AND activity_id=? ORDER BY turn_number ASC',
+      [ctx.participant.id, precheck.act.activityId]
+    )
+    if (priorCheck.some(r => Boolean(r.scenario_resolved))) {
+      throw new StudyError('This scenario is already resolved. Continue to the next scenario.')
+    }
+    const finalTurnNumber = priorCheck.length + 1
+    const finalContextMsgId =
+      priorCheck.length > 0 ? String(priorCheck[0].context_message_id) : precheck.contextMessageId
+
+    const combinedInput = `Diagnosis: ${cleanDiagnosis.slice(0, 1200)} | Redesign: ${cleanRedesign.slice(0, 1200)}`
+    const turnId = randomUUID()
+    await insert(db, 'course_ai_tutor_turns', {
+      id: turnId,
+      study_id: ctx.participant.study_id,
+      participant_id: ctx.participant.id,
+      condition_id: ctx.condition.id,
+      page_view_id: params.pageViewId ?? null,
+      page_slug: params.pageSlug,
+      container_label: routeLabel,
+      page_label: pageSpec.title,
+      activity_id: precheck.act.activityId,
+      tutor_mode: precheck.tutorMode,
+      context_message_id: finalContextMsgId,
+      transaction_id: `${precheck.act.activityId}-turn${finalTurnNumber}-${shortToken(8)}`,
+      turn_number: finalTurnNumber,
+      learner_diagnosis_text: cleanDiagnosis.slice(0, 2000),
+      learner_redesign_text: cleanRedesign.slice(0, 2000),
+      learner_input_combined: combinedInput,
+      all_criteria_met: evalResult.allCriteriaMet,
+      error_label: evalResult.errorLabel,
+      missing_kc_codes_json: evalResult.missingKcIds,
+      kc_labels_json: precheck.act.kcLabels,
+      tutor_message_text: evalResult.tutorMessage,
+      worked_solution_shown: evalResult.workedSolutionShown,
+      scenario_resolved: evalResult.scenarioResolved,
+      model_id: evalResult.modelId,
+      prompt_version: evalResult.promptVersion,
+      latency_ms: evalResult.latencyMs,
+      input_tokens: evalResult.inputTokens,
+      output_tokens: evalResult.outputTokens,
+      fallback_used: evalResult.fallbackUsed,
+      active_clock_elapsed_ms: precheck.clampedElapsedMs,
+      occurred_at: nowIso,
+    })
+
+    const [timerRow] = await rows(
+      db,
+      'SELECT * FROM course_practice_timers WHERE participant_id=? AND page_slug=? LIMIT 1',
+      [ctx.participant.id, params.pageSlug]
+    )
+    const completedSet = new Set<string>(
+      Array.isArray(timerRow?.completed_scenario_ids_json)
+        ? timerRow.completed_scenario_ids_json.map(String)
+        : []
+    )
+    if (evalResult.scenarioResolved) {
+      completedSet.add(precheck.act.activityId)
+    }
+    const allScenariosDone = precheck.arenaScenarioIds.every(sid => completedSet.has(sid))
+    const nextElapsedMs = Math.max(
+      Number(timerRow?.elapsed_active_ms ?? 0),
+      precheck.clampedElapsedMs
+    )
+    const nextStatus: 'active' | 'completed' =
+      allScenariosDone || timerRow?.status === 'completed' ? 'completed' : 'active'
+    const nextReason = allScenariosDone
+      ? 'all_scenarios_completed'
+      : timerRow?.completed_reason
+        ? String(timerRow.completed_reason)
+        : null
+
+    if (timerRow) {
+      await db.query(
+        `UPDATE course_practice_timers
+         SET elapsed_active_ms = ?, completed_scenario_ids_json = ?, status = ?, completed_reason = ?,
+             last_synced_at = ?, completed_at = CASE WHEN ? = 'completed' THEN COALESCE(completed_at, ?) ELSE completed_at END
+         WHERE id = ?`,
+        [
+          nextElapsedMs,
+          sqlValue('completed_scenario_ids_json', [...completedSet]),
+          nextStatus,
+          nextReason,
+          sqlValue('last_synced_at', nowIso),
+          nextStatus,
+          sqlValue('completed_at', nowIso),
+          timerRow.id,
+        ]
+      )
+    }
+
+    await appendCourseEventAndTouchView(db, {
+      studyId: ctx.participant.study_id,
+      participantId: ctx.participant.id,
+      conditionId: ctx.condition.id,
+      pageViewId: params.pageViewId ?? null,
+      pageSlug: params.pageSlug,
+      eventType: 'ai_turn_submit',
+      activityId: precheck.act.activityId,
+      metadata: {
+        turnNumber: finalTurnNumber,
+        tutorMode: precheck.tutorMode,
+        allCriteriaMet: evalResult.allCriteriaMet,
+        scenarioResolved: evalResult.scenarioResolved,
+        latencyMs: evalResult.latencyMs,
+        fallbackUsed: evalResult.fallbackUsed,
+      },
+      occurredIso: nowIso,
+      touchInteraction: true,
+    })
+
+    return {
+      operationalOnly: false,
+      turn: {
+        turnNumber: finalTurnNumber,
+        learnerDiagnosisText: cleanDiagnosis.slice(0, 2000),
+        learnerRedesignText: cleanRedesign.slice(0, 2000),
+        allCriteriaMet: evalResult.allCriteriaMet,
+        errorLabel: evalResult.errorLabel,
+        tutorMessageText: evalResult.tutorMessage,
+        workedSolutionShown: evalResult.workedSolutionShown,
+        scenarioResolved: evalResult.scenarioResolved,
+        occurredAt: nowIso,
+      },
+      workedRedesign: evalResult.workedSolutionShown ? precheck.act.workedRedesign : null,
+      timerStatus: nextStatus,
+      elapsedActiveMs: nextElapsedMs,
+      completedScenarioIds: [...completedSet],
+    }
+  })
+}
+
+export async function syncPracticeArenaTimer(params: {
+  participantId: string
+  userId: string
+  userEmail: string
+  pageSlug: string
+  pageViewId?: string | null
+  elapsedActiveMs: number
+  currentScenarioIndex?: number
+  markExpired?: boolean
+}) {
+  return transaction(async db => {
+    const ctx = await loadVerifiedParticipantContext(
+      db,
+      params.participantId,
+      params.userId,
+      params.userEmail,
+      true
+    )
+    if (ctx.isWithdrawn || !researchCollectionEnabled()) {
+      return {
+        operationalOnly: true,
+        status: params.markExpired ? ('completed' as const) : ('active' as const),
+        elapsedActiveMs: Math.max(0, Math.round(Number(params.elapsedActiveMs || 0))),
+        currentScenarioIndex: Math.max(0, Math.round(Number(params.currentScenarioIndex || 0))),
+      }
+    }
+
+    const pageSpec = resolvePageForVariant(ctx.pkg, ctx.variant, params.pageSlug)
+    const arenaBlock = pageSpec.blocks.find(b => b.kind === 'timed_ai_arena')
+    if (!arenaBlock || arenaBlock.kind !== 'timed_ai_arena') {
+      throw new StudyError('Page does not contain a timed AI practice arena.')
+    }
+
+    const durationLimitMs = Math.max(1000, Math.round(arenaBlock.durationSeconds * 1000))
+    const nowIso = new Date().toISOString()
+
+    await db.query(
+      `INSERT IGNORE INTO course_practice_timers
+       (id, study_id, participant_id, condition_id, page_slug, duration_limit_ms, elapsed_active_ms,
+        current_scenario_index, completed_scenario_ids_json, status, completed_reason, started_at, last_synced_at, completed_at)
+       VALUES (?, ?, ?, ?, ?, ?, 0, 0, ?, 'active', NULL, ?, ?, NULL)`,
+      [
+        randomUUID(),
+        ctx.participant.study_id,
+        ctx.participant.id,
+        ctx.condition.id,
+        params.pageSlug,
+        durationLimitMs,
+        sqlValue('completed_scenario_ids_json', []),
+        sqlValue('started_at', nowIso),
+        sqlValue('last_synced_at', nowIso),
+      ]
+    )
+
+    const [timerRow] = await rows(
+      db,
+      'SELECT * FROM course_practice_timers WHERE participant_id=? AND page_slug=? LIMIT 1',
+      [ctx.participant.id, params.pageSlug]
+    )
+
+    const incomingMs = Number.isFinite(Number(params.elapsedActiveMs))
+      ? Math.max(0, Math.round(Number(params.elapsedActiveMs)))
+      : 0
+    const nextElapsedMs = Math.min(
+      durationLimitMs,
+      Math.max(Number(timerRow?.elapsed_active_ms ?? 0), incomingMs)
+    )
+    const nextIndex =
+      params.currentScenarioIndex != null && Number.isFinite(Number(params.currentScenarioIndex))
+        ? Math.max(
+            0,
+            Math.min(arenaBlock.scenarioIds.length - 1, Math.round(Number(params.currentScenarioIndex)))
+          )
+        : Number(timerRow?.current_scenario_index ?? 0)
+
+    const expiredNow = Boolean(params.markExpired) || nextElapsedMs >= durationLimitMs
+    const nextStatus: 'active' | 'completed' =
+      timerRow?.status === 'completed' || expiredNow ? 'completed' : 'active'
+    const nextReason =
+      timerRow?.completed_reason
+        ? String(timerRow.completed_reason)
+        : expiredNow
+          ? 'timer_expired'
+          : null
+
+    await db.query(
+      `UPDATE course_practice_timers
+       SET elapsed_active_ms = ?, current_scenario_index = ?, status = ?, completed_reason = ?,
+           last_synced_at = ?, completed_at = CASE WHEN ? = 'completed' THEN COALESCE(completed_at, ?) ELSE completed_at END
+       WHERE id = ?`,
+      [
+        expiredNow ? durationLimitMs : nextElapsedMs,
+        nextIndex,
+        nextStatus,
+        nextReason,
+        sqlValue('last_synced_at', nowIso),
+        nextStatus,
+        sqlValue('completed_at', nowIso),
+        timerRow.id,
+      ]
+    )
+
+    if (expiredNow && timerRow?.status !== 'completed') {
+      await appendCourseEventAndTouchView(db, {
+        studyId: ctx.participant.study_id,
+        participantId: ctx.participant.id,
+        conditionId: ctx.condition.id,
+        pageViewId: params.pageViewId ?? null,
+        pageSlug: params.pageSlug,
+        eventType: 'practice_timer_completed',
+        metadata: { elapsedActiveMs: durationLimitMs, reason: 'timer_expired' },
+        occurredIso: nowIso,
+        touchInteraction: true,
+      })
+    }
+
+    return {
+      operationalOnly: false,
+      status: nextStatus,
+      elapsedActiveMs: expiredNow ? durationLimitMs : nextElapsedMs,
+      currentScenarioIndex: nextIndex,
+    }
+  })
+}
+
 export async function exportStudyDataShopXml(params: {
   studyId: string
   mode: 'datashop_anon' | 'restricted_research'
@@ -1780,7 +2389,23 @@ export async function exportStudyDataShopXml(params: {
       [params.studyId]
     )
 
-    const participantIds = [...new Set(interactions.map(r => String(r.participant_id)))]
+    const aiTurns = await rows(
+      db,
+      `SELECT a.*, p.student_id AS research_student_code, c.route_variant
+       FROM research_course_ai_tutor_turns a
+       JOIN participants p ON p.id = a.participant_id
+       JOIN conditions c ON c.id = a.condition_id
+       WHERE a.study_id = ?
+       ORDER BY a.occurred_at ASC, a.id ASC`,
+      [params.studyId]
+    )
+
+    const participantIds = [
+      ...new Set([
+        ...interactions.map(r => String(r.participant_id)),
+        ...aiTurns.map(r => String(r.participant_id)),
+      ]),
+    ]
     const anonMap =
       params.mode === 'datashop_anon'
         ? await getOrCreateAnonMap(db, participantIds)
@@ -1788,7 +2413,7 @@ export async function exportStudyDataShopXml(params: {
 
     const { allowedActivityIds, allowedSkillLabels } = buildAllowedCatalogSets(pkg)
 
-    const records: DataShopInteractionRecord[] = interactions.map(r => ({
+    const itemRecords: DataShopInteractionRecord[] = interactions.map(r => ({
       userId:
         params.mode === 'datashop_anon'
           ? anonMap.get(String(r.participant_id))!
@@ -1817,6 +2442,42 @@ export async function exportStudyDataShopXml(params: {
       quizFormId: r.quiz_form_id ? String(r.quiz_form_id) : null,
     }))
 
+    const aiRecords: DataShopInteractionRecord[] = aiTurns.map(a => ({
+      userId:
+        params.mode === 'datashop_anon'
+          ? anonMap.get(String(a.participant_id))!
+          : String(a.research_student_code),
+      occurredAt: String(a.occurred_at),
+      containerLabel: String(a.container_label),
+      pageLabel: String(a.page_label),
+      activityId: String(a.activity_id),
+      partId: '1',
+      activitySubtype: 'oli_ai_tutor',
+      tutorFlag: 'tutor',
+      contextMessageId: String(a.context_message_id),
+      transactionId: String(a.transaction_id),
+      attemptNumberOnItem: Number(a.turn_number),
+      learnerInputText: String(a.learner_input_combined),
+      isCorrect: Boolean(a.all_criteria_met),
+      feedbackShownText: String(a.tutor_message_text),
+      kcLabels: Array.isArray(a.kc_labels_json) ? a.kc_labels_json : [],
+      conditionVariant: a.route_variant ? String(a.route_variant) : undefined,
+      routeKind: String(a.page_slug),
+      tutorMode: String(a.tutor_mode),
+      errorLabel: String(a.error_label),
+      modelId: String(a.model_id),
+    }))
+
+    const records = [...itemRecords, ...aiRecords].sort((x, y) => {
+      const tx = Date.parse(x.occurredAt)
+      const ty = Date.parse(y.occurredAt)
+      if (tx !== ty) return tx - ty
+      const sx = x.answerSequence ?? Number.MAX_SAFE_INTEGER
+      const sy = y.answerSequence ?? Number.MAX_SAFE_INTEGER
+      if (sx !== sy) return sx - sy
+      return x.transactionId.localeCompare(y.transactionId)
+    })
+
     return serializeDataShopTutorMessageXmlV4(records, {
       datasetName: pkg.datasetName,
       includeCustomFields: Boolean(params.includeCustomFields),
@@ -1832,6 +2493,7 @@ export type CourseTelemetryExportKind =
   | 'course_events'
   | 'quiz_attempts'
   | 'item_interactions'
+  | 'ai_tutor_turns'
   | 'analytics_summary'
 
 export async function exportStudyCourseTelemetry(params: {
@@ -1839,6 +2501,81 @@ export async function exportStudyCourseTelemetry(params: {
   kind: CourseTelemetryExportKind
 }) {
   return transaction(async db => {
+    if (params.kind === 'ai_tutor_turns') {
+      const aiTurns = await rows(
+        db,
+        `SELECT a.*, p.student_id AS research_student_code, c.label AS condition_label, c.route_variant
+         FROM research_course_ai_tutor_turns a
+         JOIN participants p ON p.id = a.participant_id
+         JOIN conditions c ON c.id = a.condition_id
+         WHERE a.study_id = ?
+         ORDER BY a.occurred_at ASC, a.id ASC`,
+        [params.studyId]
+      )
+      const participantIds = [...new Set(aiTurns.map(r => String(r.participant_id)))]
+      const anonMap = await getOrCreateAnonMap(db, participantIds)
+
+      const records = aiTurns.map(a => ({
+        turn_id: String(a.id),
+        student_id: String(a.research_student_code),
+        anon_student_id: anonMap.get(String(a.participant_id)) ?? '',
+        condition_label: String(a.condition_label),
+        route_variant: String(vOrEmpty(a.route_variant)),
+        page_slug: String(a.page_slug),
+        activity_id: String(a.activity_id),
+        tutor_mode: String(a.tutor_mode),
+        turn_number: Number(a.turn_number),
+        learner_diagnosis_text: String(a.learner_diagnosis_text),
+        learner_redesign_text: String(a.learner_redesign_text),
+        all_criteria_met: Boolean(a.all_criteria_met),
+        error_label: String(a.error_label),
+        missing_kc_codes: Array.isArray(a.missing_kc_codes_json)
+          ? a.missing_kc_codes_json.join(' | ')
+          : '',
+        worked_solution_shown: Boolean(a.worked_solution_shown),
+        scenario_resolved: Boolean(a.scenario_resolved),
+        model_id: String(a.model_id),
+        prompt_version: String(a.prompt_version),
+        latency_ms: Number(a.latency_ms ?? 0),
+        input_tokens: a.input_tokens != null ? Number(a.input_tokens) : '',
+        output_tokens: a.output_tokens != null ? Number(a.output_tokens) : '',
+        fallback_used: Boolean(a.fallback_used),
+        active_clock_elapsed_ms: Number(a.active_clock_elapsed_ms ?? 0),
+        occurred_at: String(a.occurred_at),
+      }))
+
+      const headers = [
+        'turn_id',
+        'student_id',
+        'anon_student_id',
+        'condition_label',
+        'route_variant',
+        'page_slug',
+        'activity_id',
+        'tutor_mode',
+        'turn_number',
+        'learner_diagnosis_text',
+        'learner_redesign_text',
+        'all_criteria_met',
+        'error_label',
+        'missing_kc_codes',
+        'worked_solution_shown',
+        'scenario_resolved',
+        'model_id',
+        'prompt_version',
+        'latency_ms',
+        'input_tokens',
+        'output_tokens',
+        'fallback_used',
+        'active_clock_elapsed_ms',
+        'occurred_at',
+      ]
+      const csvLines = [
+        headers.join(','),
+        ...records.map(r => headers.map(h => csvCell((r as Record<string, unknown>)[h])).join(',')),
+      ]
+      return { records, csv: csvLines.join('\n') + '\n' }
+    }
     if (params.kind === 'item_interactions') {
       const interactions = await rows(
         db,
@@ -2268,6 +3005,33 @@ export async function exportStudyCourseTelemetry(params: {
         [params.studyId]
       )
 
+      const aiTurns = await rows(
+        db,
+        'SELECT participant_id, activity_id, scenario_resolved, fallback_used FROM research_course_ai_tutor_turns WHERE study_id = ?',
+        [params.studyId]
+      )
+      const aiTurnCountByPid = new Map<string, number>()
+      const aiFallbackCountByPid = new Map<string, number>()
+      const aiResolvedByPid = new Map<string, Set<string>>()
+      for (const at of aiTurns) {
+        const pid = String(at.participant_id)
+        aiTurnCountByPid.set(pid, (aiTurnCountByPid.get(pid) ?? 0) + 1)
+        if (at.fallback_used) {
+          aiFallbackCountByPid.set(pid, (aiFallbackCountByPid.get(pid) ?? 0) + 1)
+        }
+        if (at.scenario_resolved) {
+          let rs = aiResolvedByPid.get(pid)
+          if (!rs) {
+            rs = new Set<string>()
+            aiResolvedByPid.set(pid, rs)
+          }
+          rs.add(String(at.activity_id))
+        }
+      }
+
+      const nativeCondition = conditions.find(c => c.delivery_mode === 'native_course')
+      const pkg = getCoursePackage(nativeCondition?.course_package_id ?? 'theoretical_cta_v1')
+
       const meanOrNull = (vals: number[]): number | null =>
         vals.length === 0
           ? null
@@ -2314,6 +3078,10 @@ export async function exportStudyCourseTelemetry(params: {
         const bestScores: number[] = []
         const pairedGains: number[] = []
         const attemptCounts: number[] = []
+        const aiScenariosResolvedCounts: number[] = []
+        const aiTurnsSubmittedCounts: number[] = []
+        let totalArmAiTurns = 0
+        let totalArmAiFallbacks = 0
         let topic1Count = 0
         let topic3Count = 0
         let retriedCount = 0
@@ -2322,11 +3090,18 @@ export async function exportStudyCourseTelemetry(params: {
 
         for (const pid of armPids) {
           const visited = slugsByPid.get(pid) ?? new Set<string>()
-          if (visited.has('p1') || visited.has('a1')) topic1Count += 1
-          if (visited.has('p3') || visited.has('a3')) topic3Count += 1
+          if (visited.has('p1') || visited.has('a1') || visited.has('practice_arena')) topic1Count += 1
+          if (visited.has('p3') || visited.has('a3') || visited.has('practice_arena')) topic3Count += 1
           if (['p1', 'p2', 'p3', 'a1', 'a2', 'a3'].some(sl => visited.has(sl))) {
             topicVisitorsCount += 1
             if (optionalOpenedTopicsByPid.has(pid)) optionalOpenersCount += 1
+          }
+          if (visited.has('practice_arena') || aiTurnCountByPid.has(pid)) {
+            const tc = aiTurnCountByPid.get(pid) ?? 0
+            aiTurnsSubmittedCounts.push(tc)
+            aiScenariosResolvedCounts.push(aiResolvedByPid.get(pid)?.size ?? 0)
+            totalArmAiTurns += tc
+            totalArmAiFallbacks += aiFallbackCountByPid.get(pid) ?? 0
           }
 
           const pre = preByPid.get(pid)
@@ -2369,12 +3144,16 @@ export async function exportStudyCourseTelemetry(params: {
             topicVisitorsCount > 0
               ? Math.round((optionalOpenersCount / topicVisitorsCount) * 1000) / 10
               : null,
+          meanAiScenariosResolved: meanOrNull(aiScenariosResolvedCounts),
+          meanAiTurnsSubmitted: meanOrNull(aiTurnsSubmittedCounts),
+          aiFallbackRatePct:
+            totalArmAiTurns > 0
+              ? Math.round((totalArmAiFallbacks / totalArmAiTurns) * 1000) / 10
+              : null,
         }
       })
 
       // Per-(participant, page_slug) multi-visit rollups for page dwell & video metrics
-      const nativeCondition = conditions.find(c => c.delivery_mode === 'native_course')
-      const pkg = getCoursePackage(nativeCondition?.course_package_id ?? 'theoretical_cta_v1')
       const knownPageSlugs = new Set([
         ...Object.keys(pkg?.pages ?? {}),
         ...pageViews.map(view => String(view.page_slug)),
@@ -2383,12 +3162,14 @@ export async function exportStudyCourseTelemetry(params: {
         ...Object.values(pkg?.routes ?? {}).map(route => route.entryPageSlug),
         'pre_test',
         'what_is_cta',
+        'how_ab_experiments_work',
         'p1',
         'p2',
         'p3',
         'a1',
         'a2',
         'a3',
+        'practice_arena',
         'post_quiz',
         'reference',
         ...knownPageSlugs,
@@ -2486,7 +3267,9 @@ export async function exportStudyCourseTelemetry(params: {
         })
 
       const summary = {
+        packageId: pkg?.packageId ?? 'theoretical_cta_v1',
         totalCourseEvents: Number(eventCountRow?.cnt ?? 0),
+        totalAiTutorTurns: aiTurns.length,
         conditions: conditionSummaries,
         pageMetrics,
       }

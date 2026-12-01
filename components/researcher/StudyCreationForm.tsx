@@ -13,6 +13,7 @@ import {
   VARIATIONS,
   preConsentText,
 } from '@/lib/irb'
+import { NATIVE_COURSE_OPTIONS } from '@/lib/oli-course'
 
 export default function StudyCreationForm({
   onClose,
@@ -373,12 +374,14 @@ export default function StudyCreationForm({
                         )
                       }}
                     >
-                      <option value="theoretical_cta_v1:passive_emphasis">
-                        Theoretical CTA v1: Passive Emphasis (Video Explanations + Optional Practice)
-                      </option>
-                      <option value="theoretical_cta_v1:active_emphasis">
-                        Theoretical CTA v1: Active Emphasis (Guided Practice + Optional Video Review)
-                      </option>
+                      {NATIVE_COURSE_OPTIONS.map((opt) => (
+                        <option
+                          key={`${opt.packageId}:${opt.routeVariant}`}
+                          value={`${opt.packageId}:${opt.routeVariant}`}
+                        >
+                          {opt.label}
+                        </option>
+                      ))}
                     </select>
                   </label>
                 )}

@@ -10,6 +10,7 @@ const ALLOWED_KINDS = new Set<CourseTelemetryExportKind>([
   'course_events',
   'quiz_attempts',
   'item_interactions',
+  'ai_tutor_turns',
   'analytics_summary',
 ])
 

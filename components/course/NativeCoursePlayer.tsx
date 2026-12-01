@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useQuizAnswerRecorder } from './useQuizAnswerRecorder'
 import { withBasePath } from '@/lib/base-path'
+import { TimedAiPracticeArena } from './TimedAiPracticeArena'
 import type {
   CarouselCardSpec,
   CarouselContextBlock,
@@ -10,12 +11,14 @@ import type {
   ComparisonGridRow,
   ConceptCardItem,
   CoursePageSpec,
+  NativeRouteVariant,
   OptionalDrawerSpec,
   PageBlock,
   PracticeFeedbackMode,
   SlideCard,
 } from '@/lib/courses/registry'
 import type {
+  AiArenaClientState,
   CourseTelemetryEvent,
   EvaluatedQuizItemReview,
   PreTestClientView,
@@ -41,7 +44,7 @@ interface CourseSessionPayload {
   practiceFeedbackMode: PracticeFeedbackMode
   contactEmail: string
   masteryThresholdPct: number
-  variant: 'passive_emphasis' | 'active_emphasis'
+  variant: NativeRouteVariant
   routeLabel: string
   primarySequence: PrimarySequenceItem[]
   visitedSlugs: string[]
@@ -53,6 +56,7 @@ interface CourseSessionPayload {
   bestQuizScorePct: number | null
   activePage: CoursePageSpec
   pageActivities: Record<string, ClientSafeActivity>
+  aiArenaState?: AiArenaClientState | null
   tutorProgress: Record<string, TutorItemProgress>
   quizAttempts: QuizAttemptClientView[]
 }
@@ -470,8 +474,15 @@ export function NativeCoursePlayer({
     }
   })()
 
+  const hasActiveTimedArena =
+    sessionData.aiArenaState != null &&
+    sessionData.aiArenaState.status === 'active' &&
+    mode === 'active_study' &&
+    !sessionData.isWithdrawn
+
   const showPrimaryAction =
     !withinActiveAttempt &&
+    !hasActiveTimedArena &&
     Boolean(activePage.primaryAction) &&
     activePage.routeKind !== 'pre_test' &&
     activePage.routeKind !== 'post_quiz'
@@ -514,6 +525,19 @@ export function NativeCoursePlayer({
                 activeVideoSnapshotRef.current = snap
               }}
               activities={sessionData.pageActivities}
+              aiArenaState={sessionData.aiArenaState ?? null}
+              onArenaStateChange={nextArena => {
+                setSessionData(prev => (prev ? { ...prev, aiArenaState: nextArena } : prev))
+              }}
+              onProceedToPostQuiz={() => {
+                if (activePage.primaryAction) {
+                  void navigateToPage(
+                    activePage.primaryAction.targetSlug,
+                    activePage.primaryAction.trigger,
+                    { exitEvent: 'nav_continue_click' }
+                  )
+                }
+              }}
               tutorProgress={sessionData.tutorProgress}
               onTutorSubmitted={handleTutorAttemptSubmitted}
             />
@@ -971,6 +995,9 @@ function CourseBlockRenderer({
   onTelemetryEvent,
   onVideoSnapshotUpdate,
   activities,
+  aiArenaState,
+  onArenaStateChange,
+  onProceedToPostQuiz,
   tutorProgress,
   onTutorSubmitted,
 }: {
@@ -982,6 +1009,9 @@ function CourseBlockRenderer({
   onTelemetryEvent: (event: CourseTelemetryEvent, extras?: TelemetryExtras) => Promise<void>
   onVideoSnapshotUpdate: (snap: VideoProgressSnapshot) => void
   activities: Record<string, ClientSafeActivity>
+  aiArenaState?: AiArenaClientState | null
+  onArenaStateChange?: (next: AiArenaClientState) => void
+  onProceedToPostQuiz?: () => void
   tutorProgress: Record<string, TutorItemProgress>
   onTutorSubmitted: (
     activityId: string,
@@ -1115,6 +1145,22 @@ function CourseBlockRenderer({
         savedProgress={saved}
         hideFeedback={false}
         onSubmitted={onTutorSubmitted}
+      />
+    )
+  }
+
+  if (block.kind === 'timed_ai_arena' && aiArenaState) {
+    return (
+      <TimedAiPracticeArena
+        key={`${pageSlug}-${block.arenaId}`}
+        participantId={participantId}
+        pageSlug={pageSlug}
+        scenarioIds={block.scenarioIds}
+        activities={activities}
+        initialArenaState={aiArenaState}
+        getPageViewId={getPageViewId}
+        onArenaStateChange={next => onArenaStateChange?.(next)}
+        onProceedToPostQuiz={() => onProceedToPostQuiz?.()}
       />
     )
   }

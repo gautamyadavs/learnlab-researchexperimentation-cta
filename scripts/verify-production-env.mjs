@@ -28,7 +28,7 @@ export function validateEnvironment(values){
   if(values.MAIL_ENCRYPTION_KEY&&Buffer.from(values.MAIL_ENCRYPTION_KEY,'base64').length!==32)errors.push('MAIL_ENCRYPTION_KEY must encode 32 random bytes')
   if(!['cmu','vercel'].includes(values.APP_HOSTING))errors.push('APP_HOSTING must identify cmu or vercel')
   for(const [key,value]of Object.entries(values)){
-    if(key.startsWith('NEXT_PUBLIC_')&&/MYSQL|SECRET|SMTP|PASSWORD|ENCRYPTION|SUPABASE|GOOGLE_CLIENT/.test(key))errors.push(`${key} must not expose server configuration`)
+    if(key.startsWith('NEXT_PUBLIC_')&&/MYSQL|SECRET|SMTP|PASSWORD|ENCRYPTION|SUPABASE|GOOGLE_CLIENT|GEMINI/.test(key))errors.push(`${key} must not expose server configuration`)
     if(/SUPABASE/.test(key))errors.push(`${key} is obsolete in the MySQL runtime`)
     if(/change-me|replace-me|placeholder/i.test(value))errors.push(`${key} still contains a placeholder`)
   }

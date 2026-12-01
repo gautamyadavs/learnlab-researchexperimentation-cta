@@ -1,7 +1,12 @@
 import ctaPackageRaw from './theoretical-cta-v1.json'
+import ai01PackageRaw from './ab-debugging-ai01-v1.json'
 
-export type NativeRouteVariant = 'passive_emphasis' | 'active_emphasis'
-export type NativePackageId = 'theoretical_cta_v1'
+export type NativeRouteVariant =
+  | 'passive_emphasis'
+  | 'active_emphasis'
+  | 'early_worked'
+  | 'socratic'
+export type NativePackageId = 'theoretical_cta_v1' | 'ab_debugging_ai01_v1'
 export type PracticeFeedbackMode = 'end_of_question' | 'end_of_topic'
 export type AssessmentPhase = 'pre_test' | 'post_test'
 
@@ -61,6 +66,12 @@ export type PageBlock =
       carouselId: string
       mode: 'primary' | 'optional'
       cards: CarouselCardSpec[]
+    }
+  | {
+      kind: 'timed_ai_arena'
+      arenaId: string
+      durationSeconds: number
+      scenarioIds: string[]
     }
 
 export interface PageAction {
@@ -128,7 +139,38 @@ export interface OrderingActivitySpec {
   kcLabels: string[]
 }
 
-export type CourseActivitySpec = McqActivitySpec | OrderingActivitySpec
+export interface AiTutorRubricCriterion {
+  kcId: string
+  flawName: string
+  requiredConcept: string
+  detectionKeywords: string[]
+  socraticQuestion: string
+  conciseDiagnosis: string
+}
+
+export interface WorkedRedesignCard {
+  summaryTitle: string
+  flaw1Fix: string
+  flaw2Fix: string
+  cleanDesignProtocol: string
+}
+
+export interface AiTutorActivitySpec {
+  activityId: string
+  oliResourceId: string
+  title: string
+  subtype: 'oli_ai_tutor'
+  tutorFlag: 'tutor'
+  domainBadge: string
+  stem: string
+  maxSocraticTurns: number
+  rubricCriteria: AiTutorRubricCriterion[]
+  workedRedesign: WorkedRedesignCard
+  objectiveIds: string[]
+  kcLabels: string[]
+}
+
+export type CourseActivitySpec = McqActivitySpec | OrderingActivitySpec | AiTutorActivitySpec
 
 export interface QuizFormSpec {
   formId: string
@@ -164,15 +206,18 @@ export interface CoursePackageSpec {
 export interface ClientSafeActivity {
   activityId: string
   title: string
-  subtype: 'oli_multiple_choice' | 'oli_ordering'
+  subtype: 'oli_multiple_choice' | 'oli_ordering' | 'oli_ai_tutor'
   tutorFlag: 'tutor' | 'test'
   stem: string
   choices: { id: string; text: string }[]
   kcLabels: string[]
+  domainBadge?: string
+  maxSocraticTurns?: number
 }
 
 const PACKAGES: Record<string, CoursePackageSpec> = {
   theoretical_cta_v1: ctaPackageRaw as unknown as CoursePackageSpec,
+  ab_debugging_ai01_v1: ai01PackageRaw as unknown as CoursePackageSpec,
 }
 
 export const NATIVE_COURSE_OPTIONS = [
@@ -187,6 +232,18 @@ export const NATIVE_COURSE_OPTIONS = [
     routeVariant: 'active_emphasis' as const,
     label: 'Theoretical CTA v1: Active Emphasis (Guided Practice + Optional Video Review)',
     syntheticCourseUrl: 'learnlab://course/theoretical_cta_v1/active_emphasis',
+  },
+  {
+    packageId: 'ab_debugging_ai01_v1' as const,
+    routeVariant: 'early_worked' as const,
+    label: 'A/B Debugging AI 01 v1: Early Personalized Diagnosis + Worked Redesign (20-min Gemini)',
+    syntheticCourseUrl: 'learnlab://course/ab_debugging_ai01_v1/early_worked',
+  },
+  {
+    packageId: 'ab_debugging_ai01_v1' as const,
+    routeVariant: 'socratic' as const,
+    label: 'A/B Debugging AI 01 v1: Multi-Turn Socratic Error Probing + Worked Redesign (20-min Gemini)',
+    syntheticCourseUrl: 'learnlab://course/ab_debugging_ai01_v1/socratic',
   },
 ] as const
 
@@ -222,7 +279,7 @@ export function isSlugAllowedForVariant(
   variant: NativeRouteVariant,
   slug: string
 ): boolean {
-  if (!Object.hasOwn(pkg.pages, slug)) return false
+  if (!Object.hasOwn(pkg.pages, slug) || !Object.hasOwn(pkg.routes, variant)) return false
   return pkg.routes[variant].primarySequence.includes(slug)
 }
 
@@ -233,7 +290,7 @@ export function resolvePageForVariant(
 ): CoursePageSpec {
   const base = pkg.pages[slug]
   if (!base) throw new Error(`Unknown page slug ${slug}`)
-  if (slug === 'what_is_cta') {
+  if (pkg.packageId === 'theoretical_cta_v1' && slug === 'what_is_cta') {
     const nextTopicSlug = variant === 'passive_emphasis' ? 'p1' : 'a1'
     return {
       ...base,
@@ -258,6 +315,8 @@ export function collectPageActivityIds(pageSpec: CoursePageSpec): {
         target.add(b.activityId)
       } else if (b.kind === 'activity_carousel') {
         for (const card of b.cards) target.add(card.activityId)
+      } else if (b.kind === 'timed_ai_arena') {
+        for (const sid of b.scenarioIds) target.add(sid)
       }
     }
   }
@@ -294,6 +353,19 @@ export function computePostQuizNudgeMode(params: {
 }
 
 export function sanitizeActivityForClient(act: CourseActivitySpec): ClientSafeActivity {
+  if (act.subtype === 'oli_ai_tutor') {
+    return {
+      activityId: act.activityId,
+      title: act.title,
+      subtype: act.subtype,
+      tutorFlag: act.tutorFlag,
+      stem: act.stem,
+      choices: [],
+      kcLabels: act.kcLabels,
+      domainBadge: act.domainBadge,
+      maxSocraticTurns: act.maxSocraticTurns,
+    }
+  }
   return {
     activityId: act.activityId,
     title: act.title,
