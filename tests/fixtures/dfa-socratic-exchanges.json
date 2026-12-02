@@ -1,0 +1,92 @@
+[
+  {
+    "learner": 1,
+    "mode": "socratic",
+    "activityId": "P01",
+    "turnNumber": 1,
+    "diagnosis": "I see different number formats in the cells, and one problem seems to add another calculation. I am unsure how to interpret the error percentages.",
+    "redesign": "I would hold the numerical values constant across the matched problems and then compare the four cells.",
+    "expectedKC1": false,
+    "expectedKC2": false
+  },
+  {
+    "learner": 1,
+    "mode": "socratic",
+    "activityId": "P01",
+    "turnNumber": 2,
+    "diagnosis": "One cell uses decimals while the other three use whole numbers, so its extra arithmetic makes the comparison unfair. At start-unknown, equation errors exceed story errors (54% versus 26%); the factor effects interact. The symbolic start-unknown equation is the bottleneck.",
+    "redesign": "Replace the decimal cell with the same whole numbers, 6, 66 and 84, keeping the operation and unknown position matched. Scaffold the transition from the story solution to the equivalent start-unknown symbolic equation, then fade that support.",
+    "expectedKC1": true,
+    "expectedKC2": false
+  },
+  {
+    "learner": 1,
+    "mode": "socratic",
+    "activityId": "P02",
+    "turnNumber": 1,
+    "diagnosis": "The two-operation hinted problem replaces the unknown m with 12 and asks for arithmetic. That removes symbolizing from precisely one cell. The two-operation problems have higher error in both rows, while the reading hint barely changes either rate.",
+    "redesign": "Keep the same variable m and require an expression for each cell. For the two-operation case practice grouping 72 minus m before dividing by four. Focus instruction on composing the two operations rather than adding longer reading hints.",
+    "expectedKC1": true,
+    "expectedKC2": false
+  },
+  {
+    "learner": 2,
+    "mode": "early_worked",
+    "activityId": "P01",
+    "turnNumber": 1,
+    "diagnosis": "I see different number formats in the cells, and one problem seems to add another calculation. I am unsure how to interpret the error percentages.",
+    "redesign": "I would hold the numerical values constant across the matched problems and then compare the four cells.",
+    "expectedKC1": false,
+    "expectedKC2": false
+  },
+  {
+    "learner": 2,
+    "mode": "early_worked",
+    "activityId": "P02",
+    "turnNumber": 1,
+    "diagnosis": "The two-operation hinted problem replaces the unknown m with 12 and asks for arithmetic. That removes symbolizing from precisely one cell. The two-operation problems have higher error in both rows, while the reading hint barely changes either rate.",
+    "redesign": "Keep the same variable m and require an expression for each cell. For the two-operation case practice grouping 72 minus m before dividing by four. Focus instruction on composing the two operations rather than adding longer reading hints.",
+    "expectedKC1": true,
+    "expectedKC2": false
+  },
+  {
+    "learner": 3,
+    "mode": "early_worked",
+    "activityId": "P01",
+    "turnNumber": 1,
+    "diagnosis": "One cell uses decimals while the other three use whole numbers, so its extra arithmetic makes the comparison unfair. At start-unknown, equation errors exceed story errors (54% versus 26%); the factor effects interact. The symbolic start-unknown equation is the bottleneck.",
+    "redesign": "Replace the decimal cell with the same whole numbers, 6, 66 and 84, keeping the operation and unknown position matched. Scaffold the transition from the story solution to the equivalent start-unknown symbolic equation, then fade that support.",
+    "expectedKC1": true,
+    "expectedKC2": false
+  },
+  {
+    "learner": 4,
+    "mode": "socratic",
+    "activityId": "P01",
+    "turnNumber": 1,
+    "diagnosis": "I think the long wording is what makes this harder. I would like a hint about what else to compare.",
+    "redesign": "I would shorten the wording across the worksheet and give students a little more time to read.",
+    "expectedKC1": false,
+    "expectedKC2": false
+  },
+  {
+    "learner": 4,
+    "mode": "socratic",
+    "activityId": "P01",
+    "turnNumber": 2,
+    "diagnosis": "I think the long wording is what makes this harder. I would like a hint about what else to compare.",
+    "redesign": "I would shorten the wording across the worksheet and give students a little more time to read.",
+    "expectedKC1": false,
+    "expectedKC2": false
+  },
+  {
+    "learner": 4,
+    "mode": "socratic",
+    "activityId": "P01",
+    "turnNumber": 3,
+    "diagnosis": "I think the long wording is what makes this harder. I would like a hint about what else to compare.",
+    "redesign": "I would shorten the wording across the worksheet and give students a little more time to read.",
+    "expectedKC1": false,
+    "expectedKC2": false
+  }
+]
