@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { allowedHints, chooseHint, effectTargets, missingEffects } from '../lib/courses/dfa-tutor-rubric'
+import { socraticHint } from '../lib/courses/dfa-socratic-hint'
+import { effectTargets, missingEffects } from '../lib/courses/dfa-tutor-rubric'
 import { getCoursePackage, type AiTutorActivitySpec } from '../lib/courses/registry'
 import { evaluateWithGeminiTutor, setGeminiFetchForTests } from '../lib/courses/gemini-tutor'
 
@@ -54,9 +55,9 @@ test('incorrect Gemini mastery and unsolicited fixes cannot unlock or leak a Soc
     assert.equal(turn.fallbackUsed,false)
     assert.deepEqual(turn.missingKcIds,['KC2'])
     assert.equal(turn.workedSolutionShown,false)
-    const pair = allowedHints(true,['mainA'],false)
-    assert.equal(turn.tutorMessage,pair[0])
-    assert.equal(chooseHint(pair,compound,turn.tutorMessage),pair[1])
+    assert.match(turn.tutorMessage, /representation/)
+    assert.doesNotMatch(turn.tutorMessage, /use whole numbers|factor [ab]\b/i)
+    assert.equal(turn.tutorMessage.match(/\?/g)?.length, 1)
     const last = await evaluateWithGeminiTutor({...request,turnNumber:3})
     assert.equal(last.workedSolutionShown,true)
     assert.equal(last.allCriteriaMet,false)
@@ -71,5 +72,56 @@ test('incorrect Gemini mastery and unsolicited fixes cannot unlock or leak a Soc
     setGeminiFetchForTests(null)
     if (previousKey === undefined) delete process.env.GEMINI_API_KEY
     else process.env.GEMINI_API_KEY=previousKey
+  }
+})
+
+test('hints ground the question in the current learner claim and identify the scenario factors', () => {
+  const base = {activity:first, learnerDiagnosis:'The long wording makes it harder.', learnerRedesign:'I would simplify the text.',
+    kc1Met:false, kc1DiagnosisOnly:false, gaps:['mainA'] as const}
+  const wording = socraticHint({...base, suggestedAnchor:'long wording'})
+  const numbers = socraticHint({...base, learnerDiagnosis:'I notice different number formats.', learnerRedesign:'I would compare the cells.'})
+  assert.match(wording, /“long wording”/)
+  assert.match(wording, /test your explanation about wording/)
+  assert.match(numbers, /“different number formats”/)
+  assert.doesNotMatch(numbers, /wording/)
+  const repeat = socraticHint({...base, previous:wording})
+  assert.match(repeat, /Cells 01 and 11/)
+  assert.notEqual(repeat, wording)
+  const row = socraticHint({...base,kc1Met:true, learnerDiagnosis:'At start-unknown, equation errors exceed story errors.'})
+  assert.match(row, /start-unknown comparison/)
+  assert.match(row, /result-unknown/)
+  const second = course.activities.P02 as AiTutorActivitySpec
+  const across = socraticHint({...base,activity:second,kc1Met:true,learnerDiagnosis:'Two-operation problems have higher error in both rows.'})
+  assert.match(across, /higher error in both rows/)
+  assert.match(across, /operator count/)
+  assert.match(across, /reading hint/)
+  const repair = socraticHint({...base,kc1DiagnosisOnly:true,learnerRedesign:'I would change the task sequence.',suggestedAnchor:'change the task sequence'})
+  assert.match(repair, /change the task sequence/)
+  assert.match(repair, /your redesign/)
+  const target = socraticHint({...base,activity:second,kc1Met:true,gaps:[],learnerRedesign:'I would teach glossary words.',suggestedAnchor:'teach glossary words'})
+  assert.match(target, /teach glossary words/)
+  assert.match(target, /specific learner difficulty/)
+  const invented = socraticHint({...base, suggestedAnchor:'replace the decimal values'})
+  assert.doesNotMatch(invented, /decimal|whole numbers|replace/)
+  for (const hint of [wording,numbers,repeat,row,across,repair,target,invented]) {
+    assert.equal(hint.match(/\?/g)?.length, 1)
+    assert.doesNotMatch(hint, /factor [ab]\b|worked redesign|54%|34%/i)
+  }
+})
+
+test('all twelve scenarios use the visible factor names for both main effects and the interaction', () => {
+  for (const act of Object.values(course.activities)) {
+    if (act.subtype !== 'oli_ai_tutor') continue
+    const base = {activity:act, learnerDiagnosis:'I compared the error rates.', learnerRedesign:'I would check the conditions.',
+      kc1Met:true, kc1DiagnosisOnly:false}
+    for (const gap of ['mainA','mainB','interaction'] as const) {
+      const hint = socraticHint({...base,gaps:[gap]})
+      const names = act.stem.match(/crossing (.*?) \(0 = .*?\) (?:with|and) (.*?) \(0 = /)
+      assert.ok(names, act.activityId)
+      // The short P03 names omit the redundant word "column".
+      for (const name of names.slice(1)) assert.ok(hint.toLowerCase().includes(name.toLowerCase().replace(/ column$/, '')), hint)
+      assert.doesNotMatch(hint, /factor [ab]\b/i)
+      assert.equal(hint.match(/\?/g)?.length,1)
+    }
   }
 })

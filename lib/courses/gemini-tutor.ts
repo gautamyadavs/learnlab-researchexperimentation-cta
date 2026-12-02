@@ -1,5 +1,6 @@
 import type { AiTutorActivitySpec, AiTutorRubricCriterion } from './registry'
-import { allowedHints, chooseHint, effectTargets, matchesInstruction, missingEffects, type EffectEvidence } from './dfa-tutor-rubric'
+import { socraticHint } from './dfa-socratic-hint'
+import { effectTargets, matchesInstruction, missingEffects, type EffectEvidence } from './dfa-tutor-rubric'
 
 export type AiTutorMode = 'early_worked' | 'socratic' | 'template_feedback' | 'generated_feedback'
 
@@ -35,7 +36,7 @@ export interface EvaluateAiTutorTurnResult {
   fallbackUsed: boolean
 }
 
-export const AI_TUTOR_PROMPT_VERSION = 'ai01_dfa_gemini_v1.3'
+export const AI_TUTOR_PROMPT_VERSION = 'ai01_dfa_gemini_v1.4'
 const DEFAULT_GEMINI_MODEL = 'gemini-2.5-flash'
 const GEMINI_TIMEOUT_MS = 8_000
 
@@ -199,13 +200,12 @@ function buildFallbackResult(params: {
   }
 
   const gaps = missingEffects(params.activity, combinedSubmission(params))
-  const hints = allowedHints(satisfiedKcIds.includes('KC1'), gaps, false)
   return {
     allCriteriaMet: false,
     satisfiedKcIds,
     missingKcIds,
     errorLabel,
-    tutorMessage: chooseHint(hints, '', params.priorTurns?.at(-1)?.tutorMessage),
+    tutorMessage: socraticHint({ ...params, kc1Met: satisfiedKcIds.includes('KC1'), kc1DiagnosisOnly: false, gaps, previous: params.priorTurns?.at(-1)?.tutorMessage }),
     workedSolutionShown: false,
     scenarioResolved: false,
     modelId: params.modelId,
@@ -270,13 +270,11 @@ export async function evaluateWithGeminiTutor(
       : 'None (Turn 1).'
 
   const targets = effectTargets(params.activity)
-  const modelHints = [allowedHints(false, [], false), allowedHints(false, [], true),
-    ...(['mainA', 'mainB', 'interaction'] as const).map(effect => allowedHints(true, [effect], false)),
-    allowedHints(true, [], false)].flat()
+  const requestAnchor = params.tutorMode === 'socratic' && !isFinalSocraticTurn
   const modeInstruction =
     params.tutorMode === 'early_worked' || isFinalSocraticTurn
       ? 'Give concise personalized feedback in at most 55 words. Identify only what this learner demonstrated, explain the missing pieces, and refer to the Worked Redesign. Ask no questions.'
-      : 'On an incomplete response, use one verbatim question from the question bank below as tutorMessage. On mastery, briefly acknowledge the complete response and refer to the Worked Redesign.'
+      : 'On an incomplete response, select a short verbatim phrase from the current learner submission as hintAnchor: their specific hypothesis for a task flaw, their observed pattern for a missing effect, or their proposed teaching move for a missing instructional fix. Select 2 to 10 words without personal details or questions. If no relevant phrase exists, return an empty string. The server forms the single learner-facing question. On mastery, briefly acknowledge the complete response in tutorMessage and refer to the Worked Redesign.'
 
   const systemInstruction = [
     'You are an instructional tutor for Carnegie Mellon University learning-engineering students studying Quantitative Cognitive Task Analysis: Difficulty Factors Assessment (DFA).',
@@ -295,7 +293,6 @@ export async function evaluateWithGeminiTutor(
     'HIDDEN RUBRIC CRITERIA:',
     rubricText,
     `Reference percentage-point contrasts: A = ${targets.mainA}, B = ${targets.mainB}, interaction = ${targets.interaction}.`,
-    'Reviewed Socratic questions:', ...modelHints,
     '',
     `PRIOR TURNS ON THIS SCENARIO:\n${historyText}`,
     '',
@@ -339,7 +336,7 @@ export async function evaluateWithGeminiTutor(
           },
           responseSchema: {
             type: 'OBJECT',
-            required: ['satisfiedKcIds', 'effectEvidence', 'kc1DiagnosisOnly', 'errorLabel', 'tutorMessage'],
+            required: ['satisfiedKcIds', 'effectEvidence', 'kc1DiagnosisOnly', 'errorLabel', 'tutorMessage', ...(requestAnchor ? ['hintAnchor'] : [])],
             properties: {
               satisfiedKcIds: {
                 type: 'ARRAY',
@@ -350,6 +347,7 @@ export async function evaluateWithGeminiTutor(
                 properties: { mainA: { type: 'STRING' }, mainB: { type: 'STRING' }, interaction: { type: 'STRING' } },
               },
               kc1DiagnosisOnly: { type: 'BOOLEAN' },
+              ...(requestAnchor && { hintAnchor: { type: 'STRING' } }),
               errorLabel: {
                 type: 'STRING',
               },
@@ -373,6 +371,7 @@ export async function evaluateWithGeminiTutor(
     const rawJsonText = payload.candidates?.[0]?.content?.parts?.[0]?.text ?? ''
     const parsed = JSON.parse(rawJsonText) as {
       effectEvidence?: EffectEvidence
+      hintAnchor?: unknown
       kc1DiagnosisOnly?: boolean
       satisfiedKcIds?: unknown
       errorLabel?: unknown
@@ -410,8 +409,11 @@ export async function evaluateWithGeminiTutor(
 
     let cleanedMessage = clampWords(parsed.tutorMessage, 70)
     if (!workedSolutionShown) {
-      const hints = allowedHints(satisfiedSet.has('KC1'), gaps, parsed.kc1DiagnosisOnly === true)
-      cleanedMessage = chooseHint(hints, cleanedMessage, params.priorTurns?.at(-1)?.tutorMessage)
+      cleanedMessage = socraticHint({
+        activity: params.activity, learnerDiagnosis: cleanDiagnosis, learnerRedesign: cleanRedesign,
+        kc1Met: satisfiedSet.has('KC1'), kc1DiagnosisOnly: parsed.kc1DiagnosisOnly === true, gaps,
+        suggestedAnchor: parsed.hintAnchor, previous: params.priorTurns?.at(-1)?.tutorMessage,
+      })
     } else if (vetoed) {
       const feedback = params.activity.rubricCriteria.filter(c => missingKcIds.includes(c.kcId))
         .map(c => c.conciseDiagnosis).join(' ')

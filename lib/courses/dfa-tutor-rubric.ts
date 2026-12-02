@@ -116,32 +116,6 @@ export function missingEffects(activity: AiTutorActivitySpec, learnerText: strin
   })
 }
 
-// Each reviewed question asks for one piece of evidence without giving the solution.
-const questions = {
-  contrast: ['What unintended difference do you see between two tasks that should be comparable?',
-    'Which feature changes besides the factor the study meant to vary?'],
-  repair: ['How would you revise the task set to isolate the intended comparison?',
-    'What change to your design would remove the confound you identified?'],
-  mainA: ['What is the marginal effect of factor A on the error rate in percentage points?',
-    'What difference do you get between the two factor A marginal means?'],
-  mainB: ['What is the marginal effect of factor B on the error rate in percentage points?',
-    'What difference do you get between the two factor B marginal means?'],
-  interaction: ['What is the difference between the two simple effects in percentage points?',
-    'What interaction do you obtain from the four error rates?'],
-  instruction: ['What instructional change would address the difficulty shown by your analysis?',
-    'Which learner difficulty should your proposed instruction target?'],
-} as const
-
-export function allowedHints(kc1Met: boolean, gaps: readonly Effect[], kc1DiagnosisOnly: boolean) {
-  const focus = kc1Met ? gaps[0] ?? 'instruction' : kc1DiagnosisOnly ? 'repair' : 'contrast'
-  return questions[focus]
-}
-
-export function chooseHint(pair: readonly string[], candidate: string, previous: string | undefined) {
-  const available = pair.filter(question => question !== previous)
-  return available.includes(candidate) ? candidate : available[0]
-}
-
 // During an outage the instructional redesign must still address the scenario's bottleneck.
 const instructionalTargets: Record<string, RegExp> = {
   P01: /(?:stor(?:y|ies)|informal|grounded).{0,90}(?:equation|symbolic)|(?:equation|symbolic).{0,90}(?:stor(?:y|ies)|informal|grounded)/i,
