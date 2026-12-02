@@ -1,4 +1,15 @@
 /* eslint-disable @next/next/no-img-element */
+import {
+  DETECTED_BASE_PATH,
+  GEMINI_KEY_STORAGE_KEY,
+  PASSCODE_STORAGE_KEY,
+  PROXY_URL_STORAGE_KEY,
+  STATE_STORAGE_KEY,
+  getConfiguredProxyUrl,
+  isEdgeProxyHealthy,
+  originalFetch,
+  setEdgeProxyHealthy,
+} from './env-shim'
 import React, { useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { NativeCoursePlayer } from '@/components/course/NativeCoursePlayer'
@@ -22,58 +33,6 @@ import type {
   PreTestClientView,
   QuizAttemptClientView,
 } from '@/lib/courses/engine'
-
-const DETECTED_BASE_PATH =
-  typeof window !== 'undefined' && window.location.pathname.startsWith('/dfa-ai01-study-preview')
-    ? '/dfa-ai01-study-preview'
-    : ''
-
-const PASSCODE_STORAGE_KEY = 'learnlab_dfa_ai01_passcode_v1'
-const GEMINI_KEY_STORAGE_KEY = 'learnlab_dfa_ai01_gemini_key_v1'
-const PROXY_URL_STORAGE_KEY = 'learnlab_dfa_ai01_proxy_url_v1'
-const DEFAULT_PROXY_URL = 'https://dfa-ai01-tutor-proxy.orchhapalace-hotel.workers.dev'
-const STATE_STORAGE_KEY = 'learnlab_dfa_ai01_preview_state_v1'
-
-let edgeProxyHealthy = false
-
-function getConfiguredProxyUrl(): string {
-  if (typeof window === 'undefined') return DEFAULT_PROXY_URL
-  const custom = window.localStorage.getItem(PROXY_URL_STORAGE_KEY)
-  return (custom !== null ? custom : DEFAULT_PROXY_URL).trim().replace(/\/+$/, '')
-}
-
-// Configure dynamic process.env shim in browser before any runtime calls
-if (typeof globalThis !== 'undefined') {
-  const envProxy = new Proxy({} as Record<string, string | undefined>, {
-    get(_target, prop) {
-      if (prop === 'NEXT_PUBLIC_BASE_PATH') return DETECTED_BASE_PATH
-      if (prop === 'GEMINI_API_BASE_URL') {
-        const directKey =
-          typeof window !== 'undefined'
-            ? (window.sessionStorage.getItem(GEMINI_KEY_STORAGE_KEY) ?? '').trim()
-            : ''
-        if (!directKey && edgeProxyHealthy && getConfiguredProxyUrl()) {
-          return getConfiguredProxyUrl()
-        }
-        return 'https://generativelanguage.googleapis.com'
-      }
-      if (prop === 'GEMINI_API_KEY') {
-        const directKey =
-          typeof window !== 'undefined'
-            ? (window.sessionStorage.getItem(GEMINI_KEY_STORAGE_KEY) ?? '').trim()
-            : ''
-        if (directKey) return directKey
-        if (edgeProxyHealthy && getConfiguredProxyUrl()) return 'edge-worker-managed'
-        return ''
-      }
-      if (prop === 'GEMINI_MODEL') return 'gemini-2.5-flash'
-      return ''
-    },
-  })
-  ;(globalThis as unknown as { process?: { env: Record<string, string | undefined> } }).process = {
-    env: envProxy,
-  }
-}
 
 type ArmVariant = 'early_worked' | 'socratic'
 
@@ -457,8 +416,6 @@ function jsonResponse(data: unknown, status = 200): Response {
     headers: { 'content-type': 'application/json' },
   })
 }
-
-const originalFetch = window.fetch.bind(window)
 
 async function handleLocalApiRequest(
   url: URL,
@@ -845,7 +802,7 @@ window.fetch = async (input: RequestInfo | URL, init?: RequestInit): Promise<Res
 async function probeEdgeWorkerHealth(): Promise<boolean> {
   const proxyBase = getConfiguredProxyUrl()
   if (!proxyBase) {
-    edgeProxyHealthy = false
+    setEdgeProxyHealthy(false)
     return false
   }
   try {
@@ -854,14 +811,15 @@ async function probeEdgeWorkerHealth(): Promise<boolean> {
       signal: AbortSignal.timeout(3500),
     })
     if (!res.ok) {
-      edgeProxyHealthy = false
+      setEdgeProxyHealthy(false)
       return false
     }
     const data = (await res.json()) as { ok?: boolean; geminiConfigured?: boolean }
-    edgeProxyHealthy = Boolean(data.ok && data.geminiConfigured)
-    return edgeProxyHealthy
+    const healthy = Boolean(data.ok && data.geminiConfigured)
+    setEdgeProxyHealthy(healthy)
+    return healthy
   } catch {
-    edgeProxyHealthy = false
+    setEdgeProxyHealthy(false)
     return false
   }
 }
@@ -1007,7 +965,7 @@ function ThinkAloudControls({
 
   const activeArmState = store.arms[store.activeArm]
   const hasLiveConnection =
-    edgeProxyHealthy || Boolean((window.sessionStorage.getItem(GEMINI_KEY_STORAGE_KEY) ?? '').trim())
+    isEdgeProxyHealthy() || Boolean((window.sessionStorage.getItem(GEMINI_KEY_STORAGE_KEY) ?? '').trim())
 
   function switchArm(arm: ArmVariant) {
     const next = loadStore()
@@ -1086,8 +1044,8 @@ function ThinkAloudControls({
     const trimmed = proxyDraft.trim().replace(/\/+$/, '')
     window.localStorage.setItem(PROXY_URL_STORAGE_KEY, trimmed)
     if (!trimmed) {
-      edgeProxyHealthy = false
-      setProbeStatus('Using built-in v2.0 Misconception-Aware Socratic & Rubric engine.')
+      setEdgeProxyHealthy(false)
+      setProbeStatus('Using built-in v2.1 Misconception-Aware Socratic & Rubric engine.')
       onForceRemount()
       return
     }
@@ -1374,7 +1332,16 @@ function PreviewApp() {
   const activeArm = store.activeArm
   const armState = store.arms[activeArm]
   const hasLiveConnection =
-    edgeProxyHealthy || Boolean((window.sessionStorage.getItem(GEMINI_KEY_STORAGE_KEY) ?? '').trim())
+    isEdgeProxyHealthy() || Boolean((window.sessionStorage.getItem(GEMINI_KEY_STORAGE_KEY) ?? '').trim())
+
+  function handleTopSwitchArm(nextArm: ArmVariant) {
+    if (nextArm === activeArm) return
+    const next = loadStore()
+    next.activeArm = nextArm
+    saveStore(next)
+    setStore(next)
+    setRemountSeed(s => s + 1)
+  }
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-950">
@@ -1390,10 +1357,31 @@ function PreviewApp() {
               Think-Aloud Sandbox (No Login / Surveys)
             </span>
           </div>
-          <div className="flex items-center gap-2 text-xs">
-            <span className="px-2.5 py-1 rounded-full font-semibold bg-blue-50 text-blue-900 border border-blue-200">
-              {activeArm === 'socratic' ? 'Arm B: Socratic (3-Turn)' : 'Arm A: Early Worked (1-Turn)'}
-            </span>
+          <div className="flex flex-wrap items-center gap-2 text-xs">
+            <div className="inline-flex rounded-full border border-slate-200 bg-slate-100 p-0.5">
+              <button
+                type="button"
+                onClick={() => handleTopSwitchArm('socratic')}
+                className={`px-2.5 py-1 rounded-full font-semibold transition ${
+                  activeArm === 'socratic'
+                    ? 'bg-blue-600 text-white shadow-xs'
+                    : 'text-slate-700 hover:text-slate-950'
+                }`}
+              >
+                Arm B: Socratic
+              </button>
+              <button
+                type="button"
+                onClick={() => handleTopSwitchArm('early_worked')}
+                className={`px-2.5 py-1 rounded-full font-semibold transition ${
+                  activeArm === 'early_worked'
+                    ? 'bg-blue-600 text-white shadow-xs'
+                    : 'text-slate-700 hover:text-slate-950'
+                }`}
+              >
+                Arm A: Early Worked
+              </button>
+            </div>
             <span
               className={`px-2.5 py-1 rounded-full font-semibold border ${
                 hasLiveConnection
@@ -1401,7 +1389,7 @@ function PreviewApp() {
                   : 'bg-slate-100 text-slate-800 border-slate-300'
               }`}
             >
-              {hasLiveConnection ? 'Gemini 2.5 Flash Proxy Connected' : 'Socratic Engine v2.0 Ready'}
+              {hasLiveConnection ? 'Gemini 2.5 Flash Proxy Connected' : 'Socratic Engine v2.1 Ready'}
             </span>
           </div>
         </div>

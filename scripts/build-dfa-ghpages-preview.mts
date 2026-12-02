@@ -1,6 +1,6 @@
 import { cpSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
-import { pbkdf2Sync, randomBytes, createCipheriv } from 'node:crypto'
+import { createHash, pbkdf2Sync, randomBytes, createCipheriv } from 'node:crypto'
 import { execFileSync } from 'node:child_process'
 import postcss from 'postcss'
 import tailwindcss from '@tailwindcss/postcss'
@@ -36,7 +36,7 @@ const vaultPayload = {
 }
 writeFileSync(join(outDir, 'course-vault.enc.json'), JSON.stringify(vaultPayload))
 
-// 2. Bundle preview/dfa-ai01/app.tsx with esbuild
+// 2. Bundle preview/dfa-ai01/app.tsx with esbuild (guaranteeing globalThis.process.env at byte 0)
 execFileSync(
   join(repoRoot, 'node_modules/.bin/esbuild'),
   [
@@ -47,6 +47,7 @@ execFileSync(
     '--target=es2022',
     '--minify',
     '--jsx=automatic',
+    '--banner:js=globalThis.process??={env:{}};',
     `--outfile=${join(outDir, 'app.js')}`,
   ],
   { cwd: repoRoot, stdio: 'inherit' }
@@ -75,11 +76,12 @@ const cssResult = await postcss([tailwindcss({ base: repoRoot })]).process(cssIn
 })
 writeFileSync(join(outDir, 'styles.css'), cssResult.css)
 
-// 4. Copy brand assets and write index.html + 404.html + .nojekyll
+// 4. Copy brand assets and write cache-busted index.html + 404.html + .nojekyll
 if (existsSync(join(repoRoot, 'public/brand'))) {
   cpSync(join(repoRoot, 'public/brand'), join(outDir, 'brand'), { recursive: true })
 }
 
+const bundleHash = createHash('sha256').update(bundledJs).digest('hex').slice(0, 10)
 const html = `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -88,11 +90,11 @@ const html = `<!DOCTYPE html>
   <meta name="robots" content="noindex, nofollow, noarchive" />
   <title>LearnLab Study AI 01: Quantitative CTA (DFA v1.3) Think-Aloud Preview</title>
   <link rel="icon" type="image/png" href="/dfa-ai01-study-preview/brand/learnlab-favicon.png" />
-  <link rel="stylesheet" href="/dfa-ai01-study-preview/styles.css" />
+  <link rel="stylesheet" href="/dfa-ai01-study-preview/styles.css?v=${bundleHash}" />
 </head>
 <body>
   <div id="root"></div>
-  <script type="module" src="/dfa-ai01-study-preview/app.js"></script>
+  <script type="module" src="/dfa-ai01-study-preview/app.js?v=${bundleHash}"></script>
 </body>
 </html>
 `
