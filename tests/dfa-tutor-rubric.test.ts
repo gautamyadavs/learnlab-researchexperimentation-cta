@@ -28,8 +28,10 @@ test('each published table requires both signed marginal effects and the interac
   const second = course.activities.P02 as AiTutorActivitySpec
   assert.deepEqual(missingEffects(second,'Composition increases errors by 34 percentage points. Hints lower errors by 2 points. There is no interaction.'), [])
   assert.deepEqual(missingEffects(second,'Composition increases errors by 34 points. Hints increase errors by 2 points. There is no interaction.'), ['mainB'])
-  assert.deepEqual(missingEffects(first,'The average goes from 32 to 19. Unknown position has 40 versus 11. The interaction is -30.',
+  assert.deepEqual(missingEffects(first,'Story goes from 32 to 19. Unknown position has 40 versus 11. The interaction is -30.',
     {mainA:'from 32 to 19',mainB:'40 versus 11',interaction:'-30'}), [])
+  assert.deepEqual(missingEffects(first,'A = -13; B = +29; A × B = -30'), [])
+  assert.deepEqual(missingEffects(first,'I copied -13, +29 and -30 numbers.', {mainA:'-13',mainB:'+29',interaction:'-30'}), ['mainA','mainB','interaction'])
   assert.deepEqual(missingEffects(first,'A = +29, B = -13, interaction = −30.'), ['mainA','mainB'])
   assert.deepEqual(missingEffects(first,'Story was 13 points lower. Start unknown added 29 points. The interaction was -30 points.',
     {mainA:'13 points lower', mainB:'29 points', interaction:'-30 points'}), [])

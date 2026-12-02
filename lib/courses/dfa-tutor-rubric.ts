@@ -83,7 +83,7 @@ function labelledAnswers(text: string, key: Effect) {
 
 export function missingEffects(activity: AiTutorActivitySpec, learnerText: string, evidence: EffectEvidence = {}) {
   const comparisons = effectComparisons(activity)
-  const text = normalize(learnerText)
+  const text = normalize(learnerText).replace(/\ba\s*[×x*]\s*b\b(?:\s+interaction)?/g, 'interaction')
   return effectNames.filter(key => {
     const [exposed, baseline] = comparisons[key]
     // A wrong or conflicting explicitly labelled result overrides a model's interpretation.
@@ -105,7 +105,13 @@ export function missingEffects(activity: AiTutorActivitySpec, learnerText: strin
     const quote = normalize(raw)
     // Match a literal learner span, never a number embedded in a larger or signed number.
     const escaped = quote.replace(/[.*+?^$(){}|[\]\\]/g, '\\$&')
-    const attested = new RegExp('(?<![\\w+\\-.])' + escaped + '(?!\\w|\\.\\d)').test(text)
+    const literal = new RegExp('(?<![\\w+\\-.])' + escaped + '(?!\\w|\\.\\d)')
+    const factor = key === 'mainA' ? 'a' : 'b'
+    const subject = key === 'interaction' ? /\b(?:interaction|difference of differences|simple effects?)\b/
+      : new RegExp('\\b(?:' + factorNames[activity.activityId]?.[key === 'mainA' ? 0 : 1]
+        + '|factor ' + factor + '|main effect (?:of )?' + factor + '|'
+        + (key === 'mainA' ? 'representation|operator count|first factor' : 'unknown position|second factor') + ')\\b')
+    const attested = text.split(/;|[.!?](?:\s|$)/).some(sentence => subject.test(sentence) && literal.test(sentence))
     return !attested || !quoteSupports(quote, comparisons[key], key)
   })
 }
