@@ -1,13 +1,15 @@
-# START HERE (Local Operator & Codex Runbook) — Native Theoretical CTA Course v1.2.0 on `learnlab.org/researchexperimentation`
+# START HERE (Local Operator & Codex Runbook) — Native Theoretical CTA (`v1.2.0`) + Study `AI 01` Quantitative CTA: DFA (`dfa_ai01_v1@1.3.0`) on `learnlab.org/researchexperimentation`
 
-**Updated:** November 25, 2026  
+**Updated:** December 1, 2026  
 **Target Production URL:** `https://learnlab.org/researchexperimentation`  
-**Live Draft Study ID:** `7d649ecf-27a2-4133-bfe1-95ac4902e7bf` (`1,000` total seats: `500` Passive Emphasis + `500` Active Emphasis)  
+**Seeded Native Studies (`1,000` seats = `500` per arm each):**
+1. **Theoretical CTA (`theoretical_cta_v1@1.2.0`):** Study ID `7d649ecf-27a2-4133-bfe1-95ac4902e7bf` (`500` Passive Emphasis + `500` Active Emphasis)
+2. **Study `AI 01` — Quantitative CTA: Difficulty Factors Assessment (`dfa_ai01_v1@1.3.0`):** `500` `early_worked` (1-turn Gemini `2.5 Flash` diagnosis + immediate Worked Redesign) + `500` `socratic` (up to 3 single-question Socratic turns + Worked Redesign) under a server-authoritative, latency-paused `20:00` practice clock  
 **HCII Server:** `gyadav@hcii-simon-02.andrew.cmu.edu` (RHEL 8.10 x86_64, MariaDB 10.11.18, socket `/var/lib/mysql/mysql.sock`, production schema `learnlab_research`)  
 **Pre-Built Linux x86_64 Payload:** `build/cta-v1.1/cta-native-payload.tar.gz` (checksum-pinned in `build/cta-v1.1/SHA256SUMS`)
 
 > [!IMPORTANT]
-> **Assessment Security:** `lib/courses/theoretical-cta-v1.json` and `build/cta-v1.1/cta-native-payload.tar.gz` contain all 60 psychometrically matched assessment items and server-side answer keys (`Form_A` through `Form_F`). Keep this repository **strictly PRIVATE** (`isPrivate: true`) and never push raw `theoretical-cta-v1.json` to any public repository.
+> **Assessment Security:** `lib/courses/theoretical-cta-v1.json`, `lib/courses/dfa-ai01-v1.json`, and `build/cta-v1.1/cta-native-payload.tar.gz` contain psychometrically matched assessment items, server-side answer keys (`Form_A` through `Form_F`), and hidden AI tutor rubrics. Keep this repository **strictly PRIVATE** (`isPrivate: true`) and never push raw course JSONs to any public repository.
 
 ---
 
@@ -19,50 +21,81 @@ Once **Cisco AnyConnect VPN** is connected on your machine:
 git pull origin main
 shasum -a 256 build/cta-v1.1/cta-native-payload.tar.gz deploy/scripts/update-hcii-cta-native-course.sh deploy/scripts/set-hcii-research-collection.sh
 cat build/cta-v1.1/SHA256SUMS
-bash deploy/scripts/deploy-cta-from-local.sh --seed-cta-study
+bash deploy/scripts/deploy-cta-from-local.sh --seed-all-studies
 ```
 
-What `deploy/scripts/deploy-cta-from-local.sh --seed-cta-study` executes automatically:
+*(You can also pass `--seed-ai01-study` or `--seed-cta-study`; `--seed-all-studies` is the default and is idempotent — it never duplicates an existing study.)*
+
+What `deploy/scripts/deploy-cta-from-local.sh --seed-all-studies` executes automatically:
 1. Verifies local SHA-256 checksums against `build/cta-v1.1/SHA256SUMS`.
 2. Uploads the pre-built Linux x86_64 release archive + HCII installer scripts to `/home/gyadav/learnlab-research-stage/production/` on `gyadav@hcii-simon-02.andrew.cmu.edu` and verifies remote SHA-256 checksums.
 3. Rehearses encrypted HCII staging backup/restore (`prepare-hcii-synthetic-restore.cjs` + `mysql-backup-verify.cjs`) if `/home/gyadav/learnlab-research-stage/stage.env` is present.
-4. Runs `sudo bash .../update-hcii-cta-native-course.sh ... --seed-cta-study`, which:
-   - Takes a fresh encrypted production backup (`systemctl start learnlab-mysql-backup.service` under `/var/backups/learnlab-mysql`).
-   - Stops `learnlab-app.service`, runs `migrate.cjs` with `/etc/learnlab/migration.env` (applying **`009_cta_telemetry_and_capacity.sql`**), and applies **`deploy/mysql-grants-009-cta-telemetry.sql`** so `'learnlab_app'@'localhost'` has runtime `SELECT`/`INSERT` privileges on append-only `course_events` and refreshed `research_course_page_views` / `research_course_events` views.
-   - Upgrades any `draft` `theoretical_cta_v1` study (`7d649ecf-27a2-4133-bfe1-95ac4902e7bf`) from `50` seats/arm (`0/100`) to **`500` seats/arm (`0/1000` total)**.
-   - Atomically switches `/opt/learnlab/current` to the new release, restarts `learnlab-app.service`, and verifies `/researchexperimentation/api/health` (`status: "ok"`, `irbVersion: "1.3"`, `consentRevision: 13`), static video serving (`topic1.mp4`), `cta-production-check.cjs`, and `mail-check.cjs`.
+4. Runs `sudo bash .../update-hcii-cta-native-course.sh ... --seed-all-studies`, which:
+   - Verifies MariaDB root access up front before stopping `learnlab-app.service` (zero downtime on password typo), then takes a fresh encrypted production backup (`systemctl start learnlab-mysql-backup.service` under `/var/backups/learnlab-mysql`).
+   - Stops `learnlab-app.service`, runs `migrate.cjs` with `/etc/learnlab/migration.env` (applying **`010_assessment_answer_timing.sql`** and **`011_ai_tutor_telemetry.sql`**), verifies their SHA-256 checksums in `schema_migrations`, and applies **`deploy/mysql-grants-009-cta-telemetry.sql`** + **`deploy/mysql-grants-011-ai-tutor.sql`** so `'learnlab_app'@'localhost'` has runtime permissions on `course_practice_timers`, append-only `course_ai_tutor_turns`, and `research_course_practice_timers` / `research_course_ai_tutor_turns` views while `UPDATE`/`DELETE` remain denied on `course_ai_tutor_turns`.
+   - Atomically switches `/opt/learnlab/current` to the new release, restarts `learnlab-app.service`, and verifies `/researchexperimentation/api/health` (`status: "ok"`, `irbVersion: "1.3"`, `consentRevision: 13`), static video serving (`topic1.mp4`), `cta-production-check.cjs` (`dfaAi01CoursePackage: "dfa_ai01_v1@1.3.0"`, `aiTutorGrantsVerified: true`), and `mail-check.cjs`.
+   - Seeds Study `AI 01` (*05-823 Module 9 — Quantitative Cognitive Task Analysis: Difficulty Factors Assessment*, `dfa_ai01_v1`, `1,000` seats = `500` `early_worked` + `500` `socratic`) in `draft` mode if not already present, and grants dashboard access to all approved IRB protocol personnel.
 
 ---
 
-## 2. What Changed in v1.2.0 + Migration 009
+## 2. Configuring `GEMINI_API_KEY` on HCII Before Launching Study `AI 01`
 
-1. **`1,000`-Seat Enrollment Capacity (`500` per Condition) + Inline Seat-Cap Editor:**
-   - Default capacity upgraded to `500` per arm (`1,000` total within IRB `STUDY2026_00000371`'s `100,000` family limit) so MOOC-like post-enrollment drop-off never prematurely blocks new learners.
-   - Researchers can also adjust per-condition seat caps directly in `/dashboard/studies/<id>/conditions` (`PATCH /api/conditions`).
-2. **CMU DataShop v4 XML (`tutor_message_v4.xsd`) 100% Schema Compliance:**
-   - **Zero-participant / empty studies:** Emits a schema-valid `<message>` status block satisfying `minOccurs="1"` without creating synthetic student rows.
-   - **`<= 255`-char `<input>` enforcement:** Clamps `<event_descriptor><input>` (and `<name>`/`<value>`/`<selection>`) to `<= 255` characters while preserving all 7 ordered steps on `oli_ordering` (`T04`) and emitting full untruncated feedback inside `<tutor_advice>` (`xsd:string`) when `customFields=true`.
-3. **Append-Only Course Interaction Timestamp Ledger (`course_events`), Multi-Visit Page Time, & Video Watch Telemetry:**
-   - Logs microsecond-timestamped `course_events` rows (`page_open`, `nav_continue_click`, `nav_previous_click`, `course_finish_click`, `optional_open`, `optional_close`, `carousel_nav_click`, `ordering_reorder`, `practice_option_select`, `ordering_check_click`, `pretest_start_click`, `pretest_option_select`, `pretest_submit_click`, `quiz_start_click`, `quiz_option_select`, `quiz_submit_click`, `quiz_attempt_review_switch`, `video_play`, `video_pause`, `video_seek`, `video_progress`, `video_ended`, `page_exit`) protected by `no_delete` / `no_update` MariaDB triggers.
-   - Computes multi-visit interaction-bounded page time per `(student_id, page_slug)` by summing `(COALESCE(exit_button_clicked_at, last_interaction_at) - entered_at)` across View 1 + View 2 + ..., alongside foreground `active_visible_ms` and merged unique watched video seconds (`video_unique_seconds`, `video_coverage_pct`, `video_watch_ms`, play/pause/seek counts).
-4. **Zero-Friction OLI Practice MCQs (`MultipleChoiceTutorCard`):**
-   - Selecting any radio option immediately evaluates and displays diagnostic feedback inline (no extra `"Check Answer"` click; `"Check Sequence"` retained only on `T04` 7-step ordering).
-5. **Mayer Pre-Training Redesign (`What is Cognitive Task Analysis?`) & Novice-Welcoming Worked Examples:**
-   - `what_is_cta` uses 5 segmented building-block cards with Mandarin everyday micro-examples plus two signaled comparison tables (`Task Endpoints vs. Learning Growth` and `Theoretical vs. Empirical CTA`).
-   - Active Practice (`a1..a3`) and Passive Context (`p1..p3`) present warm novice framing, a structured 3-column Golf Prize-Money variable table (`money`, `tour`, `rank`), and full conceptual equivalence across all three topics.
-6. **100% Narrated Topic 1–3 Videos (`0` Dead-Air Mute Cards):**
-   - Trimmed `163s` of silent synthetic intro/outro cards so 100% of `topic1.mp4` (`4:20`), `topic2.mp4` (`3:11`), and `topic3.mp4` (`6:19`) features Ken Koedinger's spoken narration with retimed `.en.vtt` captions.
-7. **Learner-Friendly `"Quiz"` Naming, Single Upfront No-AI Request, Clean Active Quiz Header, & Zero Em-Dashes (`—`):**
-   - Replaced learner-facing `"Post-Test"` labels with `"Quiz"` (`"Start Quiz →"`), removed redundant top `"Quiz Attempt 1 / Answered 0 of 10"` bars, kept the `"no external aids such as AI tools"` request once in `Welcome`, and removed all `—` characters across course content, captions, and UI.
-8. **Researcher Dashboard Visual Analytics + 12 Exports:**
-   - Added live visual cards on `/dashboard/studies/<id>/participants` (Condition Stage Funnel, Pre-Test -> Quiz Attempt 1 -> Best Quiz Learning Gains, and Multi-Visit Page Dwell & Video Coverage table) plus **`Page Time Summary CSV`** and **`Course Event Log CSV`** downloads.
+Before launching Study `AI 01` to learners, configure your Gemini API key inside `/etc/learnlab/studies.env` on `hcii-simon-02.andrew.cmu.edu` and verify outbound HTTPS reachability to Google's Generative Language API:
+
+```bash
+ssh -t gyadav@hcii-simon-02.andrew.cmu.edu '
+  curl -fsSI --max-time 8 https://generativelanguage.googleapis.com | head -n 5
+  sudo editor /etc/learnlab/studies.env
+'
+```
+
+Add (or update) these lines in `/etc/learnlab/studies.env` (keep permissions `0640` `root:learnlab`, never prefixed with `NEXT_PUBLIC_`):
+
+```ini
+GEMINI_API_KEY=<your-gemini-api-key>
+GEMINI_MODEL=gemini-2.5-flash
+# Optional if hcii-simon-02 blocks direct egress to generativelanguage.googleapis.com:443:
+# GEMINI_API_BASE_URL=https://<approved-cmu-or-gateway-relay>
+# Or with campus forward proxy on Node 22:
+# HTTPS_PROXY=http://<campus-proxy>:<port>
+# NODE_USE_ENV_PROXY=1
+```
+
+> [!NOTE]
+> **HCII Outbound Egress Check:** During the Oct 27 host audit (`docs/HCII_SERVER_STATUS_2026-10-27.md`), direct outbound HTTPS from `hcii-simon-02` to external Google endpoints was firewall-restricted unless routed via an approved campus proxy or gateway. Run the `curl -fsSI https://generativelanguage.googleapis.com` check above first; if refused, either request outbound TCP `443` to `generativelanguage.googleapis.com` from HCII Computing or set `GEMINI_API_BASE_URL` / `HTTPS_PROXY` + `NODE_USE_ENV_PROXY=1` in `/etc/learnlab/studies.env` (no rebuild required). Even if unreachable or rate-limited, `lib/courses/gemini-tutor.ts` fails open to deterministic rubric evaluation (`fallback_used = 1`) so learners are never blocked.
+
+Then restart `learnlab-app.service` and confirm `"geminiKeyConfigured": true` via `cta-production-check.cjs`:
+
+```bash
+ssh -t gyadav@hcii-simon-02.andrew.cmu.edu '
+  sudo chown root:learnlab /etc/learnlab/studies.env &&
+  sudo chmod 640 /etc/learnlab/studies.env &&
+  sudo systemctl restart learnlab-app.service &&
+  cd /opt/learnlab/tools &&
+  sudo /opt/learnlab/runtime/bin/node --env-file=/etc/learnlab/studies.env --env-file=/etc/learnlab/mysql-backup.env cta-production-check.cjs
+'
+```
 
 ---
 
-## 3. Enabling Learner Research Collection & Launching When Ready
+## 3. What Is Included in This Release (`dfa_ai01_v1@1.3.0` + `theoretical_cta_v1@1.2.0` + Migrations `008`–`011`)
+
+1. **Study `AI 01` — Quantitative CTA: Difficulty Factors Assessment (`dfa_ai01_v1@1.3.0`):**
+   - **Strict 2-KC Isomorphic Design (`Zero-Breadth-Confound`):** 100% of assessed KCs (`DFA_Factorial_Contrast_Isolation` and `DFA_Qualitative_Hypothesis_Extraction`) are practiced in Scenario 1 (`Cycle 1`); Scenarios `S02`–`S06` are purely isomorphic transfer scenarios across varied STEM/UX domains.
+   - **Latency-Paused `20:00` Server-Authoritative Practice Arena:** Active clock pauses automatically during Gemini `2.5 Flash` API round-trips (`thinking` state) and tab backgrounding so LLM latency never penalizes either condition.
+   - **LE Agent `v0.5.0` (`100/100`) & `MCQ-Quality-Coach` `19-IWF` (`0/40 Flagged`) Audited:** Silent 10-item `Form_A` Pre-Test + randomized `Form_B..Form_D` Post-Quiz (`5` items x `2` KCs per form; `0` stem-to-key word echoes; length-balanced options; `"Correct. ..."` / `"Not quite. ..."` diagnostic feedback).
+   - **Zero-PII Gemini Telemetry & DataShop Export (`Migration 011`):** Append-only `course_ai_tutor_turns` (`no_delete` / `no_update` triggers), `course_practice_timers`, `AI Tutor Turns CSV` export on the Researcher Dashboard, and CMU DataShop v4 XML turn logging (`quantitative_cta_dfa_ai01_v1`).
+2. **Assessment Answer Timing Provenance (`Migration 010`):**
+   - Persists per-item `answer_timing_json` across reloads on `course_quiz_attempts` and records `answer_time_source` + `answer_sequence` on `course_item_interactions`.
+3. **Theoretical CTA (`theoretical_cta_v1@1.2.0`) Preserved Intact:**
+   - Unchanged `lib/courses/theoretical-cta-v1.json`, narrated `topic1.mp4`–`topic3.mp4` media assets, `1,000`-seat enrollment cap, and IRB `v1.3` (`revision 13`) compliance.
+
+---
+
+## 4. Enabling Learner Research Collection & Launching Studies When Ready
 
 ```bash
 ssh -t gyadav@hcii-simon-02.andrew.cmu.edu \
   "sudo bash /home/gyadav/learnlab-research-stage/production/set-hcii-research-collection.sh true"
 ```
-Then verify `researchCollectionEnabled: true` at `https://learnlab.org/researchexperimentation/api/health`, review optional Pre/Post Survey items on `https://learnlab.org/researchexperimentation/dashboard`, and click **Launch**.
+Then verify `researchCollectionEnabled: true` at `https://learnlab.org/researchexperimentation/api/health`, review optional Pre/Post Survey items on `https://learnlab.org/researchexperimentation/dashboard`, and click **Launch** on each study you are ready to open.

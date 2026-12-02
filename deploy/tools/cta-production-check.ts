@@ -7,6 +7,10 @@ import { getPool, rows } from '../../lib/mysql/pool'
 import { IRB_VERSION, CONSENT_REVISION } from '../../lib/irb'
 import { googleEnabled } from '../../lib/auth-options'
 import { packageId, version as courseVersion } from '../../lib/courses/theoretical-cta-v1.json'
+import {
+  packageId as dfaPackageId,
+  version as dfaCourseVersion,
+} from '../../lib/courses/dfa-ai01-v1.json'
 
 async function main() {
   assert.equal(new URL(process.env.MYSQL_URL || '').pathname, '/learnlab_research')
@@ -40,17 +44,26 @@ async function main() {
     pool.query("UPDATE course_events SET event_type='forbidden' WHERE 1=0"),
     /denied/
   )
+  await assert.rejects(pool.query('DELETE FROM course_ai_tutor_turns WHERE 1=0'), /denied/)
+  await assert.rejects(
+    pool.query("UPDATE course_ai_tutor_turns SET error_label='forbidden' WHERE 1=0"),
+    /denied/
+  )
 
   // Check native-course tables and research views with the runtime identity without adding rows.
   await rows(pool, 'SELECT id, last_interaction_at, exit_button_clicked_at, video_watch_ms, video_coverage_pct FROM course_page_views LIMIT 0')
   await rows(pool, 'SELECT id, answer_timing_json FROM course_quiz_attempts LIMIT 0')
   await rows(pool, 'SELECT id, answer_time_source, answer_sequence FROM course_item_interactions LIMIT 0')
   await rows(pool, 'SELECT id FROM course_events LIMIT 0')
+  await rows(pool, 'SELECT id, elapsed_active_ms, completed_scenario_ids_json FROM course_practice_timers LIMIT 0')
+  await rows(pool, 'SELECT id, tutor_mode, missing_kc_codes_json, fallback_used FROM course_ai_tutor_turns LIMIT 0')
   await rows(pool, 'SELECT participant_id FROM datashop_anon_map LIMIT 0')
   await rows(pool, 'SELECT id, video_watch_ms FROM research_course_page_views LIMIT 0')
   await rows(pool, 'SELECT id FROM research_course_quiz_attempts LIMIT 0')
   await rows(pool, 'SELECT id, answer_time_source, answer_sequence FROM research_course_item_interactions LIMIT 0')
   await rows(pool, 'SELECT id FROM research_course_events LIMIT 0')
+  await rows(pool, 'SELECT id FROM research_course_practice_timers LIMIT 0')
+  await rows(pool, 'SELECT id FROM research_course_ai_tutor_turns LIMIT 0')
   await pool.query(
     'INSERT INTO linkage_events (id,participant_id,actor_id,action,verification_reference,source_oli_account_id,source_email) SELECT NULL,NULL,NULL,NULL,NULL,NULL,NULL WHERE FALSE'
   )
@@ -120,11 +133,14 @@ async function main() {
       irbVersion: IRB_VERSION,
       consentRevision: CONSENT_REVISION,
       nativeCoursePackage: `${packageId}@${courseVersion}`,
+      dfaAi01CoursePackage: `${dfaPackageId}@${dfaCourseVersion}`,
+      geminiKeyConfigured: Boolean(process.env.GEMINI_API_KEY?.trim()),
       researchCollectionEnabled: process.env.LEARNLAB_RESEARCH_ENABLED === 'true',
       databaseVersion: identity.version,
       databaseConnection: 'HCII local connection and localhost runtime identity',
       runtimeRestrictionsVerified: true,
       nativeCourseGrantsVerified: true,
+      aiTutorGrantsVerified: true,
       assessmentTimingColumnsVerified: true,
       credentialHashEncodingVerified: true,
       credentialCount: Number(passwords.credentials),

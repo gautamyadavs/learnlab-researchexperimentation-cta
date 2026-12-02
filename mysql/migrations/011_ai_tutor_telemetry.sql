@@ -1,4 +1,4 @@
--- Migration 010: Server-authoritative timed AI practice clocks (course_practice_timers)
+-- Migration 011: Server-authoritative timed AI practice clocks (course_practice_timers)
 -- and append-only zero-PII Gemini tutor turn telemetry (course_ai_tutor_turns) for AI 01 & AI 02.
 CREATE TABLE course_practice_timers (
  id varchar(36) PRIMARY KEY,

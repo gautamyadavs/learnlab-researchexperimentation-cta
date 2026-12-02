@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# HCII root installer for Native Theoretical CTA Course v1.2.0 with assessment answer timing.
+# HCII root installer for Native CTA + Quantitative CTA (DFA AI 01 v1.3.0) with Gemini AI Tutor telemetry.
 # Preserves existing database records, takes an encrypted pre-migration backup,
-# applies versioned migrations, grants runtime access on CTA tables/views to learnlab_app,
-# switches /opt/learnlab/current atomically, and optionally seeds the CTA study in draft mode.
+# applies versioned migrations (through 011), grants runtime access on native-course & AI tables/views to learnlab_app,
+# switches /opt/learnlab/current atomically, and optionally seeds CTA and/or AI 01 (DFA) studies in draft mode.
 set -euo pipefail
 umask 077
 
@@ -18,7 +18,7 @@ seed_flag=${3:-}
 }
 
 target=/opt/learnlab
-release="$target/releases/20261124-cta-v1.1-${expected:0:12}"
+release="$target/releases/20261201-cta-dfa-ai01-v1.3-${expected:0:12}"
 node="$target/runtime/bin/node"
 [[ $(cat "$target/installation/state") == active && ! -e "$release" ]] || {
   echo "Unexpected installation state or release directory already exists: $release" >&2
@@ -38,7 +38,7 @@ mariadb_socket=/var/lib/mysql/mysql.sock
 if /usr/bin/mariadb --protocol=socket --socket="$mariadb_socket" --batch --skip-column-names -e 'SELECT 1' >/dev/null 2>&1; then
   mariadb_client=(/usr/bin/mariadb --protocol=socket --socket="$mariadb_socket" --batch --skip-column-names)
 else
-  IFS= read -r -s -p 'MariaDB root password for verifying migration 010 and applying runtime table grants (input is hidden): ' admin_password </dev/tty
+  IFS= read -r -s -p 'MariaDB root password for verifying migrations 010–011 and applying runtime table grants (input is hidden): ' admin_password </dev/tty
   printf '\n' >&2
   [[ -n "$admin_password" ]] || { echo 'MariaDB root password cannot be empty.' >&2; exit 1; }
   admin_config=$(mktemp /run/learnlab-cta-grants.XXXXXX)
@@ -77,16 +77,18 @@ recover() {
 }
 trap recover ERR
 
-# 3. Stop app, apply versioned SQL migrations (including 010), and grant runtime permissions on native-course tables/views.
+# 3. Stop app, apply versioned SQL migrations (including 010 & 011), and grant runtime permissions on native-course & AI tables/views.
 systemctl stop learnlab-app.service
 cd "$release/tools"
 "$node" --env-file=/etc/learnlab/migration.env migrate.cjs
-timing_migration=010_assessment_answer_timing.sql
-timing_hash=$(sha256sum "mysql/migrations/$timing_migration" | awk '{print $1}')
-applied_hash=$("${mariadb_client[@]}" learnlab_research -e "SELECT checksum FROM schema_migrations WHERE version='$timing_migration' AND state='complete'")
-[[ "$applied_hash" == "$timing_hash" ]]
-printf 'Verified %s complete (SHA-256 %s).\n' "$timing_migration" "$applied_hash"
+for mig_file in 010_assessment_answer_timing.sql 011_ai_tutor_telemetry.sql; do
+  mig_hash=$(sha256sum "mysql/migrations/$mig_file" | awk '{print $1}')
+  applied_hash=$("${mariadb_client[@]}" learnlab_research -e "SELECT checksum FROM schema_migrations WHERE version='$mig_file' AND state='complete'")
+  [[ "$applied_hash" == "$mig_hash" ]]
+  printf 'Verified %s complete (SHA-256 %s).\n' "$mig_file" "$applied_hash"
+done
 "${mariadb_client[@]}" < "$release/tools/mysql-grants-009-cta-telemetry.sql"
+"${mariadb_client[@]}" < "$release/tools/mysql-grants-011-ai-tutor.sql"
 cleanup_admin
 admin_config=''
 
@@ -122,12 +124,17 @@ video_status=$(curl --connect-timeout 2 --max-time 6 -sS -I -o /dev/null -w '%{h
 curl --noproxy '*' --connect-timeout 5 --max-time 20 --resolve learnlab.org:443:127.0.0.1 -fsS https://learnlab.org/researchexperimentation/api/health >"$target/installation/cta-v1.1-public-health.json"
 printf '%s\n' "$previous" >"$target/installation/cta-v1.1-previous-release"
 
-if [[ "$seed_flag" == "--seed-cta-study" ]]; then
+if [[ "$seed_flag" == "--seed-cta-study" || "$seed_flag" == "--seed-all-studies" ]]; then
   printf '%s\n' 'Ensuring Theoretical CTA 2-condition study exists (1,000 seats) in learnlab_research...'
   "$node" --env-file=/etc/learnlab/studies.env seed-production-cta-study.cjs | tee "$target/installation/cta-v1.1-study-seed.json"
+fi
+
+if [[ "$seed_flag" == "--seed-ai01-study" || "$seed_flag" == "--seed-all-studies" ]]; then
+  printf '%s\n' 'Ensuring Study AI 01 (Quantitative CTA: Difficulty Factors Assessment, dfa_ai01_v1, 1,000 seats) exists in learnlab_research...'
+  "$node" --env-file=/etc/learnlab/studies.env seed-production-ai01-study.cjs | tee "$target/installation/ai01-dfa-v1.3-study-seed.json"
 fi
 
 trap - ERR
 cat "$target/installation/cta-v1.1-operational.json"
 cat "$target/installation/cta-v1.1-mail-check.txt"
-printf '%s\n' 'HCII Native Theoretical CTA Course v1.2.0 + Migrations 008–010 installed and verified.'
+printf '%s\n' 'HCII Native Theoretical CTA + Quantitative CTA (DFA AI 01 v1.3.0) + Migrations 008–011 installed and verified.'

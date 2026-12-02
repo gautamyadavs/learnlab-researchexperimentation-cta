@@ -36,7 +36,7 @@ host=${HCII_SSH_HOST:-gyadav@hcii-simon-02.andrew.cmu.edu}
 incoming=/home/gyadav/learnlab-research-stage/production
 remote_archive="$incoming/cta-v1.1-payload-${expected:0:12}.tar.gz"
 validation="/home/gyadav/learnlab-research-stage/cta-validation-${expected:0:12}"
-seed_arg=${1:---seed-cta-study}
+seed_arg=${1:---seed-all-studies}
 
 tmp_base="/tmp"
 [[ -d /private/tmp ]] && tmp_base="/private/tmp"

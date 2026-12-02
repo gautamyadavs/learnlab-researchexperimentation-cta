@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Packages the standalone Next.js release + migration 008 + HCII operational tools.
+# Packages the standalone Next.js release + migrations 008–011 + HCII operational & AI 01 tools.
 # Run after: NEXT_PUBLIC_BASE_PATH=/researchexperimentation npm run build
 set -euo pipefail
 umask 077

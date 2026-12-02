@@ -285,7 +285,10 @@ export async function evaluateWithGeminiTutor(
   ].join('\n')
 
   const fetchFn = customFetchOverride ?? globalThis.fetch
-  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
+  const apiBaseUrl = (
+    process.env.GEMINI_API_BASE_URL?.trim() || 'https://generativelanguage.googleapis.com'
+  ).replace(/\/+$/, '')
+  const endpoint = `${apiBaseUrl}/v1beta/models/${encodeURIComponent(
     configuredModel
   )}:generateContent`
 
