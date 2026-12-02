@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """
-Compiles lib/courses/theoretical-cta-v1.json (v1.2.0)
+Compiles lib/courses/theoretical-cta-v1.json (v1.3.0)
 from the verified OLI-Theoretical-CTA-rebuilt-3topics-2026-11-22.zip package plus:
   - Dedicated Pre-Test (Form_A, 10 items, closed-book, no item feedback)
-  - Mayer Pre-Training page ("What is Cognitive Task Analysis?") with visual concept cards & 2x2 contrast tables
-  - 100% Narrated Passive Topic videos (zero silent synthetic slide cards) + structured context & takeaway cards + Option 2B 1-at-a-time Optional Practice carousel
-  - Welcoming, novice-friendly Active Topic guided-practice path (100% conceptually equivalent to videos + T04 drag-and-drop ordering) + Option 2B Optional Video Review
+  - Shared Pre-Training page ("What is Cognitive Task Analysis?") with visual concept cards & 2x2 contrast tables
+  - Clean Passive Topic videos (zero post-video takeaway summaries; strictly necessary Topic 1 golf table context) + Option 2B 1-at-a-time Optional Practice carousel
+  - Clean Active Topic guided-practice path (zero interleaved lecture prose or answer spoilers; strictly factual problem inputs + immediate item feedback + T04 drag-and-drop) + Option 2B Optional Video Review
   - Learner-friendly "Quiz" naming (5 unseen forms Form_B .. Form_F, 50 matched items), single Welcome integrity guideline, and 0 em-dashes across the entire package
 """
 
@@ -551,33 +551,34 @@ def author_form_f_activities(obj_lookup: dict) -> dict[str, dict]:
     return authored
 
 
+GOLF_SETUP_PARAGRAPH = {
+    "kind": "paragraph",
+    "text": "Golf comparison task: A friend asks whether annual prize money differs between Regular Tour (under age 51) and Senior Tour (age 51 and older) golfers, supplying annual records for the top 30 players in each tour:",
+}
+
 GOLF_TABLE_GRID = {
     "kind": "comparison_grid",
-    "title": "Worked Example Table: Fields Supplied to the Solver (Top 30 Players per Tour)",
-    "columns": ["Column Name", "What It Records", "Variable Type & Sample Entry"],
+    "title": "Supplied Data Fields (Top 30 Players per Tour)",
+    "columns": ["Field", "Supplied Description"],
     "rows": [
         {
             "label": "money",
-            "cells": [
-                "Annual prize money won by that player last year",
-                "Numerical amount (for example, $1,420,000)",
-            ],
+            "cells": ["Annual prize money won by that player last year"],
         },
         {
             "label": "tour",
-            "cells": [
-                "Which age-based tour the player competes in (1 = Regular under 51, 2 = Senior 51+)",
-                "Group category (1 or 2)",
-            ],
+            "cells": ["Tour competed in (1 = Regular under age 51, 2 = Senior age 51 and older)"],
         },
         {
             "label": "rank",
-            "cells": [
-                "Player's standing inside their own tour (numbered 1 to 30 in each tour)",
-                "Within-tour position (#1 to #30)",
-            ],
+            "cells": ["Player's standing inside that tour (1 to 30 within each tour)"],
         },
     ],
+}
+
+A2_SETUP_PARAGRAPH = {
+    "kind": "paragraph",
+    "text": "Use the seven-subgoal model and unannotated think-aloud record from the golf prize-money task below (lines 2 to 4 match Subgoal 1: translating the question).",
 }
 
 SEVEN_SUBGOAL_PANEL = {
@@ -621,92 +622,41 @@ THINK_ALOUD_PANEL = {
     "mono": True,
 }
 
+TED_STORY_PARAGRAPH = {
+    "kind": "paragraph",
+    "text": "Story problem (used in the remaining Topic 3 questions): As a waiter, Ted earns $6 per hour. One night he received $66 in tips and earned $81.90 in total. How many hours did Ted work?",
+}
+
+TED_RESULTS_PARAGRAPH = {
+    "kind": "paragraph",
+    "text": "Observed beginning-algebra results on matched versions of this relationship: 70% correct on story problems, 61% correct on word problems ('a number multiplied by 6, then increased by 66, gives 81.90'), and 42% correct on symbolic equations (6h + 66 = 81.90).",
+}
+
 
 def build_topic_practice_blocks(topic_num: int, suffix: str = "") -> list[dict]:
     """
-    Builds welcoming, novice-friendly, conceptually complete guided-practice blocks
-    for Topic 1, Topic 2, and Topic 3 (matching Ken Koedinger's narrated videos 1-to-1).
+    Builds clean, minimal-prose Active Emphasis guided-practice blocks for Topics 1-3:
+    includes ONLY the bare factual task inputs required by question stems, leaving all
+    conceptual explanations inside immediate item feedback (zero interleaved lectures).
     """
     aid = lambda base: f"{base}{suffix}"
 
     if topic_num == 1:
         return [
-            {
-                "kind": "callout",
-                "paragraphs": [
-                    "How to approach Topic 1: Here you will build a step-by-step theoretical CTA for a concrete comparison question. You do not need any background in golf or statistics, and you will not perform any calculations. Simply step into a task analyst's shoes to notice what information a solver starts with and which thinking steps connect the question to a well-supported answer."
-                ],
-            },
-            {
-                "kind": "section_heading",
-                "text": "Step 1: Choose a particular task",
-            },
-            {
-                "kind": "paragraph",
-                "text": "A theoretical CTA always starts with one concrete task a person could actually sit down and carry out, rather than a broad subject area. For example, 'second-language learning' is a broad domain, whereas translating 'My favorite teacher was great at lecturing' into Mandarin is a particular task. Similarly, in Marsha Lovett's data-analysis study, instead of analyzing 'statistics' in general, we give a student one specific problem: a friend shares annual prize-money records for the top 30 golfers on the Regular Tour (under age 51) and the top 30 golfers on the Senior Tour (age 51 and older) and asks whether annual prize money differs between the two tours.",
-            },
-            GOLF_TABLE_GRID,
             {"kind": "activity", "activityId": aid("T01")},
-            {
-                "kind": "section_heading",
-                "text": "Step 2: Define the task's starting point and goal",
-            },
-            {
-                "kind": "paragraph",
-                "text": "Once you have a specific task, describe its initial state (the exact materials and question in front of the solver before any work begins) and its goal state (what a complete, well-justified solution looks like at the end). Keep task states distinct from learning progress: moving from 'low confidence with graphs' to 'greater confidence' describes a student's growth over time, not the start and finish of a single problem.",
-            },
+            GOLF_SETUP_PARAGRAPH,
+            GOLF_TABLE_GRID,
             {"kind": "activity", "activityId": aid("T02a")},
             {"kind": "activity", "activityId": aid("T02b")},
-            {
-                "kind": "section_heading",
-                "text": "Step 3: Unpack hidden transitions for entering novices",
-            },
-            {
-                "kind": "paragraph",
-                "text": "Between the initial state and the goal state sits the thinking we need to uncover. In progressive refinement, we break down any transition that entering beginners cannot yet bridge on their own into smaller subgoals. In the tour comparison, a student first notices that money and tour matter while rank can be set aside. Before picking a valid graph, however, an entering student needs an explicit intermediate step: recognizing that money is a numerical amount while tour is a group category. The same unpacking logic applies in other domains, such as helping beginning algebra students represent how hourly pay and fixed tips combine into total earnings before asking them to write a symbolic equation.",
-            },
             {"kind": "activity", "activityId": aid("T03a")},
             {"kind": "activity", "activityId": aid("T03b")},
-            {
-                "kind": "section_heading",
-                "text": "Step 4: Assemble a proposed seven-subgoal sequence",
-            },
-            {
-                "kind": "paragraph",
-                "text": "By unpacking the tour-comparison task to a grain size appropriate for entering students, Marsha Lovett proposed seven subgoals moving from restating the everyday question in statistical terms, picking the relevant columns, and characterizing variable types, through choosing and running an analysis, interpreting the display, and evaluating how strongly the evidence answers the question. Arrange the seven cards below into that start-to-finish flow.",
-            },
             {"kind": "activity", "activityId": aid("T04")},
-            {
-                "kind": "section_heading",
-                "text": "Step 5: Express an IF-THEN rule with accurate boundaries",
-            },
-            {
-                "kind": "callout",
-                "paragraphs": [
-                    "How IF-THEN rules model procedural steps: Inspired by ACT-R cognitive theory, an IF-THEN production rule pairs the current goal and cue (IF...) with the next mental step or action (THEN...), even when experts carry out that rule tacitly in their heads.",
-                    "Rule-boundary check: An IF-THEN rule needs the specific boundary condition that prevents its action from firing in look-alike cases. For instance, 'IF relevant variables are identified, THEN compare groups with a boxplot' is overbroad because two numerical variables (such as player age and prize money) would also trigger a boxplot. Narrowing the condition to 'IF relevant variables are identified and one names groups while the other records numerical amounts, THEN compare distributions with a boxplot' repairs the boundary, whereas checking variable types first sets up that choice cleanly.",
-                ],
-            },
             {"kind": "activity", "activityId": aid("T05")},
         ]
 
     if topic_num == 2:
         return [
-            {
-                "kind": "callout",
-                "paragraphs": [
-                    "Bringing theoretical and empirical CTA together: Once you propose a theoretical task model, you can test it with a think-aloud protocol by asking a learner to say everything they are thinking while working on the task as an observer notes their spoken words and software actions.",
-                    "Tour comparison reminder: The student below is answering the same question from Topic 1 (whether annual prize money differs between the Regular Tour and Senior Tour, given money, tour, and rank for the top 30 players in each tour).",
-                ],
-            },
-            {
-                "kind": "section_heading",
-                "text": "Step 1: Match think-aloud excerpts to modeled subgoals",
-            },
-            {
-                "kind": "paragraph",
-                "text": "Compare what this novice student says and does against Lovett's seven-subgoal model. Lines 2 to 4 ('he wants to know whether there is a difference in the amount of prize money won by players in the two tours') give a worked anchor for Subgoal 1 (translating the question). Use the reference panels below as you trace which subgoals appear in lines 5 to 18 and which modeled steps never appear aloud.",
-            },
+            A2_SETUP_PARAGRAPH,
             SEVEN_SUBGOAL_PANEL,
             THINK_ALOUD_PANEL,
             {"kind": "activity", "activityId": aid("T06a")},
@@ -715,74 +665,18 @@ def build_topic_practice_blocks(topic_num: int, suffix: str = "") -> list[dict]:
             {"kind": "activity", "activityId": aid("T06d")},
             {"kind": "activity", "activityId": aid("T06e")},
             {"kind": "activity", "activityId": aid("T06f")},
-            {
-                "kind": "section_heading",
-                "text": "Step 2: Keep inferences within what a single trace supports",
-            },
-            {
-                "kind": "callout",
-                "paragraphs": [
-                    "Interpreting omissions carefully: Across multiple think-aloud protocols, Lovett found that experts verbalized all seven subgoals, whereas novices rarely verbalized characterizing variable types (Subgoal 3) or evaluating how well the evidence answers the question (Subgoal 7). Recurring omissions across several learners highlight candidate bottlenecks for instruction.",
-                    "Why caution matters on any single short trace: Procedural knowledge is often rapid or tacit, and a student can also land on a working graph by luck. In one brief think-aloud excerpt, silence about a step means the record offers limited explicit support for that step: it neither proves the student performed it silently nor proves a permanent deficit in the student's knowledge.",
-                ],
-            },
             {"kind": "activity", "activityId": aid("T07")},
         ]
 
     # Topic 3
     return [
-        {
-            "kind": "callout",
-            "paragraphs": [
-                "Why build a theoretical CTA before collecting data? As Louis Pasteur noted, 'accidents happen to the prepared mind,' and Herbert Simon added that scientists discover insights when clear expectations meet a surprising result. Specifying a task model ahead of time lets you derive testable predictions about what will be easy or hard, so unexpected learner data reveal how novices actually think."
-            ],
-        },
-        {
-            "kind": "section_heading",
-            "text": "Step 1: Prepare a testable expectation before observing learners",
-        },
         {"kind": "activity", "activityId": aid("T08")},
-        {
-            "kind": "section_heading",
-            "text": "Step 2: Model the equation-mediated route for a story problem",
-        },
-        {
-            "kind": "paragraph",
-            "text": "Consider a concrete beginning-algebra story problem studied by Koedinger and Nathan: 'As a waiter, Ted earns $6 per hour. One night he received $66 in tips and earned $81.90 in total. How many hours did Ted work?' The starting state supplies the story, quantities ($6 per hour, $66 tips, $81.90 total), and question; the goal state is a justified answer in hours (2.65 hours). Many educators initially propose a four-state equation route: Story problem -> Symbolic equation (6h + 66 = 81.90) -> Solved unknown (h = 2.65) -> Interpreted answer with units (2.65 hours).",
-        },
+        TED_STORY_PARAGRAPH,
         {"kind": "activity", "activityId": aid("T09a")},
         {"kind": "activity", "activityId": aid("T09b")},
-        {
-            "kind": "section_heading",
-            "text": "Step 3: Derive a conditional difficulty prediction",
-        },
-        {
-            "kind": "callout",
-            "paragraphs": [
-                "Three assumptions behind a difficulty prediction: Under the four-state equation model, solving the bare equation 6h + 66 = 81.90 requires only moving from the equation to h = 2.65, whereas the story problem requires translating the story into 6h + 66 = 81.90, solving it, and attaching units. Predicting that the story problem will be harder relies on three explicit assumptions: (1) the shared equation-solving step is equally difficult in both tasks, (2) solvers must pass through that equation route without an easier shortcut, and (3) the extra translation steps add positive cognitive demand."
-            ],
-        },
         {"kind": "activity", "activityId": aid("T10")},
-        {
-            "kind": "section_heading",
-            "text": "Step 4: Revise the model when student performance reverses the prediction",
-        },
-        {
-            "kind": "paragraph",
-            "text": "When Koedinger and Nathan tested beginning algebra students on matched versions of the exact same quantitative relationship, the results produced a striking surprise: students scored 70% correct on story problems, 61% correct on word-equation problems ('a number multiplied by 6, then increased by 66, gives 81.90'), and only 42% correct on symbolic equations (6h + 66 = 81.90). Because learners succeeded far more often on stories than on symbolic equations, mandatory equation translation cannot be the only route learners use.",
-        },
+        TED_RESULTS_PARAGRAPH,
         {"kind": "activity", "activityId": aid("T11")},
-        {
-            "kind": "section_heading",
-            "text": "Step 5: Unpack the informal arithmetic route and target bottlenecks",
-        },
-        {
-            "kind": "callout",
-            "paragraphs": [
-                "Revised arithmetic route: Beginners often reason directly with the story quantities without writing 6h + 66 = 81.90: Story ($81.90 total, $66 tips, $6/hr) -> Subtract fixed tips to isolate hourly wages ($81.90 - $66 = $15.90) -> Divide hourly wages by the hourly rate ($15.90 / $6 = 2.65) -> State and check 2.65 hours.",
-                "Instructional & evidence implications: (1) An IF-THEN rule for the first step cues isolating wages whenever total pay mixes fixed tips and hourly wages. (2) If work records show learners struggling on that step, targeted practice should ask learners to identify and separate the wage portion themselves rather than supplying the separated wage amount. (3) Because both the equation route and the arithmetic route produce '2.65 hours,' final answers or confidence ratings cannot tell them apart; you must inspect learners' written solution steps.",
-            ],
-        },
         {"kind": "activity", "activityId": aid("T12a")},
         {"kind": "activity", "activityId": aid("T12b")},
         {"kind": "activity", "activityId": aid("T12c")},
@@ -790,38 +684,58 @@ def build_topic_practice_blocks(topic_num: int, suffix: str = "") -> list[dict]:
     ]
 
 
-def build_carousel_cards(flat_blocks: list[dict]) -> list[dict]:
+def build_carousel_cards(topic_num: int, suffix: str = "_opt") -> list[dict]:
     """
-    Converts a Topic practice block list into self-contained 1-at-a-time carousel cards
-    for Passive Emphasis Optional Practice.
+    Builds 1-at-a-time Optional Practice carousel cards for Passive Emphasis,
+    attaching strictly the minimal factual context needed by each specific item.
     """
-    cards = []
-    current_heading = ""
-    pending_before_heading = []
-    section_context = []
-    saw_activity_in_section = False
+    aid = lambda base: f"{base}{suffix}"
 
-    for b in flat_blocks:
-        kind = b["kind"]
-        if kind == "section_heading":
-            current_heading = b["text"]
-            section_context = list(pending_before_heading)
-            pending_before_heading = []
-            saw_activity_in_section = False
-        elif kind == "activity":
-            cards.append({
-                "activityId": b["activityId"],
-                "sectionHeading": current_heading,
-                "contextBlocks": list(section_context),
-            })
-            saw_activity_in_section = True
-        else:
-            if saw_activity_in_section:
-                pending_before_heading.append(b)
-            else:
-                section_context.append(b)
+    if topic_num == 1:
+        golf_ctx = [GOLF_SETUP_PARAGRAPH, GOLF_TABLE_GRID]
+        specs = [
+            ("T01", []),
+            ("T02a", golf_ctx),
+            ("T02b", golf_ctx),
+            ("T03a", golf_ctx),
+            ("T03b", []),
+            ("T04", golf_ctx),
+            ("T05", golf_ctx),
+        ]
+    elif topic_num == 2:
+        trace_ctx = [A2_SETUP_PARAGRAPH, SEVEN_SUBGOAL_PANEL, THINK_ALOUD_PANEL]
+        specs = [
+            ("T06a", trace_ctx),
+            ("T06b", trace_ctx),
+            ("T06c", trace_ctx),
+            ("T06d", trace_ctx),
+            ("T06e", trace_ctx),
+            ("T06f", trace_ctx),
+            ("T07", []),
+        ]
+    else:
+        story_ctx = [TED_STORY_PARAGRAPH]
+        rev_ctx = [TED_STORY_PARAGRAPH, TED_RESULTS_PARAGRAPH]
+        specs = [
+            ("T08", []),
+            ("T09a", story_ctx),
+            ("T09b", story_ctx),
+            ("T10", story_ctx),
+            ("T11", rev_ctx),
+            ("T12a", rev_ctx),
+            ("T12b", rev_ctx),
+            ("T12c", rev_ctx),
+            ("T12d", rev_ctx),
+        ]
 
-    return cards
+    return [
+        {
+            "activityId": aid(base),
+            "sectionHeading": "",
+            "contextBlocks": list(ctx),
+        }
+        for base, ctx in specs
+    ]
 
 
 def main():
@@ -893,57 +807,29 @@ def main():
     pre_test_form = all_forms["A"]
     post_quiz_forms = [all_forms[l] for l in ("B", "C", "D", "E", "F")]
 
-    # 5. Build Pages Graph (100% Narrated Videos + Mayer Pre-Training + Welcoming Equivalent Active Practice)
+    # 5. Build Pages Graph (Clean experimental isolation: zero takeaways/interleaved lectures on Topics 1-3)
     topic_meta = {
         1: {
             "shortTitle": "Topic 1: Build a Task Model",
             "videoPath": "/courses/theoretical-cta-v1/media/topic1.mp4",
             "vttPath": "/courses/theoretical-cta-v1/media/topic1.en.vtt",
             "durationLabel": "4 min 20 sec",
-            "preVideoBlocks": [
-                {
-                    "kind": "paragraph",
-                    "text": "Watch this narrated Topic 1 walkthrough on picking a concrete task, identifying its starting and goal states, unpacking intermediate subgoals for beginners, and expressing procedural steps as IF-THEN rules. No background in golf or statistics is needed: review the brief table setup below first so the example in the video is immediately clear.",
-                },
-                GOLF_TABLE_GRID,
-            ],
-            "callout": [
-                "Key takeaway 1 (Task states and unpacking): Start with the supplied table, field descriptions, and comparison question; end with an analysis, interpretation, conclusion, and evaluation of support. Keep task states distinct from a student's long-term learning progress, and unpack transitions that entering novices cannot yet bridge (such as classifying money as a numerical amount and tour as a group category, or representing how hourly pay and tips combine before writing an algebraic equation).",
-                "Key takeaway 2 (IF-THEN rule boundaries): An IF-THEN rule pairs a condition (IF...) with the next subgoal or action (THEN...). 'IF relevant variables are identified, THEN compare groups with a boxplot' is overbroad because two numerical variables would also trigger it; inspecting variable types first and requiring one group variable plus one numerical variable repairs the boundary.",
-            ],
+            # Video 1 refers at 00:56 to "the men's golf thing described in the previous slide"
+            "preVideoBlocks": [GOLF_SETUP_PARAGRAPH, GOLF_TABLE_GRID],
         },
         2: {
             "shortTitle": "Topic 2: Interpret Performance Evidence",
             "videoPath": "/courses/theoretical-cta-v1/media/topic2.mp4",
             "vttPath": "/courses/theoretical-cta-v1/media/topic2.en.vtt",
             "durationLabel": "3 min 11 sec",
-            "preVideoBlocks": [
-                {
-                    "kind": "callout",
-                    "paragraphs": [
-                        "How think-aloud evidence tests a CTA: In a think-aloud study, a participant says what comes to mind while working on a task as an observer records spoken thoughts and actions. In this video, we trace a novice student working on the Topic 1 tour prize-money comparison (money, tour, and rank) and match their words against Lovett's seven-subgoal model."
-                    ],
-                },
-            ],
-            "callout": [
-                "Key takeaway (Interpreting omissions in verbal traces): Across multiple protocols, experts showed all seven subgoals while novices rarely verbalized characterizing variable types (Subgoal 3) or evaluating evidence (Subgoal 7), highlighting prime targets for instruction. In any single short trace, however, silence or a suitable plot provides only limited explicit support rather than proving a step occurred silently or proving a permanent deficit in knowledge.",
-            ],
+            "preVideoBlocks": [],
         },
         3: {
             "shortTitle": "Topic 3: Test and Revise a Model",
             "videoPath": "/courses/theoretical-cta-v1/media/topic3.mp4",
             "vttPath": "/courses/theoretical-cta-v1/media/topic3.en.vtt",
             "durationLabel": "6 min 19 sec",
-            "preVideoBlocks": [
-                {
-                    "kind": "paragraph",
-                    "text": "Watch this narrated Topic 3 walkthrough on deriving testable difficulty predictions from a theoretical CTA and discovering surprising insights when real student data contradict an intuitive model (illustrated with Ted's waiter earnings story problem: $6 per hour, $66 in tips, and $81.90 earned in total).",
-                },
-            ],
-            "callout": [
-                "Key takeaway 1 (Prediction assumptions and model revision): Predicting that a story problem is harder than a matched symbolic equation (6h + 66 = 81.90) assumes equal difficulty on shared steps, mandatory passage through the equation route, and extra effort for translation. Because beginning algebra students scored 70% on stories versus 42% on matched equations, we revise the CTA to allow an informal arithmetic route: subtract fixed tips from total earnings ($81.90 - $66 = $15.90), divide hourly wages by the hourly rate ($15.90 / $6 = 2.65), and state 2.65 hours.",
-                "Key takeaway 2 (Targeting bottlenecks and checking process evidence): Under the arithmetic route, 'IF earnings combine fixed tips and hourly wages, THEN subtract fixed tips to isolate hourly wages.' When learners struggle with that step, practice should ask them to separate the wage component themselves rather than supplying it. Finally, because both routes yield 2.65 hours, inspect written solution steps rather than final scores alone to tell which route a learner used.",
-            ],
+            "preVideoBlocks": [],
         },
     }
 
@@ -962,15 +848,15 @@ def main():
                     "kind": "ordered_list",
                     "items": [
                         "Complete the 10-question Pre-Test: Share your starting intuitions before beginning the lessons (scores and explanations are withheld on this baseline check).",
-                        "Explore \"What is Cognitive Task Analysis?\": A visual 2-minute guide to the five building blocks you will use across the course.",
-                        "Learn across three topics: Watch each topic's short narrated video explanation and read its takeaway card, with optional one-at-a-time practice questions available below the Continue button whenever you want to check yourself.",
+                        "Explore \"What is Cognitive Task Analysis?\": A brief introduction to the five core concepts used across the module.",
+                        "Learn across three topics: Watch each topic's short narrated video explanation, with optional one-at-a-time practice questions available below the Continue button whenever you want to check yourself.",
                         "Take the Quiz: Complete 10-question sets with full explanations at the end of each attempt. Because every attempt gives you 10 new questions from our pool, we encourage taking multiple attempts to solidify mastery.",
                     ],
                 },
                 {
                     "kind": "callout",
                     "paragraphs": [
-                        "Learn by doing on your own: We request that you do not use external aids such as AI tools to answer questions in this course, as the goal is to learn by doing. Trying your own reasoning on practice items and taking multiple quiz attempts with fresh questions is the best way to build lasting skill."
+                        "Learn on your own: Please do not use external aids such as AI tools to answer questions in this course. Trying your own reasoning and taking multiple quiz attempts with fresh questions is the best way to build lasting skill."
                     ],
                 },
             ],
@@ -991,15 +877,15 @@ def main():
                     "kind": "ordered_list",
                     "items": [
                         "Complete the 10-question Pre-Test: Share your starting intuitions before beginning the lessons (scores and explanations are withheld on this baseline check).",
-                        "Explore \"What is Cognitive Task Analysis?\": A visual 2-minute guide to the five building blocks you will use across the course.",
-                        "Learn by doing across three topics: Work through the guided scenarios and practice questions on each topic page with immediate single-click feedback, with an optional narrated video explanation available below the Continue button whenever you want extra review.",
+                        "Explore \"What is Cognitive Task Analysis?\": A brief introduction to the five core concepts used across the module.",
+                        "Learn by doing across three topics: Work through the practice questions on each topic page with immediate feedback, with an optional narrated video explanation available below the Continue button whenever you want extra review.",
                         "Take the Quiz: Complete 10-question sets with full explanations at the end of each attempt. Because every attempt gives you 10 new questions from our pool, we encourage taking multiple attempts to solidify mastery.",
                     ],
                 },
                 {
                     "kind": "callout",
                     "paragraphs": [
-                        "Learn by doing on your own: We request that you do not use external aids such as AI tools to answer questions in this course, as the goal is to learn by doing. Trying your own reasoning on practice items and taking multiple quiz attempts with fresh questions is the best way to build lasting skill."
+                        "Learn on your own: Please do not use external aids such as AI tools to answer questions in this course. Trying your own reasoning and taking multiple quiz attempts with fresh questions is the best way to build lasting skill."
                     ],
                 },
             ],
@@ -1067,7 +953,7 @@ def main():
                 },
                 {
                     "kind": "comparison_grid",
-                    "title": "Watch Out for This Common Beginner Mix-Up: Task States vs. Learning Growth",
+                    "title": "Task States vs. Long-Term Learning Growth",
                     "columns": ["Task Endpoints (Model This in CTA)", "Learning Growth (Not a Task State)"],
                     "rows": [
                         {
@@ -1080,8 +966,8 @@ def main():
                         {
                             "label": "Example",
                             "cells": [
-                                "Data table and question supplied -> Justified comparison produced.",
-                                "Student does not know data analysis -> Student knows data analysis.",
+                                "Printed English sentence supplied -> Accurate Mandarin translation produced.",
+                                "Beginner in Mandarin -> Fluent speaker of Mandarin.",
                             ],
                         },
                     ],
@@ -1129,7 +1015,7 @@ def main():
         )
 
         active_expanded_blocks = build_topic_practice_blocks(t, suffix="")
-        passive_opt_cards = build_carousel_cards(build_topic_practice_blocks(t, suffix="_opt"))
+        passive_opt_cards = build_carousel_cards(t, suffix="_opt")
 
         video_blocks = [
             *meta["preVideoBlocks"],
@@ -1140,7 +1026,6 @@ def main():
                 "durationLabel": meta["durationLabel"],
                 "title": f"{meta['shortTitle']}: Narrated Video Explanation",
             },
-            {"kind": "callout", "paragraphs": meta["callout"]},
         ]
 
         pages[f"p{t}"] = {
@@ -1155,8 +1040,8 @@ def main():
             "optionalDrawer": {
                 "drawerId": f"opt_practice_t{t}",
                 "kind": "practice_carousel",
-                "toggleLabel": f"Optional Practice: Check if you got this ({len(passive_opt_cards)} questions)",
-                "description": "Want to test your understanding before moving on? Open optional practice questions shown one at a time with instant feedback.",
+                "toggleLabel": f"Optional Practice ({len(passive_opt_cards)} questions)",
+                "description": "",
                 "containerLabel": "Passive Emphasis Optional Practice",
                 "blocks": [
                     {
@@ -1181,8 +1066,8 @@ def main():
             "optionalDrawer": {
                 "drawerId": f"opt_video_t{t}",
                 "kind": "video_review",
-                "toggleLabel": f"Optional Review: Watch narrated video explanation ({meta['durationLabel']})",
-                "description": "Want a narrated walkthrough of these concepts? Open the optional video explanation for this topic.",
+                "toggleLabel": f"Optional Video Explanation ({meta['durationLabel']})",
+                "description": "",
                 "containerLabel": "Active Emphasis Optional Video",
                 "blocks": [
                     {
@@ -1192,7 +1077,6 @@ def main():
                         "durationLabel": meta["durationLabel"],
                         "title": f"{meta['shortTitle']}: Narrated Video Explanation",
                     },
-                    {"kind": "callout", "paragraphs": meta["callout"]},
                 ],
             },
         }
@@ -1211,8 +1095,8 @@ def main():
 
     package_doc = {
         "packageId": "theoretical_cta_v1",
-        "version": "1.2.0",
-        "compiledAt": "2026-11-25T00:30:00Z",
+        "version": "1.3.0",
+        "compiledAt": "2026-12-02T20:30:00Z",
         "datasetName": "theoretical_cta_emphasis_study_v1",
         "title": "Theoretical CTA: Build and Refine a Task Model",
         "practiceFeedbackMode": "end_of_question",

@@ -85,7 +85,7 @@ export interface OptionalDrawerSpec {
   drawerId: string
   kind: 'practice_carousel' | 'video_review'
   toggleLabel: string
-  description: string
+  description?: string
   containerLabel: string
   blocks: PageBlock[]
 }

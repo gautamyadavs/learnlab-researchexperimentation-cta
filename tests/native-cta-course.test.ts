@@ -268,8 +268,31 @@ test(
       let learnerP1FormBQuestions: unknown = null
 
       await t.test(
-        'Client payload strips answer keys, resolves dynamic what_is_cta target per variant, and blocks cross-route access',
+        'Client payload strips answer keys, enforces v1.3.0 minimal topic prose, resolves dynamic what_is_cta target, and blocks cross-route access',
         async () => {
+          assert.equal(pkg.version, '1.3.0')
+          for (const slug of ['p1', 'p2', 'p3', 'a1', 'a2', 'a3']) {
+            assert.equal(
+              pkg.pages[slug].blocks.some(b => b.kind === 'callout'),
+              false,
+              `Expected zero callout/takeaway blocks on ${slug}`
+            )
+          }
+          assert.deepEqual(
+            pkg.pages.p2.blocks.map(b => b.kind),
+            ['video']
+          )
+          assert.deepEqual(
+            pkg.pages.p3.blocks.map(b => b.kind),
+            ['video']
+          )
+          for (const slug of ['a1', 'a2', 'a3']) {
+            assert.deepEqual(
+              pkg.pages[slug].optionalDrawer?.blocks.map(b => b.kind),
+              ['video']
+            )
+          }
+
           const resP = await getCourseSession(
             makeReq(
               `/api/course-session?participantId=${learnerP1.participantId}&pageSlug=p1`,

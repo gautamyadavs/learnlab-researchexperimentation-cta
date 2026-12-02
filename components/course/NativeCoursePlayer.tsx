@@ -714,7 +714,9 @@ function OptionalModalityDrawer({
       >
         <div className="space-y-0.5">
           <p className="text-sm font-semibold text-slate-800">{drawer.toggleLabel}</p>
-          <p className="text-xs text-slate-500">{drawer.description}</p>
+          {drawer.description ? (
+            <p className="text-xs text-slate-500">{drawer.description}</p>
+          ) : null}
         </div>
         <span className="shrink-0 inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700">
           {expanded ? 'Hide' : 'Open'}
