@@ -303,6 +303,22 @@ test(
       ],
     })
 
+    const getPracticeSummary = async () => {
+      const response = await getExportTelemetry(makeReq(
+        `/api/export-course-telemetry?studyId=${study.id}&kind=analytics_summary`, researcher.cookie
+      ))
+      assert.equal(response.status, 200)
+      return response.json()
+    }
+    const emptyProgress = { entered: 0, submitted: 0, resolvedOneOrMore: 0, resolvedTwoOrMore: 0 }
+    for (const arm of (await getPracticeSummary()).conditions) {
+      assert.deepEqual(arm.practiceProgress, emptyProgress)
+    }
+    const draftCsv = await getExportTelemetry(makeReq(
+      `/api/export-course-telemetry?studyId=${study.id}&kind=ai_tutor_turns&format=csv`, researcher.cookie
+    ))
+    assert.match(await draftCsv.text(), /,tutor_message_text\n$/)
+
     const db = createServiceClient()
     await db.from('studies').update({ status: 'active' }).eq('id', study.id).select().single()
     const [screener] = await rows(
@@ -410,6 +426,11 @@ test(
       })
     )
 
+    const arenaOnly = (await getPracticeSummary()).conditions.find(
+      (arm: { routeVariant: string }) => arm.routeVariant === 'early_worked'
+    )
+    assert.deepEqual(arenaOnly.practiceProgress, { ...emptyProgress, entered: 1 })
+
     // Mock Gemini 2.5 Flash for deterministic multi-arm test
     process.env.GEMINI_API_KEY = 'test-gemini-live-mock-key-123456'
     setGeminiFetchForTests((async (_url, init) => {
@@ -428,7 +449,7 @@ test(
                       satisfiedKcIds: bothFixed ? ['KC1', 'KC2'] : ['KC1'],
                       errorLabel: bothFixed ? 'complete_diagnosis_and_redesign' : 'missing_kc2',
                       tutorMessage: bothFixed
-                        ? 'Excellent DFA task-contrast audit and error-table redesign!'
+                        ? 'Check the "error table", then compare.\nThe redesign holds both factors constant.'
                         : 'You caught the decimal confound in Cell 11. On Start-Unknown (54% vs. 26%), is Story really harder than Equation?',
                     }),
                   },
@@ -487,6 +508,10 @@ test(
       assert.equal(socTurn1Json.turn.turnNumber, 1)
       assert.equal(socTurn1Json.turn.scenarioResolved, false)
       assert.equal(socTurn1Json.workedRedesign, null)
+      const unresolved = (await getPracticeSummary()).conditions.find(
+        (arm: { routeVariant: string }) => arm.routeVariant === 'socratic'
+      )
+      assert.deepEqual(unresolved.practiceProgress, { ...emptyProgress, entered: 1, submitted: 1 })
 
       const socTurn2Res = await postCourseInteraction(
         makeReq('/api/course-interaction', socraticLearner.account.cookie, {
@@ -507,6 +532,20 @@ test(
       assert.equal(socTurn2Json.turn.allCriteriaMet, true)
       assert.equal(socTurn2Json.turn.scenarioResolved, true)
       assert.ok(socTurn2Json.workedRedesign?.cleanDesignProtocol)
+
+      const secondScenario = await postCourseInteraction(makeReq(
+        '/api/course-interaction', earlyLearner.account.cookie, {
+          participantId: earlyLearner.participantId,
+          action: 'ai_tutor_turn',
+          pageSlug: 'practice_arena',
+          activityId: 'P02',
+          learnerDiagnosis: 'Cell 11 changed the value to a dollar amount.',
+          learnerRedesign: 'Keep the same symbolic variable in every cell.',
+          elapsedActiveMs: 110_000,
+        }
+      ))
+      assert.equal(secondScenario.status, 200)
+      assert.equal((await secondScenario.json()).turn.scenarioResolved, true)
 
       // Verify 20-minute timer expiry blocks further AI submissions on Early-Worked learner
       const expSyncRes = await postCourseInteraction(
@@ -586,6 +625,14 @@ test(
     assert.ok(aiCsvText.includes('early_worked'))
     assert.ok(aiCsvText.includes('socratic'))
     assert.equal(aiCsvText.includes(earlyLearner.account.email), false)
+    const csvReplies = JSON.parse(execFileSync('python3', ['-c',
+      "import csv, json, sys; print(json.dumps({r['turn_id']: r['tutor_message_text'] for r in csv.DictReader(sys.stdin)}))",
+    ], { input: aiCsvText, encoding: 'utf8' }))
+    const storedReplies = await rows(getPool(),
+      'SELECT id, tutor_message_text FROM course_ai_tutor_turns WHERE study_id = ?', [study.id])
+    assert.equal(storedReplies.length, 4)
+    assert.ok(storedReplies.some(r => r.tutor_message_text.includes('"error table", then compare.')))
+    assert.deepEqual(csvReplies, Object.fromEntries(storedReplies.map(r => [r.id, r.tutor_message_text])))
 
     const summaryRes = await getExportTelemetry(
       makeReq(
@@ -596,7 +643,15 @@ test(
     assert.equal(summaryRes.status, 200)
     const summaryJson = await summaryRes.json()
     assert.equal(summaryJson.packageId, 'dfa_ai01_v1')
-    assert.equal(summaryJson.totalAiTutorTurns, 3)
+    assert.equal(summaryJson.totalAiTutorTurns, 4)
+    for (const arm of summaryJson.conditions) {
+      assert.deepEqual(arm.practiceProgress, {
+        entered: 1, submitted: 1, resolvedOneOrMore: 1,
+        resolvedTwoOrMore: arm.routeVariant === 'early_worked' ? 1 : 0,
+      })
+      assert.equal(arm.topic1VisitedCount, 0)
+      assert.equal(arm.topic3VisitedCount, 0)
+    }
 
     const dsRes = await getExportDataShop(
       makeReq(`/api/export-datashop?studyId=${study.id}&customFields=true`, researcher.cookie)

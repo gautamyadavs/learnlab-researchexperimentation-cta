@@ -1002,6 +1002,7 @@ test(
           assert.equal(analyticsJson.pageMetrics.reduce((sum, page) => sum + page.totalVisits, 0), pvJson.length)
           assert.ok(analyticsJson.totalCourseEvents >= 25)
           assert.equal(analyticsJson.conditions.length, 2)
+          assert.ok(analyticsJson.conditions.every(c => !('practiceProgress' in c)))
           assert.ok(analyticsJson.conditions.every(c => c.meanQuizAttempt1Pct != null))
 
           const pvCsv = await (

@@ -32,6 +32,14 @@ interface ConditionAnalyticsSummary {
   preTestCompletedCount: number
   topic1VisitedCount: number
   topic3VisitedCount: number
+  practiceProgress?: {
+    entered: number
+    submitted: number
+    resolvedOneOrMore: number
+    resolvedTwoOrMore: number
+  }
+  meanAiScenariosResolved: number | null
+  meanAiTurnsSubmitted: number | null
   quizAttempt1Count: number
   quizRetriedCount: number
   courseCompletedCount: number
@@ -569,11 +577,19 @@ function CourseAnalyticsVisuals({ summary }: { summary: CourseAnalyticsSummary }
         <div className="grid md:grid-cols-2 gap-4">
           {summary.conditions.map(arm => {
             const denom = Math.max(arm.enrolledCount, 1)
+            const practice = arm.practiceProgress
             const stages = [
               { label: 'Enrolled', count: arm.enrolledCount },
               { label: 'Pre-Test', count: arm.preTestCompletedCount },
-              { label: 'Topic 1', count: arm.topic1VisitedCount },
-              { label: 'Topic 3', count: arm.topic3VisitedCount },
+              ...(practice ? [
+                { label: 'Entered practice', count: practice.entered },
+                { label: 'Submitted a diagnosis', count: practice.submitted },
+                { label: 'Resolved ≥1 scenario', count: practice.resolvedOneOrMore },
+                { label: 'Resolved ≥2 scenarios', count: practice.resolvedTwoOrMore },
+              ] : [
+                { label: 'Topic 1', count: arm.topic1VisitedCount },
+                { label: 'Topic 3', count: arm.topic3VisitedCount },
+              ]),
               { label: 'Quiz 1', count: arm.quizAttempt1Count },
               { label: 'Retried (2+)', count: arm.quizRetriedCount },
               { label: 'Completed', count: arm.courseCompletedCount },
@@ -588,8 +604,13 @@ function CourseAnalyticsVisuals({ summary }: { summary: CourseAnalyticsSummary }
                   <div>
                     <h3 className="text-sm font-semibold text-slate-900">{arm.label}</h3>
                     <p className="text-xs text-slate-500">
-                      {arm.enrolledCount}/{arm.maxEnrollments ?? 'open'} active · Optional drawer opened:{' '}
-                      <strong>{formatPct(arm.optionalDrawerOpenRatePct)}</strong>
+                      {arm.enrolledCount}/{arm.maxEnrollments ?? 'open'} active
+                      {practice ? (
+                        <> · Per practice learner: <strong>{arm.meanAiTurnsSubmitted ?? '–'}</strong> tutor turns
+                          {' · '}<strong>{arm.meanAiScenariosResolved ?? '–'}</strong> scenarios resolved</>
+                      ) : (
+                        <> · Optional drawer opened: <strong>{formatPct(arm.optionalDrawerOpenRatePct)}</strong></>
+                      )}
                     </p>
                   </div>
                   {arm.meanLearningGainAttempt1Pct != null && (
@@ -632,11 +653,11 @@ function CourseAnalyticsVisuals({ summary }: { summary: CourseAnalyticsSummary }
                   <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
                     Stage Progression {arm.meanQuizAttempts != null ? `(Mean Quiz Attempts: ${arm.meanQuizAttempts})` : ''}
                   </p>
-                  <div className="grid grid-cols-7 gap-1 text-center">
+                  <div className={`grid gap-1 text-center ${practice ? 'grid-cols-3' : 'grid-cols-7'}`}>
                     {stages.map(st => (
                       <div key={st.label} className="bg-white border border-slate-200 rounded-lg py-1.5 px-1">
                         <p className="text-xs font-bold text-slate-900">{st.count}</p>
-                        <p className="text-[10px] text-slate-500 truncate" title={st.label}>
+                        <p className={`text-[10px] text-slate-500 ${practice ? '' : 'truncate'}`} title={st.label}>
                           {st.label}
                         </p>
                         <div className="mt-1 mx-1 h-1 rounded-full bg-slate-100 overflow-hidden">

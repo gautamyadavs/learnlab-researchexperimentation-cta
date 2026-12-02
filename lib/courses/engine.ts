@@ -2542,6 +2542,7 @@ export async function exportStudyCourseTelemetry(params: {
         fallback_used: Boolean(a.fallback_used),
         active_clock_elapsed_ms: Number(a.active_clock_elapsed_ms ?? 0),
         occurred_at: String(a.occurred_at),
+        tutor_message_text: String(a.tutor_message_text),
       }))
 
       const headers = [
@@ -2570,6 +2571,13 @@ export async function exportStudyCourseTelemetry(params: {
         'active_clock_elapsed_ms',
         'occurred_at',
       ]
+      // A draft DFA study still needs its full header before its first tutor turn.
+      if (aiTurns.length || (await rows(db,
+        "SELECT 1 FROM conditions WHERE study_id = ? AND course_package_id = 'dfa_ai01_v1' LIMIT 1",
+        [params.studyId]
+      )).length) {
+        headers.push('tutor_message_text')
+      }
       const csvLines = [
         headers.join(','),
         ...records.map(r => headers.map(h => csvCell((r as Record<string, unknown>)[h])).join(',')),
@@ -3090,8 +3098,8 @@ export async function exportStudyCourseTelemetry(params: {
 
         for (const pid of armPids) {
           const visited = slugsByPid.get(pid) ?? new Set<string>()
-          if (visited.has('p1') || visited.has('a1') || visited.has('practice_arena')) topic1Count += 1
-          if (visited.has('p3') || visited.has('a3') || visited.has('practice_arena')) topic3Count += 1
+          if (visited.has('p1') || visited.has('a1')) topic1Count += 1
+          if (visited.has('p3') || visited.has('a3')) topic3Count += 1
           if (['p1', 'p2', 'p3', 'a1', 'a2', 'a3'].some(sl => visited.has(sl))) {
             topicVisitorsCount += 1
             if (optionalOpenedTopicsByPid.has(pid)) optionalOpenersCount += 1
@@ -3132,6 +3140,14 @@ export async function exportStudyCourseTelemetry(params: {
           preTestCompletedCount: preScores.length,
           topic1VisitedCount: topic1Count,
           topic3VisitedCount: topic3Count,
+          ...(c.course_package_id === 'dfa_ai01_v1' && {
+            practiceProgress: {
+              entered: aiTurnsSubmittedCounts.length,
+              submitted: aiTurnsSubmittedCounts.filter(count => count > 0).length,
+              resolvedOneOrMore: aiScenariosResolvedCounts.filter(count => count >= 1).length,
+              resolvedTwoOrMore: aiScenariosResolvedCounts.filter(count => count >= 2).length,
+            },
+          }),
           quizAttempt1Count: attempt1Scores.length,
           quizRetriedCount: retriedCount,
           courseCompletedCount: completedCourseCount,
