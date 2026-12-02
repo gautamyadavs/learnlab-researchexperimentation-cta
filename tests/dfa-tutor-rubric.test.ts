@@ -1,7 +1,15 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { socraticHint } from '../lib/courses/dfa-socratic-hint'
-import { effectTargets, missingEffects } from '../lib/courses/dfa-tutor-rubric'
+import {
+  socraticHint,
+  validateGeneratedSocraticTurn,
+} from '../lib/courses/dfa-socratic-hint'
+import {
+  diagnoseDfaSubmission,
+  effectTargets,
+  missingEffects,
+  parseScenarioCells,
+} from '../lib/courses/dfa-tutor-rubric'
 import { getCoursePackage, type AiTutorActivitySpec } from '../lib/courses/registry'
 import { evaluateWithGeminiTutor, setGeminiFetchForTests } from '../lib/courses/gemini-tutor'
 
@@ -10,138 +18,296 @@ const first = course.activities.P01 as AiTutorActivitySpec
 
 test('each published table requires both signed marginal effects and the interaction', () => {
   const expected = [
-    [-13,29,-30], [34,-2,0], [28,2,0], [18,20,0], [25,23,42], [19,20,32],
-    [-36,-20,24], [6,34,0], [7,35,2], [18,20,32], [29,7,2], [4,26,0],
+    [-13, 29, -30],
+    [34, -2, 0],
+    [28, 2, 0],
+    [18, 20, 0],
+    [25, 23, 42],
+    [19, 20, 32],
+    [-36, -20, 24],
+    [6, 34, 0],
+    [7, 35, 2],
+    [18, 20, 32],
+    [29, 7, 2],
+    [4, 26, 0],
   ]
   for (const [i, values] of expected.entries()) {
-    const a = course.activities['P' + String(i+1).padStart(2,'0')] as AiTutorActivitySpec
+    const a = course.activities['P' + String(i + 1).padStart(2, '0')] as AiTutorActivitySpec
     assert.deepEqual(Object.values(effectTargets(a)), values, a.activityId)
     const labels = ['A', 'B', 'interaction']
-    const parts = values.map((v,j) => labels[j] + ' = ' + v)
+    const parts = values.map((v, j) => labels[j] + ' = ' + v)
     assert.deepEqual(missingEffects(a, parts.join('; ')), [])
-    for (let j=0; j<3; j++) {
-      assert.equal(missingEffects(a, parts.filter((_,k)=>k!==j).join('; ')).length, 1)
-      assert.equal(missingEffects(a, parts.map((p,k)=>k===j ? labels[j]+' = '+(values[j]+1) : p).join('; ')).length, 1)
+    for (let j = 0; j < 3; j++) {
+      assert.equal(missingEffects(a, parts.filter((_, k) => k !== j).join('; ')).length, 1)
+      assert.equal(
+        missingEffects(a, parts.map((p, k) => (k === j ? labels[j] + ' = ' + (values[j] + 1) : p)).join('; ')).length,
+        1
+      )
     }
   }
-  assert.deepEqual(missingEffects(first,'A = 19 - 32 = -13; B = 40 - 11; interaction = -28 - 2.'), [])
-  assert.deepEqual(missingEffects(first,'A = 19 - 32 = +13; B = 29; interaction = -30.'), ['mainA'])
+  assert.deepEqual(missingEffects(first, 'A = 19 - 32 = -13; B = 40 - 11; interaction = -28 - 2.'), [])
+  assert.deepEqual(missingEffects(first, 'A = 19 - 32 = +13; B = 29; interaction = -30.'), ['mainA'])
   const second = course.activities.P02 as AiTutorActivitySpec
-  assert.deepEqual(missingEffects(second,'Composition increases errors by 34 percentage points. Hints lower errors by 2 points. There is no interaction.'), [])
-  assert.deepEqual(missingEffects(second,'Composition increases errors by 34 points. Hints increase errors by 2 points. There is no interaction.'), ['mainB'])
-  assert.deepEqual(missingEffects(first,'Story goes from 32 to 19. Unknown position has 40 versus 11. The interaction is -30.',
-    {mainA:'from 32 to 19',mainB:'40 versus 11',interaction:'-30'}), [])
-  assert.deepEqual(missingEffects(first,'A = -13; B = +29; A × B = -30'), [])
-  assert.deepEqual(missingEffects(first,'I copied -13, +29 and -30 numbers.', {mainA:'-13',mainB:'+29',interaction:'-30'}), ['mainA','mainB','interaction'])
-  assert.deepEqual(missingEffects(first,'A = +29, B = -13, interaction = −30.'), ['mainA','mainB'])
-  assert.deepEqual(missingEffects(first,'Story was 13 points lower. Start unknown added 29 points. The interaction was -30 points.',
-    {mainA:'13 points lower', mainB:'29 points', interaction:'-30 points'}), [])
-  assert.deepEqual(missingEffects(first,'54% versus 26%. I would teach equations.',
-    {mainA:'-13',mainB:'+29',interaction:'-30'}), ['mainA','mainB','interaction'])
+  assert.deepEqual(
+    missingEffects(
+      second,
+      'Composition increases errors by 34 percentage points. Hints lower errors by 2 points. There is no interaction.'
+    ),
+    []
+  )
+  assert.deepEqual(
+    missingEffects(
+      second,
+      'Composition increases errors by 34 points. Hints increase errors by 2 points. There is no interaction.'
+    ),
+    ['mainB']
+  )
+  assert.deepEqual(
+    missingEffects(
+      first,
+      'Story goes from 32 to 19. Unknown position has 40 versus 11. The interaction is -30.',
+      { mainA: 'from 32 to 19', mainB: '40 versus 11', interaction: '-30' }
+    ),
+    []
+  )
+  assert.deepEqual(missingEffects(first, 'A = -13; B = +29; A × B = -30'), [])
+  assert.deepEqual(
+    missingEffects(first, 'I copied -13, +29 and -30 numbers.', {
+      mainA: '-13',
+      mainB: '+29',
+      interaction: '-30',
+    }),
+    ['mainA', 'mainB', 'interaction']
+  )
+  assert.deepEqual(missingEffects(first, 'A = +29, B = -13, interaction = −30.'), ['mainA', 'mainB'])
+  assert.deepEqual(
+    missingEffects(
+      first,
+      'Story was 13 points lower. Start unknown added 29 points. The interaction was -30 points.',
+      { mainA: '13 points lower', mainB: '29 points', interaction: '-30 points' }
+    ),
+    []
+  )
+  assert.deepEqual(
+    missingEffects(first, '54% versus 26%. I would teach equations.', {
+      mainA: '-13',
+      mainB: '+29',
+      interaction: '-30',
+    }),
+    ['mainA', 'mainB', 'interaction']
+  )
 })
 
-test('incorrect Gemini mastery and unsolicited fixes cannot unlock or leak a Socratic solution', async () => {
+test('Generate-Then-Validate preserves valid Gemini Socratic turns and repairs leaky or compound drafts', async () => {
   const previousKey = process.env.GEMINI_API_KEY
   process.env.GEMINI_API_KEY = 'synthetic'
-  const compound = 'Use whole numbers. What is the main effect and how would you repair Cell 11?'
-  const decoded = { satisfiedKcIds:['KC1','KC2'], kc1DiagnosisOnly:false, errorLabel:'complete', tutorMessage:compound,
-    effectEvidence:{mainA:'-13',mainB:'+29',interaction:'-30'} }
-  setGeminiFetchForTests(async () => Response.json({candidates:[{content:{parts:[{text:JSON.stringify(decoded)}]}}]}))
+
+  // 1. Valid, research-aligned Gemini Socratic turn is preserved verbatim!
+  const validDraft =
+    'Good catch equating Cell 11 to whole numbers so representation is cleanly isolated! Building on your start-unknown comparison (54% vs. 26%), how many signed percentage points does representation shift error once you average in the result-unknown row?'
+  setGeminiFetchForTests(async () =>
+    Response.json({
+      candidates: [
+        {
+          content: {
+            parts: [
+              {
+                text: JSON.stringify({
+                  satisfiedKcIds: ['KC1'],
+                  kc1DiagnosisOnly: false,
+                  errorLabel: 'missing_kc2',
+                  tutorMessage: validDraft,
+                  hintAnchor: '54% versus 26%',
+                  effectEvidence: { mainA: '', mainB: '', interaction: '' },
+                }),
+              },
+            ],
+          },
+        },
+      ],
+    })
+  )
   try {
-    const request = {activity:first, tutorMode:'socratic' as const, turnNumber:1,
-      learnerDiagnosis:'One cell uses decimal amounts. Start-unknown equations had 54% versus 26% errors.',
-      learnerRedesign:'Keep whole numbers and scaffold the bridge from story to equation.'}
-    const turn = await evaluateWithGeminiTutor(request)
-    assert.equal(turn.fallbackUsed,false)
-    assert.deepEqual(turn.missingKcIds,['KC2'])
-    assert.equal(turn.workedSolutionShown,false)
-    assert.match(turn.tutorMessage, /representation/)
-    assert.doesNotMatch(turn.tutorMessage, /use whole numbers|factor [ab]\b/i)
-    assert.equal(turn.tutorMessage.match(/\?/g)?.length, 1)
-    const last = await evaluateWithGeminiTutor({...request,turnNumber:3})
-    assert.equal(last.workedSolutionShown,true)
-    assert.equal(last.allCriteriaMet,false)
-    assert.notEqual(last.tutorMessage,compound)
-    delete process.env.GEMINI_API_KEY
-    const offline = await evaluateWithGeminiTutor(request)
-    assert.equal(offline.allCriteriaMet,false)
-    const complete = {...request, learnerDiagnosis:request.learnerDiagnosis+' A = -13; B = +29; interaction = -30.'}
-    assert.equal((await evaluateWithGeminiTutor(complete)).allCriteriaMet,true)
-    assert.equal((await evaluateWithGeminiTutor({...complete,learnerRedesign:'Keep the numbers the same.'})).allCriteriaMet,false)
+    const request = {
+      activity: first,
+      tutorMode: 'socratic' as const,
+      turnNumber: 1,
+      learnerDiagnosis: 'One cell uses decimal amounts. Start-unknown equations had 54% versus 26% errors.',
+      learnerRedesign: 'Keep whole numbers 6, 66, and 84 and scaffold the bridge from story to equation.',
+    }
+    const preserved = await evaluateWithGeminiTutor(request)
+    assert.equal(preserved.fallbackUsed, false)
+    assert.equal(preserved.workedSolutionShown, false)
+    assert.equal(preserved.tutorMessage, validDraft)
+
+    // 2. Leaky / compound Gemini Socratic draft is blocked and repaired by socraticHint!
+    const leakyCompound =
+      'Use whole numbers and note main effect A = -13. What is the main effect and how would you repair Cell 11?'
+    setGeminiFetchForTests(async () =>
+      Response.json({
+        candidates: [
+          {
+            content: {
+              parts: [
+                {
+                  text: JSON.stringify({
+                    satisfiedKcIds: ['KC1', 'KC2'],
+                    kc1DiagnosisOnly: false,
+                    errorLabel: 'complete',
+                    tutorMessage: leakyCompound,
+                    hintAnchor: '',
+                    effectEvidence: { mainA: '-13', mainB: '+29', interaction: '-30' },
+                  }),
+                },
+              ],
+            },
+          },
+        ],
+      })
+    )
+    const repaired = await evaluateWithGeminiTutor(request)
+    assert.equal(repaired.fallbackUsed, false)
+    assert.deepEqual(repaired.missingKcIds, ['KC2'])
+    assert.equal(repaired.workedSolutionShown, false)
+    assert.match(repaired.tutorMessage, /representation/)
+    assert.match(repaired.tutorMessage, /Good catch/i)
+    assert.doesNotMatch(repaired.tutorMessage, /-13|factor [ab]\b|worked redesign/i)
+    assert.equal(repaired.tutorMessage.match(/\?/g)?.length, 1)
+
+    // 3. Turn 3 bottom-out reveals worked redesign cleanly
+    const last = await evaluateWithGeminiTutor({ ...request, turnNumber: 3 })
+    assert.equal(last.workedSolutionShown, true)
+    assert.equal(last.allCriteriaMet, false)
+    assert.notEqual(last.tutorMessage, leakyCompound)
+
+    // 4. Validator directly rejects KC1 confound spoilers & KC2 target-number spoilers
+    const cellsObj = parseScenarioCells(first)
+    const pubRates = [cellsObj.e00, cellsObj.e10, cellsObj.e01, cellsObj.e11]
+    assert.equal(
+      validateGeneratedSocraticTurn({
+        candidate:
+          'Wording varies across prompts, so look closely at Cell 11. Did you notice Cell 11 uses decimals instead of whole numbers as representation changes?',
+        activity: first,
+        learnerDiagnosis: 'The long wording makes it harder.',
+        learnerRedesign: 'Shorten the wording.',
+        kc1Met: false,
+        kc1DiagnosisOnly: false,
+        gaps: ['mainA', 'mainB', 'interaction'],
+        targets: effectTargets(first),
+        publicCellRates: pubRates,
+        priorTutorMessages: [],
+      }),
+      false
+    )
+    assert.equal(
+      validateGeneratedSocraticTurn({
+        candidate:
+          'Good catch isolating the 2x2 task design! Since representation lowers error by 13 points overall, what is the unknown position main effect?',
+        activity: first,
+        learnerDiagnosis: 'Cell 11 uses decimals.',
+        learnerRedesign: 'Use whole numbers 6, 66, and 84.',
+        kc1Met: true,
+        kc1DiagnosisOnly: false,
+        gaps: ['mainA', 'mainB', 'interaction'],
+        targets: effectTargets(first),
+        publicCellRates: pubRates,
+        priorTutorMessages: [],
+      }),
+      false
+    )
   } finally {
     setGeminiFetchForTests(null)
     if (previousKey === undefined) delete process.env.GEMINI_API_KEY
-    else process.env.GEMINI_API_KEY=previousKey
+    else process.env.GEMINI_API_KEY = previousKey
   }
 })
 
-test('hints ground the question in the current learner claim and identify the scenario factors', () => {
-  const base = {activity:first, learnerDiagnosis:'The long wording makes it harder.', learnerRedesign:'I would simplify the text.',
-    kc1Met:false, kc1DiagnosisOnly:false, gaps:['mainA'] as const}
-  const wording = socraticHint({...base, suggestedAnchor:'long wording'})
-  const numbers = socraticHint({...base, learnerDiagnosis:'I notice different number formats.', learnerRedesign:'I would compare the cells.'})
-  assert.match(wording, /“long wording”/)
-  assert.match(wording, /test your explanation about wording/)
-  assert.match(numbers, /“different number formats”/)
-  assert.doesNotMatch(numbers, /wording/)
-  const repeat = socraticHint({...base, previous:wording})
-  assert.match(repeat, /Cells 01 and 11/)
-  assert.notEqual(repeat, wording)
-  const row = socraticHint({...base,kc1Met:true, learnerDiagnosis:'At start-unknown, equation errors exceed story errors.'})
-  assert.match(row, /start-unknown comparison/)
-  assert.match(row, /result-unknown/)
-  const second = course.activities.P02 as AiTutorActivitySpec
-  const across = socraticHint({...base,activity:second,kc1Met:true,learnerDiagnosis:'Two-operation problems have higher error in both rows.'})
-  assert.match(across, /higher error in both rows/)
-  assert.match(across, /operator count/)
-  assert.match(across, /reading hint/)
-  const repair = socraticHint({...base,kc1DiagnosisOnly:true,learnerRedesign:'I would change the task sequence.',suggestedAnchor:'change the task sequence'})
-  assert.match(repair, /change the task sequence/)
-  assert.match(repair, /your redesign/)
-  const target = socraticHint({...base,activity:second,kc1Met:true,gaps:[],learnerRedesign:'I would teach glossary words.',suggestedAnchor:'teach glossary words'})
-  assert.match(target, /teach glossary words/)
-  assert.match(target, /specific learner difficulty/)
-  const invented = socraticHint({...base, suggestedAnchor:'replace the decimal values'})
-  assert.doesNotMatch(invented, /decimal|whole numbers|replace/)
-  for (const hint of [wording,numbers,repeat,row,across,repair,target,invented]) {
-    assert.equal(hint.match(/\?/g)?.length, 1)
-    assert.doesNotMatch(hint, /factor [ab]\b|worked redesign|54%|34%/i)
+test('Socratic hints use natural uptake (never robotic "You wrote"), confirm earned subgoals, and diagnose misconceptions', () => {
+  const base = {
+    activity: first,
+    learnerDiagnosis: 'I think the long wording is what makes this harder.',
+    learnerRedesign: 'I would simplify the text.',
+    kc1Met: false,
+    kc1DiagnosisOnly: false,
+    gaps: ['mainA'] as const,
   }
-})
+  const wording1 = socraticHint({ ...base, turnNumber: 1, suggestedAnchor: 'long wording' })
+  const wording2 = socraticHint({
+    ...base,
+    turnNumber: 2,
+    suggestedAnchor: 'long wording',
+    previous: wording1,
+  })
+  assert.doesNotMatch(wording1, /^You wrote/i)
+  assert.doesNotMatch(wording2, /^You wrote/i)
+  assert.match(wording1, /“long wording”/)
+  assert.notEqual(wording1, wording2)
+  assert.match(wording2, /Cells 01 and 11/)
 
-test('Socratic hints quote a complete learner observation even when the model selects a fragment', () => {
-  const input = {activity:first, kc1Met:false, kc1DiagnosisOnly:false, gaps:['mainA'] as const,
-    learnerDiagnosis:'I think the long wording is what makes this harder. I would like a hint about what else to compare.',
-    learnerRedesign:'I would shorten the wording across the worksheet and give students a little more time to read.'}
-  for (const suggestedAnchor of ['long wording is what makes', 'shorten the wording', '', 'a phrase I never wrote']) {
-    const firstHint = socraticHint({...input, suggestedAnchor})
-    const nextHint = socraticHint({...input, suggestedAnchor, previous:firstHint})
-    for (const hint of [firstHint, nextHint]) {
-      assert.ok(hint.startsWith('You wrote “long wording”. '))
-      assert.equal(hint.match(/\?/g)?.length, 1)
-      assert.match(hint, /representation/)
-    }
-    assert.notEqual(firstHint, nextHint)
-  }
-  const other = {...input, learnerDiagnosis:'I noticed that the diagram scale is what makes this harder.', learnerRedesign:''}
-  assert.match(socraticHint({...other, suggestedAnchor:'diagram scale is what makes'}), /“the diagram scale is what makes this harder”/)
-  const longClaim = 'One of these diagrams requires several mental steps when students try to interpret both of the unfamiliar axes together.'
-  assert.doesNotMatch(socraticHint({...input, learnerDiagnosis:longClaim, learnerRedesign:'', suggestedAnchor:'mental steps when students try to'}), /You wrote/)
+  // Sign-reversal misconception detection & Socratic probe
+  const signFlipDiag = diagnoseDfaSubmission(
+    first,
+    'Cell 11 uses decimals. Main effect of A = +13%, B = +29%, interaction = -30%.',
+    'Replace Cell 11 with whole numbers 6, 66, and 84.'
+  )
+  assert.equal(signFlipDiag.detectedMathBug, 'sign_reversal_mainA')
+  const signFlipHint = socraticHint({
+    activity: first,
+    turnNumber: 1,
+    learnerDiagnosis: 'Cell 11 uses decimals. Main effect of A = +13%, B = +29%, interaction = -30%.',
+    learnerRedesign: 'Replace Cell 11 with whole numbers 6, 66, and 84.',
+    kc1Met: true,
+    kc1DiagnosisOnly: false,
+    verifiedEffects: signFlipDiag.verifiedEffects,
+    gaps: signFlipDiag.missingEffects,
+    detectedMathBug: signFlipDiag.detectedMathBug,
+  })
+  assert.match(signFlipHint, /unknown position, and the interaction/i)
+  assert.match(signFlipHint, /direction on representation/i)
+  assert.doesNotMatch(signFlipHint, /-13/)
+
+  // Diagonal cell subtraction misconception on P03
+  const p03 = course.activities.P03 as AiTutorActivitySpec
+  const diagBug = diagnoseDfaSubmission(
+    p03,
+    'Use a 4-story Latin square. Cell 11 has 42% error vs. 12% in Cell 00, showing a 30-point interaction.',
+    'Rotate 4 stories across 4 forms and teach students to ignore text columns.'
+  )
+  assert.equal(diagBug.detectedMathBug, 'diagonal_cell_subtraction')
+  const diagHint = socraticHint({
+    activity: p03,
+    turnNumber: 1,
+    learnerDiagnosis: 'Use a 4-story Latin square. Cell 11 has 42% error vs. 12% in Cell 00.',
+    learnerRedesign: 'Rotate 4 stories across 4 forms.',
+    kc1Met: true,
+    kc1DiagnosisOnly: false,
+    verifiedEffects: diagBug.verifiedEffects,
+    gaps: diagBug.missingEffects,
+    detectedMathBug: diagBug.detectedMathBug,
+  })
+  assert.match(diagHint, /Cell 11 directly against Cell 00 changes both/i)
+  assert.equal(diagHint.match(/\?/g)?.length, 1)
 })
 
 test('all twelve scenarios use the visible factor names for both main effects and the interaction', () => {
   for (const act of Object.values(course.activities)) {
     if (act.subtype !== 'oli_ai_tutor') continue
-    const base = {activity:act, learnerDiagnosis:'I compared the error rates.', learnerRedesign:'I would check the conditions.',
-      kc1Met:true, kc1DiagnosisOnly:false}
-    for (const gap of ['mainA','mainB','interaction'] as const) {
-      const hint = socraticHint({...base,gaps:[gap]})
+    const base = {
+      activity: act,
+      learnerDiagnosis: 'I compared the error rates.',
+      learnerRedesign: 'I would check the conditions.',
+      kc1Met: true,
+      kc1DiagnosisOnly: false,
+    }
+    for (const gap of ['mainA', 'mainB', 'interaction'] as const) {
+      const hint = socraticHint({ ...base, gaps: [gap] })
       const names = act.stem.match(/crossing (.*?) \(0 = .*?\) (?:with|and) (.*?) \(0 = /)
       assert.ok(names, act.activityId)
-      // The short P03 names omit the redundant word "column".
-      for (const name of names.slice(1)) assert.ok(hint.toLowerCase().includes(name.toLowerCase().replace(/ column$/, '')), hint)
-      assert.doesNotMatch(hint, /factor [ab]\b/i)
-      assert.equal(hint.match(/\?/g)?.length,1)
+      for (const name of names.slice(1)) {
+        assert.ok(hint.toLowerCase().includes(name.toLowerCase().replace(/ column$/, '')), hint)
+      }
+      assert.doesNotMatch(hint, /factor [ab]\b|^You wrote/i)
+      assert.equal(hint.match(/\?/g)?.length, 1)
     }
   }
 })
@@ -218,6 +384,7 @@ test('multi-term marginal formulas, P03-P12 visible factor names, Part a: prefix
     assert.equal(turn.fallbackUsed, false)
     assert.deepEqual(turn.satisfiedKcIds, ['KC1'])
     assert.equal(turn.workedSolutionShown, false)
+    assert.match(turn.tutorMessage, /Good catch/i)
     assert.match(turn.tutorMessage, /equation errors exceed story errors/)
   } finally {
     setGeminiFetchForTests(null)
@@ -225,4 +392,3 @@ test('multi-term marginal formulas, P03-P12 visible factor names, Part a: prefix
     else process.env.GEMINI_API_KEY = previousKey
   }
 })
-

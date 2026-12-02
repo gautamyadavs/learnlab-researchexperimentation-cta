@@ -30,17 +30,41 @@ const DETECTED_BASE_PATH =
 
 const PASSCODE_STORAGE_KEY = 'learnlab_dfa_ai01_passcode_v1'
 const GEMINI_KEY_STORAGE_KEY = 'learnlab_dfa_ai01_gemini_key_v1'
+const PROXY_URL_STORAGE_KEY = 'learnlab_dfa_ai01_proxy_url_v1'
+const DEFAULT_PROXY_URL = 'https://dfa-ai01-tutor-proxy.orchhapalace-hotel.workers.dev'
 const STATE_STORAGE_KEY = 'learnlab_dfa_ai01_preview_state_v1'
+
+let edgeProxyHealthy = false
+
+function getConfiguredProxyUrl(): string {
+  if (typeof window === 'undefined') return DEFAULT_PROXY_URL
+  const custom = window.localStorage.getItem(PROXY_URL_STORAGE_KEY)
+  return (custom !== null ? custom : DEFAULT_PROXY_URL).trim().replace(/\/+$/, '')
+}
 
 // Configure dynamic process.env shim in browser before any runtime calls
 if (typeof globalThis !== 'undefined') {
   const envProxy = new Proxy({} as Record<string, string | undefined>, {
     get(_target, prop) {
       if (prop === 'NEXT_PUBLIC_BASE_PATH') return DETECTED_BASE_PATH
+      if (prop === 'GEMINI_API_BASE_URL') {
+        const directKey =
+          typeof window !== 'undefined'
+            ? (window.sessionStorage.getItem(GEMINI_KEY_STORAGE_KEY) ?? '').trim()
+            : ''
+        if (!directKey && edgeProxyHealthy && getConfiguredProxyUrl()) {
+          return getConfiguredProxyUrl()
+        }
+        return 'https://generativelanguage.googleapis.com'
+      }
       if (prop === 'GEMINI_API_KEY') {
-        return typeof window !== 'undefined'
-          ? window.sessionStorage.getItem(GEMINI_KEY_STORAGE_KEY) ?? ''
-          : ''
+        const directKey =
+          typeof window !== 'undefined'
+            ? (window.sessionStorage.getItem(GEMINI_KEY_STORAGE_KEY) ?? '').trim()
+            : ''
+        if (directKey) return directKey
+        if (edgeProxyHealthy && getConfiguredProxyUrl()) return 'edge-worker-managed'
+        return ''
       }
       if (prop === 'GEMINI_MODEL') return 'gemini-2.5-flash'
       return ''
@@ -783,7 +807,7 @@ async function handleLocalApiRequest(
   return jsonResponse({ error: `Unhandled preview endpoint ${method} ${apiSubpath}` }, 404)
 }
 
-// Install window.fetch interceptor for local /api/* routes while passing Gemini HTTPS calls straight through
+// Install window.fetch interceptor for local /api/* routes and server-side Edge Proxy header swap
 window.fetch = async (input: RequestInfo | URL, init?: RequestInit): Promise<Response> => {
   const urlStr =
     typeof input === 'string' ? input : input instanceof URL ? input.toString() : input.url
@@ -806,7 +830,40 @@ window.fetch = async (input: RequestInfo | URL, init?: RequestInit): Promise<Res
     }
     return handleLocalApiRequest(parsed, method, bodyText)
   }
+
+  const proxyBase = getConfiguredProxyUrl()
+  if (proxyBase && urlStr.startsWith(proxyBase)) {
+    const headers = new Headers(init?.headers)
+    headers.delete('x-goog-api-key')
+    headers.set('X-DFA-Access-Code', window.sessionStorage.getItem(PASSCODE_STORAGE_KEY) ?? '')
+    return originalFetch(input, { ...init, headers })
+  }
+
   return originalFetch(input, init)
+}
+
+async function probeEdgeWorkerHealth(): Promise<boolean> {
+  const proxyBase = getConfiguredProxyUrl()
+  if (!proxyBase) {
+    edgeProxyHealthy = false
+    return false
+  }
+  try {
+    const res = await originalFetch(`${proxyBase}/health`, {
+      method: 'GET',
+      signal: AbortSignal.timeout(3500),
+    })
+    if (!res.ok) {
+      edgeProxyHealthy = false
+      return false
+    }
+    const data = (await res.json()) as { ok?: boolean; geminiConfigured?: boolean }
+    edgeProxyHealthy = Boolean(data.ok && data.geminiConfigured)
+    return edgeProxyHealthy
+  } catch {
+    edgeProxyHealthy = false
+    return false
+  }
 }
 
 async function tryAutoUnlockFromSessionOrHash(): Promise<boolean> {
@@ -815,19 +872,19 @@ async function tryAutoUnlockFromSessionOrHash(): Promise<boolean> {
     const rawHash = window.location.hash.slice(1)
     const params = new URLSearchParams(rawHash)
     const hashUnlock = params.get('unlock') ?? ''
-    const hashGemini = params.get('gemini') ?? ''
     const hashArm = params.get('arm') ?? ''
     const hashPage = params.get('page') ?? ''
     if (hashUnlock) passcode = hashUnlock
-    if (hashGemini.trim()) {
-      window.sessionStorage.setItem(GEMINI_KEY_STORAGE_KEY, hashGemini.trim())
-    }
     if (hashArm === 'early_worked' || hashArm === 'socratic') {
       const store = loadStore()
       store.activeArm = hashArm
       if (hashPage) {
         store.arms[hashArm].currentSlug = hashPage
-        if (hashPage !== 'welcome_early_worked' && hashPage !== 'welcome_socratic' && hashPage !== 'pre_test') {
+        if (
+          hashPage !== 'welcome_early_worked' &&
+          hashPage !== 'welcome_socratic' &&
+          hashPage !== 'pre_test'
+        ) {
           store.arms[hashArm].preTestBypassed = true
         }
       }
@@ -840,6 +897,7 @@ async function tryAutoUnlockFromSessionOrHash(): Promise<boolean> {
     const vault = await fetchEncryptedVault()
     decryptedPackage = await decryptCourseVault(vault, passcode)
     window.sessionStorage.setItem(PASSCODE_STORAGE_KEY, passcode.trim())
+    await probeEdgeWorkerHealth()
     return true
   } catch {
     window.sessionStorage.removeItem(PASSCODE_STORAGE_KEY)
@@ -849,9 +907,6 @@ async function tryAutoUnlockFromSessionOrHash(): Promise<boolean> {
 
 function UnlockGate({ onUnlocked }: { onUnlocked: () => void }) {
   const [passcode, setPasscode] = useState('')
-  const [geminiKey, setGeminiKey] = useState(
-    () => window.sessionStorage.getItem(GEMINI_KEY_STORAGE_KEY) ?? ''
-  )
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState('')
 
@@ -867,9 +922,7 @@ function UnlockGate({ onUnlocked }: { onUnlocked: () => void }) {
       const vault = await fetchEncryptedVault()
       decryptedPackage = await decryptCourseVault(vault, passcode)
       window.sessionStorage.setItem(PASSCODE_STORAGE_KEY, passcode.trim())
-      if (geminiKey.trim()) {
-        window.sessionStorage.setItem(GEMINI_KEY_STORAGE_KEY, geminiKey.trim())
-      }
+      await probeEdgeWorkerHealth()
       onUnlocked()
     } catch {
       setErr('Incorrect passcode. Please check the passcode and try again.')
@@ -919,20 +972,6 @@ function UnlockGate({ onUnlocked }: { onUnlocked: () => void }) {
             />
           </div>
 
-          <div>
-            <label htmlFor="preview-gemini-key" className="block text-xs font-semibold text-slate-700 mb-1.5">
-              Gemini API Key <span className="font-normal text-slate-400">(optional, kept in sessionStorage only)</span>
-            </label>
-            <input
-              id="preview-gemini-key"
-              type="password"
-              value={geminiKey}
-              onChange={e => setGeminiKey(e.target.value)}
-              placeholder="AIza... (leave blank for deterministic rubric mode)"
-              className="input"
-            />
-          </div>
-
           {err && (
             <p role="alert" className="text-xs text-red-700 bg-red-50 border border-red-200 rounded-lg p-2.5">
               {err}
@@ -962,14 +1001,13 @@ function ThinkAloudControls({
   onForceRemount: () => void
 }) {
   const [open, setOpen] = useState(false)
-  const [geminiDraft, setGeminiDraft] = useState(
-    () => window.sessionStorage.getItem(GEMINI_KEY_STORAGE_KEY) ?? ''
-  )
+  const [proxyDraft, setProxyDraft] = useState(() => getConfiguredProxyUrl())
   const [probeStatus, setProbeStatus] = useState('')
   const [probing, setProbing] = useState(false)
 
   const activeArmState = store.arms[store.activeArm]
-  const hasLiveKey = Boolean((window.sessionStorage.getItem(GEMINI_KEY_STORAGE_KEY) ?? '').trim())
+  const hasLiveConnection =
+    edgeProxyHealthy || Boolean((window.sessionStorage.getItem(GEMINI_KEY_STORAGE_KEY) ?? '').trim())
 
   function switchArm(arm: ArmVariant) {
     const next = loadStore()
@@ -1044,49 +1082,28 @@ function ThinkAloudControls({
     setOpen(false)
   }
 
-  async function saveAndProbeGeminiKey() {
-    const trimmed = geminiDraft.trim()
+  async function saveAndProbeProxy() {
+    const trimmed = proxyDraft.trim().replace(/\/+$/, '')
+    window.localStorage.setItem(PROXY_URL_STORAGE_KEY, trimmed)
     if (!trimmed) {
-      window.sessionStorage.removeItem(GEMINI_KEY_STORAGE_KEY)
-      setProbeStatus('Cleared Gemini key. Using deterministic rubric mode.')
+      edgeProxyHealthy = false
+      setProbeStatus('Using built-in v2.0 Misconception-Aware Socratic & Rubric engine.')
       onForceRemount()
       return
     }
-    window.sessionStorage.setItem(GEMINI_KEY_STORAGE_KEY, trimmed)
     setProbing(true)
-    setProbeStatus('Testing Gemini 2.5 Flash...')
+    setProbeStatus('Checking Edge Worker proxy...')
     const started = Date.now()
-    try {
-      const res = await originalFetch(
-        'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent',
-        {
-          method: 'POST',
-          headers: {
-            'content-type': 'application/json',
-            'x-goog-api-key': trimmed,
-          },
-          signal: AbortSignal.timeout(8000),
-          body: JSON.stringify({
-            contents: [{ role: 'user', parts: [{ text: 'Reply with {"ok":true}' }] }],
-            generationConfig: {
-              temperature: 0,
-              maxOutputTokens: 16,
-              responseMimeType: 'application/json',
-              thinkingConfig: { thinkingBudget: 0 },
-            },
-          }),
-        }
+    const ok = await probeEdgeWorkerHealth()
+    setProbing(false)
+    if (ok) {
+      setProbeStatus(`Pilot Gemini 2.5 Flash Proxy connected (${Date.now() - started} ms).`)
+    } else {
+      setProbeStatus(
+        'Worker not deployed yet; running v2.0 Misconception-Aware Socratic engine (deploy preview/dfa-ai01/proxy with wrangler to enable live Gemini).'
       )
-      if (res.ok) {
-        setProbeStatus(`Live Gemini 2.5 Flash connected (HTTP 200 in ${Date.now() - started} ms).`)
-      } else {
-        setProbeStatus(`Gemini returned HTTP ${res.status}. Check API key quota/permissions.`)
-      }
-    } catch (err) {
-      setProbeStatus(`Network error: ${err instanceof Error ? err.message : 'failed'}`)
-    } finally {
-      setProbing(false)
     }
+    onForceRemount()
   }
 
   function exportSessionLog() {
@@ -1110,7 +1127,7 @@ function ThinkAloudControls({
         >
           <span
             className={`inline-block h-2 w-2 rounded-full ${
-              hasLiveKey ? 'bg-emerald-400' : 'bg-amber-400'
+              hasLiveConnection ? 'bg-emerald-400' : 'bg-blue-400'
             }`}
           />
           <span>
@@ -1216,23 +1233,23 @@ function ThinkAloudControls({
 
       <div className="space-y-1.5">
         <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-          3. Live Gemini 2.5 Flash Key (Session Only)
+          3. Server-Side Gemini Worker Proxy URL
         </p>
         <div className="flex gap-1.5">
           <input
-            type="password"
-            value={geminiDraft}
-            onChange={e => setGeminiDraft(e.target.value)}
-            placeholder="Paste GEMINI_API_KEY..."
+            type="url"
+            value={proxyDraft}
+            onChange={e => setProxyDraft(e.target.value)}
+            placeholder="https://dfa-ai01-tutor-proxy...workers.dev"
             className="flex-1 border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs focus:outline-none focus:border-blue-600"
           />
           <button
             type="button"
             disabled={probing}
-            onClick={() => void saveAndProbeGeminiKey()}
+            onClick={() => void saveAndProbeProxy()}
             className="rounded-lg bg-slate-900 hover:bg-slate-800 text-white px-3 py-1.5 font-semibold disabled:opacity-50"
           >
-            {probing ? '...' : geminiDraft.trim() ? 'Save & Test' : 'Clear'}
+            {probing ? '...' : 'Connect'}
           </button>
         </div>
         {probeStatus && <p className="text-[11px] text-slate-600 leading-4">{probeStatus}</p>}
@@ -1356,7 +1373,8 @@ function PreviewApp() {
 
   const activeArm = store.activeArm
   const armState = store.arms[activeArm]
-  const hasLiveKey = Boolean((window.sessionStorage.getItem(GEMINI_KEY_STORAGE_KEY) ?? '').trim())
+  const hasLiveConnection =
+    edgeProxyHealthy || Boolean((window.sessionStorage.getItem(GEMINI_KEY_STORAGE_KEY) ?? '').trim())
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-950">
@@ -1378,12 +1396,12 @@ function PreviewApp() {
             </span>
             <span
               className={`px-2.5 py-1 rounded-full font-semibold border ${
-                hasLiveKey
+                hasLiveConnection
                   ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
-                  : 'bg-amber-50 text-amber-800 border-amber-200'
+                  : 'bg-slate-100 text-slate-800 border-slate-300'
               }`}
             >
-              {hasLiveKey ? 'Gemini 2.5 Flash (Live)' : 'Deterministic Rubric'}
+              {hasLiveConnection ? 'Gemini 2.5 Flash Proxy Connected' : 'Socratic Engine v2.0 Ready'}
             </span>
           </div>
         </div>

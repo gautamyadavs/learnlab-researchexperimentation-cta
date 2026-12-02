@@ -1,0 +1,8 @@
+name = "dfa-ai01-tutor-proxy"
+main = "cloudflare-worker.js"
+compatibility_date = "2025-01-01"
+
+[vars]
+ALLOWED_ORIGINS = "https://gautamyadavs.github.io,http://localhost:3000,http://127.0.0.1:3000"
+MAX_TURNS_PER_IP_PER_HOUR = "120"
+MAX_DAILY_GLOBAL_TURNS = "1500"
