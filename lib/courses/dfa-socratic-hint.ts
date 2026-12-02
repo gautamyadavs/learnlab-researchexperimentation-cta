@@ -19,19 +19,19 @@ export const scenarioDesigns: Record<string, [string, string, string, string, st
 }
 
 // Scenario-specific KC1 confound spoilers that MUST NOT be leaked before the learner spots KC1.
-const kc1SpoilerTerms: Record<string, RegExp> = {
+export const kc1SpoilerTerms: Record<string, RegExp> = {
   P01: /\b(?:decimals?|whole numbers?|integers?|6\.50|66\.40|85\.90)\b/i,
   P02: /\b(?:constant\s+12|\$12|replaces?\s+m|pure arithmetic)\b/i,
-  P03: /\b(?:latin[- ]square|counterbalanc\w*|carryover|four stories)\b/i,
-  P04: /\b(?:early[- ]exit|break rule|triangular|9[- ]pair)\b/i,
+  P03: /\b(?:latin[- ]square|counterbalanc\w*|carryover|four stories|4\s+distinct)\b/i,
+  P04: /\b(?:early[- ]exit|break rule|stopping before i|range\(i\)|9[- ]pair)\b/i,
   P05: /\b(?:group by|having|\$500|regional grouping)\b/i,
-  P06: /\b(?:marked equal legs|parallel[- ]line|standalone isosceles)\b/i,
+  P06: /\b(?:tangent circle|secant|exterior angle|circle theorem\w*)\b/i,
   P07: /\b(?:tree diagram|visual tree)\b/i,
   P08: /\b(?:9\/12|4\/12|3\/12|8\/12|4\s+1\/4)\b/i,
-  P09: /\b(?:unbalanced|molar mass|32\s*g\/mol)\b/i,
-  P10: /\b(?:14\s*m\/s|2\s*m\/s|net forward displacement)\b/i,
-  P11: /\b(?:reversible human|inanimate)\b/i,
-  P12: /\b(?:oct\s*1|3\/12|\$1,200\s*\*\s*\(3\/12\))\b/i,
+  P09: /\b(?:unbalanced|molar mass\w*|32\s*g\/mol|grams\s+h2o)\b/i,
+  P10: /\b(?:cross\w*\s+zero|-6\s*m\/s|reverse motion|total distance|14\s*m\/s|2\s*m\/s|net forward displacement)\b/i,
+  P11: /\b(?:reversible human|inanimate|\bunles\w*\b)\b/i,
+  P12: /\b(?:compound interest|quarterly|2%\s+fee|10,000|oct\s*1|3\/12|\$1,200\s*\*\s*\(3\/12\))\b/i,
 }
 
 type Focus = 'contrast' | 'repair' | 'mainA' | 'mainB' | 'interaction' | 'instruction'
@@ -133,7 +133,10 @@ function buildUptakeLead(input: HintInput, focus: Focus, anchor: string): string
       : `You pinpointed the unintended task confound in the 2x2 design.`
   }
 
-  // 3. When KC1 is still unspotted: natural conversational uptake (varied across Turn 1 vs Turn 2)
+  // 3. When KC1 is still unspotted: confirm verified table effects if any, or use natural uptake
+  if (verified.length === 3) {
+    return `Your signed 2x2 table contrasts (${a}, ${b}, and interaction) are exact, so let's check the task prompts themselves.`
+  }
   if (!anchor) return ''
   if (turn >= 2 && input.previous?.includes(`“${anchor}”`)) {
     return `Keeping your hypothesis about “${anchor}” in mind, look directly at the task mechanics.`
@@ -300,9 +303,9 @@ export function validateGeneratedSocraticTurn(params: {
   const qCount = (text.match(/\?/g) ?? []).length
   if (qCount !== 1 || !text.endsWith('?')) return false
 
-  // 3. Never mention Worked Redesign prematurely or use bare "Factor A/B" jargon
+  // 3. Never mention Worked Redesign prematurely or print bare internal jargon ("Factor A/B", "KC1/KC2", "mainA/B")
   if (/\bworked (?:dfa|redesign|audit|solution)\b/i.test(text)) return false
-  if (/\bfactor\s+[ab]\b/i.test(text)) return false
+  if (/\bfactor\s+[ab]\b|\bkc[12]\b|\bmain[ab]\b/i.test(text)) return false
 
   // 4. Must ground the question in at least one visible scenario factor or level name
   const designTerms = scenarioDesigns[params.activity.activityId]
@@ -336,7 +339,7 @@ export function validateGeneratedSocraticTurn(params: {
   // 7. If KC1 is already earned, must include positive uptake/confirmation rather than ignoring earned work
   if (
     params.kc1Met &&
-    !/\b(?:good|nice|right|spot[- ]on|exact|solid|correct|cleanly|isolated|caught|repaired|equat\w*|valid)\b/i.test(
+    !/\b(?:good|nice|right|spot[- ]on|exact\w*|solid|correct\w*|success\w*|accurat\w*|cleanly|isolat\w*|caught|repair\w*|equat\w*|valid\w*|pinpoint\w*|identif\w*|diagnos\w*|nail\w*|strong)\b/i.test(
       text
     )
   ) {

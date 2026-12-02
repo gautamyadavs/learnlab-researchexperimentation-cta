@@ -30,7 +30,7 @@ git pull --ff-only origin main
 git status -s
 ```
 
-Verify the 4 release artifacts match `build/cta-v1.1/SHA256SUMS` (`fba65867...`, `bf53c826...`, `8214468a...`, `1c0b7bb1...`):
+Verify the 4 release artifacts match `build/cta-v1.1/SHA256SUMS` (`46178024...`, `bf53c826...`, `8214468a...`, `1c0b7bb1...`):
 
 ```bash
 shasum -a 256 \
@@ -43,7 +43,7 @@ cat build/cta-v1.1/SHA256SUMS
 
 Expected `build/cta-v1.1/SHA256SUMS`:
 ```text
-fba658671086335fe50c934733229590c41e649c63b7299e6fbe29b07e0e33b7  cta-native-payload.tar.gz
+46178024d20def81f1dad70b82029522f6ff2f7bb0719f5698a2e2f160da1e8e  cta-native-payload.tar.gz
 bf53c8266b55a8d7490e193687f496f24ab314517f283f4f09da3faddccbb0e0  update-hcii-cta-native-course.sh
 8214468aa83471329b6ddc9731959540cf09ceb9de0771f6b34f44517f76d464  set-hcii-research-collection.sh
 1c0b7bb143a5be282c6c87d45fe11c1cf2f0ea69e3bf18e08b8c577ad51ba048  set-hcii-gemini-key.sh
@@ -62,11 +62,11 @@ bash deploy/scripts/deploy-cta-from-local.sh --seed-ai01-study
 > **Note for Codex CLI:** If your tool runner does not attach an interactive TTY for SSH/`sudo`/MariaDB password entry, ask Gautam to run `bash deploy/scripts/deploy-cta-from-local.sh --seed-ai01-study` in a regular Terminal tab (or open an SSH ControlMaster first) and tell you once it prints `Deployment complete!`.
 
 What this command performs automatically on `hcii-simon-02.andrew.cmu.edu`:
-1. Uploads `cta-v1.1-payload-fba658671086.tar.gz`, `update-hcii-cta-native-course.sh`, `set-hcii-research-collection.sh`, and `set-hcii-gemini-key.sh` to `/home/gyadav/learnlab-research-stage/production/` and verifies SHA-256 checksums on HCII.
+1. Uploads `cta-v1.1-payload-46178024d20d.tar.gz`, `update-hcii-cta-native-course.sh`, `set-hcii-research-collection.sh`, and `set-hcii-gemini-key.sh` to `/home/gyadav/learnlab-research-stage/production/` and verifies SHA-256 checksums on HCII.
 2. Runs the optional staging restore rehearsal if `/home/gyadav/learnlab-research-stage/stage.env` exists.
 3. Verifies MariaDB `root` credentials **before** stopping `learnlab-app.service`, then triggers a fresh encrypted production backup (`systemctl start learnlab-mysql-backup.service`).
 4. Applies versioned SQL migrations (`010_assessment_answer_timing.sql` and `011_ai_tutor_telemetry.sql` if not yet applied), verifies their `schema_migrations` SHA-256 hashes, and applies `mysql-grants-009-cta-telemetry.sql` + `mysql-grants-011-ai-tutor.sql` (`course_practice_timers`, append-only `course_ai_tutor_turns`, and `research_course_*` views).
-5. Atomically switches `/opt/learnlab/current` -> `/opt/learnlab/releases/20261201-cta-dfa-ai01-v1.3-fba658671086/app`, restarts `learnlab-app.service`, and runs `cta-production-check.cjs` + `mail-check.cjs` + Topic 1 MP4 / IRB `v1.3` health checks.
+5. Atomically switches `/opt/learnlab/current` -> `/opt/learnlab/releases/20261201-cta-dfa-ai01-v1.3-46178024d20d/app`, restarts `learnlab-app.service`, and runs `cta-production-check.cjs` + `mail-check.cjs` + Topic 1 MP4 / IRB `v1.3` health checks.
 6. Runs `seed-production-ai01-study.cjs`, creating **Study 2** in `draft` mode (`1,000` total seats = `500` `early_worked` + `500` `socratic`, owner `gyadav@andrew.cmu.edu`, shared with all approved `STUDY_PERSONNEL`) and saving its Study ID to `/opt/learnlab/installation/ai01-dfa-v1.3-study-seed.json`.
 
 ---

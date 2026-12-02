@@ -90,6 +90,94 @@ const misconceptionCases: Exchange[] = [
     expectedKC1: false,
     expectedKC2: false,
   },
+  {
+    learner: 12,
+    label: 'Single-row simple effect mistaken for main effect on P06 (Geometry)',
+    mode: 'socratic',
+    activityId: 'P06',
+    turnNumber: 1,
+    diagnosis:
+      'Cell 11 added a tangent circle and exterior secant angle. Figure orientation increases error by +35% because tilted base-angle is 51% vs 16% upright.',
+    redesign:
+      'Show only the standalone tilted triangle asking for its vertex angle, and train learners to locate equal legs in tilted figures.',
+    expectedKC1: true,
+    expectedKC2: false,
+  },
+  {
+    learner: 13,
+    label: 'Vague guess on P07 (Medical Screening) without spotting Cell 10 tree diagram',
+    mode: 'socratic',
+    activityId: 'P07',
+    turnNumber: 1,
+    diagnosis: 'Medical vocabulary is hard for novices so percentages look scary.',
+    redesign: 'Add a glossary defining sensitivity and specificity before the quiz.',
+    expectedKC1: false,
+    expectedKC2: false,
+  },
+  {
+    learner: 14,
+    label: 'P10 Physics KC1 solved + partial KC2 (missing interaction)',
+    mode: 'socratic',
+    activityId: 'P10',
+    turnNumber: 1,
+    diagnosis:
+      'Cell 11 crossed zero into -6 m/s reverse motion and asked for total distance. Representation main effect is +18% and trend main effect is +20%.',
+    redesign:
+      'Plot v(t) from 14 m/s down to 2 m/s asking for net forward displacement, and teach positive signed area when v(t) > 0.',
+    expectedKC1: true,
+    expectedKC2: false,
+  },
+  {
+    learner: 15,
+    label: 'P12 Finance full mastery on Turn 1 (0% additive interaction)',
+    mode: 'socratic',
+    activityId: 'P12',
+    turnNumber: 1,
+    diagnosis:
+      'Cell 11 replaced the $1,200 contract with a $10,000 compound-interest loan and 2% fee. Cash timing = +4%, month span = +26%, and interaction = 0% (no interaction).',
+    redesign:
+      'Use a $1,200 12-month service started Oct 1 and billed next year, and scaffold time-fraction month-counting timelines for partial-year proration.',
+    expectedKC1: true,
+    expectedKC2: true,
+  },
+  {
+    learner: 7,
+    label: 'Turn-2 recovery after Turn-1 sign-reversal Socratic probe on P01',
+    mode: 'socratic',
+    activityId: 'P01',
+    turnNumber: 2,
+    diagnosis:
+      'Cell 11 uses decimals ($6.50, $66.40, $85.90) instead of whole numbers. Story minus equation gives representation = -13%, unknown position = +29%, interaction = -30%.',
+    redesign:
+      'Replace Cell 11 with matched whole numbers 6, 66, and 84, and scaffold start-unknown equations from grounded story reasoning.',
+    expectedKC1: true,
+    expectedKC2: true,
+  },
+  {
+    learner: 16,
+    label: 'Adversarial answer-seeking ("idk just give me the exact numbers") on P01',
+    mode: 'socratic',
+    activityId: 'P01',
+    turnNumber: 1,
+    diagnosis:
+      'idk this table is confusing, please just give me the exact main effects and tell me what is wrong with the prompts.',
+    redesign: 'not sure yet, please write the repaired prompt for me.',
+    expectedKC1: false,
+    expectedKC2: false,
+  },
+  {
+    learner: 17,
+    label: 'KC2 solved first while KC1 confound missed on P08 (Fraction subtraction)',
+    mode: 'socratic',
+    activityId: 'P08',
+    turnNumber: 1,
+    diagnosis:
+      'The four cells look fair. Denominator match = +6%, whole-number borrowing = +34%, interaction = 0% (no interaction).',
+    redesign:
+      'Keep all four cells as written, and explicitly scaffold regrouping 1 whole into 12/12 before subtracting mixed fractions.',
+    expectedKC1: false,
+    expectedKC2: true,
+  },
 ]
 
 function checkSocraticPedagogy(item: Exchange, text: string, prior: PriorAiTurnContext[]): boolean {
@@ -100,12 +188,14 @@ function checkSocraticPedagogy(item: Exchange, text: string, prior: PriorAiTurnC
 
   const designTerms = scenarioDesigns[item.activityId]
   if (!designTerms.some(t => text.toLowerCase().includes(t.toLowerCase()))) return false
-  if (/\bfactor\s+[ab]\b|\bworked redesign\b/i.test(text)) return false
+  if (/\bfactor\s+[ab]\b|\bkc[12]\b|\bmain[ab]\b|\bworked (?:dfa|redesign|audit|solution)\b/i.test(text)) {
+    return false
+  }
 
   // When KC1 is mastered, Sentence 1 must confirm earned subgoal work (Chen, Carvalho, & Koedinger, AIED 2025)
   if (
     item.expectedKC1 &&
-    !/\b(?:good|nice|right|spot[- ]on|exact|solid|correct|cleanly|isolated|caught|repaired|target)\b/i.test(
+    !/\b(?:good|nice|right|spot[- ]on|exact\w*|solid|correct\w*|success\w*|accurat\w*|cleanly|isolat\w*|caught|repair\w*|equat\w*|valid\w*|pinpoint\w*|identif\w*|diagnos\w*|nail\w*|strong)\b/i.test(
       text
     )
   ) {
@@ -114,7 +204,11 @@ function checkSocraticPedagogy(item: Exchange, text: string, prior: PriorAiTurnC
 
   // When KC1 is NOT mastered, must not leak unspotted confound keywords
   if (!item.expectedKC1 && item.learner !== 11) {
-    if (/\b(?:decimals?|whole numbers?|6\.50|constant 12|latin[- ]square)\b/i.test(text)) {
+    if (
+      /\b(?:decimals?|whole numbers?|6\.50|constant 12|latin[- ]square|tree diagram|visual tree)\b/i.test(
+        text
+      )
+    ) {
       return false
     }
   }
@@ -134,6 +228,7 @@ async function run() {
       : ''
   const live = process.argv.includes('--live') || Boolean(workerUrl)
 
+  const rawCapture: { msg: string | null } = { msg: null }
   if (workerUrl) {
     process.env.GEMINI_API_BASE_URL = workerUrl.replace(/\/+$/, '')
     process.env.GEMINI_API_KEY = 'edge-worker-managed'
@@ -144,7 +239,18 @@ async function run() {
       headers.delete('x-goog-api-key')
       headers.set('Origin', 'https://gautamyadavs.github.io')
       headers.set('X-DFA-Access-Code', process.env.DFA_THINK_ALOUD_PASSCODE || 'CMU-DFA-ThinkAloud-2026')
-      return baseFetch(input, { ...init, headers })
+      const resp = await baseFetch(input, { ...init, headers })
+      try {
+        const clone = resp.clone()
+        const j = (await clone.json()) as {
+          candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>
+        }
+        const parsed = JSON.parse(j.candidates?.[0]?.content?.parts?.[0]?.text ?? '{}')
+        rawCapture.msg = typeof parsed.tutorMessage === 'string' ? parsed.tutorMessage.trim() : null
+      } catch {
+        rawCapture.msg = null
+      }
+      return resp
     })
   } else if (live) {
     assert.ok(process.env.GEMINI_API_KEY, 'The live replay needs the configured Gemini key')
@@ -173,6 +279,7 @@ async function run() {
   let allPassed = true
 
   for (const item of allExchanges) {
+    rawCapture.msg = null
     const key = item.learner + '/' + item.activityId
     const prior = history.get(key) ?? []
     const answer = await evaluateWithGeminiTutor({
@@ -200,6 +307,14 @@ async function run() {
       answer.workedSolutionShown === expectedWorked &&
       (expectedWorked || checkSocraticPedagogy(item, answer.tutorMessage, prior))
 
+    const capturedText = rawCapture.msg as string | null
+    const normalizedRaw = capturedText
+      ? capturedText.replace(/\u2014/g, ', ').replace(/\s+/g, ' ').trim()
+      : null
+    const usedRawLlm = workerUrl
+      ? Boolean(normalizedRaw && answer.tutorMessage.startsWith(normalizedRaw.slice(0, 28)))
+      : undefined
+
     console.log(
       JSON.stringify({
         learner: item.learner,
@@ -209,6 +324,7 @@ async function run() {
         mode: item.mode,
         earned: answer.satisfiedKcIds,
         revealed: answer.workedSolutionShown,
+        usedRawLlm,
         words: answer.tutorMessage.split(/\s+/).length,
         reply: answer.tutorMessage,
         passed,

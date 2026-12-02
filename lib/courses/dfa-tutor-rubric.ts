@@ -193,13 +193,19 @@ function buildLabelPattern(activityId: string, key: Effect): RegExp {
   const nonFactorPrefix =
     '(?<!\\b(?:part|cell|row|column|col|form|option|choice|item|group|question|team|model|plan)\\s+)'
   if (key === 'interaction') {
-    return /\b(?:a\s*[×x*]\s*b\s+)?interaction\s*(?:=|:|is|was|of)\s*/gi
+    return /\b(?:a\s*[×x*]\s*b\s+)?interaction(?:\s+effect)?\s*(?:=|:|is|was|of)\s*/gi
   }
   const letter = key === 'mainA' ? 'a' : 'b'
   const factorPat = factorSubjectPattern(activityId, key)
-  const namedMain = factorPat ? `|(?:${factorPat})\\s+main\\s+effect\\s*(?:=|:|is|was|of)\\s*` : ''
+  const visibleFactor = (scenarioDesigns[activityId]?.[key === 'mainA' ? 0 : 3] ?? '')
+    .replace(/[.*+?^$(){}|[\]\\]/g, '\\$&')
+    .replace(/[- ]+/g, '[- ]')
+  const namedMain = factorPat
+    ? `|(?:${factorPat})\\s+(?:main\\s+)?effect\\s*(?:=|:|is|was|of)\\s*|main\\s+effect\\s+of\\s+(?:${factorPat})\\s*(?:=|:|is|was)\\s*`
+    : ''
+  const directVisibleEq = visibleFactor ? `|(?:${visibleFactor})\\s*(?:=|:)\\s*` : ''
   return new RegExp(
-    `\\b(?:(?:main\\s+effect\\s+(?:of\\s+)?|factor\\s+)${letter}\\s*(?:=|:|is|was|of)\\s*${namedMain}|${nonFactorPrefix}${letter}\\s*=\\s*)`,
+    `\\b(?:(?:main\\s+effect\\s+(?:of\\s+)?|factor\\s+)${letter}\\s*(?:=|:|is|was|of)\\s*${namedMain}${directVisibleEq}|${nonFactorPrefix}${letter}\\s*=\\s*)`,
     'gi'
   )
 }

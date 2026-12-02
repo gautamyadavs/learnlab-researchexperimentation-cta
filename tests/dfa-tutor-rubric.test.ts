@@ -11,7 +11,11 @@ import {
   parseScenarioCells,
 } from '../lib/courses/dfa-tutor-rubric'
 import { getCoursePackage, type AiTutorActivitySpec } from '../lib/courses/registry'
-import { evaluateWithGeminiTutor, setGeminiFetchForTests } from '../lib/courses/gemini-tutor'
+import {
+  evaluateDeterministicKc1,
+  evaluateWithGeminiTutor,
+  setGeminiFetchForTests,
+} from '../lib/courses/gemini-tutor'
 
 const course = getCoursePackage('dfa_ai01_v1')!
 const first = course.activities.P01 as AiTutorActivitySpec
@@ -391,4 +395,19 @@ test('multi-term marginal formulas, P03-P12 visible factor names, Part a: prefix
     if (previousKey === undefined) delete process.env.GEMINI_API_KEY
     else process.env.GEMINI_API_KEY = previousKey
   }
+
+  // Visible factor-name direct equations (e.g. "Cash timing = +4%, month span = +26%") & P01-P12 KC1 matchers
+  const p12 = course.activities.P12 as AiTutorActivitySpec
+  assert.deepEqual(
+    missingEffects(p12, 'Cash timing = +4%, month span = +26%, interaction = 0% (no interaction).', {}),
+    []
+  )
+  for (let i = 1; i <= 12; i++) {
+    const id = 'P' + String(i).padStart(2, '0')
+    const act = course.activities[id] as AiTutorActivitySpec
+    const kc1 = act.rubricCriteria.find(c => c.kcId === 'KC1')!
+    const evalRes = evaluateDeterministicKc1(act, kc1.requiredConcept, act.workedRedesign.flaw1Fix)
+    assert.equal(evalRes.kc1Earned, true, `${id} workedRedesign.flaw1Fix must satisfy KC1`)
+  }
 })
+
