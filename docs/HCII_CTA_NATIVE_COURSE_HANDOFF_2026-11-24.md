@@ -38,43 +38,19 @@ What `deploy/scripts/deploy-cta-from-local.sh --seed-all-studies` executes autom
 
 ---
 
-## 2. Configuring `GEMINI_API_KEY` on HCII Before Launching Study `AI 01`
+## 2. Configuring `GEMINI_API_KEY` & Probing Live Gemini `2.5 Flash` on HCII
 
-Before launching Study `AI 01` to learners, configure your Gemini API key inside `/etc/learnlab/studies.env` on `hcii-simon-02.andrew.cmu.edu` and verify outbound HTTPS reachability to Google's Generative Language API:
+*(For an automated local **Codex CLI** deployment adding Study `AI 01` as the 2nd study alongside Study 1, follow [CODEX_DEPLOY_AI01_DFA_SECOND_STUDY.md](CODEX_DEPLOY_AI01_DFA_SECOND_STUDY.md) step-by-step.)*
+
+`deploy-cta-from-local.sh` automatically uploads `set-hcii-gemini-key.sh` to `/home/gyadav/learnlab-research-stage/production/` on `hcii-simon-02.andrew.cmu.edu`. Run it interactively over SSH to paste `GEMINI_API_KEY` into a hidden `/dev/tty` prompt, validate `/etc/learnlab/studies.env` (`0640` `root:learnlab`), restart `learnlab-app.service`, run `cta-production-check.cjs`, and execute a live 5-token `gemini-2.5-flash` connectivity probe (with zero secret output):
 
 ```bash
-ssh -t gyadav@hcii-simon-02.andrew.cmu.edu '
-  curl -fsSI --max-time 8 https://generativelanguage.googleapis.com | head -n 5
-  sudo editor /etc/learnlab/studies.env
-'
-```
-
-Add (or update) these lines in `/etc/learnlab/studies.env` (keep permissions `0640` `root:learnlab`, never prefixed with `NEXT_PUBLIC_`):
-
-```ini
-GEMINI_API_KEY=<your-gemini-api-key>
-GEMINI_MODEL=gemini-2.5-flash
-# Optional if hcii-simon-02 blocks direct egress to generativelanguage.googleapis.com:443:
-# GEMINI_API_BASE_URL=https://<approved-cmu-or-gateway-relay>
-# Or with campus forward proxy on Node 22:
-# HTTPS_PROXY=http://<campus-proxy>:<port>
-# NODE_USE_ENV_PROXY=1
+ssh -tt gyadav@hcii-simon-02.andrew.cmu.edu \
+  "sudo bash /home/gyadav/learnlab-research-stage/production/set-hcii-gemini-key.sh --model gemini-2.5-flash"
 ```
 
 > [!NOTE]
-> **HCII Outbound Egress Check:** During the Oct 27 host audit (`docs/HCII_SERVER_STATUS_2026-10-27.md`), direct outbound HTTPS from `hcii-simon-02` to external Google endpoints was firewall-restricted unless routed via an approved campus proxy or gateway. Run the `curl -fsSI https://generativelanguage.googleapis.com` check above first; if refused, either request outbound TCP `443` to `generativelanguage.googleapis.com` from HCII Computing or set `GEMINI_API_BASE_URL` / `HTTPS_PROXY` + `NODE_USE_ENV_PROXY=1` in `/etc/learnlab/studies.env` (no rebuild required). Even if unreachable or rate-limited, `lib/courses/gemini-tutor.ts` fails open to deterministic rubric evaluation (`fallback_used = 1`) so learners are never blocked.
-
-Then restart `learnlab-app.service` and confirm `"geminiKeyConfigured": true` via `cta-production-check.cjs`:
-
-```bash
-ssh -t gyadav@hcii-simon-02.andrew.cmu.edu '
-  sudo chown root:learnlab /etc/learnlab/studies.env &&
-  sudo chmod 640 /etc/learnlab/studies.env &&
-  sudo systemctl restart learnlab-app.service &&
-  cd /opt/learnlab/tools &&
-  sudo /opt/learnlab/runtime/bin/node --env-file=/etc/learnlab/studies.env --env-file=/etc/learnlab/mysql-backup.env cta-production-check.cjs
-'
-```
+> **HCII Outbound Egress Check:** During the Oct 27 host audit (`docs/HCII_SERVER_STATUS_2026-10-27.md`), direct outbound HTTPS from `hcii-simon-02` to external Google endpoints was firewall-restricted unless routed via an approved campus proxy or gateway. If `set-hcii-gemini-key.sh` reports `"liveGeminiProbeOk": false`, pass `--https-proxy http://<campus-proxy>:<port>` (sets `HTTPS_PROXY` + `NODE_USE_ENV_PROXY=1`) or `--api-base-url https://<approved-cmu-gateway>`, or request outbound TCP `443` to `generativelanguage.googleapis.com` from HCII Computing (`hcii-simon-02.andrew.cmu.edu`). Even during transient API errors, `lib/courses/gemini-tutor.ts` fails open to deterministic rubric evaluation (`fallback_used = 1`) so learners are never blocked.
 
 ---
 

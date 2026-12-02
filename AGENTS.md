@@ -10,10 +10,10 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 ## LearnLab Research Experimentation (`learnlab.org/researchexperimentation`) — Local HCII Handoff
 
-- **Read first:** `docs/HCII_CTA_NATIVE_COURSE_HANDOFF_2026-11-24.md` and `docs/HCII_MYSQL_DEPLOYMENT.md`.
-- **Pre-built Linux x86_64 glibc HCII Release:** `build/cta-v1.1/cta-native-payload.tar.gz` (verified against `build/cta-v1.1/SHA256SUMS`).
+- **Read first:** `docs/CODEX_DEPLOY_AI01_DFA_SECOND_STUDY.md`, `docs/HCII_CTA_NATIVE_COURSE_HANDOFF_2026-11-24.md`, and `docs/HCII_MYSQL_DEPLOYMENT.md`.
+- **Pre-built Linux x86_64 glibc HCII Release:** `build/cta-v1.1/cta-native-payload.tar.gz` (verified against `build/cta-v1.1/SHA256SUMS`; do **not** rebuild on macOS).
 - **Deploy to HCII over local Cisco AnyConnect VPN (`gyadav@hcii-simon-02.andrew.cmu.edu`):**
-  Run `bash deploy/scripts/deploy-cta-from-local.sh --seed-all-studies` in an interactive local terminal so SSH/sudo/MariaDB root prompts stay local (add `GEMINI_API_KEY` to `/etc/learnlab/studies.env` on HCII before launching Study `AI 01`).
+  Run `bash deploy/scripts/deploy-cta-from-local.sh --seed-ai01-study` (or `--seed-all-studies`) in an interactive local terminal, then configure & probe Gemini `2.5 Flash` via `set-hcii-gemini-key.sh` before launching Study `AI 01`.
 - **Security:** Keep this repository **strictly private** (`lib/courses/theoretical-cta-v1.json` and `lib/courses/dfa-ai01-v1.json` contain live assessment items and answer keys). Do not alter `lib/irb.ts` or `lib/irb-data.json` without PI authorization.
 
 ## Global KLI Study Design & GitHub Persistence Rules (Apply Across All Projects)
