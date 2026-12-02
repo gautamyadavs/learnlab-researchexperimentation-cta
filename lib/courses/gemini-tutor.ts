@@ -1,4 +1,5 @@
 import type { AiTutorActivitySpec, AiTutorRubricCriterion } from './registry'
+import { allowedHints, chooseHint, effectTargets, matchesInstruction, missingEffects, type EffectEvidence } from './dfa-tutor-rubric'
 
 export type AiTutorMode = 'early_worked' | 'socratic' | 'template_feedback' | 'generated_feedback'
 
@@ -34,7 +35,7 @@ export interface EvaluateAiTutorTurnResult {
   fallbackUsed: boolean
 }
 
-export const AI_TUTOR_PROMPT_VERSION = 'ai01_dfa_gemini_v1.2'
+export const AI_TUTOR_PROMPT_VERSION = 'ai01_dfa_gemini_v1.3'
 const DEFAULT_GEMINI_MODEL = 'gemini-2.5-flash'
 const GEMINI_TIMEOUT_MS = 8_000
 
@@ -67,8 +68,8 @@ function clampWords(text: string, maxWords: number): string {
  * Deterministic rubric-keyword evaluator used when GEMINI_API_KEY is unset,
  * during offline tests, or if the Gemini API times out / returns HTTP 429/5xx.
  */
-export function evaluateDeterministicRubric(params: {
-  criteria: AiTutorRubricCriterion[]
+function evaluateDeterministicRubric(params: {
+  activity: AiTutorActivitySpec
   learnerDiagnosis: string
   learnerRedesign: string
 }): { satisfiedKcIds: string[]; missingCriteria: AiTutorRubricCriterion[] } {
@@ -83,11 +84,20 @@ export function evaluateDeterministicRubric(params: {
   const satisfiedKcIds: string[] = []
   const missingCriteria: AiTutorRubricCriterion[] = []
 
-  for (const crit of params.criteria) {
+  for (const crit of params.activity.rubricCriteria) {
     const matchedKeyword = crit.detectionKeywords.some(kw =>
       combinedLower.includes(kw.toLowerCase())
     )
-    if (matchedKeyword && hasRedesignSubstance) {
+    // The broad word "number" or a single letter is not a diagnosis of a confound.
+    const concreteTaskEvidence = params.activity.activityId === 'P01'
+      ? /decimal|6\.50|66\.40|85\.90/i.test(params.learnerDiagnosis) && /whole|integer|6.{0,12}66.{0,12}84/i.test(params.learnerRedesign)
+      : params.activity.activityId === 'P02'
+        ? /constant|12|arithmetic/.test(params.learnerDiagnosis.toLowerCase()) && /variable|expression|symbol/i.test(params.learnerRedesign)
+        : matchedKeyword
+    const earned = crit.kcId === 'KC2'
+      ? missingEffects(params.activity, combinedLower).length === 0 && matchesInstruction(params.activity, params.learnerRedesign)
+      : concreteTaskEvidence && hasRedesignSubstance
+    if (earned) {
       satisfiedKcIds.push(crit.kcId)
     } else {
       missingCriteria.push(crit)
@@ -105,9 +115,10 @@ function buildFallbackResult(params: {
   learnerRedesign: string
   latencyMs: number
   modelId: string
+  priorTurns?: PriorAiTurnContext[]
 }): EvaluateAiTutorTurnResult {
   const { satisfiedKcIds, missingCriteria } = evaluateDeterministicRubric({
-    criteria: params.activity.rubricCriteria,
+    activity: params.activity,
     learnerDiagnosis: params.learnerDiagnosis,
     learnerRedesign: params.learnerRedesign,
   })
@@ -187,18 +198,14 @@ function buildFallbackResult(params: {
     }
   }
 
-  // Turns 1..2 with missing criteria: ask ONE focused Socratic question on the first missing flaw
-  const targetCriterion = missingCriteria[0]
-  const praisePrefix =
-    satisfiedKcIds.length > 0
-      ? `You nailed one core part (${satisfiedKcIds.join(', ')}). Now for the remaining DFA issue: `
-      : ''
+  const gaps = missingEffects(params.activity, combinedSubmission(params))
+  const hints = allowedHints(satisfiedKcIds.includes('KC1'), gaps, false)
   return {
     allCriteriaMet: false,
     satisfiedKcIds,
     missingKcIds,
     errorLabel,
-    tutorMessage: `${praisePrefix}${targetCriterion.socraticQuestion}`,
+    tutorMessage: chooseHint(hints, '', params.priorTurns?.at(-1)?.tutorMessage),
     workedSolutionShown: false,
     scenarioResolved: false,
     modelId: params.modelId,
@@ -208,6 +215,10 @@ function buildFallbackResult(params: {
     outputTokens: null,
     fallbackUsed: true,
   }
+}
+
+function combinedSubmission(params: { learnerDiagnosis: string; learnerRedesign: string }) {
+  return params.learnerDiagnosis + '\n' + params.learnerRedesign
 }
 
 export async function evaluateWithGeminiTutor(
@@ -225,6 +236,7 @@ export async function evaluateWithGeminiTutor(
       activity: params.activity,
       tutorMode: params.tutorMode,
       turnNumber: params.turnNumber,
+      priorTurns: params.priorTurns,
       learnerDiagnosis: cleanDiagnosis,
       learnerRedesign: cleanRedesign,
       latencyMs: Math.max(0, Date.now() - startedAt),
@@ -257,15 +269,21 @@ export async function evaluateWithGeminiTutor(
           .join('\n\n')
       : 'None (Turn 1).'
 
+  const targets = effectTargets(params.activity)
+  const modelHints = [allowedHints(false, [], false), allowedHints(false, [], true),
+    ...(['mainA', 'mainB', 'interaction'] as const).map(effect => allowedHints(true, [effect], false)),
+    allowedHints(true, [], false)].flat()
   const modeInstruction =
     params.tutorMode === 'early_worked' || isFinalSocraticTurn
-      ? 'MODE: CONCISE PERSONALIZED DIAGNOSIS (<= 55 words). Briefly acknowledge any criterion the learner got right, clearly name and explain any missing/inaccurate 2x2 task-contrast flaw or error-table/instructional gap in plain language, and invite them to study the Worked DFA Audit & Redesign card shown below. Do NOT ask open questions.'
-      : 'MODE: SOCRATIC ERROR PROBING (<= 50 words). If BOTH KC1 (2x2 task/form contrast + repair) AND KC2 (2x2 error-table main effect/interaction diagnosis + targeted instructional fix) are satisfied, praise briefly and invite them to check the Worked Redesign below. Otherwise, acknowledge any KC already satisfied in <= 12 words, then ask EXACTLY ONE concrete, pointed Socratic question targeting the highest-priority missing flaw or missing fix WITHOUT naming the answer or giving away the fix.'
+      ? 'Give concise personalized feedback in at most 55 words. Identify only what this learner demonstrated, explain the missing pieces, and refer to the Worked Redesign. Ask no questions.'
+      : 'On an incomplete response, use one verbatim question from the question bank below as tutorMessage. On mastery, briefly acknowledge the complete response and refer to the Worked Redesign.'
 
   const systemInstruction = [
     'You are an instructional tutor for Carnegie Mellon University learning-engineering students studying Quantitative Cognitive Task Analysis: Difficulty Factors Assessment (DFA).',
     'Evaluate whether the learner has BOTH diagnosed and repaired (1) the KC1 2x2 factorial task-contrast or Latin-square form confound AND (2) the KC2 2x2 error-rate table main-effect/interaction misinterpretation and bottleneck-matched instructional redesign.',
     `Only return kcIds from [${validKcIds.join(', ')}] in satisfiedKcIds when BOTH the diagnosis AND concrete repair/instructional fix for that KC are substantively correct.`,
+    'Grade only the current learner submission. Never award credit for numbers in the scenario, reference, prior tutor hints, or a single row. A and B refer to the first and second cell-code digits. KC2 requires BOTH signed marginal effects, the signed difference of differences (including zero), correct interpretation and a concrete bottleneck-matched instructional fix.',
+    'For effectEvidence.mainA, mainB and interaction, extract the exact short learner phrase reporting each correctly attributed result, with its sign or direction. Quote a single result with direction, its two marginal means (or simple effects for interaction) in from/to or versus order, or "no interaction" for zero. Use an empty string if absent, incorrect or ambiguous. Never supply a calculated answer on the learner’s behalf. Set kc1DiagnosisOnly true only when the learner correctly identifies the specific KC1 confound but omits its repair.',
     'Never use em-dashes (—). Keep tone encouraging, rigorous, and concise.',
     modeInstruction,
   ].join(' ')
@@ -276,6 +294,8 @@ export async function evaluateWithGeminiTutor(
     '',
     'HIDDEN RUBRIC CRITERIA:',
     rubricText,
+    `Reference percentage-point contrasts: A = ${targets.mainA}, B = ${targets.mainB}, interaction = ${targets.interaction}.`,
+    'Reviewed Socratic questions:', ...modelHints,
     '',
     `PRIOR TURNS ON THIS SCENARIO:\n${historyText}`,
     '',
@@ -312,19 +332,24 @@ export async function evaluateWithGeminiTutor(
         ],
         generationConfig: {
           temperature: 0.2,
-          maxOutputTokens: 280,
+          maxOutputTokens: 500,
           responseMimeType: 'application/json',
           thinkingConfig: {
             thinkingBudget: 0,
           },
           responseSchema: {
             type: 'OBJECT',
-            required: ['satisfiedKcIds', 'errorLabel', 'tutorMessage'],
+            required: ['satisfiedKcIds', 'effectEvidence', 'kc1DiagnosisOnly', 'errorLabel', 'tutorMessage'],
             properties: {
               satisfiedKcIds: {
                 type: 'ARRAY',
                 items: { type: 'STRING' },
               },
+              effectEvidence: {
+                type: 'OBJECT', required: ['mainA', 'mainB', 'interaction'],
+                properties: { mainA: { type: 'STRING' }, mainB: { type: 'STRING' }, interaction: { type: 'STRING' } },
+              },
+              kc1DiagnosisOnly: { type: 'BOOLEAN' },
               errorLabel: {
                 type: 'STRING',
               },
@@ -347,6 +372,8 @@ export async function evaluateWithGeminiTutor(
     }
     const rawJsonText = payload.candidates?.[0]?.content?.parts?.[0]?.text ?? ''
     const parsed = JSON.parse(rawJsonText) as {
+      effectEvidence?: EffectEvidence
+      kc1DiagnosisOnly?: boolean
       satisfiedKcIds?: unknown
       errorLabel?: unknown
       tutorMessage?: unknown
@@ -360,6 +387,10 @@ export async function evaluateWithGeminiTutor(
       ? parsed.satisfiedKcIds.map(String)
       : []
     const satisfiedSet = new Set(validKcIds.filter(k => rawSatisfied.includes(k)))
+    const gaps = missingEffects(params.activity, combinedSubmission({
+      learnerDiagnosis: cleanDiagnosis, learnerRedesign: cleanRedesign,
+    }), parsed.effectEvidence ?? {})
+    const vetoed = gaps.length > 0 && satisfiedSet.delete('KC2')
     const satisfiedKcIds = validKcIds.filter(k => satisfiedSet.has(k))
     const missingKcIds = validKcIds.filter(k => !satisfiedSet.has(k))
     const allCriteriaMet = missingKcIds.length === 0
@@ -371,25 +402,20 @@ export async function evaluateWithGeminiTutor(
       params.turnNumber >= maxTurns
     const scenarioResolved = workedSolutionShown
 
-    const rawErrorLabel =
-      typeof parsed.errorLabel === 'string' && parsed.errorLabel.trim()
+    const missingLabel = `missing_${missingKcIds.map(k => k.toLowerCase()).join('_')}`
+    const rawErrorLabel = allCriteriaMet ? 'complete_diagnosis_and_redesign'
+      : !vetoed && typeof parsed.errorLabel === 'string' && parsed.errorLabel.trim()
         ? parsed.errorLabel.trim().replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 75)
-        : allCriteriaMet
-          ? 'complete_diagnosis_and_redesign'
-          : `missing_${missingKcIds.map(k => k.toLowerCase()).join('_')}`
+        : missingLabel
 
     let cleanedMessage = clampWords(parsed.tutorMessage, 70)
-    // Guardrail: in non-final Socratic turns when criteria are missing, ensure tutorMessage ends with a question mark
-    if (
-      params.tutorMode === 'socratic' &&
-      !allCriteriaMet &&
-      params.turnNumber < maxTurns &&
-      !cleanedMessage.includes('?')
-    ) {
-      const firstMissing = params.activity.rubricCriteria.find(c => missingKcIds.includes(c.kcId))
-      if (firstMissing) {
-        cleanedMessage = `${cleanedMessage} ${firstMissing.socraticQuestion}`
-      }
+    if (!workedSolutionShown) {
+      const hints = allowedHints(satisfiedSet.has('KC1'), gaps, parsed.kc1DiagnosisOnly === true)
+      cleanedMessage = chooseHint(hints, cleanedMessage, params.priorTurns?.at(-1)?.tutorMessage)
+    } else if (vetoed) {
+      const feedback = params.activity.rubricCriteria.filter(c => missingKcIds.includes(c.kcId))
+        .map(c => c.conciseDiagnosis).join(' ')
+      cleanedMessage = clampWords(`${feedback} Compare your calculations and instructional fix with the Worked Redesign below.`, 75)
     }
 
     return {
@@ -412,6 +438,7 @@ export async function evaluateWithGeminiTutor(
       activity: params.activity,
       tutorMode: params.tutorMode,
       turnNumber: params.turnNumber,
+      priorTurns: params.priorTurns,
       learnerDiagnosis: cleanDiagnosis,
       learnerRedesign: cleanRedesign,
       latencyMs: Math.max(0, Date.now() - startedAt),

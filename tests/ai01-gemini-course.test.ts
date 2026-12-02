@@ -520,7 +520,7 @@ test(
           pageSlug: 'practice_arena',
           activityId: 'P01',
           learnerDiagnosis:
-            'Cell 11 added decimals, and on Start-Unknown Equation has 54% error vs. 26% on Story (strong interaction).',
+            'Cell 11 added decimals. Story reduces errors overall: A = -13. Start-unknown increases errors: B = +29. Interaction = -30. Start-unknown equations are hardest.',
           learnerRedesign:
             'Keep whole numbers 6, 66, and 84 matched in Cell 11, and use inductive support bridging story solutions to formal equations.',
           elapsedActiveMs: 95_000,

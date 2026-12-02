@@ -514,9 +514,14 @@ export function TimedAiPracticeArena({
                   disabled={submitting}
                   value={diagnosisDraft}
                   onChange={e => updateCurrentDraft({ diagnosis: e.target.value })}
-                  placeholder="Identify (a) what confounded the 2x2 task cells or forms, and (b) how the team misread main effects, interactions, or bottleneck KCs..."
+                  aria-describedby="dfa-effect-instructions"
+                  placeholder="Identify the confound and interpret the error table."
                   className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm leading-6 text-slate-900 focus:border-blue-600 focus:outline-none disabled:bg-slate-100"
                 />
+                <p id="dfa-effect-instructions" className="text-xs text-slate-600">
+                  Give both marginal main effects and the interaction in signed percentage points.
+                  You can write A = …, B = …, interaction = … using the cell-code order shown above.
+                </p>
               </div>
 
               <div className="space-y-1.5">
