@@ -33,34 +33,30 @@ interface HintInput {
 function learnerPhrase(input: HintInput, focus: Focus) {
   const writing = [input.learnerDiagnosis, input.learnerRedesign]
   if (focus === 'repair' || focus === 'instruction') writing.reverse()
-  const text = writing.join('\n')
-  // Accept a short, contiguous phrase. Always display the spelling from the
-  // submission. A provider's suggested question or invented feedback is discarded.
-  const suggested = typeof input.suggestedAnchor === 'string' ? input.suggestedAnchor.trim() : ''
-  if (/^[\p{L}\d%]+(?:[ ’'\-]+[\p{L}\d%]+){1,9}$/u.test(suggested) && suggested.length <= 80
-    && /[a-z]{3}/i.test(suggested) && !/^(?:I think|I would|I am not sure|the problem|the learner)$/i.test(suggested)) {
-    const escaped = suggested.replace(/[.*+?^$(){}|[\]\\]/g, '\\$&')
-    const exact = text.match(new RegExp('(?<![\\p{L}\\d])' + escaped + '(?![\\p{L}\\d])', 'iu'))
-    if (exact) return exact[0]
-  }
-  // Offline and malformed responses use an observation from the same submission.
+  const suggested = typeof input.suggestedAnchor === 'string' ? input.suggestedAnchor.trim().toLowerCase() : ''
   const patterns = focus === 'contrast' || focus === 'repair'
     ? [/\b(?:different|same|matching|unmatched) (?:number formats?|values?|units?|contexts?)\b/i,
        /\b(?:long|short|longer|shorter|complex|confusing) (?:wording|sentences?|instructions?)\b/i]
     : [/\b(?:higher|lower|more|fewer) errors? (?:in|across) both (?:rows|columns)\b/i,
        /\b(?:equation|story) errors? (?:exceed|surpass|are higher than|are lower than) (?:story|equation) errors?\b/i]
-  for (const pattern of patterns) {
-    const match = text.match(pattern)
-    if (match) return match[0]
-  }
+  let firstClause = ''
   for (const field of writing) {
-    for (const clause of field.split(/[.,;:!?\n]/)) {
+    // Prefer the learner's compact description in the field relevant to this hint.
+    for (const pattern of patterns) {
+      const match = field.match(pattern)
+      if (match) return match[0]
+    }
+    // The model can point to a clause. Its offsets are not quotation boundaries.
+    for (const clause of field.split(/(?:[.,;:!?]+(?=\s|$)|[\r\n]+)/u)) {
       const phrase = clause.trim().replace(/^I (?:think|believe|would|noticed|see) (?:that )?/i, '')
-        .split(/\s+/).slice(0, 10).join(' ')
-      if (/^[\p{L}\d%]+(?:[ ’'\-]+[\p{L}\d%]+){1,11}$/u.test(phrase) && phrase.length <= 80) return phrase
+      const words = phrase.split(/\s+/)
+      if (phrase.length > 80 || words.length < 2 || words.length > 10 ||
+          !words.every(word => /^[\p{L}\d%]+(?:[’'-][\p{L}\d%]+)*$/u.test(word))) continue
+      if (suggested && phrase.toLowerCase().includes(suggested)) return phrase
+      if (!firstClause) firstClause = phrase
     }
   }
-  return ''
+  return firstClause
 }
 
 export function socraticHint(input: HintInput): string {

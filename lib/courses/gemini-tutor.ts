@@ -36,7 +36,7 @@ export interface EvaluateAiTutorTurnResult {
   fallbackUsed: boolean
 }
 
-export const AI_TUTOR_PROMPT_VERSION = 'ai01_dfa_gemini_v1.4'
+export const AI_TUTOR_PROMPT_VERSION = 'ai01_dfa_gemini_v1.5'
 const DEFAULT_GEMINI_MODEL = 'gemini-2.5-flash'
 const GEMINI_TIMEOUT_MS = 8_000
 
@@ -274,7 +274,7 @@ export async function evaluateWithGeminiTutor(
   const modeInstruction =
     params.tutorMode === 'early_worked' || isFinalSocraticTurn
       ? 'Give concise personalized feedback in at most 55 words. Identify only what this learner demonstrated, explain the missing pieces, and refer to the Worked Redesign. Ask no questions.'
-      : 'On an incomplete response, select a short verbatim phrase from the current learner submission as hintAnchor: their specific hypothesis for a task flaw, their observed pattern for a missing effect, or their proposed teaching move for a missing instructional fix. Select 2 to 10 words without personal details or questions. If no relevant phrase exists, return an empty string. The server forms the single learner-facing question. On mastery, briefly acknowledge the complete response in tutorMessage and refer to the Worked Redesign.'
+      : 'On an incomplete response, select a short verbatim phrase from the current learner submission as hintAnchor: their specific hypothesis for a task flaw, their observed pattern for a missing effect, or their proposed teaching move for a missing instructional fix. Select a self-contained noun phrase or complete observation of 2 to 10 words, without personal details or questions. If no relevant phrase exists, return an empty string. The server forms the single learner-facing question. On mastery, briefly acknowledge the complete response in tutorMessage and refer to the Worked Redesign.'
 
   const systemInstruction = [
     'You are an instructional tutor for Carnegie Mellon University learning-engineering students studying Quantitative Cognitive Task Analysis: Difficulty Factors Assessment (DFA).',

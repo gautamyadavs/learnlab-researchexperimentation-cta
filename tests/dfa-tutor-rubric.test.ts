@@ -109,6 +109,26 @@ test('hints ground the question in the current learner claim and identify the sc
   }
 })
 
+test('Socratic hints quote a complete learner observation even when the model selects a fragment', () => {
+  const input = {activity:first, kc1Met:false, kc1DiagnosisOnly:false, gaps:['mainA'] as const,
+    learnerDiagnosis:'I think the long wording is what makes this harder. I would like a hint about what else to compare.',
+    learnerRedesign:'I would shorten the wording across the worksheet and give students a little more time to read.'}
+  for (const suggestedAnchor of ['long wording is what makes', 'shorten the wording', '', 'a phrase I never wrote']) {
+    const firstHint = socraticHint({...input, suggestedAnchor})
+    const nextHint = socraticHint({...input, suggestedAnchor, previous:firstHint})
+    for (const hint of [firstHint, nextHint]) {
+      assert.ok(hint.startsWith('You wrote “long wording”. '))
+      assert.equal(hint.match(/\?/g)?.length, 1)
+      assert.match(hint, /representation/)
+    }
+    assert.notEqual(firstHint, nextHint)
+  }
+  const other = {...input, learnerDiagnosis:'I noticed that the diagram scale is what makes this harder.', learnerRedesign:''}
+  assert.match(socraticHint({...other, suggestedAnchor:'diagram scale is what makes'}), /“the diagram scale is what makes this harder”/)
+  const longClaim = 'One of these diagrams requires several mental steps when students try to interpret both of the unfamiliar axes together.'
+  assert.doesNotMatch(socraticHint({...input, learnerDiagnosis:longClaim, learnerRedesign:'', suggestedAnchor:'mental steps when students try to'}), /You wrote/)
+})
+
 test('all twelve scenarios use the visible factor names for both main effects and the interaction', () => {
   for (const act of Object.values(course.activities)) {
     if (act.subtype !== 'oli_ai_tutor') continue
