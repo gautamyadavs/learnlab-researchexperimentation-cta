@@ -378,10 +378,6 @@ export async function evaluateWithGeminiTutor(
       tutorMessage?: unknown
     }
 
-    if (typeof parsed.tutorMessage !== 'string' || !parsed.tutorMessage.trim()) {
-      throw new Error('Empty tutorMessage from Gemini')
-    }
-
     const rawSatisfied = Array.isArray(parsed.satisfiedKcIds)
       ? parsed.satisfiedKcIds.map(String)
       : []
@@ -401,13 +397,20 @@ export async function evaluateWithGeminiTutor(
       params.turnNumber >= maxTurns
     const scenarioResolved = workedSolutionShown
 
+    const rawTutorText = typeof parsed.tutorMessage === 'string' ? parsed.tutorMessage.trim() : ''
+    if (workedSolutionShown && !vetoed && !allCriteriaMet && !rawTutorText) {
+      throw new Error('Empty tutorMessage from Gemini')
+    }
+
     const missingLabel = `missing_${missingKcIds.map(k => k.toLowerCase()).join('_')}`
     const rawErrorLabel = allCriteriaMet ? 'complete_diagnosis_and_redesign'
       : !vetoed && typeof parsed.errorLabel === 'string' && parsed.errorLabel.trim()
         ? parsed.errorLabel.trim().replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 75)
         : missingLabel
 
-    let cleanedMessage = clampWords(parsed.tutorMessage, 70)
+    let cleanedMessage = rawTutorText
+      ? clampWords(rawTutorText, 70)
+      : 'Spot on! You diagnosed both the 2x2 task-contrast flaw and the error-table bottleneck, with a clean redesign. Compare your work with the Worked DFA Audit & Redesign below.'
     if (!workedSolutionShown) {
       cleanedMessage = socraticHint({
         activity: params.activity, learnerDiagnosis: cleanDiagnosis, learnerRedesign: cleanRedesign,

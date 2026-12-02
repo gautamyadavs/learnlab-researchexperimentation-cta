@@ -145,3 +145,84 @@ test('all twelve scenarios use the visible factor names for both main effects an
     }
   }
 })
+
+test('multi-term marginal formulas, P03-P12 visible factor names, Part a: prefixes, and empty Socratic tutorMessage are accepted', async () => {
+  assert.deepEqual(
+    missingEffects(
+      first,
+      'A = (12 + 26)/2 - (10 + 54)/2 = -13%; B = (54 + 26)/2 - (10 + 12)/2 = +29%; Interaction = (26 - 54) - (12 - 10) = -30%.',
+      { mainA: '-13%', mainB: '+29%', interaction: '-30%' }
+    ),
+    []
+  )
+  assert.deepEqual(missingEffects(first, first.workedRedesign.flaw2Fix, {}), [])
+
+  const p02 = course.activities.P02 as AiTutorActivitySpec
+  assert.deepEqual(
+    missingEffects(p02, 'A = +34%, B = -2%, Interaction = (46 - 12) - (48 - 14) = 0%.', {}),
+    []
+  )
+
+  const p04 = course.activities.P04 as AiTutorActivitySpec
+  assert.deepEqual(
+    missingEffects(
+      p04,
+      'Loop stop rule increases error rate by 18 percentage points. Loop depth increases error rate by 20 percentage points. There is no interaction.',
+      {}
+    ),
+    []
+  )
+
+  assert.deepEqual(
+    missingEffects(
+      first,
+      'Part a: 10% in E00 vs 54% in E01. Main effect of A = -13, Main effect of B = +29, Interaction = -30.',
+      {}
+    ),
+    []
+  )
+
+  const previousKey = process.env.GEMINI_API_KEY
+  process.env.GEMINI_API_KEY = 'synthetic'
+  setGeminiFetchForTests(async () =>
+    Response.json({
+      candidates: [
+        {
+          content: {
+            parts: [
+              {
+                text: JSON.stringify({
+                  satisfiedKcIds: ['KC1'],
+                  kc1DiagnosisOnly: false,
+                  errorLabel: 'missing_kc2',
+                  tutorMessage: '',
+                  hintAnchor: 'equation errors exceed story errors',
+                  effectEvidence: { mainA: '', mainB: '', interaction: '' },
+                }),
+              },
+            ],
+          },
+        },
+      ],
+    })
+  )
+  try {
+    const turn = await evaluateWithGeminiTutor({
+      activity: first,
+      tutorMode: 'socratic',
+      turnNumber: 1,
+      learnerDiagnosis:
+        'Cell 11 uses decimals. At start-unknown, equation errors exceed story errors (54% vs 26%).',
+      learnerRedesign: 'Replace decimals with whole numbers 6, 66, and 84.',
+    })
+    assert.equal(turn.fallbackUsed, false)
+    assert.deepEqual(turn.satisfiedKcIds, ['KC1'])
+    assert.equal(turn.workedSolutionShown, false)
+    assert.match(turn.tutorMessage, /equation errors exceed story errors/)
+  } finally {
+    setGeminiFetchForTests(null)
+    if (previousKey === undefined) delete process.env.GEMINI_API_KEY
+    else process.env.GEMINI_API_KEY = previousKey
+  }
+})
+

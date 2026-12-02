@@ -2,7 +2,7 @@ import type { AiTutorActivitySpec } from './registry'
 
 // The names and levels are public in each scenario. Only these labels and the
 // learner's own words enter a question; the hidden rubric and worked card do not.
-const designs: Record<string, [string, string, string, string, string, string]> = {
+export const scenarioDesigns: Record<string, [string, string, string, string, string, string]> = {
   P01: ['representation', 'equation', 'story', 'unknown position', 'result-unknown', 'start-unknown'],
   P02: ['operator count', 'one operation', 'two operations', 'reading hint', 'no hint', 'comprehension hint'],
   P03: ['nominal text distractor', 'absent', 'present', 'extra numeric distractor', 'absent', 'present'],
@@ -60,7 +60,7 @@ function learnerPhrase(input: HintInput, focus: Focus) {
 }
 
 export function socraticHint(input: HintInput): string {
-  const [a, a0, a1, b, b0, b1] = designs[input.activity.activityId]
+  const [a, a0, a1, b, b0, b1] = scenarioDesigns[input.activity.activityId]
   const focus: Focus = input.kc1Met ? input.gaps.at(0) ?? 'instruction' : input.kc1DiagnosisOnly ? 'repair' : 'contrast'
   const anchor = learnerPhrase(input, focus)
   const pair = input.activity.activityId === 'P07' ? '00 and 10' : '01 and 11'
