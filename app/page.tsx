@@ -16,7 +16,7 @@ export default async function Home() {
       </header>
 
       <main>
-        <section className="flex min-h-[520px] max-h-[680px] items-center border-b border-slate-200 bg-slate-50">
+        <section className="flex min-h-[520px] items-center border-b border-slate-200 bg-slate-50">
           <div className="mx-auto w-full max-w-6xl px-6 py-10 sm:px-8 sm:py-14">
             <div className="max-w-2xl">
               <p className="mb-4 text-xs font-bold uppercase text-blue-700">Learn through research participation</p>
@@ -26,6 +26,11 @@ export default async function Home() {
               <p className="mt-5 max-w-xl text-lg leading-8 text-slate-700">
                 Take part in Carnegie Mellon University studies comparing digital learning experiences. Studies use selected topics from four CMU learning engineering courses and Learnvia Calculus I and II.
               </p>
+              <div className="mt-5 max-w-xl rounded-xl border border-emerald-200 bg-emerald-50/80 px-4 py-3 text-sm leading-6 text-emerald-950">
+                <strong className="font-semibold">Earn a free Course Completion Certificate:</strong>{' '}
+                Complete an enrolled course module with a post-course Quiz score of{' '}
+                <strong className="font-semibold">80% or higher</strong> and finish the Post-Course Survey to receive a free, downloadable CMU LearnLab Course Completion Certificate.
+              </div>
               <div className="mt-8 flex flex-col gap-3 sm:flex-row">
                 <Link
                   href="/student/signup"
@@ -54,15 +59,18 @@ export default async function Home() {
               <p className="text-xs font-bold uppercase text-blue-700">How it works</p>
               <h2 className="mt-2 text-2xl font-bold text-slate-950">Explore how people learn online</h2>
             </div>
-            <ol className="mt-10 grid grid-cols-1 gap-8 md:grid-cols-3">
-              <Step number="1" title="Create a LearnLab account">
-                Creating an account lets you browse studies and does not enroll you in research. Each study asks for separate consent before screening or research activities.
+            <ol className="mt-10 grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-4">
+              <Step number="1" title="Create a free LearnLab account">
+                Creating an account is free, lets you browse available studies, and does not enroll you in research. Each study asks for separate consent before screening or research activities.
               </Step>
               <Step number="2" title="Choose an available study">
                 Review the topic, expected time, participation requirements, and learning materials before deciding whether to take part.
               </Step>
-              <Step number="3" title="Review, consent, participate">
-                Read the informed consent before answering pre-study questions. If eligible, you will follow the course link in your LearnLab account to the OLI platform, where the study course is hosted. You will create a separate OLI account or sign in to an existing OLI account, using the same email address as your LearnLab account.
+              <Step number="3" title="Review, consent, and learn">
+                Read the informed consent before answering pre-study questions. Eligible learners complete interactive CMU LearnLab course modules directly in their browser (or via a linked OLI course when specified).
+              </Step>
+              <Step number="4" title="Earn a free certificate">
+                Score 80% or higher on the post-course Quiz and complete the Post-Course Survey to unlock a free, printable Course Completion Certificate saved to your LearnLab account.
               </Step>
             </ol>
           </div>

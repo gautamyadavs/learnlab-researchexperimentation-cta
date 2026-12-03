@@ -8,10 +8,12 @@ test('active and enrolled studies retain discoverability without demographic gat
   assert.doesNotMatch(catalog, /evaluateDemographics|student_profiles|requiresAccountDetails: true/)
   assert.match(catalog, /course.is_enrolled/)
 })
-test('homepage describes voluntary research without promising benefits or certificates', () => {
+test('homepage describes voluntary research, free course completion certificate criteria, and zero demographic prompts', () => {
   const homepage = fs.readFileSync('app/page.tsx', 'utf8')
   assert.match(homepage, /No direct benefit is guaranteed/)
-  assert.doesNotMatch(homepage, /certificate|Tell us your birth month and year/i)
+  assert.match(homepage, /Earn a free Course Completion Certificate/i)
+  assert.match(homepage, /80% or higher/i)
+  assert.doesNotMatch(homepage, /Tell us your birth month and year/i)
 })
 test('profile writes are disabled and legacy records are retained', () => {
   const profile = fs.readFileSync('app/api/student-profile/route.ts', 'utf8')
