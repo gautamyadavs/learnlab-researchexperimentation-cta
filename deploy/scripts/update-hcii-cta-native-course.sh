@@ -38,7 +38,7 @@ mariadb_socket=/var/lib/mysql/mysql.sock
 if /usr/bin/mariadb --protocol=socket --socket="$mariadb_socket" --batch --skip-column-names -e 'SELECT 1' >/dev/null 2>&1; then
   mariadb_client=(/usr/bin/mariadb --protocol=socket --socket="$mariadb_socket" --batch --skip-column-names)
 else
-  IFS= read -r -s -p 'MariaDB root password for verifying migrations 010–011 and applying runtime table grants (input is hidden): ' admin_password </dev/tty
+  IFS= read -r -s -p 'MariaDB root password for verifying migrations 010–012 and applying runtime table grants (input is hidden): ' admin_password </dev/tty
   printf '\n' >&2
   [[ -n "$admin_password" ]] || { echo 'MariaDB root password cannot be empty.' >&2; exit 1; }
   admin_config=$(mktemp /run/learnlab-cta-grants.XXXXXX)
@@ -77,11 +77,11 @@ recover() {
 }
 trap recover ERR
 
-# 3. Stop app, apply versioned SQL migrations (including 010 & 011), and grant runtime permissions on native-course & AI tables/views.
+# 3. Stop app, apply versioned SQL migrations (including 010–012), and grant runtime permissions on native-course, AI & certificate tables/views.
 systemctl stop learnlab-app.service
 cd "$release/tools"
 "$node" --env-file=/etc/learnlab/migration.env migrate.cjs
-for mig_file in 010_assessment_answer_timing.sql 011_ai_tutor_telemetry.sql; do
+for mig_file in 010_assessment_answer_timing.sql 011_ai_tutor_telemetry.sql 012_course_certificates.sql; do
   mig_hash=$(sha256sum "mysql/migrations/$mig_file" | awk '{print $1}')
   applied_hash=$("${mariadb_client[@]}" learnlab_research -e "SELECT checksum FROM schema_migrations WHERE version='$mig_file' AND state='complete'")
   [[ "$applied_hash" == "$mig_hash" ]]
@@ -89,6 +89,7 @@ for mig_file in 010_assessment_answer_timing.sql 011_ai_tutor_telemetry.sql; do
 done
 "${mariadb_client[@]}" < "$release/tools/mysql-grants-009-cta-telemetry.sql"
 "${mariadb_client[@]}" < "$release/tools/mysql-grants-011-ai-tutor.sql"
+"${mariadb_client[@]}" < "$release/tools/mysql-grants-012-certificates.sql"
 cleanup_admin
 admin_config=''
 
@@ -137,4 +138,4 @@ fi
 trap - ERR
 cat "$target/installation/cta-v1.1-operational.json"
 cat "$target/installation/cta-v1.1-mail-check.txt"
-printf '%s\n' 'HCII Native Theoretical CTA + Quantitative CTA (DFA AI 01 v1.3.0) + Migrations 008–011 installed and verified.'
+printf '%s\n' 'HCII Native Theoretical CTA + Quantitative CTA (DFA AI 01 v1.3.0) + Migrations 008–012 installed and verified.'

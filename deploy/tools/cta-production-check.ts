@@ -49,6 +49,11 @@ async function main() {
     pool.query("UPDATE course_ai_tutor_turns SET error_label='forbidden' WHERE 1=0"),
     /denied/
   )
+  await assert.rejects(pool.query('DELETE FROM course_certificates WHERE 1=0'), /denied/)
+  await assert.rejects(
+    pool.query("UPDATE course_certificates SET recipient_name='forbidden' WHERE 1=0"),
+    /denied/
+  )
 
   // Check native-course tables and research views with the runtime identity without adding rows.
   await rows(pool, 'SELECT id, last_interaction_at, exit_button_clicked_at, video_watch_ms, video_coverage_pct FROM course_page_views LIMIT 0')
@@ -57,6 +62,7 @@ async function main() {
   await rows(pool, 'SELECT id FROM course_events LIMIT 0')
   await rows(pool, 'SELECT id, elapsed_active_ms, completed_scenario_ids_json FROM course_practice_timers LIMIT 0')
   await rows(pool, 'SELECT id, tutor_mode, missing_kc_codes_json, fallback_used FROM course_ai_tutor_turns LIMIT 0')
+  await rows(pool, 'SELECT id, certificate_code, qualifying_score_pct, post_survey_completed_at FROM course_certificates LIMIT 0')
   await rows(pool, 'SELECT participant_id FROM datashop_anon_map LIMIT 0')
   await rows(pool, 'SELECT id, video_watch_ms FROM research_course_page_views LIMIT 0')
   await rows(pool, 'SELECT id FROM research_course_quiz_attempts LIMIT 0')
@@ -141,6 +147,7 @@ async function main() {
       runtimeRestrictionsVerified: true,
       nativeCourseGrantsVerified: true,
       aiTutorGrantsVerified: true,
+      courseCertificatesGrantsVerified: true,
       assessmentTimingColumnsVerified: true,
       credentialHashEncodingVerified: true,
       credentialCount: Number(passwords.credentials),

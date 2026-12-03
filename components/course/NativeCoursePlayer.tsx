@@ -120,11 +120,13 @@ export function NativeCoursePlayer({
   mode,
   onFinishCourse,
   submittingFinish = false,
+  onQuizAttemptEvaluated,
 }: {
   participantId: string
   mode: 'active_study' | 'revisit' | 'withdrawn'
   onFinishCourse?: () => void
   submittingFinish?: boolean
+  onQuizAttemptEvaluated?: () => void
 }) {
   const [sessionData, setSessionData] = useState<CourseSessionPayload | null>(null)
   const [loading, setLoading] = useState(true)
@@ -406,26 +408,32 @@ export function NativeCoursePlayer({
     })
   }, [])
 
-  const handleQuizAttemptUpdated = useCallback((updatedAttempt: QuizAttemptClientView) => {
-    setSessionData(prev => {
-      if (!prev) return prev
-      const exists = prev.quizAttempts.some(a => a.attemptNumber === updatedAttempt.attemptNumber)
-      const nextAttempts = exists
-        ? prev.quizAttempts.map(a =>
-            a.attemptNumber === updatedAttempt.attemptNumber ? updatedAttempt : a
-          )
-        : [...prev.quizAttempts, updatedAttempt]
-      const evaluated = nextAttempts.filter(a => a.status === 'evaluated')
-      const bestPct =
-        evaluated.length > 0 ? Math.max(...evaluated.map(a => a.scorePct ?? 0)) : null
-      return {
-        ...prev,
-        quizAttempts: nextAttempts,
-        evaluatedQuizCount: evaluated.length,
-        bestQuizScorePct: bestPct,
+      const handleQuizAttemptUpdated = useCallback(
+    (updatedAttempt: QuizAttemptClientView) => {
+      setSessionData(prev => {
+        if (!prev) return prev
+        const exists = prev.quizAttempts.some(a => a.attemptNumber === updatedAttempt.attemptNumber)
+        const nextAttempts = exists
+          ? prev.quizAttempts.map(a =>
+              a.attemptNumber === updatedAttempt.attemptNumber ? updatedAttempt : a
+            )
+          : [...prev.quizAttempts, updatedAttempt]
+        const evaluated = nextAttempts.filter(a => a.status === 'evaluated')
+        const bestPct =
+          evaluated.length > 0 ? Math.max(...evaluated.map(a => a.scorePct ?? 0)) : null
+        return {
+          ...prev,
+          quizAttempts: nextAttempts,
+          evaluatedQuizCount: evaluated.length,
+          bestQuizScorePct: bestPct,
+        }
+      })
+      if (updatedAttempt.status === 'evaluated') {
+        onQuizAttemptEvaluated?.()
       }
-    })
-  }, [])
+    },
+    [onQuizAttemptEvaluated]
+  )
 
   const handleFinishCourseWithTelemetry = useCallback(async () => {
     if (!onFinishCourse) return
@@ -544,6 +552,15 @@ export function NativeCoursePlayer({
           ))}
         </div>
       )}
+
+      {activePage.routeKind === 'welcome' &&
+        !JSON.stringify(activePage.blocks).toLowerCase().includes('certificate') && (
+          <div className="rounded-xl border border-emerald-200 bg-emerald-50/60 p-4 text-xs sm:text-sm leading-6 text-emerald-950">
+            <strong>Course Completion Certificate:</strong> Score <strong>80% or higher</strong> on
+            the post-course Quiz and complete the <strong>Post-Course Survey</strong> at the end of
+            the study to earn a downloadable Course Completion Certificate.
+          </div>
+        )}
 
       {/* Dedicated Baseline Pre-Test Engine (Form A, closed-book, no item feedback) */}
       {activePage.routeKind === 'pre_test' && (
@@ -2273,6 +2290,9 @@ function PostModuleQuizSection({
             Questions are drawn from our <strong>question bank pool</strong>, so you will receive a <strong>new set of 10 questions on every attempt</strong>.
           </li>
           <li>
+            Score <strong>80% or higher</strong> on any attempt and complete the <strong>Post-Course Survey</strong> afterward to receive your downloadable <strong>Course Completion Certificate</strong>.
+          </li>
+          <li>
             You will receive <strong>feedback and explanations for every question at the end</strong> of each attempt, and if you still have questions afterward, you can reach out to us via email at{' '}
             <a href={`mailto:${contactEmail}`} className="text-blue-700 underline underline-offset-2">
               {contactEmail}
@@ -2417,6 +2437,7 @@ function PostModuleQuizSection({
     evaluatedAttempts.find(a => a.attemptNumber === selectedViewAttemptNum) ??
     evaluatedAttempts[evaluatedAttempts.length - 1]!
   const latestEvaluated = evaluatedAttempts[evaluatedAttempts.length - 1]!
+  const bestEvaluatedPct = Math.max(...evaluatedAttempts.map(a => a.scorePct ?? 0))
   const nextAttemptNumber = latestEvaluated.attemptNumber + 1
   const encourageRetry = latestEvaluated.nudgeMode !== 'equal_emphasis'
 
@@ -2452,7 +2473,7 @@ function PostModuleQuizSection({
       <div
         id="post-quiz-score-banner"
         className={`rounded-2xl border p-5 sm:p-6 space-y-2 ${
-          (displayedAttempt.scorePct ?? 0) > masteryThresholdPct
+          (displayedAttempt.scorePct ?? 0) >= 80
             ? 'bg-emerald-50/70 border-emerald-200'
             : 'bg-blue-50/80 border-blue-200'
         }`}
@@ -2463,6 +2484,13 @@ function PostModuleQuizSection({
         <h3 className="text-2xl font-bold text-slate-950">
           Score: {displayedAttempt.rawScore} / {displayedAttempt.maxScore} ({displayedAttempt.scorePct}%)
         </h3>
+        <p className="text-xs sm:text-sm text-slate-700">
+          {bestEvaluatedPct >= 80
+            ? mode === 'revisit'
+              ? `Certificate score requirement met (${bestEvaluatedPct}% >= 80%). Your Course Completion Certificate is unlocked above.`
+              : `Certificate score requirement met (${bestEvaluatedPct}% >= 80%): complete the Post-Course Survey after finishing the course to receive your Course Completion Certificate.`
+            : `Certificate progress: highest score so far is ${bestEvaluatedPct}%. Score 80% or higher on any attempt and complete the Post-Course Survey to receive a Course Completion Certificate.`}
+        </p>
         <p className="text-sm font-medium text-slate-800 pt-1">
           Review the feedback and explanation for every question below before deciding on your next step ↓
         </p>

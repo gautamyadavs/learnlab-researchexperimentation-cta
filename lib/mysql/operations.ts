@@ -133,6 +133,10 @@ export async function recordProgress(p: Row) {
     }
     await db.query(`UPDATE participants SET ${flag}=TRUE WHERE id=?`, [participant.id])
     await insert(db, 'research_progress_events', { id: randomUUID(), participant_id: participant.id, action: p.p_action })
+    if (p.p_action === 'post_survey' || p.p_action === 'course_complete') {
+      const { ensureParticipantCertificateInTx } = await import('../certificates')
+      await ensureParticipantCertificateInTx(db, String(participant.id))
+    }
     return null
   })
 }

@@ -6,6 +6,8 @@ import { accountClient } from '@/lib/account-client'
 import { CatalogStudy } from '@/lib/types'
 import { withBasePath } from '@/lib/base-path'
 import { catalogBadgeLabel } from '@/lib/learner-study-copy'
+import { CourseCertificateCard } from '@/components/CourseCertificateCard'
+import type { CourseCertificateView } from '@/lib/certificate-template'
 
 interface Enrollment {
   participantId: string
@@ -36,15 +38,17 @@ function nextStep(course: Enrollment) {
 export default function StudentPortalPage() {
   const [enrollments, setEnrollments] = useState<Enrollment[]>([])
   const [available, setAvailable] = useState<CatalogStudy[]>([])
+  const [certificates, setCertificates] = useState<CourseCertificateView[]>([])
   const [loading, setLoading] = useState(true)
 
   const load = useCallback(async () => {
     const { data: { session } } = await accountClient.auth.getSession()
     if (!session) return
 
-    const [studentRes, catalogRes] = await Promise.all([
+    const [studentRes, catalogRes, certRes] = await Promise.all([
       fetch(withBasePath('/api/student'), { headers: {  } }),
       fetch(withBasePath('/api/catalog'), { headers: {  } }),
+      fetch(withBasePath('/api/certificates'), { cache: 'no-store' }),
     ])
 
     if (studentRes.ok) {
@@ -54,6 +58,10 @@ export default function StudentPortalPage() {
     if (catalogRes.ok) {
       const data = await catalogRes.json() as { courses: CatalogStudy[] }
       setAvailable(data.courses.filter(course => !course.is_enrolled && !course.is_disqualified))
+    }
+    if (certRes.ok) {
+      const data = await certRes.json() as { certificates?: CourseCertificateView[] }
+      setCertificates(data.certificates ?? [])
     }
     setLoading(false)
   }, [])
@@ -70,6 +78,10 @@ export default function StudentPortalPage() {
   const completed = useMemo(
     () => enrollments.filter(course => course.completedCourse && course.completedPreSurvey && course.completedPostSurvey),
     [enrollments]
+  )
+  const certifiedStudyIds = useMemo(
+    () => new Set(certificates.map(c => c.studyId)),
+    [certificates]
   )
 
   if (loading) {
@@ -93,16 +105,33 @@ export default function StudentPortalPage() {
         </Link>
       </div>
 
-      <section className="grid grid-cols-3 gap-3 mb-8">
+      <section className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-8">
         <SummaryTile label="Available" value={available.length} />
         <SummaryTile label="In progress" value={inProgress.length} />
         <SummaryTile label="Completed" value={completed.length} />
+        <SummaryTile label="Certificates" value={certificates.length} />
       </section>
+
+      {certificates.length > 0 && (
+        <CourseSection title="Earned certificates">
+          {certificates.map(cert => (
+            <CourseCertificateCard
+              key={cert.certificateCode}
+              certificate={cert}
+              defaultExpanded={false}
+            />
+          ))}
+        </CourseSection>
+      )}
 
       {inProgress.length > 0 && (
         <CourseSection title="In progress">
           {inProgress.map(course => (
-            <EnrollmentCard key={course.participantId} course={course} />
+            <EnrollmentCard
+              key={course.participantId}
+              course={course}
+              hasCertificate={certifiedStudyIds.has(course.studyId)}
+            />
           ))}
         </CourseSection>
       )}
@@ -121,7 +150,11 @@ export default function StudentPortalPage() {
       {completed.length > 0 && (
         <CourseSection title="Completed">
           {completed.map(course => (
-            <EnrollmentCard key={course.participantId} course={course} />
+            <EnrollmentCard
+              key={course.participantId}
+              course={course}
+              hasCertificate={certifiedStudyIds.has(course.studyId)}
+            />
           ))}
         </CourseSection>
       )}
@@ -154,7 +187,13 @@ function CourseSection({ title, children }: { title: string; children: React.Rea
   )
 }
 
-function EnrollmentCard({ course }: { course: Enrollment }) {
+function EnrollmentCard({
+  course,
+  hasCertificate = false,
+}: {
+  course: Enrollment
+  hasCertificate?: boolean
+}) {
   const done = course.completedCourse && course.completedPreSurvey && course.completedPostSurvey
   return (
     <div className="bg-white rounded-2xl border border-blue-100 shadow-sm p-5 flex items-center justify-between gap-4">
@@ -163,6 +202,11 @@ function EnrollmentCard({ course }: { course: Enrollment }) {
           <h3 className="font-semibold text-slate-900">{course.studyTitle}</h3>
           <span className="text-xs bg-blue-50 text-blue-700 rounded-full px-2 py-0.5">{course.courseDomain}</span>
           {done && <span className="text-xs bg-green-100 text-green-700 rounded-full px-2 py-0.5">Completed</span>}
+          {hasCertificate && (
+            <span className="text-xs bg-emerald-100 text-emerald-800 rounded-full px-2 py-0.5 font-medium">
+              Certificate Earned
+            </span>
+          )}
         </div>
         {course.studyDescription && (
           <p className="text-sm text-slate-500 mt-0.5 line-clamp-1">{course.studyDescription}</p>

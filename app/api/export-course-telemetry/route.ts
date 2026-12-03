@@ -3,6 +3,7 @@ import { createServiceClient } from '@/lib/database'
 import { getUserFromRequest, isApprovedStudyResearcher } from '@/lib/server-auth'
 import { applyRateLimit } from '@/lib/rate-limit'
 import { exportStudyCourseTelemetry, type CourseTelemetryExportKind } from '@/lib/courses/engine'
+import { exportStudyCertificatesCsv } from '@/lib/certificates'
 
 const ALLOWED_KINDS = new Set<CourseTelemetryExportKind>([
   'page_views',
@@ -40,7 +41,28 @@ export async function GET(req: NextRequest) {
   if (error) return NextResponse.json({ error: 'Could not load study.' }, { status: 500 })
   if (!study) return NextResponse.json({ error: 'Study not found' }, { status: 404 })
 
-  const rawKind = (req.nextUrl.searchParams.get('kind') ?? 'page_views') as CourseTelemetryExportKind
+  const requestedKind = req.nextUrl.searchParams.get('kind') ?? 'page_views'
+  const safeName = String(study.title).replace(/[^a-z0-9]/gi, '_').toLowerCase()
+
+  if (requestedKind === 'certificates') {
+    try {
+      const csv = await exportStudyCertificatesCsv(String(study.id))
+      return new NextResponse(csv, {
+        headers: {
+          'Content-Type': 'text/csv; charset=utf-8',
+          'Content-Disposition': `attachment; filename="${safeName}_course_certificates.csv"`,
+          'Cache-Control': 'private, no-store',
+        },
+      })
+    } catch {
+      return NextResponse.json(
+        { error: 'Could not export course certificates. No partial output was produced.' },
+        { status: 500 }
+      )
+    }
+  }
+
+  const rawKind = requestedKind as CourseTelemetryExportKind
   const kind: CourseTelemetryExportKind = ALLOWED_KINDS.has(rawKind) ? rawKind : 'page_views'
   const format =
     kind === 'analytics_summary' || req.nextUrl.searchParams.get('format') === 'json'
@@ -57,7 +79,6 @@ export async function GET(req: NextRequest) {
         headers: { 'Cache-Control': 'private, no-store' },
       })
     }
-    const safeName = String(study.title).replace(/[^a-z0-9]/gi, '_').toLowerCase()
     return new NextResponse(
       format === 'json' ? JSON.stringify(out.records, null, 2) : out.csv,
       {

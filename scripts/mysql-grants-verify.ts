@@ -25,6 +25,7 @@ async function main(){
   await app.query('SELECT id FROM research_course_quiz_attempts LIMIT 1')
   await app.query('SELECT id FROM research_course_item_interactions LIMIT 1')
   await app.query('SELECT id FROM research_course_events LIMIT 1')
+  await app.query('SELECT id FROM course_certificates LIMIT 1')
   await assert.rejects(app.query('SELECT * FROM migration_source_records LIMIT 1'),/denied/)
   await assert.rejects(app.query("UPDATE study_consents SET consent_text_snapshot='altered' WHERE 1=0"),/denied/)
   await assert.rejects(app.query('DELETE FROM irb_consent_ledger WHERE 1=0'),/denied/)
@@ -32,6 +33,8 @@ async function main(){
   await assert.rejects(app.query("UPDATE course_item_interactions SET feedback_shown_text='altered' WHERE 1=0"),/denied/)
   await assert.rejects(app.query('DELETE FROM course_events WHERE 1=0'),/denied/)
   await assert.rejects(app.query("UPDATE course_events SET event_type='altered' WHERE 1=0"),/denied/)
+  await assert.rejects(app.query('DELETE FROM course_certificates WHERE 1=0'),/denied/)
+  await assert.rejects(app.query("UPDATE course_certificates SET recipient_name='altered' WHERE 1=0"),/denied/)
   await assert.rejects(app.query('CREATE TABLE forbidden_test(id int)'),/denied/)
   console.log('Restricted MySQL runtime grants verified: auth/study/native-course reads permitted; archive, consent/interaction rewrite, ledger deletion and DDL denied.')
  }finally{

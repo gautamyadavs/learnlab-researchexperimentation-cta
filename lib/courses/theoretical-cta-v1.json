@@ -1,7 +1,7 @@
 {
   "packageId": "theoretical_cta_v1",
-  "version": "1.3.0",
-  "compiledAt": "2026-12-02T20:30:00Z",
+  "version": "1.4.0",
+  "compiledAt": "2026-12-03T03:45:00Z",
   "datasetName": "theoretical_cta_emphasis_study_v1",
   "title": "Theoretical CTA: Build and Refine a Task Model",
   "practiceFeedbackMode": "end_of_question",
@@ -196,7 +196,8 @@
             "Complete the 10-question Pre-Test: Share your starting intuitions before beginning the lessons (scores and explanations are withheld on this baseline check).",
             "Explore \"What is Cognitive Task Analysis?\": A brief introduction to the five core concepts used across the module.",
             "Learn across three topics: Watch each topic's short narrated video explanation, with optional one-at-a-time practice questions available below the Continue button whenever you want to check yourself.",
-            "Take the Quiz: Complete 10-question sets with full explanations at the end of each attempt. Because every attempt gives you 10 new questions from our pool, we encourage taking multiple attempts to solidify mastery."
+            "Take the Quiz: Complete 10-question sets with full explanations at the end of each attempt. Because every attempt gives you 10 new questions from our pool, we encourage taking multiple attempts to solidify mastery.",
+            "Receive your Course Completion Certificate: Score 80% or higher on the Quiz and complete the Post-Course Survey at the end of the study to earn a downloadable Course Completion Certificate."
           ]
         },
         {
@@ -229,7 +230,8 @@
             "Complete the 10-question Pre-Test: Share your starting intuitions before beginning the lessons (scores and explanations are withheld on this baseline check).",
             "Explore \"What is Cognitive Task Analysis?\": A brief introduction to the five core concepts used across the module.",
             "Learn by doing across three topics: Work through the practice questions on each topic page with immediate feedback, with an optional narrated video explanation available below the Continue button whenever you want extra review.",
-            "Take the Quiz: Complete 10-question sets with full explanations at the end of each attempt. Because every attempt gives you 10 new questions from our pool, we encourage taking multiple attempts to solidify mastery."
+            "Take the Quiz: Complete 10-question sets with full explanations at the end of each attempt. Because every attempt gives you 10 new questions from our pool, we encourage taking multiple attempts to solidify mastery.",
+            "Receive your Course Completion Certificate: Score 80% or higher on the Quiz and complete the Post-Course Survey at the end of the study to earn a downloadable Course Completion Certificate."
           ]
         },
         {
@@ -1403,13 +1405,13 @@
           "id": "4081485153",
           "text": "Learn exploratory data analysis, including variable selection, visualization, conclusions, and evidence",
           "isCorrect": false,
-          "feedback": "Not quite. A learning agenda describes what to study rather than a particular task. The correct answer is \"Compare prize-money distributions for the supplied regular- and senior-tour records\" because it identifies a particular performance.\nA theoretical CTA starts with a particular task that someone could perform. A language task could ask someone to express “My favorite teacher was great at lecturing” in Chinese. A customer-support task specifies the caller’s opening, rather than only naming the broad domain “customer support”."
+          "feedback": "Not quite. A learning agenda describes what to study rather than a particular task. Ask whether a person could sit down right now and carry out one concrete problem with specified inputs, rather than naming a broad topic. The correct answer is \"Compare prize-money distributions for the supplied regular- and senior-tour records\" because it identifies a particular performance.\nA theoretical CTA starts with a particular task that someone could perform. A language task could ask someone to express “My favorite teacher was great at lecturing” in Chinese. A customer-support task specifies the caller’s opening, rather than only naming the broad domain “customer support”."
         },
         {
           "id": "3001504148",
           "text": "Study statistical reasoning, including useful graphs, summaries, comparisons, and interpretation",
           "isCorrect": false,
-          "feedback": "Not quite. A domain list leaves the performer’s particular problem unspecified. The correct answer is \"Compare prize-money distributions for the supplied regular- and senior-tour records\" because it identifies a particular performance.\nA theoretical CTA starts with a particular task that someone could perform. A language task could ask someone to express “My favorite teacher was great at lecturing” in Chinese. A customer-support task specifies the caller’s opening, rather than only naming the broad domain “customer support”."
+          "feedback": "Not quite. A domain list leaves the performer’s particular problem unspecified. Ask whether a person could sit down right now and carry out one concrete problem with specified inputs, rather than naming a broad topic. The correct answer is \"Compare prize-money distributions for the supplied regular- and senior-tour records\" because it identifies a particular performance.\nA theoretical CTA starts with a particular task that someone could perform. A language task could ask someone to express “My favorite teacher was great at lecturing” in Chinese. A customer-support task specifies the caller’s opening, rather than only naming the broad domain “customer support”."
         },
         {
           "id": "3755649998",
@@ -1439,7 +1441,7 @@
           "id": "3001504148",
           "text": "Study statistical reasoning, including useful graphs, summaries, comparisons, and interpretation",
           "isCorrect": false,
-          "feedback": "Not quite. A domain list leaves the performer’s particular problem unspecified. The correct answer is \"Compare prize-money distributions for the supplied regular- and senior-tour records\" because it identifies a particular performance.\nA theoretical CTA starts with a particular task that someone could perform. A language task could ask someone to express “My favorite teacher was great at lecturing” in Chinese. A customer-support task specifies the caller’s opening, rather than only naming the broad domain “customer support”."
+          "feedback": "Not quite. A domain list leaves the performer’s particular problem unspecified. Ask whether a person could sit down right now and carry out one concrete problem with specified inputs, rather than naming a broad topic. The correct answer is \"Compare prize-money distributions for the supplied regular- and senior-tour records\" because it identifies a particular performance.\nA theoretical CTA starts with a particular task that someone could perform. A language task could ask someone to express “My favorite teacher was great at lecturing” in Chinese. A customer-support task specifies the caller’s opening, rather than only naming the broad domain “customer support”."
         },
         {
           "id": "3755649998",
@@ -1451,7 +1453,7 @@
           "id": "4081485153",
           "text": "Learn exploratory data analysis, including variable selection, visualization, conclusions, and evidence",
           "isCorrect": false,
-          "feedback": "Not quite. A learning agenda describes what to study rather than a particular task. The correct answer is \"Compare prize-money distributions for the supplied regular- and senior-tour records\" because it identifies a particular performance.\nA theoretical CTA starts with a particular task that someone could perform. A language task could ask someone to express “My favorite teacher was great at lecturing” in Chinese. A customer-support task specifies the caller’s opening, rather than only naming the broad domain “customer support”."
+          "feedback": "Not quite. A learning agenda describes what to study rather than a particular task. Ask whether a person could sit down right now and carry out one concrete problem with specified inputs, rather than naming a broad topic. The correct answer is \"Compare prize-money distributions for the supplied regular- and senior-tour records\" because it identifies a particular performance.\nA theoretical CTA starts with a particular task that someone could perform. A language task could ask someone to express “My favorite teacher was great at lecturing” in Chinese. A customer-support task specifies the caller’s opening, rather than only naming the broad domain “customer support”."
         }
       ],
       "explanation": "",
@@ -1475,19 +1477,19 @@
           "id": "2335086617",
           "text": "The data table, variable descriptions, and question about the two tours",
           "isCorrect": true,
-          "feedback": "Correct. These are the inputs the analyst receives before choosing or performing an analysis."
+          "feedback": "Correct. These are the inputs the analyst receives before choosing or performing an analysis.\n\nInitial-state principle: The initial state records only the external inputs and question supplied at the start of one task (here, the player table, field definitions, and tour-comparison question), before any intermediate work occurs."
         },
         {
           "id": "3573101409",
           "text": "The learner’s limited experience with plots and comparisons of the two tours",
           "isCorrect": false,
-          "feedback": "Not quite. Limited experience describes entering knowledge rather than the task’s supplied information. The correct answer is \"The data table, variable descriptions, and question about the two tours\" because it fits the stated task process."
+          "feedback": "Not quite. Limited experience describes entering knowledge rather than the task’s supplied information. Check what raw materials and question sit in front of the solver before any sorting, graphing, or mental transformation begins. The correct answer is \"The data table, variable descriptions, and question about the two tours\" because it fits the stated task process.\n\nInitial-state principle: The initial state records only the external inputs and question supplied at the start of one task (here, the player table, field definitions, and tour-comparison question), before any intermediate work occurs."
         },
         {
           "id": "2776796839",
           "text": "The chosen plot, summarized distributions, and answer about the two tours",
           "isCorrect": false,
-          "feedback": "Not quite. A chosen plot and summarized distributions are products of work already performed. The correct answer is \"The data table, variable descriptions, and question about the two tours\" because it fits the stated task process."
+          "feedback": "Not quite. A chosen plot and summarized distributions are products of work already performed. Check what raw materials and question sit in front of the solver before any sorting, graphing, or mental transformation begins. The correct answer is \"The data table, variable descriptions, and question about the two tours\" because it fits the stated task process.\n\nInitial-state principle: The initial state records only the external inputs and question supplied at the start of one task (here, the player table, field definitions, and tour-comparison question), before any intermediate work occurs."
         }
       ],
       "explanation": "",
@@ -1511,19 +1513,19 @@
           "id": "2776796839",
           "text": "The chosen plot, summarized distributions, and answer about the two tours",
           "isCorrect": false,
-          "feedback": "Not quite. A chosen plot and summarized distributions are products of work already performed. The correct answer is \"The data table, variable descriptions, and question about the two tours\" because it fits the stated task process."
+          "feedback": "Not quite. A chosen plot and summarized distributions are products of work already performed. Check what raw materials and question sit in front of the solver before any sorting, graphing, or mental transformation begins. The correct answer is \"The data table, variable descriptions, and question about the two tours\" because it fits the stated task process.\n\nInitial-state principle: The initial state records only the external inputs and question supplied at the start of one task (here, the player table, field definitions, and tour-comparison question), before any intermediate work occurs."
         },
         {
           "id": "3573101409",
           "text": "The learner’s limited experience with plots and comparisons of the two tours",
           "isCorrect": false,
-          "feedback": "Not quite. Limited experience describes entering knowledge rather than the task’s supplied information. The correct answer is \"The data table, variable descriptions, and question about the two tours\" because it fits the stated task process."
+          "feedback": "Not quite. Limited experience describes entering knowledge rather than the task’s supplied information. Check what raw materials and question sit in front of the solver before any sorting, graphing, or mental transformation begins. The correct answer is \"The data table, variable descriptions, and question about the two tours\" because it fits the stated task process.\n\nInitial-state principle: The initial state records only the external inputs and question supplied at the start of one task (here, the player table, field definitions, and tour-comparison question), before any intermediate work occurs."
         },
         {
           "id": "2335086617",
           "text": "The data table, variable descriptions, and question about the two tours",
           "isCorrect": true,
-          "feedback": "Correct. These are the inputs the analyst receives before choosing or performing an analysis."
+          "feedback": "Correct. These are the inputs the analyst receives before choosing or performing an analysis.\n\nInitial-state principle: The initial state records only the external inputs and question supplied at the start of one task (here, the player table, field definitions, and tour-comparison question), before any intermediate work occurs."
         }
       ],
       "explanation": "",
@@ -1553,13 +1555,13 @@
           "id": "241067039",
           "text": "A display of the two distributions ready for interpretation and a conclusion",
           "isCorrect": false,
-          "feedback": "Not quite. A display is an intermediate result; interpretation and a supported conclusion remain. The correct answer is \"A justified comparison with analysis, interpretation, conclusion, and evaluated support\" because it fits the stated task process.\nA state describes information or a result available at a point in the task. Theoretical (rational) CTA reasons about a possible process before collecting performance evidence. A prescriptive model proposes a successful process; it does not claim that every learner actually follows it.\nInitial state: a data table, descriptions of its variables, and the comparison question. Goal state: an appropriate analysis, interpretation, conclusion, and evaluation of its support."
+          "feedback": "Not quite. A display is an intermediate result; interpretation and a supported conclusion remain. Ask what a complete, well-supported final product for this single task looks like, rather than an unfinished chart or long-term student growth. The correct answer is \"A justified comparison with analysis, interpretation, conclusion, and evaluated support\" because it fits the stated task process.\nA state describes information or a result available at a point in the task. Theoretical (rational) CTA reasons about a possible process before collecting performance evidence. A prescriptive model proposes a successful process; it does not claim that every learner actually follows it.\nInitial state: a data table, descriptions of its variables, and the comparison question. Goal state: an appropriate analysis, interpretation, conclusion, and evaluation of its support."
         },
         {
           "id": "363020653",
           "text": "A learner with greater confidence in selecting and interpreting statistical displays",
           "isCorrect": false,
-          "feedback": "Not quite. Greater confidence concerns learning progress rather than the requested comparison. The correct answer is \"A justified comparison with analysis, interpretation, conclusion, and evaluated support\" because it fits the stated task process.\nA state describes information or a result available at a point in the task. Theoretical (rational) CTA reasons about a possible process before collecting performance evidence. A prescriptive model proposes a successful process; it does not claim that every learner actually follows it.\nInitial state: a data table, descriptions of its variables, and the comparison question. Goal state: an appropriate analysis, interpretation, conclusion, and evaluation of its support."
+          "feedback": "Not quite. Greater confidence concerns learning progress rather than the requested comparison. Ask what a complete, well-supported final product for this single task looks like, rather than an unfinished chart or long-term student growth. The correct answer is \"A justified comparison with analysis, interpretation, conclusion, and evaluated support\" because it fits the stated task process.\nA state describes information or a result available at a point in the task. Theoretical (rational) CTA reasons about a possible process before collecting performance evidence. A prescriptive model proposes a successful process; it does not claim that every learner actually follows it.\nInitial state: a data table, descriptions of its variables, and the comparison question. Goal state: an appropriate analysis, interpretation, conclusion, and evaluation of its support."
         }
       ],
       "explanation": "",
@@ -1583,13 +1585,13 @@
           "id": "241067039",
           "text": "A display of the two distributions ready for interpretation and a conclusion",
           "isCorrect": false,
-          "feedback": "Not quite. A display is an intermediate result; interpretation and a supported conclusion remain. The correct answer is \"A justified comparison with analysis, interpretation, conclusion, and evaluated support\" because it fits the stated task process.\nA state describes information or a result available at a point in the task. Theoretical (rational) CTA reasons about a possible process before collecting performance evidence. A prescriptive model proposes a successful process; it does not claim that every learner actually follows it.\nInitial state: a data table, descriptions of its variables, and the comparison question. Goal state: an appropriate analysis, interpretation, conclusion, and evaluation of its support."
+          "feedback": "Not quite. A display is an intermediate result; interpretation and a supported conclusion remain. Ask what a complete, well-supported final product for this single task looks like, rather than an unfinished chart or long-term student growth. The correct answer is \"A justified comparison with analysis, interpretation, conclusion, and evaluated support\" because it fits the stated task process.\nA state describes information or a result available at a point in the task. Theoretical (rational) CTA reasons about a possible process before collecting performance evidence. A prescriptive model proposes a successful process; it does not claim that every learner actually follows it.\nInitial state: a data table, descriptions of its variables, and the comparison question. Goal state: an appropriate analysis, interpretation, conclusion, and evaluation of its support."
         },
         {
           "id": "363020653",
           "text": "A learner with greater confidence in selecting and interpreting statistical displays",
           "isCorrect": false,
-          "feedback": "Not quite. Greater confidence concerns learning progress rather than the requested comparison. The correct answer is \"A justified comparison with analysis, interpretation, conclusion, and evaluated support\" because it fits the stated task process.\nA state describes information or a result available at a point in the task. Theoretical (rational) CTA reasons about a possible process before collecting performance evidence. A prescriptive model proposes a successful process; it does not claim that every learner actually follows it.\nInitial state: a data table, descriptions of its variables, and the comparison question. Goal state: an appropriate analysis, interpretation, conclusion, and evaluation of its support."
+          "feedback": "Not quite. Greater confidence concerns learning progress rather than the requested comparison. Ask what a complete, well-supported final product for this single task looks like, rather than an unfinished chart or long-term student growth. The correct answer is \"A justified comparison with analysis, interpretation, conclusion, and evaluated support\" because it fits the stated task process.\nA state describes information or a result available at a point in the task. Theoretical (rational) CTA reasons about a possible process before collecting performance evidence. A prescriptive model proposes a successful process; it does not claim that every learner actually follows it.\nInitial state: a data table, descriptions of its variables, and the comparison question. Goal state: an appropriate analysis, interpretation, conclusion, and evaluation of its support."
         },
         {
           "id": "72360241",
@@ -1619,19 +1621,19 @@
           "id": "3423099856",
           "text": "Inspect within-tour ranks before addressing the money comparison",
           "isCorrect": false,
-          "feedback": "Not quite. Inspecting ranks leaves the stated basis for a display choice unresolved. The correct answer is \"Classify each variable as an amount or a group category\" because types inform a justified choice."
+          "feedback": "Not quite. Inspecting ranks leaves the stated basis for a display choice unresolved. Look for the missing reasoning step between picking relevant columns (money, tour) and knowing which display type fits those columns. The correct answer is \"Classify each variable as an amount or a group category\" because types inform a justified choice.\n\nUnpacking principle: Entering novices often jump straight from naming variables to picking a chart by guesswork. Inserting an explicit subgoal to classify each variable as a numerical amount (money) or group category (tour) supplies the basis needed to choose an appropriate display."
         },
         {
           "id": "644812314",
           "text": "Classify each variable as an amount or a group category",
           "isCorrect": true,
-          "feedback": "Correct. Distinguishing amounts from group categories provides a basis for selecting a display. It exposes the missing reasoning instead of merely producing another chart."
+          "feedback": "Correct. Distinguishing amounts from group categories provides a basis for selecting a display. It exposes the missing reasoning instead of merely producing another chart.\n\nUnpacking principle: Entering novices often jump straight from naming variables to picking a chart by guesswork. Inserting an explicit subgoal to classify each variable as a numerical amount (money) or group category (tour) supplies the basis needed to choose an appropriate display."
         },
         {
           "id": "2880801693",
           "text": "Produce a display using the first available graph menu",
           "isCorrect": false,
-          "feedback": "Not quite. Generating a chart leaves the reason for choosing it unresolved. The correct answer is \"Classify each variable as an amount or a group category\" because types inform a justified choice."
+          "feedback": "Not quite. Generating a chart leaves the reason for choosing it unresolved. Look for the missing reasoning step between picking relevant columns (money, tour) and knowing which display type fits those columns. The correct answer is \"Classify each variable as an amount or a group category\" because types inform a justified choice.\n\nUnpacking principle: Entering novices often jump straight from naming variables to picking a chart by guesswork. Inserting an explicit subgoal to classify each variable as a numerical amount (money) or group category (tour) supplies the basis needed to choose an appropriate display."
         }
       ],
       "explanation": "",
@@ -1655,19 +1657,19 @@
           "id": "644812314",
           "text": "Classify each variable as an amount or a group category",
           "isCorrect": true,
-          "feedback": "Correct. Distinguishing amounts from group categories provides a basis for selecting a display. It exposes the missing reasoning instead of merely producing another chart."
+          "feedback": "Correct. Distinguishing amounts from group categories provides a basis for selecting a display. It exposes the missing reasoning instead of merely producing another chart.\n\nUnpacking principle: Entering novices often jump straight from naming variables to picking a chart by guesswork. Inserting an explicit subgoal to classify each variable as a numerical amount (money) or group category (tour) supplies the basis needed to choose an appropriate display."
         },
         {
           "id": "3423099856",
           "text": "Inspect within-tour ranks before addressing the money comparison",
           "isCorrect": false,
-          "feedback": "Not quite. Inspecting ranks leaves the stated basis for a display choice unresolved. The correct answer is \"Classify each variable as an amount or a group category\" because types inform a justified choice."
+          "feedback": "Not quite. Inspecting ranks leaves the stated basis for a display choice unresolved. Look for the missing reasoning step between picking relevant columns (money, tour) and knowing which display type fits those columns. The correct answer is \"Classify each variable as an amount or a group category\" because types inform a justified choice.\n\nUnpacking principle: Entering novices often jump straight from naming variables to picking a chart by guesswork. Inserting an explicit subgoal to classify each variable as a numerical amount (money) or group category (tour) supplies the basis needed to choose an appropriate display."
         },
         {
           "id": "2880801693",
           "text": "Produce a display using the first available graph menu",
           "isCorrect": false,
-          "feedback": "Not quite. Generating a chart leaves the reason for choosing it unresolved. The correct answer is \"Classify each variable as an amount or a group category\" because types inform a justified choice."
+          "feedback": "Not quite. Generating a chart leaves the reason for choosing it unresolved. Look for the missing reasoning step between picking relevant columns (money, tour) and knowing which display type fits those columns. The correct answer is \"Classify each variable as an amount or a group category\" because types inform a justified choice.\n\nUnpacking principle: Entering novices often jump straight from naming variables to picking a chart by guesswork. Inserting an explicit subgoal to classify each variable as a numerical amount (money) or group category (tour) supplies the basis needed to choose an appropriate display."
         }
       ],
       "explanation": "",
@@ -1691,7 +1693,7 @@
           "id": "591095054",
           "text": "Interpret the numerical value after the unknown has been isolated",
           "isCorrect": false,
-          "feedback": "Not quite. Interpreting a solved value does not unpack how the equation is formed. The correct answer is \"Represent how the hourly amount and tips combine into total earnings\" because the representation is the stated gap.\nAn intermediate state or subgoal is an achievement between the starting information and the finished task result; it can be written down or held mentally. The progressive example inserts “analysis of the data relevant to the question”, then “identify the types of variables”, between the initial and goal states. Continue unpacking a transition while it assumes thinking that the intended entering learner cannot yet perform."
+          "feedback": "Not quite. Interpreting a solved value does not unpack how the equation is formed. Focus on the exact step the prompt says entering learners cannot yet perform on their own, rather than steps before or after that gap. The correct answer is \"Represent how the hourly amount and tips combine into total earnings\" because the representation is the stated gap.\nAn intermediate state or subgoal is an achievement between the starting information and the finished task result; it can be written down or held mentally. The progressive example inserts “analysis of the data relevant to the question”, then “identify the types of variables”, between the initial and goal states. Continue unpacking a transition while it assumes thinking that the intended entering learner cannot yet perform."
         },
         {
           "id": "4092166014",
@@ -1703,7 +1705,7 @@
           "id": "1319287117",
           "text": "Carry out the arithmetic operations after the equation has been formed",
           "isCorrect": false,
-          "feedback": "Not quite. These operations occur after the unlearned representation is already available. The correct answer is \"Represent how the hourly amount and tips combine into total earnings\" because the representation is the stated gap.\nAn intermediate state or subgoal is an achievement between the starting information and the finished task result; it can be written down or held mentally. The progressive example inserts “analysis of the data relevant to the question”, then “identify the types of variables”, between the initial and goal states. Continue unpacking a transition while it assumes thinking that the intended entering learner cannot yet perform."
+          "feedback": "Not quite. These operations occur after the unlearned representation is already available. Focus on the exact step the prompt says entering learners cannot yet perform on their own, rather than steps before or after that gap. The correct answer is \"Represent how the hourly amount and tips combine into total earnings\" because the representation is the stated gap.\nAn intermediate state or subgoal is an achievement between the starting information and the finished task result; it can be written down or held mentally. The progressive example inserts “analysis of the data relevant to the question”, then “identify the types of variables”, between the initial and goal states. Continue unpacking a transition while it assumes thinking that the intended entering learner cannot yet perform."
         }
       ],
       "explanation": "",
@@ -1727,7 +1729,7 @@
           "id": "591095054",
           "text": "Interpret the numerical value after the unknown has been isolated",
           "isCorrect": false,
-          "feedback": "Not quite. Interpreting a solved value does not unpack how the equation is formed. The correct answer is \"Represent how the hourly amount and tips combine into total earnings\" because the representation is the stated gap.\nAn intermediate state or subgoal is an achievement between the starting information and the finished task result; it can be written down or held mentally. The progressive example inserts “analysis of the data relevant to the question”, then “identify the types of variables”, between the initial and goal states. Continue unpacking a transition while it assumes thinking that the intended entering learner cannot yet perform."
+          "feedback": "Not quite. Interpreting a solved value does not unpack how the equation is formed. Focus on the exact step the prompt says entering learners cannot yet perform on their own, rather than steps before or after that gap. The correct answer is \"Represent how the hourly amount and tips combine into total earnings\" because the representation is the stated gap.\nAn intermediate state or subgoal is an achievement between the starting information and the finished task result; it can be written down or held mentally. The progressive example inserts “analysis of the data relevant to the question”, then “identify the types of variables”, between the initial and goal states. Continue unpacking a transition while it assumes thinking that the intended entering learner cannot yet perform."
         },
         {
           "id": "4092166014",
@@ -1739,7 +1741,7 @@
           "id": "1319287117",
           "text": "Carry out the arithmetic operations after the equation has been formed",
           "isCorrect": false,
-          "feedback": "Not quite. These operations occur after the unlearned representation is already available. The correct answer is \"Represent how the hourly amount and tips combine into total earnings\" because the representation is the stated gap.\nAn intermediate state or subgoal is an achievement between the starting information and the finished task result; it can be written down or held mentally. The progressive example inserts “analysis of the data relevant to the question”, then “identify the types of variables”, between the initial and goal states. Continue unpacking a transition while it assumes thinking that the intended entering learner cannot yet perform."
+          "feedback": "Not quite. These operations occur after the unlearned representation is already available. Focus on the exact step the prompt says entering learners cannot yet perform on their own, rather than steps before or after that gap. The correct answer is \"Represent how the hourly amount and tips combine into total earnings\" because the representation is the stated gap.\nAn intermediate state or subgoal is an achievement between the starting information and the finished task result; it can be written down or held mentally. The progressive example inserts “analysis of the data relevant to the question”, then “identify the types of variables”, between the initial and goal states. Continue unpacking a transition while it assumes thinking that the intended entering learner cannot yet perform."
         }
       ],
       "explanation": "",
@@ -1806,6 +1808,40 @@
       "kcLabels": [
         "KC02: Decompose and sequence subgoals at a grain size suited to entering learners",
         "LO1: Select task states, subgoals, and IF-THEN rules that represent a coherent task process"
+      ],
+      "startAnchorReason": "frame the statistical comparison before inspecting columns or running analyses.",
+      "endAnchorReason": "evaluating how strongly the evidence answers the question comes at the end of the cycle.",
+      "stepLinkRationales": [
+        {
+          "earlierIndex": 0,
+          "laterIndex": 1,
+          "reason": "restating the everyday question in statistical terms tells you which columns are relevant to the comparison."
+        },
+        {
+          "earlierIndex": 1,
+          "laterIndex": 2,
+          "reason": "isolate which columns matter (money and tour vs. rank) before classifying their measurement types."
+        },
+        {
+          "earlierIndex": 2,
+          "laterIndex": 3,
+          "reason": "checking that one variable names groups and the other records numerical amounts is what justifies choosing a display such as a boxplot."
+        },
+        {
+          "earlierIndex": 3,
+          "laterIndex": 4,
+          "reason": "an analyst must select which representation or test fits the problem before executing it in software."
+        },
+        {
+          "earlierIndex": 4,
+          "laterIndex": 5,
+          "reason": "patterns such as centers, spread, and outliers can only be read after generating the display."
+        },
+        {
+          "earlierIndex": 5,
+          "laterIndex": 6,
+          "reason": "interpret what the display shows first, then close by judging how strongly those findings answer the original question."
+        }
       ]
     },
     "T04_opt": {
@@ -1863,6 +1899,40 @@
       "kcLabels": [
         "KC02: Decompose and sequence subgoals at a grain size suited to entering learners",
         "LO1: Select task states, subgoals, and IF-THEN rules that represent a coherent task process"
+      ],
+      "startAnchorReason": "frame the statistical comparison before inspecting columns or running analyses.",
+      "endAnchorReason": "evaluating how strongly the evidence answers the question comes at the end of the cycle.",
+      "stepLinkRationales": [
+        {
+          "earlierIndex": 0,
+          "laterIndex": 1,
+          "reason": "restating the everyday question in statistical terms tells you which columns are relevant to the comparison."
+        },
+        {
+          "earlierIndex": 1,
+          "laterIndex": 2,
+          "reason": "isolate which columns matter (money and tour vs. rank) before classifying their measurement types."
+        },
+        {
+          "earlierIndex": 2,
+          "laterIndex": 3,
+          "reason": "checking that one variable names groups and the other records numerical amounts is what justifies choosing a display such as a boxplot."
+        },
+        {
+          "earlierIndex": 3,
+          "laterIndex": 4,
+          "reason": "an analyst must select which representation or test fits the problem before executing it in software."
+        },
+        {
+          "earlierIndex": 4,
+          "laterIndex": 5,
+          "reason": "patterns such as centers, spread, and outliers can only be read after generating the display."
+        },
+        {
+          "earlierIndex": 5,
+          "laterIndex": 6,
+          "reason": "interpret what the display shows first, then close by judging how strongly those findings answer the original question."
+        }
       ]
     },
     "T05": {
@@ -1877,7 +1947,7 @@
           "id": "935024056",
           "text": "IF relevant variables are identified, THEN interpret the visible pattern",
           "isCorrect": false,
-          "feedback": "Not quite. This jumps past selection and execution to interpretation. The correct answer is \"IF relevant variables are identified, THEN inspect their measurement types\" because it initiates the characterization subgoal.\nA subgoal names an intermediate achievement; a condition–action production links a cue to a subgoal or action. The source connects productions to ACT-R’s account of procedural knowledge. A rule written in English need not be consciously recited: it may represent tacit knowledge. In this case money is an amount, while tour is a group label even when encoded as 1 or 2.\nBoundary check: A reliable IF condition also excludes look-alike cases where its action would misfire (for example, requiring one group variable and one numerical variable before choosing a group boxplot, rather than checking an irrelevant detail such as readable labels)."
+          "feedback": "Not quite. This jumps past selection and execution to interpretation. Match the IF cue (relevant variables identified) to the very next subgoal in the model rather than skipping ahead to choosing or reading a chart. The correct answer is \"IF relevant variables are identified, THEN inspect their measurement types\" because it initiates the characterization subgoal.\nA subgoal names an intermediate achievement; a condition–action production links a cue to a subgoal or action. The source connects productions to ACT-R’s account of procedural knowledge. A rule written in English need not be consciously recited: it may represent tacit knowledge. In this case money is an amount, while tour is a group label even when encoded as 1 or 2.\nBoundary check: A reliable IF condition also excludes look-alike cases where its action would misfire (for example, requiring one group variable and one numerical variable before choosing a group boxplot, rather than checking an irrelevant detail such as readable labels)."
         },
         {
           "id": "3214294789",
@@ -1889,7 +1959,7 @@
           "id": "3518942681",
           "text": "IF relevant variables are identified, THEN choose a familiar display",
           "isCorrect": false,
-          "feedback": "Not quite. This skips characterization in favor of familiarity. The correct answer is \"IF relevant variables are identified, THEN inspect their measurement types\" because it initiates the characterization subgoal.\nA subgoal names an intermediate achievement; a condition–action production links a cue to a subgoal or action. The source connects productions to ACT-R’s account of procedural knowledge. A rule written in English need not be consciously recited: it may represent tacit knowledge. In this case money is an amount, while tour is a group label even when encoded as 1 or 2.\nBoundary check: A reliable IF condition also excludes look-alike cases where its action would misfire (for example, requiring one group variable and one numerical variable before choosing a group boxplot, rather than checking an irrelevant detail such as readable labels)."
+          "feedback": "Not quite. This skips characterization in favor of familiarity. Match the IF cue (relevant variables identified) to the very next subgoal in the model rather than skipping ahead to choosing or reading a chart. The correct answer is \"IF relevant variables are identified, THEN inspect their measurement types\" because it initiates the characterization subgoal.\nA subgoal names an intermediate achievement; a condition–action production links a cue to a subgoal or action. The source connects productions to ACT-R’s account of procedural knowledge. A rule written in English need not be consciously recited: it may represent tacit knowledge. In this case money is an amount, while tour is a group label even when encoded as 1 or 2.\nBoundary check: A reliable IF condition also excludes look-alike cases where its action would misfire (for example, requiring one group variable and one numerical variable before choosing a group boxplot, rather than checking an irrelevant detail such as readable labels)."
         }
       ],
       "explanation": "",
@@ -1919,13 +1989,13 @@
           "id": "935024056",
           "text": "IF relevant variables are identified, THEN interpret the visible pattern",
           "isCorrect": false,
-          "feedback": "Not quite. This jumps past selection and execution to interpretation. The correct answer is \"IF relevant variables are identified, THEN inspect their measurement types\" because it initiates the characterization subgoal.\nA subgoal names an intermediate achievement; a condition–action production links a cue to a subgoal or action. The source connects productions to ACT-R’s account of procedural knowledge. A rule written in English need not be consciously recited: it may represent tacit knowledge. In this case money is an amount, while tour is a group label even when encoded as 1 or 2.\nBoundary check: A reliable IF condition also excludes look-alike cases where its action would misfire (for example, requiring one group variable and one numerical variable before choosing a group boxplot, rather than checking an irrelevant detail such as readable labels)."
+          "feedback": "Not quite. This jumps past selection and execution to interpretation. Match the IF cue (relevant variables identified) to the very next subgoal in the model rather than skipping ahead to choosing or reading a chart. The correct answer is \"IF relevant variables are identified, THEN inspect their measurement types\" because it initiates the characterization subgoal.\nA subgoal names an intermediate achievement; a condition–action production links a cue to a subgoal or action. The source connects productions to ACT-R’s account of procedural knowledge. A rule written in English need not be consciously recited: it may represent tacit knowledge. In this case money is an amount, while tour is a group label even when encoded as 1 or 2.\nBoundary check: A reliable IF condition also excludes look-alike cases where its action would misfire (for example, requiring one group variable and one numerical variable before choosing a group boxplot, rather than checking an irrelevant detail such as readable labels)."
         },
         {
           "id": "3518942681",
           "text": "IF relevant variables are identified, THEN choose a familiar display",
           "isCorrect": false,
-          "feedback": "Not quite. This skips characterization in favor of familiarity. The correct answer is \"IF relevant variables are identified, THEN inspect their measurement types\" because it initiates the characterization subgoal.\nA subgoal names an intermediate achievement; a condition–action production links a cue to a subgoal or action. The source connects productions to ACT-R’s account of procedural knowledge. A rule written in English need not be consciously recited: it may represent tacit knowledge. In this case money is an amount, while tour is a group label even when encoded as 1 or 2.\nBoundary check: A reliable IF condition also excludes look-alike cases where its action would misfire (for example, requiring one group variable and one numerical variable before choosing a group boxplot, rather than checking an irrelevant detail such as readable labels)."
+          "feedback": "Not quite. This skips characterization in favor of familiarity. Match the IF cue (relevant variables identified) to the very next subgoal in the model rather than skipping ahead to choosing or reading a chart. The correct answer is \"IF relevant variables are identified, THEN inspect their measurement types\" because it initiates the characterization subgoal.\nA subgoal names an intermediate achievement; a condition–action production links a cue to a subgoal or action. The source connects productions to ACT-R’s account of procedural knowledge. A rule written in English need not be consciously recited: it may represent tacit knowledge. In this case money is an amount, while tour is a group label even when encoded as 1 or 2.\nBoundary check: A reliable IF condition also excludes look-alike cases where its action would misfire (for example, requiring one group variable and one numerical variable before choosing a group boxplot, rather than checking an irrelevant detail such as readable labels)."
         }
       ],
       "explanation": "",
@@ -1949,19 +2019,19 @@
           "id": "2331194374",
           "text": "Select an appropriate analysis",
           "isCorrect": false,
-          "feedback": "Not quite. Choosing a display is a later decision, rather than deciding which fields matter. The correct answer is \"Identify relevant variables\" because it fits the stated task process."
+          "feedback": "Not quite. Choosing a display is a later decision, rather than deciding which fields matter. Notice what the speaker is doing with money, tour, and rank in lines 5 to 8: deciding which supplied columns matter and setting an unneeded column aside. The correct answer is \"Identify relevant variables\" because it fits the stated task process.\n\nProtocol-mapping principle: Selecting needed columns (money, tour) and ruling out irrelevant ones (rank) directly evidences Subgoal 2 (Identify relevant variables), whereas classifying measurement types (Subgoal 3) has not happened yet."
         },
         {
           "id": "2803619073",
           "text": "Identify relevant variables",
           "isCorrect": true,
-          "feedback": "Correct. The person selects the fields needed for the comparison and excludes an irrelevant field."
+          "feedback": "Correct. The person selects the fields needed for the comparison and excludes an irrelevant field.\n\nProtocol-mapping principle: Selecting needed columns (money, tour) and ruling out irrelevant ones (rank) directly evidences Subgoal 2 (Identify relevant variables), whereas classifying measurement types (Subgoal 3) has not happened yet."
         },
         {
           "id": "22033851",
           "text": "Characterize the problem",
           "isCorrect": false,
-          "feedback": "Not quite. Naming fields does not yet state whether their values are amounts or group labels. The correct answer is \"Identify relevant variables\" because it fits the stated task process."
+          "feedback": "Not quite. Naming fields does not yet state whether their values are amounts or group labels. Notice what the speaker is doing with money, tour, and rank in lines 5 to 8: deciding which supplied columns matter and setting an unneeded column aside. The correct answer is \"Identify relevant variables\" because it fits the stated task process.\n\nProtocol-mapping principle: Selecting needed columns (money, tour) and ruling out irrelevant ones (rank) directly evidences Subgoal 2 (Identify relevant variables), whereas classifying measurement types (Subgoal 3) has not happened yet."
         }
       ],
       "explanation": "",
@@ -1984,19 +2054,19 @@
           "id": "22033851",
           "text": "Characterize the problem",
           "isCorrect": false,
-          "feedback": "Not quite. Naming fields does not yet state whether their values are amounts or group labels. The correct answer is \"Identify relevant variables\" because it fits the stated task process."
+          "feedback": "Not quite. Naming fields does not yet state whether their values are amounts or group labels. Notice what the speaker is doing with money, tour, and rank in lines 5 to 8: deciding which supplied columns matter and setting an unneeded column aside. The correct answer is \"Identify relevant variables\" because it fits the stated task process.\n\nProtocol-mapping principle: Selecting needed columns (money, tour) and ruling out irrelevant ones (rank) directly evidences Subgoal 2 (Identify relevant variables), whereas classifying measurement types (Subgoal 3) has not happened yet."
         },
         {
           "id": "2803619073",
           "text": "Identify relevant variables",
           "isCorrect": true,
-          "feedback": "Correct. The person selects the fields needed for the comparison and excludes an irrelevant field."
+          "feedback": "Correct. The person selects the fields needed for the comparison and excludes an irrelevant field.\n\nProtocol-mapping principle: Selecting needed columns (money, tour) and ruling out irrelevant ones (rank) directly evidences Subgoal 2 (Identify relevant variables), whereas classifying measurement types (Subgoal 3) has not happened yet."
         },
         {
           "id": "2331194374",
           "text": "Select an appropriate analysis",
           "isCorrect": false,
-          "feedback": "Not quite. Choosing a display is a later decision, rather than deciding which fields matter. The correct answer is \"Identify relevant variables\" because it fits the stated task process."
+          "feedback": "Not quite. Choosing a display is a later decision, rather than deciding which fields matter. Notice what the speaker is doing with money, tour, and rank in lines 5 to 8: deciding which supplied columns matter and setting an unneeded column aside. The correct answer is \"Identify relevant variables\" because it fits the stated task process.\n\nProtocol-mapping principle: Selecting needed columns (money, tour) and ruling out irrelevant ones (rank) directly evidences Subgoal 2 (Identify relevant variables), whereas classifying measurement types (Subgoal 3) has not happened yet."
         }
       ],
       "explanation": "",
@@ -2019,19 +2089,19 @@
           "id": "889414624",
           "text": "Characterize the problem",
           "isCorrect": false,
-          "feedback": "Not quite. The statement names a display but does not explain the variable types that justify it. The correct answer is \"Select an appropriate analysis\" because it fits the stated task process."
+          "feedback": "Not quite. The statement names a display but does not explain the variable types that justify it. Distinguish between announcing which graph to use ('I am gonna do a boxplot') and explaining variable types or actually running the software. The correct answer is \"Select an appropriate analysis\" because it fits the stated task process.\n\nProtocol-mapping principle: Naming a planned display evidences Subgoal 4 (Select an appropriate analysis). Notice how the novice jumps from identifying variables (lines 5 to 8) to picking a boxplot (line 10) without verbalizing Subgoal 3 (characterizing variable types)."
         },
         {
           "id": "3164397233",
           "text": "Conduct the chosen analysis",
           "isCorrect": false,
-          "feedback": "Not quite. Intending to make a plot is different from carrying out that operation. The correct answer is \"Select an appropriate analysis\" because it fits the stated task process."
+          "feedback": "Not quite. Intending to make a plot is different from carrying out that operation. Distinguish between announcing which graph to use ('I am gonna do a boxplot') and explaining variable types or actually running the software. The correct answer is \"Select an appropriate analysis\" because it fits the stated task process.\n\nProtocol-mapping principle: Naming a planned display evidences Subgoal 4 (Select an appropriate analysis). Notice how the novice jumps from identifying variables (lines 5 to 8) to picking a boxplot (line 10) without verbalizing Subgoal 3 (characterizing variable types)."
         },
         {
           "id": "2066733393",
           "text": "Select an appropriate analysis",
           "isCorrect": true,
-          "feedback": "Correct. The statement chooses an analysis; the plot is produced in the next recorded action."
+          "feedback": "Correct. The statement chooses an analysis; the plot is produced in the next recorded action.\n\nProtocol-mapping principle: Naming a planned display evidences Subgoal 4 (Select an appropriate analysis). Notice how the novice jumps from identifying variables (lines 5 to 8) to picking a boxplot (line 10) without verbalizing Subgoal 3 (characterizing variable types)."
         }
       ],
       "explanation": "",
@@ -2054,19 +2124,19 @@
           "id": "3164397233",
           "text": "Conduct the chosen analysis",
           "isCorrect": false,
-          "feedback": "Not quite. Intending to make a plot is different from carrying out that operation. The correct answer is \"Select an appropriate analysis\" because it fits the stated task process."
+          "feedback": "Not quite. Intending to make a plot is different from carrying out that operation. Distinguish between announcing which graph to use ('I am gonna do a boxplot') and explaining variable types or actually running the software. The correct answer is \"Select an appropriate analysis\" because it fits the stated task process.\n\nProtocol-mapping principle: Naming a planned display evidences Subgoal 4 (Select an appropriate analysis). Notice how the novice jumps from identifying variables (lines 5 to 8) to picking a boxplot (line 10) without verbalizing Subgoal 3 (characterizing variable types)."
         },
         {
           "id": "889414624",
           "text": "Characterize the problem",
           "isCorrect": false,
-          "feedback": "Not quite. The statement names a display but does not explain the variable types that justify it. The correct answer is \"Select an appropriate analysis\" because it fits the stated task process."
+          "feedback": "Not quite. The statement names a display but does not explain the variable types that justify it. Distinguish between announcing which graph to use ('I am gonna do a boxplot') and explaining variable types or actually running the software. The correct answer is \"Select an appropriate analysis\" because it fits the stated task process.\n\nProtocol-mapping principle: Naming a planned display evidences Subgoal 4 (Select an appropriate analysis). Notice how the novice jumps from identifying variables (lines 5 to 8) to picking a boxplot (line 10) without verbalizing Subgoal 3 (characterizing variable types)."
         },
         {
           "id": "2066733393",
           "text": "Select an appropriate analysis",
           "isCorrect": true,
-          "feedback": "Correct. The statement chooses an analysis; the plot is produced in the next recorded action."
+          "feedback": "Correct. The statement chooses an analysis; the plot is produced in the next recorded action.\n\nProtocol-mapping principle: Naming a planned display evidences Subgoal 4 (Select an appropriate analysis). Notice how the novice jumps from identifying variables (lines 5 to 8) to picking a boxplot (line 10) without verbalizing Subgoal 3 (characterizing variable types)."
         }
       ],
       "explanation": "",
@@ -2089,19 +2159,19 @@
           "id": "1722566598",
           "text": "Interpret the resulting pattern",
           "isCorrect": false,
-          "feedback": "Not quite. Producing a plot does not by itself state what its pattern means. The correct answer is \"Conduct the chosen analysis\" because it fits the stated task process."
+          "feedback": "Not quite. Producing a plot does not by itself state what its pattern means. Focus on what the observer's bracketed action note records: executing the procedure in the statistics package rather than choosing or reading it. The correct answer is \"Conduct the chosen analysis\" because it fits the stated task process.\n\nProtocol-mapping principle: Think-aloud protocols combine spoken words with observed interface actions. Running the software command to generate the boxplot directly evidences Subgoal 5 (Conduct the analysis)."
         },
         {
           "id": "3532350165",
           "text": "Conduct the chosen analysis",
           "isCorrect": true,
-          "feedback": "Correct. The observer records the analysis being carried out, rather than just proposed."
+          "feedback": "Correct. The observer records the analysis being carried out, rather than just proposed.\n\nProtocol-mapping principle: Think-aloud protocols combine spoken words with observed interface actions. Running the software command to generate the boxplot directly evidences Subgoal 5 (Conduct the analysis)."
         },
         {
           "id": "3626592891",
           "text": "Select an appropriate analysis",
           "isCorrect": false,
-          "feedback": "Not quite. The choice of display was recorded earlier; this note concerns carrying it out. The correct answer is \"Conduct the chosen analysis\" because it fits the stated task process."
+          "feedback": "Not quite. The choice of display was recorded earlier; this note concerns carrying it out. Focus on what the observer's bracketed action note records: executing the procedure in the statistics package rather than choosing or reading it. The correct answer is \"Conduct the chosen analysis\" because it fits the stated task process.\n\nProtocol-mapping principle: Think-aloud protocols combine spoken words with observed interface actions. Running the software command to generate the boxplot directly evidences Subgoal 5 (Conduct the analysis)."
         }
       ],
       "explanation": "",
@@ -2124,19 +2194,19 @@
           "id": "3626592891",
           "text": "Select an appropriate analysis",
           "isCorrect": false,
-          "feedback": "Not quite. The choice of display was recorded earlier; this note concerns carrying it out. The correct answer is \"Conduct the chosen analysis\" because it fits the stated task process."
+          "feedback": "Not quite. The choice of display was recorded earlier; this note concerns carrying it out. Focus on what the observer's bracketed action note records: executing the procedure in the statistics package rather than choosing or reading it. The correct answer is \"Conduct the chosen analysis\" because it fits the stated task process.\n\nProtocol-mapping principle: Think-aloud protocols combine spoken words with observed interface actions. Running the software command to generate the boxplot directly evidences Subgoal 5 (Conduct the analysis)."
         },
         {
           "id": "1722566598",
           "text": "Interpret the resulting pattern",
           "isCorrect": false,
-          "feedback": "Not quite. Producing a plot does not by itself state what its pattern means. The correct answer is \"Conduct the chosen analysis\" because it fits the stated task process."
+          "feedback": "Not quite. Producing a plot does not by itself state what its pattern means. Focus on what the observer's bracketed action note records: executing the procedure in the statistics package rather than choosing or reading it. The correct answer is \"Conduct the chosen analysis\" because it fits the stated task process.\n\nProtocol-mapping principle: Think-aloud protocols combine spoken words with observed interface actions. Running the software command to generate the boxplot directly evidences Subgoal 5 (Conduct the analysis)."
         },
         {
           "id": "3532350165",
           "text": "Conduct the chosen analysis",
           "isCorrect": true,
-          "feedback": "Correct. The observer records the analysis being carried out, rather than just proposed."
+          "feedback": "Correct. The observer records the analysis being carried out, rather than just proposed.\n\nProtocol-mapping principle: Think-aloud protocols combine spoken words with observed interface actions. Running the software command to generate the boxplot directly evidences Subgoal 5 (Conduct the analysis)."
         }
       ],
       "explanation": "",
@@ -2159,19 +2229,19 @@
           "id": "2450260418",
           "text": "Interpret the results shown in the display",
           "isCorrect": true,
-          "feedback": "Correct. The person gives meaning to the displayed pattern by comparing its features."
+          "feedback": "Correct. The person gives meaning to the displayed pattern by comparing its features.\n\nProtocol-mapping principle: Describing visible features of the graph (lower average, smaller variation, outliers) evidences Subgoal 6 (Interpret the results), which is distinct from judging whether that evidence suffices to answer the original question (Subgoal 7)."
         },
         {
           "id": "682249920",
           "text": "Evaluate the evidence supporting the conclusion",
           "isCorrect": false,
-          "feedback": "Not quite. Describing the pattern does not yet judge how well the evidence warrants a conclusion. The correct answer is \"Interpret the results shown in the display\" because it fits the stated task process."
+          "feedback": "Not quite. Describing the pattern does not yet judge how well the evidence warrants a conclusion. Look at what lines 13 to 18 do with the finished boxplot: reading off averages, spread, and outliers from the display. The correct answer is \"Interpret the results shown in the display\" because it fits the stated task process.\n\nProtocol-mapping principle: Describing visible features of the graph (lower average, smaller variation, outliers) evidences Subgoal 6 (Interpret the results), which is distinct from judging whether that evidence suffices to answer the original question (Subgoal 7)."
         },
         {
           "id": "3777764026",
           "text": "Conduct the analysis using the selected display",
           "isCorrect": false,
-          "feedback": "Not quite. These lines discuss the plot’s result rather than the operation that produced it. The correct answer is \"Interpret the results shown in the display\" because it fits the stated task process."
+          "feedback": "Not quite. These lines discuss the plot’s result rather than the operation that produced it. Look at what lines 13 to 18 do with the finished boxplot: reading off averages, spread, and outliers from the display. The correct answer is \"Interpret the results shown in the display\" because it fits the stated task process.\n\nProtocol-mapping principle: Describing visible features of the graph (lower average, smaller variation, outliers) evidences Subgoal 6 (Interpret the results), which is distinct from judging whether that evidence suffices to answer the original question (Subgoal 7)."
         }
       ],
       "explanation": "",
@@ -2194,19 +2264,19 @@
           "id": "2450260418",
           "text": "Interpret the results shown in the display",
           "isCorrect": true,
-          "feedback": "Correct. The person gives meaning to the displayed pattern by comparing its features."
+          "feedback": "Correct. The person gives meaning to the displayed pattern by comparing its features.\n\nProtocol-mapping principle: Describing visible features of the graph (lower average, smaller variation, outliers) evidences Subgoal 6 (Interpret the results), which is distinct from judging whether that evidence suffices to answer the original question (Subgoal 7)."
         },
         {
           "id": "3777764026",
           "text": "Conduct the analysis using the selected display",
           "isCorrect": false,
-          "feedback": "Not quite. These lines discuss the plot’s result rather than the operation that produced it. The correct answer is \"Interpret the results shown in the display\" because it fits the stated task process."
+          "feedback": "Not quite. These lines discuss the plot’s result rather than the operation that produced it. Look at what lines 13 to 18 do with the finished boxplot: reading off averages, spread, and outliers from the display. The correct answer is \"Interpret the results shown in the display\" because it fits the stated task process.\n\nProtocol-mapping principle: Describing visible features of the graph (lower average, smaller variation, outliers) evidences Subgoal 6 (Interpret the results), which is distinct from judging whether that evidence suffices to answer the original question (Subgoal 7)."
         },
         {
           "id": "682249920",
           "text": "Evaluate the evidence supporting the conclusion",
           "isCorrect": false,
-          "feedback": "Not quite. Describing the pattern does not yet judge how well the evidence warrants a conclusion. The correct answer is \"Interpret the results shown in the display\" because it fits the stated task process."
+          "feedback": "Not quite. Describing the pattern does not yet judge how well the evidence warrants a conclusion. Look at what lines 13 to 18 do with the finished boxplot: reading off averages, spread, and outliers from the display. The correct answer is \"Interpret the results shown in the display\" because it fits the stated task process.\n\nProtocol-mapping principle: Describing visible features of the graph (lower average, smaller variation, outliers) evidences Subgoal 6 (Interpret the results), which is distinct from judging whether that evidence suffices to answer the original question (Subgoal 7)."
         }
       ],
       "explanation": "",
@@ -2229,19 +2299,19 @@
           "id": "2865417675",
           "text": "Select the display to use for the comparison",
           "isCorrect": false,
-          "feedback": "Not quite. The boxplot choice is already explicit; its basis is the unresolved issue. The correct answer is \"Characterize the problem using variable types\" because it fits the stated task process."
+          "feedback": "Not quite. The boxplot choice is already explicit; its basis is the unresolved issue. Compare the steps present in lines 2 to 10 (question restated, variables picked, boxplot chosen) against the seven-subgoal list to spot which bridge was skipped. The correct answer is \"Characterize the problem using variable types\" because it fits the stated task process.\n\nOmission diagnosis: Between identifying money and tour (Subgoal 2) and choosing a boxplot (Subgoal 4), the record contains no explicit statement of Subgoal 3 (characterizing money as quantitative and tour as categorical)."
         },
         {
           "id": "1400189912",
           "text": "Identify the fields needed for the comparison",
           "isCorrect": false,
-          "feedback": "Not quite. The relevant fields are already identified in lines 5–8; their types are not made explicit. The correct answer is \"Characterize the problem using variable types\" because it fits the stated task process."
+          "feedback": "Not quite. The relevant fields are already identified in lines 5–8; their types are not made explicit. Compare the steps present in lines 2 to 10 (question restated, variables picked, boxplot chosen) against the seven-subgoal list to spot which bridge was skipped. The correct answer is \"Characterize the problem using variable types\" because it fits the stated task process.\n\nOmission diagnosis: Between identifying money and tour (Subgoal 2) and choosing a boxplot (Subgoal 4), the record contains no explicit statement of Subgoal 3 (characterizing money as quantitative and tour as categorical)."
         },
         {
           "id": "4162194613",
           "text": "Characterize the problem using variable types",
           "isCorrect": true,
-          "feedback": "Correct. The record does not explicitly state the amount-versus-group distinction that supplies the modeled basis for choosing a display."
+          "feedback": "Correct. The record does not explicitly state the amount-versus-group distinction that supplies the modeled basis for choosing a display.\n\nOmission diagnosis: Between identifying money and tour (Subgoal 2) and choosing a boxplot (Subgoal 4), the record contains no explicit statement of Subgoal 3 (characterizing money as quantitative and tour as categorical)."
         }
       ],
       "explanation": "",
@@ -2264,19 +2334,19 @@
           "id": "1400189912",
           "text": "Identify the fields needed for the comparison",
           "isCorrect": false,
-          "feedback": "Not quite. The relevant fields are already identified in lines 5–8; their types are not made explicit. The correct answer is \"Characterize the problem using variable types\" because it fits the stated task process."
+          "feedback": "Not quite. The relevant fields are already identified in lines 5–8; their types are not made explicit. Compare the steps present in lines 2 to 10 (question restated, variables picked, boxplot chosen) against the seven-subgoal list to spot which bridge was skipped. The correct answer is \"Characterize the problem using variable types\" because it fits the stated task process.\n\nOmission diagnosis: Between identifying money and tour (Subgoal 2) and choosing a boxplot (Subgoal 4), the record contains no explicit statement of Subgoal 3 (characterizing money as quantitative and tour as categorical)."
         },
         {
           "id": "4162194613",
           "text": "Characterize the problem using variable types",
           "isCorrect": true,
-          "feedback": "Correct. The record does not explicitly state the amount-versus-group distinction that supplies the modeled basis for choosing a display."
+          "feedback": "Correct. The record does not explicitly state the amount-versus-group distinction that supplies the modeled basis for choosing a display.\n\nOmission diagnosis: Between identifying money and tour (Subgoal 2) and choosing a boxplot (Subgoal 4), the record contains no explicit statement of Subgoal 3 (characterizing money as quantitative and tour as categorical)."
         },
         {
           "id": "2865417675",
           "text": "Select the display to use for the comparison",
           "isCorrect": false,
-          "feedback": "Not quite. The boxplot choice is already explicit; its basis is the unresolved issue. The correct answer is \"Characterize the problem using variable types\" because it fits the stated task process."
+          "feedback": "Not quite. The boxplot choice is already explicit; its basis is the unresolved issue. Compare the steps present in lines 2 to 10 (question restated, variables picked, boxplot chosen) against the seven-subgoal list to spot which bridge was skipped. The correct answer is \"Characterize the problem using variable types\" because it fits the stated task process.\n\nOmission diagnosis: Between identifying money and tour (Subgoal 2) and choosing a boxplot (Subgoal 4), the record contains no explicit statement of Subgoal 3 (characterizing money as quantitative and tour as categorical)."
         }
       ],
       "explanation": "",
@@ -2299,13 +2369,13 @@
           "id": "2871923036",
           "text": "Interpret the pattern in the displayed results",
           "isCorrect": false,
-          "feedback": "Not quite. The record already describes the result; that is distinct from judging its support for a conclusion. The correct answer is \"Evaluate how well the evidence answers the question\" because it fits the stated task process.\nThe source narration reports expert records supporting all seven subgoals; the supplied novice record does not explicitly support goals 3 and 7. This comparison concerns evidence in the records. The annotated key is a worked explanation and appears after the attempt.\nLines 5–8 support identifying relevant variables; line 10 supports selecting an analysis; line 11 supports conducting it; lines 13–18 support interpreting results. There is no explicit support for characterization of variable types (subgoal 3) or evaluation of evidential support (subgoal 7)."
+          "feedback": "Not quite. The record already describes the result; that is distinct from judging its support for a conclusion. Check the very end of the seven-subgoal model after interpreting features of the graph (lines 13 to 18). The correct answer is \"Evaluate how well the evidence answers the question\" because it fits the stated task process.\nThe source narration reports expert records supporting all seven subgoals; the supplied novice record does not explicitly support goals 3 and 7. This comparison concerns evidence in the records. The annotated key is a worked explanation and appears after the attempt.\nLines 5–8 support identifying relevant variables; line 10 supports selecting an analysis; line 11 supports conducting it; lines 13–18 support interpreting results. There is no explicit support for characterization of variable types (subgoal 3) or evaluation of evidential support (subgoal 7)."
         },
         {
           "id": "3566948749",
           "text": "Conduct the analysis that produces the display",
           "isCorrect": false,
-          "feedback": "Not quite. Plot production is already recorded; repeating it would not supply an explicit judgment about evidential support. The correct answer is \"Evaluate how well the evidence answers the question\" because it fits the stated task process.\nThe source narration reports expert records supporting all seven subgoals; the supplied novice record does not explicitly support goals 3 and 7. This comparison concerns evidence in the records. The annotated key is a worked explanation and appears after the attempt.\nLines 5–8 support identifying relevant variables; line 10 supports selecting an analysis; line 11 supports conducting it; lines 13–18 support interpreting results. There is no explicit support for characterization of variable types (subgoal 3) or evaluation of evidential support (subgoal 7)."
+          "feedback": "Not quite. Plot production is already recorded; repeating it would not supply an explicit judgment about evidential support. Check the very end of the seven-subgoal model after interpreting features of the graph (lines 13 to 18). The correct answer is \"Evaluate how well the evidence answers the question\" because it fits the stated task process.\nThe source narration reports expert records supporting all seven subgoals; the supplied novice record does not explicitly support goals 3 and 7. This comparison concerns evidence in the records. The annotated key is a worked explanation and appears after the attempt.\nLines 5–8 support identifying relevant variables; line 10 supports selecting an analysis; line 11 supports conducting it; lines 13–18 support interpreting results. There is no explicit support for characterization of variable types (subgoal 3) or evaluation of evidential support (subgoal 7)."
         },
         {
           "id": "1462952792",
@@ -2334,13 +2404,13 @@
           "id": "3566948749",
           "text": "Conduct the analysis that produces the display",
           "isCorrect": false,
-          "feedback": "Not quite. Plot production is already recorded; repeating it would not supply an explicit judgment about evidential support. The correct answer is \"Evaluate how well the evidence answers the question\" because it fits the stated task process.\nThe source narration reports expert records supporting all seven subgoals; the supplied novice record does not explicitly support goals 3 and 7. This comparison concerns evidence in the records. The annotated key is a worked explanation and appears after the attempt.\nLines 5–8 support identifying relevant variables; line 10 supports selecting an analysis; line 11 supports conducting it; lines 13–18 support interpreting results. There is no explicit support for characterization of variable types (subgoal 3) or evaluation of evidential support (subgoal 7)."
+          "feedback": "Not quite. Plot production is already recorded; repeating it would not supply an explicit judgment about evidential support. Check the very end of the seven-subgoal model after interpreting features of the graph (lines 13 to 18). The correct answer is \"Evaluate how well the evidence answers the question\" because it fits the stated task process.\nThe source narration reports expert records supporting all seven subgoals; the supplied novice record does not explicitly support goals 3 and 7. This comparison concerns evidence in the records. The annotated key is a worked explanation and appears after the attempt.\nLines 5–8 support identifying relevant variables; line 10 supports selecting an analysis; line 11 supports conducting it; lines 13–18 support interpreting results. There is no explicit support for characterization of variable types (subgoal 3) or evaluation of evidential support (subgoal 7)."
         },
         {
           "id": "2871923036",
           "text": "Interpret the pattern in the displayed results",
           "isCorrect": false,
-          "feedback": "Not quite. The record already describes the result; that is distinct from judging its support for a conclusion. The correct answer is \"Evaluate how well the evidence answers the question\" because it fits the stated task process.\nThe source narration reports expert records supporting all seven subgoals; the supplied novice record does not explicitly support goals 3 and 7. This comparison concerns evidence in the records. The annotated key is a worked explanation and appears after the attempt.\nLines 5–8 support identifying relevant variables; line 10 supports selecting an analysis; line 11 supports conducting it; lines 13–18 support interpreting results. There is no explicit support for characterization of variable types (subgoal 3) or evaluation of evidential support (subgoal 7)."
+          "feedback": "Not quite. The record already describes the result; that is distinct from judging its support for a conclusion. Check the very end of the seven-subgoal model after interpreting features of the graph (lines 13 to 18). The correct answer is \"Evaluate how well the evidence answers the question\" because it fits the stated task process.\nThe source narration reports expert records supporting all seven subgoals; the supplied novice record does not explicitly support goals 3 and 7. This comparison concerns evidence in the records. The annotated key is a worked explanation and appears after the attempt.\nLines 5–8 support identifying relevant variables; line 10 supports selecting an analysis; line 11 supports conducting it; lines 13–18 support interpreting results. There is no explicit support for characterization of variable types (subgoal 3) or evaluation of evidential support (subgoal 7)."
         },
         {
           "id": "1462952792",
@@ -2375,13 +2445,13 @@
           "id": "1487641582",
           "text": "A successful performance of both processes established by its display",
           "isCorrect": false,
-          "feedback": "Not quite. The selected product does not establish its justification or an evidential evaluation. The correct answer is \"A record with limited explicit support for either process\" because the record has limited scope.\nPeople can report thoughts currently in words, external states, and some goals more readily than underlying operations or reasons for choices. Procedural knowledge can be tacit, guiding action outside conscious awareness. A step may occur silently; examine further process evidence before inferring missing knowledge.\nReconciling protocol claims: Recurring omissions across many novice protocols highlight candidate gaps worth testing, whereas silence in any single trace shows only missing explicit support rather than proof of missing knowledge."
+          "feedback": "Not quite. The selected product does not establish its justification or an evidential evaluation. Remember that rapid or tacit thinking can go unspoken in a single short excerpt, while a lucky plot choice also does not prove silent reasoning. The correct answer is \"A record with limited explicit support for either process\" because the record has limited scope.\nPeople can report thoughts currently in words, external states, and some goals more readily than underlying operations or reasons for choices. Procedural knowledge can be tacit, guiding action outside conscious awareness. A step may occur silently; examine further process evidence before inferring missing knowledge.\nReconciling protocol claims: Recurring omissions across many novice protocols highlight candidate gaps worth testing, whereas silence in any single trace shows only missing explicit support rather than proof of missing knowledge."
         },
         {
           "id": "2204885591",
           "text": "A stable deficit in both processes in the learner’s knowledge",
           "isCorrect": false,
-          "feedback": "Not quite. Silence in a limited record cannot establish a stable knowledge deficit. The correct answer is \"A record with limited explicit support for either process\" because the record has limited scope.\nPeople can report thoughts currently in words, external states, and some goals more readily than underlying operations or reasons for choices. Procedural knowledge can be tacit, guiding action outside conscious awareness. A step may occur silently; examine further process evidence before inferring missing knowledge.\nReconciling protocol claims: Recurring omissions across many novice protocols highlight candidate gaps worth testing, whereas silence in any single trace shows only missing explicit support rather than proof of missing knowledge."
+          "feedback": "Not quite. Silence in a limited record cannot establish a stable knowledge deficit. Remember that rapid or tacit thinking can go unspoken in a single short excerpt, while a lucky plot choice also does not prove silent reasoning. The correct answer is \"A record with limited explicit support for either process\" because the record has limited scope.\nPeople can report thoughts currently in words, external states, and some goals more readily than underlying operations or reasons for choices. Procedural knowledge can be tacit, guiding action outside conscious awareness. A step may occur silently; examine further process evidence before inferring missing knowledge.\nReconciling protocol claims: Recurring omissions across many novice protocols highlight candidate gaps worth testing, whereas silence in any single trace shows only missing explicit support rather than proof of missing knowledge."
         }
       ],
       "explanation": "",
@@ -2410,13 +2480,13 @@
           "id": "2204885591",
           "text": "A stable deficit in both processes in the learner’s knowledge",
           "isCorrect": false,
-          "feedback": "Not quite. Silence in a limited record cannot establish a stable knowledge deficit. The correct answer is \"A record with limited explicit support for either process\" because the record has limited scope.\nPeople can report thoughts currently in words, external states, and some goals more readily than underlying operations or reasons for choices. Procedural knowledge can be tacit, guiding action outside conscious awareness. A step may occur silently; examine further process evidence before inferring missing knowledge.\nReconciling protocol claims: Recurring omissions across many novice protocols highlight candidate gaps worth testing, whereas silence in any single trace shows only missing explicit support rather than proof of missing knowledge."
+          "feedback": "Not quite. Silence in a limited record cannot establish a stable knowledge deficit. Remember that rapid or tacit thinking can go unspoken in a single short excerpt, while a lucky plot choice also does not prove silent reasoning. The correct answer is \"A record with limited explicit support for either process\" because the record has limited scope.\nPeople can report thoughts currently in words, external states, and some goals more readily than underlying operations or reasons for choices. Procedural knowledge can be tacit, guiding action outside conscious awareness. A step may occur silently; examine further process evidence before inferring missing knowledge.\nReconciling protocol claims: Recurring omissions across many novice protocols highlight candidate gaps worth testing, whereas silence in any single trace shows only missing explicit support rather than proof of missing knowledge."
         },
         {
           "id": "1487641582",
           "text": "A successful performance of both processes established by its display",
           "isCorrect": false,
-          "feedback": "Not quite. The selected product does not establish its justification or an evidential evaluation. The correct answer is \"A record with limited explicit support for either process\" because the record has limited scope.\nPeople can report thoughts currently in words, external states, and some goals more readily than underlying operations or reasons for choices. Procedural knowledge can be tacit, guiding action outside conscious awareness. A step may occur silently; examine further process evidence before inferring missing knowledge.\nReconciling protocol claims: Recurring omissions across many novice protocols highlight candidate gaps worth testing, whereas silence in any single trace shows only missing explicit support rather than proof of missing knowledge."
+          "feedback": "Not quite. The selected product does not establish its justification or an evidential evaluation. Remember that rapid or tacit thinking can go unspoken in a single short excerpt, while a lucky plot choice also does not prove silent reasoning. The correct answer is \"A record with limited explicit support for either process\" because the record has limited scope.\nPeople can report thoughts currently in words, external states, and some goals more readily than underlying operations or reasons for choices. Procedural knowledge can be tacit, guiding action outside conscious awareness. A step may occur silently; examine further process evidence before inferring missing knowledge.\nReconciling protocol claims: Recurring omissions across many novice protocols highlight candidate gaps worth testing, whereas silence in any single trace shows only missing explicit support rather than proof of missing knowledge."
         }
       ],
       "explanation": "",
@@ -2439,7 +2509,7 @@
           "id": "3979703157",
           "text": "Treat the planned expert process as a description of novice behavior",
           "isCorrect": false,
-          "feedback": "Not quite. A normative model is not automatically an empirical novice description. The correct answer is \"Specify a predicted process and examine where observations depart from it\" because predictions make discrepancies interpretable.\nA theoretical model makes expectations explicit. When observations disappoint those expectations, the discrepancy identifies a model assumption to investigate. That is the lesson’s “prepared mind” point: a surprise can guide insight because a prediction was specified first."
+          "feedback": "Not quite. A normative model is not automatically an empirical novice description. Think about what makes an empirical result surprising and diagnostic: having an explicit predicted process ahead of time that data can confirm or contradict. The correct answer is \"Specify a predicted process and examine where observations depart from it\" because predictions make discrepancies interpretable.\nA theoretical model makes expectations explicit. When observations disappoint those expectations, the discrepancy identifies a model assumption to investigate. That is the lesson’s “prepared mind” point: a surprise can guide insight because a prediction was specified first."
         },
         {
           "id": "3329301341",
@@ -2451,7 +2521,7 @@
           "id": "2272603841",
           "text": "Delay process expectations until the observations can be organized",
           "isCorrect": false,
-          "feedback": "Not quite. Avoiding predictions removes the particular expectation being tested. The correct answer is \"Specify a predicted process and examine where observations depart from it\" because predictions make discrepancies interpretable.\nA theoretical model makes expectations explicit. When observations disappoint those expectations, the discrepancy identifies a model assumption to investigate. That is the lesson’s “prepared mind” point: a surprise can guide insight because a prediction was specified first."
+          "feedback": "Not quite. Avoiding predictions removes the particular expectation being tested. Think about what makes an empirical result surprising and diagnostic: having an explicit predicted process ahead of time that data can confirm or contradict. The correct answer is \"Specify a predicted process and examine where observations depart from it\" because predictions make discrepancies interpretable.\nA theoretical model makes expectations explicit. When observations disappoint those expectations, the discrepancy identifies a model assumption to investigate. That is the lesson’s “prepared mind” point: a surprise can guide insight because a prediction was specified first."
         }
       ],
       "explanation": "",
@@ -2480,13 +2550,13 @@
           "id": "3979703157",
           "text": "Treat the planned expert process as a description of novice behavior",
           "isCorrect": false,
-          "feedback": "Not quite. A normative model is not automatically an empirical novice description. The correct answer is \"Specify a predicted process and examine where observations depart from it\" because predictions make discrepancies interpretable.\nA theoretical model makes expectations explicit. When observations disappoint those expectations, the discrepancy identifies a model assumption to investigate. That is the lesson’s “prepared mind” point: a surprise can guide insight because a prediction was specified first."
+          "feedback": "Not quite. A normative model is not automatically an empirical novice description. Think about what makes an empirical result surprising and diagnostic: having an explicit predicted process ahead of time that data can confirm or contradict. The correct answer is \"Specify a predicted process and examine where observations depart from it\" because predictions make discrepancies interpretable.\nA theoretical model makes expectations explicit. When observations disappoint those expectations, the discrepancy identifies a model assumption to investigate. That is the lesson’s “prepared mind” point: a surprise can guide insight because a prediction was specified first."
         },
         {
           "id": "2272603841",
           "text": "Delay process expectations until the observations can be organized",
           "isCorrect": false,
-          "feedback": "Not quite. Avoiding predictions removes the particular expectation being tested. The correct answer is \"Specify a predicted process and examine where observations depart from it\" because predictions make discrepancies interpretable.\nA theoretical model makes expectations explicit. When observations disappoint those expectations, the discrepancy identifies a model assumption to investigate. That is the lesson’s “prepared mind” point: a surprise can guide insight because a prediction was specified first."
+          "feedback": "Not quite. Avoiding predictions removes the particular expectation being tested. Think about what makes an empirical result surprising and diagnostic: having an explicit predicted process ahead of time that data can confirm or contradict. The correct answer is \"Specify a predicted process and examine where observations depart from it\" because predictions make discrepancies interpretable.\nA theoretical model makes expectations explicit. When observations disappoint those expectations, the discrepancy identifies a model assumption to investigate. That is the lesson’s “prepared mind” point: a surprise can guide insight because a prediction was specified first."
         }
       ],
       "explanation": "",
@@ -2509,19 +2579,19 @@
           "id": "3944511839",
           "text": "A relationship connecting the given pay rate, unknown hours, fixed tips, and total earnings",
           "isCorrect": true,
-          "feedback": "Correct. The earnings relationship must be represented before its unknown can be isolated."
+          "feedback": "Correct. The earnings relationship must be represented before its unknown can be isolated.\n\nEquation-route state: Translating the story into an explicit quantitative relationship (6h + 66 = 81.90) creates the intermediate representation needed before algebraic isolation can occur."
         },
         {
           "id": "1415784117",
           "text": "The total earnings repeated alongside the given pay rate and fixed tips",
           "isCorrect": false,
-          "feedback": "Not quite. Restating the givens leaves their quantitative relationship unspecified. The correct answer is \"A relationship connecting the given pay rate, unknown hours, fixed tips, and total earnings\" because it fits the stated task process."
+          "feedback": "Not quite. Restating the givens leaves their quantitative relationship unspecified. In the formal equation route, ask what symbolic representation must be built from the story quantities before you can solve for the unknown hours. The correct answer is \"A relationship connecting the given pay rate, unknown hours, fixed tips, and total earnings\" because it fits the stated task process.\n\nEquation-route state: Translating the story into an explicit quantitative relationship (6h + 66 = 81.90) creates the intermediate representation needed before algebraic isolation can occur."
         },
         {
           "id": "2478856727",
           "text": "A numerical value for the unknown hours obtained from the given pay rate and earnings",
           "isCorrect": false,
-          "feedback": "Not quite. The numerical value is a result of solving, so it belongs after the representation state. The correct answer is \"A relationship connecting the given pay rate, unknown hours, fixed tips, and total earnings\" because it fits the stated task process."
+          "feedback": "Not quite. The numerical value is a result of solving, so it belongs after the representation state. In the formal equation route, ask what symbolic representation must be built from the story quantities before you can solve for the unknown hours. The correct answer is \"A relationship connecting the given pay rate, unknown hours, fixed tips, and total earnings\" because it fits the stated task process.\n\nEquation-route state: Translating the story into an explicit quantitative relationship (6h + 66 = 81.90) creates the intermediate representation needed before algebraic isolation can occur."
         }
       ],
       "explanation": "",
@@ -2545,19 +2615,19 @@
           "id": "2478856727",
           "text": "A numerical value for the unknown hours obtained from the given pay rate and earnings",
           "isCorrect": false,
-          "feedback": "Not quite. The numerical value is a result of solving, so it belongs after the representation state. The correct answer is \"A relationship connecting the given pay rate, unknown hours, fixed tips, and total earnings\" because it fits the stated task process."
+          "feedback": "Not quite. The numerical value is a result of solving, so it belongs after the representation state. In the formal equation route, ask what symbolic representation must be built from the story quantities before you can solve for the unknown hours. The correct answer is \"A relationship connecting the given pay rate, unknown hours, fixed tips, and total earnings\" because it fits the stated task process.\n\nEquation-route state: Translating the story into an explicit quantitative relationship (6h + 66 = 81.90) creates the intermediate representation needed before algebraic isolation can occur."
         },
         {
           "id": "1415784117",
           "text": "The total earnings repeated alongside the given pay rate and fixed tips",
           "isCorrect": false,
-          "feedback": "Not quite. Restating the givens leaves their quantitative relationship unspecified. The correct answer is \"A relationship connecting the given pay rate, unknown hours, fixed tips, and total earnings\" because it fits the stated task process."
+          "feedback": "Not quite. Restating the givens leaves their quantitative relationship unspecified. In the formal equation route, ask what symbolic representation must be built from the story quantities before you can solve for the unknown hours. The correct answer is \"A relationship connecting the given pay rate, unknown hours, fixed tips, and total earnings\" because it fits the stated task process.\n\nEquation-route state: Translating the story into an explicit quantitative relationship (6h + 66 = 81.90) creates the intermediate representation needed before algebraic isolation can occur."
         },
         {
           "id": "3944511839",
           "text": "A relationship connecting the given pay rate, unknown hours, fixed tips, and total earnings",
           "isCorrect": true,
-          "feedback": "Correct. The earnings relationship must be represented before its unknown can be isolated."
+          "feedback": "Correct. The earnings relationship must be represented before its unknown can be isolated.\n\nEquation-route state: Translating the story into an explicit quantitative relationship (6h + 66 = 81.90) creates the intermediate representation needed before algebraic isolation can occur."
         }
       ],
       "explanation": "",
@@ -2581,19 +2651,19 @@
           "id": "2550117455",
           "text": "The value of h determined from the earnings relationship",
           "isCorrect": true,
-          "feedback": "Correct. A determined value is the result available after solving and before interpreting it in the story.\n\nThe equation-mediated route is one proposed model. It does not establish that every person solves the story by writing an equation. The model will be summarized again in T12 after the evidence comparison.\n\nStory → equation representing earnings (6h + 66 = 81.90) → solution of the equation (h = 2.65) → interpreted answer (2.65 hours). Subtracting the fixed tips leaves $15.90 in hourly wages. Dividing by $6/hour gives 2.65 hours. A numeric answer alone does not demonstrate a CTA."
+          "feedback": "Correct. A determined value is the result available after solving and before interpreting it in the story.\n\nThe equation-mediated route is one proposed model. It does not establish that every person solves the story by writing an equation. \n\nStory → equation representing earnings (6h + 66 = 81.90) → solution of the equation (h = 2.65) → interpreted answer (2.65 hours). Subtracting the fixed tips leaves $15.90 in hourly wages. Dividing by $6/hour gives 2.65 hours. A numeric answer alone does not demonstrate a CTA."
         },
         {
           "id": "3006739549",
           "text": "The earnings relationship expressed with the unknown h",
           "isCorrect": false,
-          "feedback": "Not quite. The relationship is the representation already supplied, rather than the result of solving it. The correct answer is \"The value of h determined from the earnings relationship\" because it fits the stated task process.\n\nThe equation-mediated route is one proposed model. It does not establish that every person solves the story by writing an equation. The model will be summarized again in T12 after the evidence comparison.\n\nStory → equation representing earnings (6h + 66 = 81.90) → solution of the equation (h = 2.65) → interpreted answer (2.65 hours). Subtracting the fixed tips leaves $15.90 in hourly wages. Dividing by $6/hour gives 2.65 hours. A numeric answer alone does not demonstrate a CTA."
+          "feedback": "Not quite. The relationship is the representation already supplied, rather than the result of solving it. Look for the concrete state achieved right after solving 6h + 66 = 81.90 and right before attaching story units ('2.65 hours'). The correct answer is \"The value of h determined from the earnings relationship\" because it fits the stated task process.\n\nThe equation-mediated route is one proposed model. It does not establish that every person solves the story by writing an equation. \n\nStory → equation representing earnings (6h + 66 = 81.90) → solution of the equation (h = 2.65) → interpreted answer (2.65 hours). Subtracting the fixed tips leaves $15.90 in hourly wages. Dividing by $6/hour gives 2.65 hours. A numeric answer alone does not demonstrate a CTA."
         },
         {
           "id": "2904840763",
           "text": "Use the available information to solve the pay story",
           "isCorrect": false,
-          "feedback": "Not quite. A broad instruction to solve leaves the achieved result unspecified. The correct answer is \"The value of h determined from the earnings relationship\" because it fits the stated task process.\n\nThe equation-mediated route is one proposed model. It does not establish that every person solves the story by writing an equation. The model will be summarized again in T12 after the evidence comparison.\n\nStory → equation representing earnings (6h + 66 = 81.90) → solution of the equation (h = 2.65) → interpreted answer (2.65 hours). Subtracting the fixed tips leaves $15.90 in hourly wages. Dividing by $6/hour gives 2.65 hours. A numeric answer alone does not demonstrate a CTA."
+          "feedback": "Not quite. A broad instruction to solve leaves the achieved result unspecified. Look for the concrete state achieved right after solving 6h + 66 = 81.90 and right before attaching story units ('2.65 hours'). The correct answer is \"The value of h determined from the earnings relationship\" because it fits the stated task process.\n\nThe equation-mediated route is one proposed model. It does not establish that every person solves the story by writing an equation. \n\nStory → equation representing earnings (6h + 66 = 81.90) → solution of the equation (h = 2.65) → interpreted answer (2.65 hours). Subtracting the fixed tips leaves $15.90 in hourly wages. Dividing by $6/hour gives 2.65 hours. A numeric answer alone does not demonstrate a CTA."
         }
       ],
       "explanation": "",
@@ -2617,19 +2687,19 @@
           "id": "2550117455",
           "text": "The value of h determined from the earnings relationship",
           "isCorrect": true,
-          "feedback": "Correct. A determined value is the result available after solving and before interpreting it in the story.\n\nThe equation-mediated route is one proposed model. It does not establish that every person solves the story by writing an equation. The model will be summarized again in T12 after the evidence comparison.\n\nStory → equation representing earnings (6h + 66 = 81.90) → solution of the equation (h = 2.65) → interpreted answer (2.65 hours). Subtracting the fixed tips leaves $15.90 in hourly wages. Dividing by $6/hour gives 2.65 hours. A numeric answer alone does not demonstrate a CTA."
+          "feedback": "Correct. A determined value is the result available after solving and before interpreting it in the story.\n\nThe equation-mediated route is one proposed model. It does not establish that every person solves the story by writing an equation. \n\nStory → equation representing earnings (6h + 66 = 81.90) → solution of the equation (h = 2.65) → interpreted answer (2.65 hours). Subtracting the fixed tips leaves $15.90 in hourly wages. Dividing by $6/hour gives 2.65 hours. A numeric answer alone does not demonstrate a CTA."
         },
         {
           "id": "3006739549",
           "text": "The earnings relationship expressed with the unknown h",
           "isCorrect": false,
-          "feedback": "Not quite. The relationship is the representation already supplied, rather than the result of solving it. The correct answer is \"The value of h determined from the earnings relationship\" because it fits the stated task process.\n\nThe equation-mediated route is one proposed model. It does not establish that every person solves the story by writing an equation. The model will be summarized again in T12 after the evidence comparison.\n\nStory → equation representing earnings (6h + 66 = 81.90) → solution of the equation (h = 2.65) → interpreted answer (2.65 hours). Subtracting the fixed tips leaves $15.90 in hourly wages. Dividing by $6/hour gives 2.65 hours. A numeric answer alone does not demonstrate a CTA."
+          "feedback": "Not quite. The relationship is the representation already supplied, rather than the result of solving it. Look for the concrete state achieved right after solving 6h + 66 = 81.90 and right before attaching story units ('2.65 hours'). The correct answer is \"The value of h determined from the earnings relationship\" because it fits the stated task process.\n\nThe equation-mediated route is one proposed model. It does not establish that every person solves the story by writing an equation. \n\nStory → equation representing earnings (6h + 66 = 81.90) → solution of the equation (h = 2.65) → interpreted answer (2.65 hours). Subtracting the fixed tips leaves $15.90 in hourly wages. Dividing by $6/hour gives 2.65 hours. A numeric answer alone does not demonstrate a CTA."
         },
         {
           "id": "2904840763",
           "text": "Use the available information to solve the pay story",
           "isCorrect": false,
-          "feedback": "Not quite. A broad instruction to solve leaves the achieved result unspecified. The correct answer is \"The value of h determined from the earnings relationship\" because it fits the stated task process.\n\nThe equation-mediated route is one proposed model. It does not establish that every person solves the story by writing an equation. The model will be summarized again in T12 after the evidence comparison.\n\nStory → equation representing earnings (6h + 66 = 81.90) → solution of the equation (h = 2.65) → interpreted answer (2.65 hours). Subtracting the fixed tips leaves $15.90 in hourly wages. Dividing by $6/hour gives 2.65 hours. A numeric answer alone does not demonstrate a CTA."
+          "feedback": "Not quite. A broad instruction to solve leaves the achieved result unspecified. Look for the concrete state achieved right after solving 6h + 66 = 81.90 and right before attaching story units ('2.65 hours'). The correct answer is \"The value of h determined from the earnings relationship\" because it fits the stated task process.\n\nThe equation-mediated route is one proposed model. It does not establish that every person solves the story by writing an equation. \n\nStory → equation representing earnings (6h + 66 = 81.90) → solution of the equation (h = 2.65) → interpreted answer (2.65 hours). Subtracting the fixed tips leaves $15.90 in hourly wages. Dividing by $6/hour gives 2.65 hours. A numeric answer alone does not demonstrate a CTA."
         }
       ],
       "explanation": "",
@@ -2659,13 +2729,13 @@
           "id": "2399142979",
           "text": "The equation task, because reading the story adds useful context",
           "isCorrect": false,
-          "feedback": "Not quite. This is an alternative hypothesis, not the prediction of the stipulated model. The correct answer is \"The story task, because it includes additional required transitions\" because the stipulated model adds required transitions.\nThree assumptions underlie this conditional prediction: (1) solving the equation is equally difficult in both tasks, (2) the story must pass through that shared equation step rather than an alternative shortcut, and (3) translation and interpretation add positive demand. More written steps alone never prove greater difficulty."
+          "feedback": "Not quite. This is an alternative hypothesis, not the prediction of the stipulated model. Compare the required steps inside the stipulated model itself (translation + solving + interpretation vs. solving alone), rather than introducing outside intuitions. The correct answer is \"The story task, because it includes additional required transitions\" because the stipulated model adds required transitions.\nThree assumptions underlie this conditional prediction: (1) solving the equation is equally difficult in both tasks, (2) the story must pass through that shared equation step rather than an alternative shortcut, and (3) translation and interpretation add positive demand. More written steps alone never prove greater difficulty."
         },
         {
           "id": "2959060393",
           "text": "The two tasks equally, because story and equation yield the same answer",
           "isCorrect": false,
-          "feedback": "Not quite. Equal answers do not remove the model’s additional transitions. The correct answer is \"The story task, because it includes additional required transitions\" because the stipulated model adds required transitions.\nThree assumptions underlie this conditional prediction: (1) solving the equation is equally difficult in both tasks, (2) the story must pass through that shared equation step rather than an alternative shortcut, and (3) translation and interpretation add positive demand. More written steps alone never prove greater difficulty."
+          "feedback": "Not quite. Equal answers do not remove the model’s additional transitions. Compare the required steps inside the stipulated model itself (translation + solving + interpretation vs. solving alone), rather than introducing outside intuitions. The correct answer is \"The story task, because it includes additional required transitions\" because the stipulated model adds required transitions.\nThree assumptions underlie this conditional prediction: (1) solving the equation is equally difficult in both tasks, (2) the story must pass through that shared equation step rather than an alternative shortcut, and (3) translation and interpretation add positive demand. More written steps alone never prove greater difficulty."
         }
       ],
       "explanation": "",
@@ -2688,7 +2758,7 @@
           "id": "2399142979",
           "text": "The equation task, because reading the story adds useful context",
           "isCorrect": false,
-          "feedback": "Not quite. This is an alternative hypothesis, not the prediction of the stipulated model. The correct answer is \"The story task, because it includes additional required transitions\" because the stipulated model adds required transitions.\nThree assumptions underlie this conditional prediction: (1) solving the equation is equally difficult in both tasks, (2) the story must pass through that shared equation step rather than an alternative shortcut, and (3) translation and interpretation add positive demand. More written steps alone never prove greater difficulty."
+          "feedback": "Not quite. This is an alternative hypothesis, not the prediction of the stipulated model. Compare the required steps inside the stipulated model itself (translation + solving + interpretation vs. solving alone), rather than introducing outside intuitions. The correct answer is \"The story task, because it includes additional required transitions\" because the stipulated model adds required transitions.\nThree assumptions underlie this conditional prediction: (1) solving the equation is equally difficult in both tasks, (2) the story must pass through that shared equation step rather than an alternative shortcut, and (3) translation and interpretation add positive demand. More written steps alone never prove greater difficulty."
         },
         {
           "id": "3739182583",
@@ -2700,7 +2770,7 @@
           "id": "2959060393",
           "text": "The two tasks equally, because story and equation yield the same answer",
           "isCorrect": false,
-          "feedback": "Not quite. Equal answers do not remove the model’s additional transitions. The correct answer is \"The story task, because it includes additional required transitions\" because the stipulated model adds required transitions.\nThree assumptions underlie this conditional prediction: (1) solving the equation is equally difficult in both tasks, (2) the story must pass through that shared equation step rather than an alternative shortcut, and (3) translation and interpretation add positive demand. More written steps alone never prove greater difficulty."
+          "feedback": "Not quite. Equal answers do not remove the model’s additional transitions. Compare the required steps inside the stipulated model itself (translation + solving + interpretation vs. solving alone), rather than introducing outside intuitions. The correct answer is \"The story task, because it includes additional required transitions\" because the stipulated model adds required transitions.\nThree assumptions underlie this conditional prediction: (1) solving the equation is equally difficult in both tasks, (2) the story must pass through that shared equation step rather than an alternative shortcut, and (3) translation and interpretation add positive demand. More written steps alone never prove greater difficulty."
         }
       ],
       "explanation": "",
@@ -2723,7 +2793,7 @@
           "id": "3111088076",
           "text": "Give both versions the same additional checking stage",
           "isCorrect": false,
-          "feedback": "Not quite. Adding the same stage to both versions leaves the extra story demands unexplained. The correct answer is \"Add an arithmetic path that avoids formal equation translation\" because this opens an alternative route.\nA candidate arithmetic route removes the fixed tips, divides the remaining wages by the hourly rate, and interprets/checks the result, without first writing a formal equation. This can accommodate the pattern. Aggregate scores do not identify the route a particular learner used; solution work or process evidence can investigate the explanation. Other coherent models may fit."
+          "feedback": "Not quite. Adding the same stage to both versions leaves the extra story demands unexplained. If stories (70% correct) are solved more accurately than bare equations (42% correct), consider how learners might solve the story without passing through the symbolic equation. The correct answer is \"Add an arithmetic path that avoids formal equation translation\" because this opens an alternative route.\nA candidate arithmetic route removes the fixed tips, divides the remaining wages by the hourly rate, and interprets/checks the result, without first writing a formal equation. This can accommodate the pattern. Aggregate scores do not identify the route a particular learner used; solution work or process evidence can investigate the explanation. Other coherent models may fit."
         },
         {
           "id": "47610317",
@@ -2735,7 +2805,7 @@
           "id": "3507400268",
           "text": "Add another translation stage before the common symbolic solution",
           "isCorrect": false,
-          "feedback": "Not quite. An added story-translation demand preserves the original direction of the prediction. The correct answer is \"Add an arithmetic path that avoids formal equation translation\" because this opens an alternative route.\nA candidate arithmetic route removes the fixed tips, divides the remaining wages by the hourly rate, and interprets/checks the result, without first writing a formal equation. This can accommodate the pattern. Aggregate scores do not identify the route a particular learner used; solution work or process evidence can investigate the explanation. Other coherent models may fit."
+          "feedback": "Not quite. An added story-translation demand preserves the original direction of the prediction. If stories (70% correct) are solved more accurately than bare equations (42% correct), consider how learners might solve the story without passing through the symbolic equation. The correct answer is \"Add an arithmetic path that avoids formal equation translation\" because this opens an alternative route.\nA candidate arithmetic route removes the fixed tips, divides the remaining wages by the hourly rate, and interprets/checks the result, without first writing a formal equation. This can accommodate the pattern. Aggregate scores do not identify the route a particular learner used; solution work or process evidence can investigate the explanation. Other coherent models may fit."
         }
       ],
       "explanation": "",
@@ -2758,7 +2828,7 @@
           "id": "3507400268",
           "text": "Add another translation stage before the common symbolic solution",
           "isCorrect": false,
-          "feedback": "Not quite. An added story-translation demand preserves the original direction of the prediction. The correct answer is \"Add an arithmetic path that avoids formal equation translation\" because this opens an alternative route.\nA candidate arithmetic route removes the fixed tips, divides the remaining wages by the hourly rate, and interprets/checks the result, without first writing a formal equation. This can accommodate the pattern. Aggregate scores do not identify the route a particular learner used; solution work or process evidence can investigate the explanation. Other coherent models may fit."
+          "feedback": "Not quite. An added story-translation demand preserves the original direction of the prediction. If stories (70% correct) are solved more accurately than bare equations (42% correct), consider how learners might solve the story without passing through the symbolic equation. The correct answer is \"Add an arithmetic path that avoids formal equation translation\" because this opens an alternative route.\nA candidate arithmetic route removes the fixed tips, divides the remaining wages by the hourly rate, and interprets/checks the result, without first writing a formal equation. This can accommodate the pattern. Aggregate scores do not identify the route a particular learner used; solution work or process evidence can investigate the explanation. Other coherent models may fit."
         },
         {
           "id": "47610317",
@@ -2770,7 +2840,7 @@
           "id": "3111088076",
           "text": "Give both versions the same additional checking stage",
           "isCorrect": false,
-          "feedback": "Not quite. Adding the same stage to both versions leaves the extra story demands unexplained. The correct answer is \"Add an arithmetic path that avoids formal equation translation\" because this opens an alternative route.\nA candidate arithmetic route removes the fixed tips, divides the remaining wages by the hourly rate, and interprets/checks the result, without first writing a formal equation. This can accommodate the pattern. Aggregate scores do not identify the route a particular learner used; solution work or process evidence can investigate the explanation. Other coherent models may fit."
+          "feedback": "Not quite. Adding the same stage to both versions leaves the extra story demands unexplained. If stories (70% correct) are solved more accurately than bare equations (42% correct), consider how learners might solve the story without passing through the symbolic equation. The correct answer is \"Add an arithmetic path that avoids formal equation translation\" because this opens an alternative route.\nA candidate arithmetic route removes the fixed tips, divides the remaining wages by the hourly rate, and interprets/checks the result, without first writing a formal equation. This can accommodate the pattern. Aggregate scores do not identify the route a particular learner used; solution work or process evidence can investigate the explanation. Other coherent models may fit."
         }
       ],
       "explanation": "",
@@ -2793,19 +2863,19 @@
           "id": "1211742326",
           "text": "Remove the fixed tips from the stated total earnings",
           "isCorrect": false,
-          "feedback": "Not quite. Removing tips repeats the preceding achievement and leaves the next transition hidden. The correct answer is \"Divide the remaining wages by the stated hourly rate\" because it fits the stated task process."
+          "feedback": "Not quite. Removing tips repeats the preceding achievement and leaves the next transition hidden. Once fixed tips ($66) are subtracted from total earnings ($81.90) to leave hourly wages ($15.90), ask what arithmetic operation converts hourly wages into hours worked. The correct answer is \"Divide the remaining wages by the stated hourly rate\" because it fits the stated task process.\n\nUnpacking the arithmetic route: Separating fixed tips ($81.90 - $66 = $15.90) yields hourly wages, not hours. Explicitly inserting 'divide remaining wages by the hourly rate ($15.90 / $6 = 2.65)' completes the bridge to the goal state."
         },
         {
           "id": "440595463",
           "text": "State the justified hours as the answer to the story",
           "isCorrect": false,
-          "feedback": "Not quite. Stating the answer repeats the goal without exposing how the remaining wages become hours. The correct answer is \"Divide the remaining wages by the stated hourly rate\" because it fits the stated task process."
+          "feedback": "Not quite. Stating the answer repeats the goal without exposing how the remaining wages become hours. Once fixed tips ($66) are subtracted from total earnings ($81.90) to leave hourly wages ($15.90), ask what arithmetic operation converts hourly wages into hours worked. The correct answer is \"Divide the remaining wages by the stated hourly rate\" because it fits the stated task process.\n\nUnpacking the arithmetic route: Separating fixed tips ($81.90 - $66 = $15.90) yields hourly wages, not hours. Explicitly inserting 'divide remaining wages by the hourly rate ($15.90 / $6 = 2.65)' completes the bridge to the goal state."
         },
         {
           "id": "1976588711",
           "text": "Divide the remaining wages by the stated hourly rate",
           "isCorrect": true,
-          "feedback": "Correct. Dividing the remaining wages by the hourly rate links the separated amount to hours worked."
+          "feedback": "Correct. Dividing the remaining wages by the hourly rate links the separated amount to hours worked.\n\nUnpacking the arithmetic route: Separating fixed tips ($81.90 - $66 = $15.90) yields hourly wages, not hours. Explicitly inserting 'divide remaining wages by the hourly rate ($15.90 / $6 = 2.65)' completes the bridge to the goal state."
         }
       ],
       "explanation": "",
@@ -2829,19 +2899,19 @@
           "id": "1211742326",
           "text": "Remove the fixed tips from the stated total earnings",
           "isCorrect": false,
-          "feedback": "Not quite. Removing tips repeats the preceding achievement and leaves the next transition hidden. The correct answer is \"Divide the remaining wages by the stated hourly rate\" because it fits the stated task process."
+          "feedback": "Not quite. Removing tips repeats the preceding achievement and leaves the next transition hidden. Once fixed tips ($66) are subtracted from total earnings ($81.90) to leave hourly wages ($15.90), ask what arithmetic operation converts hourly wages into hours worked. The correct answer is \"Divide the remaining wages by the stated hourly rate\" because it fits the stated task process.\n\nUnpacking the arithmetic route: Separating fixed tips ($81.90 - $66 = $15.90) yields hourly wages, not hours. Explicitly inserting 'divide remaining wages by the hourly rate ($15.90 / $6 = 2.65)' completes the bridge to the goal state."
         },
         {
           "id": "1976588711",
           "text": "Divide the remaining wages by the stated hourly rate",
           "isCorrect": true,
-          "feedback": "Correct. Dividing the remaining wages by the hourly rate links the separated amount to hours worked."
+          "feedback": "Correct. Dividing the remaining wages by the hourly rate links the separated amount to hours worked.\n\nUnpacking the arithmetic route: Separating fixed tips ($81.90 - $66 = $15.90) yields hourly wages, not hours. Explicitly inserting 'divide remaining wages by the hourly rate ($15.90 / $6 = 2.65)' completes the bridge to the goal state."
         },
         {
           "id": "440595463",
           "text": "State the justified hours as the answer to the story",
           "isCorrect": false,
-          "feedback": "Not quite. Stating the answer repeats the goal without exposing how the remaining wages become hours. The correct answer is \"Divide the remaining wages by the stated hourly rate\" because it fits the stated task process."
+          "feedback": "Not quite. Stating the answer repeats the goal without exposing how the remaining wages become hours. Once fixed tips ($66) are subtracted from total earnings ($81.90) to leave hourly wages ($15.90), ask what arithmetic operation converts hourly wages into hours worked. The correct answer is \"Divide the remaining wages by the stated hourly rate\" because it fits the stated task process.\n\nUnpacking the arithmetic route: Separating fixed tips ($81.90 - $66 = $15.90) yields hourly wages, not hours. Explicitly inserting 'divide remaining wages by the hourly rate ($15.90 / $6 = 2.65)' completes the bridge to the goal state."
         }
       ],
       "explanation": "",
@@ -2865,19 +2935,19 @@
           "id": "1830373982",
           "text": "IF earnings combine fixed tips and hourly wages, THEN add the fixed tips to the total earnings",
           "isCorrect": false,
-          "feedback": "Not quite. Adding tips to a total that includes them counts the fixed component twice. The correct answer is \"IF earnings combine fixed tips and hourly wages, THEN remove the fixed tips to obtain hourly wages\" because it fits the stated task process."
+          "feedback": "Not quite. Adding tips to a total that includes them counts the fixed component twice. Match the IF condition (total pay mixes fixed tips and hourly wages) with the exact first action needed to isolate the hourly-wage portion. The correct answer is \"IF earnings combine fixed tips and hourly wages, THEN remove the fixed tips to obtain hourly wages\" because it fits the stated task process.\n\nIF-THEN production rule: 'IF earnings combine fixed tips and hourly wages, THEN remove fixed tips to obtain hourly wages' pairs the specific problem structure with the first mental operation on the informal arithmetic route."
         },
         {
           "id": "4165656948",
           "text": "IF earnings combine fixed tips and hourly wages, THEN divide total earnings by the hourly rate",
           "isCorrect": false,
-          "feedback": "Not quite. Dividing total earnings treats fixed tips as though they were hourly wages. The correct answer is \"IF earnings combine fixed tips and hourly wages, THEN remove the fixed tips to obtain hourly wages\" because it fits the stated task process."
+          "feedback": "Not quite. Dividing total earnings treats fixed tips as though they were hourly wages. Match the IF condition (total pay mixes fixed tips and hourly wages) with the exact first action needed to isolate the hourly-wage portion. The correct answer is \"IF earnings combine fixed tips and hourly wages, THEN remove the fixed tips to obtain hourly wages\" because it fits the stated task process.\n\nIF-THEN production rule: 'IF earnings combine fixed tips and hourly wages, THEN remove fixed tips to obtain hourly wages' pairs the specific problem structure with the first mental operation on the informal arithmetic route."
         },
         {
           "id": "449403513",
           "text": "IF earnings combine fixed tips and hourly wages, THEN remove the fixed tips to obtain hourly wages",
           "isCorrect": true,
-          "feedback": "Correct. The condition identifies mixed earnings and the action initiates the modeled separation step."
+          "feedback": "Correct. The condition identifies mixed earnings and the action initiates the modeled separation step.\n\nIF-THEN production rule: 'IF earnings combine fixed tips and hourly wages, THEN remove fixed tips to obtain hourly wages' pairs the specific problem structure with the first mental operation on the informal arithmetic route."
         }
       ],
       "explanation": "",
@@ -2901,19 +2971,19 @@
           "id": "4165656948",
           "text": "IF earnings combine fixed tips and hourly wages, THEN divide total earnings by the hourly rate",
           "isCorrect": false,
-          "feedback": "Not quite. Dividing total earnings treats fixed tips as though they were hourly wages. The correct answer is \"IF earnings combine fixed tips and hourly wages, THEN remove the fixed tips to obtain hourly wages\" because it fits the stated task process."
+          "feedback": "Not quite. Dividing total earnings treats fixed tips as though they were hourly wages. Match the IF condition (total pay mixes fixed tips and hourly wages) with the exact first action needed to isolate the hourly-wage portion. The correct answer is \"IF earnings combine fixed tips and hourly wages, THEN remove the fixed tips to obtain hourly wages\" because it fits the stated task process.\n\nIF-THEN production rule: 'IF earnings combine fixed tips and hourly wages, THEN remove fixed tips to obtain hourly wages' pairs the specific problem structure with the first mental operation on the informal arithmetic route."
         },
         {
           "id": "449403513",
           "text": "IF earnings combine fixed tips and hourly wages, THEN remove the fixed tips to obtain hourly wages",
           "isCorrect": true,
-          "feedback": "Correct. The condition identifies mixed earnings and the action initiates the modeled separation step."
+          "feedback": "Correct. The condition identifies mixed earnings and the action initiates the modeled separation step.\n\nIF-THEN production rule: 'IF earnings combine fixed tips and hourly wages, THEN remove fixed tips to obtain hourly wages' pairs the specific problem structure with the first mental operation on the informal arithmetic route."
         },
         {
           "id": "1830373982",
           "text": "IF earnings combine fixed tips and hourly wages, THEN add the fixed tips to the total earnings",
           "isCorrect": false,
-          "feedback": "Not quite. Adding tips to a total that includes them counts the fixed component twice. The correct answer is \"IF earnings combine fixed tips and hourly wages, THEN remove the fixed tips to obtain hourly wages\" because it fits the stated task process."
+          "feedback": "Not quite. Adding tips to a total that includes them counts the fixed component twice. Match the IF condition (total pay mixes fixed tips and hourly wages) with the exact first action needed to isolate the hourly-wage portion. The correct answer is \"IF earnings combine fixed tips and hourly wages, THEN remove the fixed tips to obtain hourly wages\" because it fits the stated task process.\n\nIF-THEN production rule: 'IF earnings combine fixed tips and hourly wages, THEN remove fixed tips to obtain hourly wages' pairs the specific problem structure with the first mental operation on the informal arithmetic route."
         }
       ],
       "explanation": "",
@@ -2937,7 +3007,7 @@
           "id": "2233180514",
           "text": "Practice dividing a supplied wage amount by the hourly rate",
           "isCorrect": false,
-          "feedback": "Not quite. This practices the later division after the difficult separation decision is already supplied. The correct answer is \"Practice identifying the wage component of the stated total amount\" because it fits the stated task process.\nInstructional targeting principle (LO4): Effective practice isolates and elicits the specific decision where performance breaks down (separating hourly wages from fixed tips). Supplying separated wages to rehearse division bypasses the bottleneck, and repeating the whole story leaves the difficult step unfocused."
+          "feedback": "Not quite. This practices the later division after the difficult separation decision is already supplied. Target practice directly at the exact decision where learners struggle (isolating hourly wages from total pay), rather than giving them that step already done. The correct answer is \"Practice identifying the wage component of the stated total amount\" because it fits the stated task process.\nInstructional targeting principle (LO4): Effective practice isolates and elicits the specific decision where performance breaks down (separating hourly wages from fixed tips). Supplying separated wages to rehearse division bypasses the bottleneck, and repeating the whole story leaves the difficult step unfocused."
         },
         {
           "id": "4263915713",
@@ -2949,7 +3019,7 @@
           "id": "2578259289",
           "text": "Practice interpreting a supplied numerical answer as worked hours",
           "isCorrect": false,
-          "feedback": "Not quite. This practices the final interpretation after the difficult quantity decision is already supplied. The correct answer is \"Practice identifying the wage component of the stated total amount\" because it fits the stated task process.\nInstructional targeting principle (LO4): Effective practice isolates and elicits the specific decision where performance breaks down (separating hourly wages from fixed tips). Supplying separated wages to rehearse division bypasses the bottleneck, and repeating the whole story leaves the difficult step unfocused."
+          "feedback": "Not quite. This practices the final interpretation after the difficult quantity decision is already supplied. Target practice directly at the exact decision where learners struggle (isolating hourly wages from total pay), rather than giving them that step already done. The correct answer is \"Practice identifying the wage component of the stated total amount\" because it fits the stated task process.\nInstructional targeting principle (LO4): Effective practice isolates and elicits the specific decision where performance breaks down (separating hourly wages from fixed tips). Supplying separated wages to rehearse division bypasses the bottleneck, and repeating the whole story leaves the difficult step unfocused."
         }
       ],
       "explanation": "",
@@ -2972,7 +3042,7 @@
           "id": "2578259289",
           "text": "Practice interpreting a supplied numerical answer as worked hours",
           "isCorrect": false,
-          "feedback": "Not quite. This practices the final interpretation after the difficult quantity decision is already supplied. The correct answer is \"Practice identifying the wage component of the stated total amount\" because it fits the stated task process.\nInstructional targeting principle (LO4): Effective practice isolates and elicits the specific decision where performance breaks down (separating hourly wages from fixed tips). Supplying separated wages to rehearse division bypasses the bottleneck, and repeating the whole story leaves the difficult step unfocused."
+          "feedback": "Not quite. This practices the final interpretation after the difficult quantity decision is already supplied. Target practice directly at the exact decision where learners struggle (isolating hourly wages from total pay), rather than giving them that step already done. The correct answer is \"Practice identifying the wage component of the stated total amount\" because it fits the stated task process.\nInstructional targeting principle (LO4): Effective practice isolates and elicits the specific decision where performance breaks down (separating hourly wages from fixed tips). Supplying separated wages to rehearse division bypasses the bottleneck, and repeating the whole story leaves the difficult step unfocused."
         },
         {
           "id": "4263915713",
@@ -2984,7 +3054,7 @@
           "id": "2233180514",
           "text": "Practice dividing a supplied wage amount by the hourly rate",
           "isCorrect": false,
-          "feedback": "Not quite. This practices the later division after the difficult separation decision is already supplied. The correct answer is \"Practice identifying the wage component of the stated total amount\" because it fits the stated task process.\nInstructional targeting principle (LO4): Effective practice isolates and elicits the specific decision where performance breaks down (separating hourly wages from fixed tips). Supplying separated wages to rehearse division bypasses the bottleneck, and repeating the whole story leaves the difficult step unfocused."
+          "feedback": "Not quite. This practices the later division after the difficult separation decision is already supplied. Target practice directly at the exact decision where learners struggle (isolating hourly wages from total pay), rather than giving them that step already done. The correct answer is \"Practice identifying the wage component of the stated total amount\" because it fits the stated task process.\nInstructional targeting principle (LO4): Effective practice isolates and elicits the specific decision where performance breaks down (separating hourly wages from fixed tips). Supplying separated wages to rehearse division bypasses the bottleneck, and repeating the whole story leaves the difficult step unfocused."
         }
       ],
       "explanation": "",
@@ -3007,7 +3077,7 @@
           "id": "351437566",
           "text": "Their final answers checked against the stated hourly pay and total earnings",
           "isCorrect": false,
-          "feedback": "Not quite. Checking the same final value does not reveal the intermediate route that produced it. The correct answer is \"Their solution steps showing a symbolic relationship or direct wage calculation\" because it fits the stated task process.\nCoherent equation, arithmetic, or combined routes may be justified.\nTask: determine Ted’s hours. Start: hourly pay, fixed tips, total earnings, and the question. Goal: justified hours with units.\nArithmetic route: separate tips from total earnings → divide the remaining wages by the hourly rate → interpret/check hours.\nIF earnings combine fixed tips and hourly wages, THEN isolate the wages before calculating hours.\nInstruction: practice the modeled decision explicitly. Check solution work to distinguish equation and arithmetic routes."
+          "feedback": "Not quite. Checking the same final value does not reveal the intermediate route that produced it. Since both the equation route and the arithmetic route produce the exact same number (2.65 hours), look for process evidence that exposes intermediate steps. The correct answer is \"Their solution steps showing a symbolic relationship or direct wage calculation\" because it fits the stated task process.\nCoherent equation, arithmetic, or combined routes may be justified.\nTask: determine Ted’s hours. Start: hourly pay, fixed tips, total earnings, and the question. Goal: justified hours with units.\nArithmetic route: separate tips from total earnings → divide the remaining wages by the hourly rate → interpret/check hours.\nIF earnings combine fixed tips and hourly wages, THEN isolate the wages before calculating hours.\nInstruction: practice the modeled decision explicitly. Check solution work to distinguish equation and arithmetic routes."
         },
         {
           "id": "3075573511",
@@ -3019,7 +3089,7 @@
           "id": "2483672230",
           "text": "Their confidence ratings about the reported hours and final earnings calculation",
           "isCorrect": false,
-          "feedback": "Not quite. Confidence describes a judgment about the answer rather than the intermediate operations used. The correct answer is \"Their solution steps showing a symbolic relationship or direct wage calculation\" because it fits the stated task process.\nCoherent equation, arithmetic, or combined routes may be justified.\nTask: determine Ted’s hours. Start: hourly pay, fixed tips, total earnings, and the question. Goal: justified hours with units.\nArithmetic route: separate tips from total earnings → divide the remaining wages by the hourly rate → interpret/check hours.\nIF earnings combine fixed tips and hourly wages, THEN isolate the wages before calculating hours.\nInstruction: practice the modeled decision explicitly. Check solution work to distinguish equation and arithmetic routes."
+          "feedback": "Not quite. Confidence describes a judgment about the answer rather than the intermediate operations used. Since both the equation route and the arithmetic route produce the exact same number (2.65 hours), look for process evidence that exposes intermediate steps. The correct answer is \"Their solution steps showing a symbolic relationship or direct wage calculation\" because it fits the stated task process.\nCoherent equation, arithmetic, or combined routes may be justified.\nTask: determine Ted’s hours. Start: hourly pay, fixed tips, total earnings, and the question. Goal: justified hours with units.\nArithmetic route: separate tips from total earnings → divide the remaining wages by the hourly rate → interpret/check hours.\nIF earnings combine fixed tips and hourly wages, THEN isolate the wages before calculating hours.\nInstruction: practice the modeled decision explicitly. Check solution work to distinguish equation and arithmetic routes."
         }
       ],
       "explanation": "",
@@ -3042,13 +3112,13 @@
           "id": "2483672230",
           "text": "Their confidence ratings about the reported hours and final earnings calculation",
           "isCorrect": false,
-          "feedback": "Not quite. Confidence describes a judgment about the answer rather than the intermediate operations used. The correct answer is \"Their solution steps showing a symbolic relationship or direct wage calculation\" because it fits the stated task process.\nCoherent equation, arithmetic, or combined routes may be justified.\nTask: determine Ted’s hours. Start: hourly pay, fixed tips, total earnings, and the question. Goal: justified hours with units.\nArithmetic route: separate tips from total earnings → divide the remaining wages by the hourly rate → interpret/check hours.\nIF earnings combine fixed tips and hourly wages, THEN isolate the wages before calculating hours.\nInstruction: practice the modeled decision explicitly. Check solution work to distinguish equation and arithmetic routes."
+          "feedback": "Not quite. Confidence describes a judgment about the answer rather than the intermediate operations used. Since both the equation route and the arithmetic route produce the exact same number (2.65 hours), look for process evidence that exposes intermediate steps. The correct answer is \"Their solution steps showing a symbolic relationship or direct wage calculation\" because it fits the stated task process.\nCoherent equation, arithmetic, or combined routes may be justified.\nTask: determine Ted’s hours. Start: hourly pay, fixed tips, total earnings, and the question. Goal: justified hours with units.\nArithmetic route: separate tips from total earnings → divide the remaining wages by the hourly rate → interpret/check hours.\nIF earnings combine fixed tips and hourly wages, THEN isolate the wages before calculating hours.\nInstruction: practice the modeled decision explicitly. Check solution work to distinguish equation and arithmetic routes."
         },
         {
           "id": "351437566",
           "text": "Their final answers checked against the stated hourly pay and total earnings",
           "isCorrect": false,
-          "feedback": "Not quite. Checking the same final value does not reveal the intermediate route that produced it. The correct answer is \"Their solution steps showing a symbolic relationship or direct wage calculation\" because it fits the stated task process.\nCoherent equation, arithmetic, or combined routes may be justified.\nTask: determine Ted’s hours. Start: hourly pay, fixed tips, total earnings, and the question. Goal: justified hours with units.\nArithmetic route: separate tips from total earnings → divide the remaining wages by the hourly rate → interpret/check hours.\nIF earnings combine fixed tips and hourly wages, THEN isolate the wages before calculating hours.\nInstruction: practice the modeled decision explicitly. Check solution work to distinguish equation and arithmetic routes."
+          "feedback": "Not quite. Checking the same final value does not reveal the intermediate route that produced it. Since both the equation route and the arithmetic route produce the exact same number (2.65 hours), look for process evidence that exposes intermediate steps. The correct answer is \"Their solution steps showing a symbolic relationship or direct wage calculation\" because it fits the stated task process.\nCoherent equation, arithmetic, or combined routes may be justified.\nTask: determine Ted’s hours. Start: hourly pay, fixed tips, total earnings, and the question. Goal: justified hours with units.\nArithmetic route: separate tips from total earnings → divide the remaining wages by the hourly rate → interpret/check hours.\nIF earnings combine fixed tips and hourly wages, THEN isolate the wages before calculating hours.\nInstruction: practice the modeled decision explicitly. Check solution work to distinguish equation and arithmetic routes."
         },
         {
           "id": "3075573511",

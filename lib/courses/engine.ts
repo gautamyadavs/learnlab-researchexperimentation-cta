@@ -27,6 +27,8 @@ import {
   type DataShopInteractionRecord,
 } from './datashop-xml'
 import { evaluateWithGeminiTutor } from './gemini-tutor'
+import { diagnoseOrderingSubmission } from './ordering-feedback'
+import { ensureParticipantCertificateInTx } from '@/lib/certificates'
 
 export interface AiTurnClientRecord {
   turnNumber: number
@@ -186,14 +188,9 @@ export function evaluateActivitySubmission(
   }
   const isCorrect = selectedChoiceIds.every((id, idx) => id === act.correctOrderIds[idx])
   const learnerInputText = selectedChoiceIds.map(id => byId.get(id)!).join(' → ')
-  const matchedPositions = selectedChoiceIds.filter(
-    (id, idx) => id === act.correctOrderIds[idx]
-  ).length
   const feedbackShownText = isCorrect
     ? act.correctFeedback
-    : options?.isFirstTutorAttempt
-      ? `Not quite: ${matchedPositions} of ${act.correctOrderIds.length} subgoals are in the proposed position. Adjust the sequence and check again.`
-      : act.incorrectFeedback
+    : diagnoseOrderingSubmission(act, selectedChoiceIds, options)
 
   return {
     isCorrect,
@@ -1858,6 +1855,8 @@ export async function submitPostQuizAttempt(params: {
         },
       }
     }
+
+    await ensureParticipantCertificateInTx(db, ctx.participant.id)
 
     const postRows = await rows(
       db,

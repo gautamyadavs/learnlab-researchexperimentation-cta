@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useParams, useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { ApprovedConsentBody } from '@/components/ApprovedConsentBody'
+import { StudyCompletionCertificateSection } from '@/components/CourseCertificateCard'
 import { NativeCoursePlayer } from '@/components/course/NativeCoursePlayer'
 import { accountClient } from '@/lib/account-client'
 import { Condition, SurveyQuestion } from '@/lib/types'
@@ -124,6 +125,7 @@ export default function StudentCoursePage() {
   const [reviewedInformation, setReviewedInformation] = useState('')
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState('')
+  const [certRefreshSeed, setCertRefreshSeed] = useState(0)
 
   const preQuestions = useMemo(
     () =>
@@ -564,16 +566,23 @@ export default function StudentCoursePage() {
         )}
 
         {step === 'complete' && (
-          <CenteredState
-            title={isNativeCourse ? 'Study participation complete' : 'Course activity reported complete'}
-            body={
-              isNativeCourse
-                ? 'Your responses have been saved. Thank you for contributing to education research.'
-                : 'Your self-reported course activity has been saved. Thank you for contributing to education research.'
-            }
-            actionLabel="Return to portal"
-            href="/student/portal"
-          />
+          <>
+            <CenteredState
+              title={isNativeCourse ? 'Study participation complete' : 'Course activity reported complete'}
+              body={
+                isNativeCourse
+                  ? 'Your responses have been saved. Thank you for contributing to education research.'
+                  : 'Your self-reported course activity has been saved. Thank you for contributing to education research.'
+              }
+              actionLabel="Return to portal"
+              href="/student/portal"
+            />
+            <StudyCompletionCertificateSection
+              studyId={studyId}
+              isNativeCourse={isNativeCourse}
+              refreshSignal={certRefreshSeed}
+            />
+          </>
         )}
 
         {step === 'screener' && (
@@ -722,6 +731,7 @@ export default function StudentCoursePage() {
               <NativeCoursePlayer
                 participantId={payload.participant.id}
                 mode="revisit"
+                onQuizAttemptEvaluated={() => setCertRefreshSeed(n => n + 1)}
               />
             ) : (
               <CourseEmbed url={payload.condition.course_url} />

@@ -123,6 +123,12 @@ export interface McqActivitySpec {
   kcLabels: string[]
 }
 
+export interface OrderingStepLinkRationale {
+  earlierIndex: number
+  laterIndex: number
+  reason: string
+}
+
 export interface OrderingActivitySpec {
   activityId: string
   oliResourceId: string
@@ -134,6 +140,9 @@ export interface OrderingActivitySpec {
   correctOrderIds: string[]
   correctFeedback: string
   incorrectFeedback: string
+  startAnchorReason?: string
+  endAnchorReason?: string
+  stepLinkRationales?: OrderingStepLinkRationale[]
   explanation: string
   objectiveIds: string[]
   kcLabels: string[]

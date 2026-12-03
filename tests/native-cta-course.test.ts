@@ -18,13 +18,14 @@ import {
   withdraw,
 } from '../lib/mysql/operations'
 import { createServiceClient } from '../lib/database'
-import { CONSENT_TEXT, preConsentText } from '../lib/irb'
+import { CONSENT_TEXT, canonicalQuestion, preConsentText } from '../lib/irb'
 import { getCoursePackage } from '../lib/courses/registry'
 import { GET as getCourseSession } from '../app/api/course-session/route'
 import { POST as postCourseTelemetry } from '../app/api/course-telemetry/route'
 import { POST as postCourseInteraction } from '../app/api/course-interaction/route'
 import { GET as getExportDataShop } from '../app/api/export-datashop/route'
 import { GET as getExportTelemetry } from '../app/api/export-course-telemetry/route'
+import { GET as getCertificates } from '../app/api/certificates/route'
 
 const enabled = !!process.env.MYSQL_TEST_URL
 if (enabled) {
@@ -268,9 +269,9 @@ test(
       let learnerP1FormBQuestions: unknown = null
 
       await t.test(
-        'Client payload strips answer keys, enforces v1.3.0 minimal topic prose, resolves dynamic what_is_cta target, and blocks cross-route access',
+        'Client payload strips answer keys, enforces v1.4.0 minimal topic prose, resolves dynamic what_is_cta target, and blocks cross-route access',
         async () => {
-          assert.equal(pkg.version, '1.3.0')
+          assert.equal(pkg.version, '1.4.0')
           for (const slug of ['p1', 'p2', 'p3', 'a1', 'a2', 'a3']) {
             assert.equal(
               pkg.pages[slug].blocks.some(b => b.kind === 'callout'),
@@ -1058,6 +1059,91 @@ test(
           fs.writeFileSync(path.join(sampleDir, 'sample_theoretical_cta_course_events.csv'), ceCsv)
           fs.writeFileSync(path.join(sampleDir, 'sample_theoretical_cta_quiz_attempts.csv'), qaCsv)
           fs.writeFileSync(path.join(sampleDir, 'sample_theoretical_cta_item_interactions.csv'), iiCsv)
+
+          // Verify cross-study course_certificates: >=80% post-test + post-survey issues certificate; <80% does not
+          const postSurveyQId = randomUUID()
+          await insert(getPool(), 'survey_questions', {
+            id: postSurveyQId,
+            condition_id: passiveCond.id,
+            survey_type: 'post',
+            ...canonicalQuestion(33),
+            is_required: true,
+          })
+
+          // Before post_survey is completed, learnerP1 (90%) does not yet have a certificate
+          const preSurveyCertRes = await (
+            await getCertificates(makeReq(`/api/certificates?studyId=${study.id}`, learnerP1.cookie))
+          ).json()
+          assert.equal(preSurveyCertRes.status.earned, false)
+
+          // Learner P1 (90% post-test) completes post_survey -> earns certificate!
+          await recordProgress({
+            p_participant_id: learnerP1.participantId,
+            p_student_auth_id: learnerP1.id,
+            p_email: learnerP1.email,
+            p_action: 'post_survey',
+            p_responses: { [postSurveyQId]: 'No' },
+          })
+          const postSurveyCertRes = await (
+            await getCertificates(makeReq(`/api/certificates?studyId=${study.id}`, learnerP1.cookie))
+          ).json()
+          assert.equal(postSurveyCertRes.status.earned, true)
+          assert.equal(postSurveyCertRes.status.certificate.qualifyingScorePct, 90)
+          assert.match(postSurveyCertRes.status.certificate.certificateCode, /^LL-CERT-\d{4}-[0-9A-F]{8}$/)
+
+          // SVG render endpoint returns filled single-template SVG
+          const svgText = await (
+            await getCertificates(
+              makeReq(
+                `/api/certificates?certificateCode=${postSurveyCertRes.status.certificate.certificateCode}&format=svg`,
+                learnerP1.cookie
+              )
+            )
+          ).text()
+          assert.match(svgText, /Certificate of Completion/)
+          assert.match(svgText, /90%/)
+
+          // Learner P2 (70% post-test < 80%) completes course + post_survey -> does NOT earn certificate
+          await recordProgress({
+            p_participant_id: learnerP2.participantId,
+            p_student_auth_id: learnerP2.id,
+            p_email: learnerP2.email,
+            p_action: 'course_complete',
+            p_responses: {},
+          })
+          await recordProgress({
+            p_participant_id: learnerP2.participantId,
+            p_student_auth_id: learnerP2.id,
+            p_email: learnerP2.email,
+            p_action: 'post_survey',
+            p_responses: { [postSurveyQId]: 'No' },
+          })
+          const p2CertRes = await (
+            await getCertificates(makeReq(`/api/certificates?studyId=${study.id}`, learnerP2.cookie))
+          ).json()
+          assert.equal(p2CertRes.status.earned, false)
+          assert.equal(p2CertRes.status.bestPostQuizScorePct, 70)
+
+          // Researcher export kind=certificates includes learnerP1 and excludes learnerP2
+          const certCsv = await (
+            await getExportTelemetry(
+              makeReq(`/api/export-course-telemetry?studyId=${study.id}&kind=certificates&format=csv`, adminUser.cookie)
+            )
+          ).text()
+          assert.match(certCsv, new RegExp(postSurveyCertRes.status.certificate.certificateCode))
+          assert.doesNotMatch(certCsv, new RegExp(learnerP2.email))
+
+          // Append-only triggers block UPDATE and DELETE on course_certificates
+          await assert.rejects(
+            getPool().query("UPDATE course_certificates SET recipient_name='Tampered' WHERE participant_id=?", [
+              learnerP1.participantId,
+            ]),
+            /append-only/
+          )
+          await assert.rejects(
+            getPool().query('DELETE FROM course_certificates WHERE participant_id=?', [learnerP1.participantId]),
+            /cannot be deleted/
+          )
         }
       )
     } finally {

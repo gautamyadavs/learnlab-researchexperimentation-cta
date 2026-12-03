@@ -70,6 +70,134 @@ def build_kc_labels(obj_ids: list[str], obj_lookup: dict) -> list[str]:
     return kc_labels
 
 
+TUTOR_FEEDBACK_COACHING: dict[str, dict[str, str]] = {
+    "T01": {
+        "try1_cue": "Ask whether a person could sit down right now and carry out one concrete problem with specified inputs, rather than naming a broad topic.",
+        "principle": "",
+    },
+    "T02a": {
+        "try1_cue": "Check what raw materials and question sit in front of the solver before any sorting, graphing, or mental transformation begins.",
+        "principle": "Initial-state principle: The initial state records only the external inputs and question supplied at the start of one task (here, the player table, field definitions, and tour-comparison question), before any intermediate work occurs.",
+    },
+    "T02b": {
+        "try1_cue": "Ask what a complete, well-supported final product for this single task looks like, rather than an unfinished chart or long-term student growth.",
+        "principle": "",
+    },
+    "T03a": {
+        "try1_cue": "Look for the missing reasoning step between picking relevant columns (money, tour) and knowing which display type fits those columns.",
+        "principle": "Unpacking principle: Entering novices often jump straight from naming variables to picking a chart by guesswork. Inserting an explicit subgoal to classify each variable as a numerical amount (money) or group category (tour) supplies the basis needed to choose an appropriate display.",
+    },
+    "T03b": {
+        "try1_cue": "Focus on the exact step the prompt says entering learners cannot yet perform on their own, rather than steps before or after that gap.",
+        "principle": "",
+    },
+    "T05": {
+        "try1_cue": "Match the IF cue (relevant variables identified) to the very next subgoal in the model rather than skipping ahead to choosing or reading a chart.",
+        "principle": "",
+    },
+    "T06a": {
+        "try1_cue": "Notice what the speaker is doing with money, tour, and rank in lines 5 to 8: deciding which supplied columns matter and setting an unneeded column aside.",
+        "principle": "Protocol-mapping principle: Selecting needed columns (money, tour) and ruling out irrelevant ones (rank) directly evidences Subgoal 2 (Identify relevant variables), whereas classifying measurement types (Subgoal 3) has not happened yet.",
+    },
+    "T06b": {
+        "try1_cue": "Distinguish between announcing which graph to use ('I am gonna do a boxplot') and explaining variable types or actually running the software.",
+        "principle": "Protocol-mapping principle: Naming a planned display evidences Subgoal 4 (Select an appropriate analysis). Notice how the novice jumps from identifying variables (lines 5 to 8) to picking a boxplot (line 10) without verbalizing Subgoal 3 (characterizing variable types).",
+    },
+    "T06c": {
+        "try1_cue": "Focus on what the observer's bracketed action note records: executing the procedure in the statistics package rather than choosing or reading it.",
+        "principle": "Protocol-mapping principle: Think-aloud protocols combine spoken words with observed interface actions. Running the software command to generate the boxplot directly evidences Subgoal 5 (Conduct the analysis).",
+    },
+    "T06d": {
+        "try1_cue": "Look at what lines 13 to 18 do with the finished boxplot: reading off averages, spread, and outliers from the display.",
+        "principle": "Protocol-mapping principle: Describing visible features of the graph (lower average, smaller variation, outliers) evidences Subgoal 6 (Interpret the results), which is distinct from judging whether that evidence suffices to answer the original question (Subgoal 7).",
+    },
+    "T06e": {
+        "try1_cue": "Compare the steps present in lines 2 to 10 (question restated, variables picked, boxplot chosen) against the seven-subgoal list to spot which bridge was skipped.",
+        "principle": "Omission diagnosis: Between identifying money and tour (Subgoal 2) and choosing a boxplot (Subgoal 4), the record contains no explicit statement of Subgoal 3 (characterizing money as quantitative and tour as categorical).",
+    },
+    "T06f": {
+        "try1_cue": "Check the very end of the seven-subgoal model after interpreting features of the graph (lines 13 to 18).",
+        "principle": "",
+    },
+    "T07": {
+        "try1_cue": "Remember that rapid or tacit thinking can go unspoken in a single short excerpt, while a lucky plot choice also does not prove silent reasoning.",
+        "principle": "",
+    },
+    "T08": {
+        "try1_cue": "Think about what makes an empirical result surprising and diagnostic: having an explicit predicted process ahead of time that data can confirm or contradict.",
+        "principle": "",
+    },
+    "T09a": {
+        "try1_cue": "In the formal equation route, ask what symbolic representation must be built from the story quantities before you can solve for the unknown hours.",
+        "principle": "Equation-route state: Translating the story into an explicit quantitative relationship (6h + 66 = 81.90) creates the intermediate representation needed before algebraic isolation can occur.",
+    },
+    "T09b": {
+        "try1_cue": "Look for the concrete state achieved right after solving 6h + 66 = 81.90 and right before attaching story units ('2.65 hours').",
+        "principle": "",
+    },
+    "T10": {
+        "try1_cue": "Compare the required steps inside the stipulated model itself (translation + solving + interpretation vs. solving alone), rather than introducing outside intuitions.",
+        "principle": "",
+    },
+    "T11": {
+        "try1_cue": "If stories (70% correct) are solved more accurately than bare equations (42% correct), consider how learners might solve the story without passing through the symbolic equation.",
+        "principle": "",
+    },
+    "T12a": {
+        "try1_cue": "Once fixed tips ($66) are subtracted from total earnings ($81.90) to leave hourly wages ($15.90), ask what arithmetic operation converts hourly wages into hours worked.",
+        "principle": "Unpacking the arithmetic route: Separating fixed tips ($81.90 - $66 = $15.90) yields hourly wages, not hours. Explicitly inserting 'divide remaining wages by the hourly rate ($15.90 / $6 = 2.65)' completes the bridge to the goal state.",
+    },
+    "T12b": {
+        "try1_cue": "Match the IF condition (total pay mixes fixed tips and hourly wages) with the exact first action needed to isolate the hourly-wage portion.",
+        "principle": "IF-THEN production rule: 'IF earnings combine fixed tips and hourly wages, THEN remove fixed tips to obtain hourly wages' pairs the specific problem structure with the first mental operation on the informal arithmetic route.",
+    },
+    "T12c": {
+        "try1_cue": "Target practice directly at the exact decision where learners struggle (isolating hourly wages from total pay), rather than giving them that step already done.",
+        "principle": "",
+    },
+    "T12d": {
+        "try1_cue": "Since both the equation route and the arithmetic route produce the exact same number (2.65 hours), look for process evidence that exposes intermediate steps.",
+        "principle": "",
+    },
+}
+
+
+def enrich_tutor_feedback(code: str, is_correct: bool, raw_fb: str) -> str:
+    base_code = code[:-4] if code.endswith("_opt") else code
+    fb = raw_fb.replace(
+        "The model will be summarized again in T12 after the evidence comparison.",
+        "",
+    )
+    fb = re.sub(r"\n{3,}", "\n\n", fb).strip()
+    coaching = TUTOR_FEEDBACK_COACHING.get(base_code)
+    if not coaching:
+        return fb
+
+    if not is_correct and coaching["try1_cue"]:
+        # Inject coaching cue right before "The correct answer is..." in paragraph 1 so Try 1
+        # (which strips "The correct answer is...") delivers rich, non-spoiling guidance!
+        parts = fb.split("\n", 1)
+        p1 = parts[0].strip()
+        rest = f"\n{parts[1]}" if len(parts) > 1 else ""
+        m = re.search(r"\s*The (?:correct|better) answer is\b", p1, flags=re.IGNORECASE)
+        if m:
+            before = p1[: m.start()].rstrip()
+            if not before.endswith((".", "!", "?")):
+                before += "."
+            reveal = p1[m.start() :].lstrip()
+            p1 = f"{before} {coaching['try1_cue']} {reveal}"
+        else:
+            if not p1.endswith((".", "!", "?")):
+                p1 += "."
+            p1 = f"{p1} {coaching['try1_cue']}"
+        fb = f"{p1}{rest}"
+
+    if coaching["principle"] and coaching["principle"] not in fb:
+        fb = f"{fb}\n\n{coaching['principle']}"
+
+    return clean_copy(fb)
+
+
 def parse_mcq_activity(act: dict, code: str, tutor_flag: str, obj_lookup: dict) -> dict:
     part = act["content"]["authoring"]["parts"][0]
     raw_choices = act["content"]["choices"]
@@ -92,16 +220,19 @@ def parse_mcq_activity(act: dict, code: str, tutor_flag: str, obj_lookup: dict) 
     choice_objs = []
     for c in raw_choices:
         cid = c["id"]
-        if cid == corr_cid:
+        is_corr = cid == corr_cid
+        if is_corr:
             fb = corr_fb
         elif cid in targeted_map:
             fb = resp_by_id[targeted_map[cid]]
         else:
             fb = catchall_fb
+        if tutor_flag == "tutor":
+            fb = enrich_tutor_feedback(code, is_corr, fb)
         choice_objs.append({
             "id": cid,
             "text": choice_text_map[cid],
-            "isCorrect": cid == corr_cid,
+            "isCorrect": is_corr,
             "feedback": fb,
         })
 
@@ -160,7 +291,7 @@ def parse_ordering_activity(act: dict, code: str, obj_lookup: dict) -> dict:
     )
 
     obj_ids = act.get("objectives", {}).get("1", [])
-    return {
+    result = {
         "activityId": code,
         "oliResourceId": str(act["id"]),
         "title": clean_copy(act["title"]),
@@ -175,6 +306,46 @@ def parse_ordering_activity(act: dict, code: str, obj_lookup: dict) -> dict:
         "objectiveIds": obj_ids,
         "kcLabels": build_kc_labels(obj_ids, obj_lookup),
     }
+    if len(correct_order) == 7:
+        result["startAnchorReason"] = (
+            "frame the statistical comparison before inspecting columns or running analyses."
+        )
+        result["endAnchorReason"] = (
+            "evaluating how strongly the evidence answers the question comes at the end of the cycle."
+        )
+        result["stepLinkRationales"] = [
+            {
+                "earlierIndex": 0,
+                "laterIndex": 1,
+                "reason": "restating the everyday question in statistical terms tells you which columns are relevant to the comparison.",
+            },
+            {
+                "earlierIndex": 1,
+                "laterIndex": 2,
+                "reason": "isolate which columns matter (money and tour vs. rank) before classifying their measurement types.",
+            },
+            {
+                "earlierIndex": 2,
+                "laterIndex": 3,
+                "reason": "checking that one variable names groups and the other records numerical amounts is what justifies choosing a display such as a boxplot.",
+            },
+            {
+                "earlierIndex": 3,
+                "laterIndex": 4,
+                "reason": "an analyst must select which representation or test fits the problem before executing it in software.",
+            },
+            {
+                "earlierIndex": 4,
+                "laterIndex": 5,
+                "reason": "patterns such as centers, spread, and outliers can only be read after generating the display.",
+            },
+            {
+                "earlierIndex": 5,
+                "laterIndex": 6,
+                "reason": "interpret what the display shows first, then close by judging how strongly those findings answer the original question.",
+            },
+        ]
+    return result
 
 
 def author_form_f_activities(obj_lookup: dict) -> dict[str, dict]:
@@ -851,6 +1022,7 @@ def main():
                         "Explore \"What is Cognitive Task Analysis?\": A brief introduction to the five core concepts used across the module.",
                         "Learn across three topics: Watch each topic's short narrated video explanation, with optional one-at-a-time practice questions available below the Continue button whenever you want to check yourself.",
                         "Take the Quiz: Complete 10-question sets with full explanations at the end of each attempt. Because every attempt gives you 10 new questions from our pool, we encourage taking multiple attempts to solidify mastery.",
+                        "Receive your Course Completion Certificate: Score 80% or higher on the Quiz and complete the Post-Course Survey at the end of the study to earn a downloadable Course Completion Certificate.",
                     ],
                 },
                 {
@@ -880,6 +1052,7 @@ def main():
                         "Explore \"What is Cognitive Task Analysis?\": A brief introduction to the five core concepts used across the module.",
                         "Learn by doing across three topics: Work through the practice questions on each topic page with immediate feedback, with an optional narrated video explanation available below the Continue button whenever you want extra review.",
                         "Take the Quiz: Complete 10-question sets with full explanations at the end of each attempt. Because every attempt gives you 10 new questions from our pool, we encourage taking multiple attempts to solidify mastery.",
+                        "Receive your Course Completion Certificate: Score 80% or higher on the Quiz and complete the Post-Course Survey at the end of the study to earn a downloadable Course Completion Certificate.",
                     ],
                 },
                 {
@@ -1095,8 +1268,8 @@ def main():
 
     package_doc = {
         "packageId": "theoretical_cta_v1",
-        "version": "1.3.0",
-        "compiledAt": "2026-12-02T20:30:00Z",
+        "version": "1.4.0",
+        "compiledAt": "2026-12-03T03:45:00Z",
         "datasetName": "theoretical_cta_emphasis_study_v1",
         "title": "Theoretical CTA: Build and Refine a Task Model",
         "practiceFeedbackMode": "end_of_question",

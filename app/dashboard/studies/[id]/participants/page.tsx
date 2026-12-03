@@ -383,6 +383,13 @@ export default function ParticipantsPage() {
             >
               AI Tutor Turns CSV
             </button>
+            <button
+              onClick={() => void downloadCourseArtifact(`/api/export-course-telemetry?studyId=${studyId}&kind=certificates&format=csv`, `study-${studyId}-course-certificates.csv`)}
+              disabled={downloading || !records}
+              className="bg-white border border-emerald-300 text-emerald-800 hover:bg-emerald-100 rounded-xl px-3.5 py-2 text-xs font-semibold disabled:opacity-50"
+            >
+              Course Certificates CSV
+            </button>
           </div>
         </section>
       )}
