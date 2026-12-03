@@ -28,6 +28,13 @@ import { GET as getExportTelemetry } from '../app/api/export-course-telemetry/ro
 import { GET as getRestrictedExport } from '../app/api/export/route'
 import { GET as getCertificates } from '../app/api/certificates/route'
 import { verifyCertificateByPublicToken } from '../lib/certificates'
+import { POST as postMailingList } from '../app/api/mailing-list/route'
+import { POST as postMailingListUnsubscribe } from '../app/api/mailing-list/unsubscribe/route'
+import {
+  GET as getMailingListAnnounce,
+  POST as postMailingListAnnounce,
+} from '../app/api/mailing-list/announce/route'
+import { unprotectMail } from '../lib/mysql/mail'
 
 const enabled = !!process.env.MYSQL_TEST_URL
 if (enabled) {
@@ -1245,6 +1252,114 @@ test(
               [randomUUID(), learnerP1.participantId, passiveCond.id]
             ),
             /foreign key constraint fails/i
+          )
+
+          // Migration 014: Isolated homepage mailing list + manual researcher active-study announcement outbox
+          const sub1Email = `course-alert-1-${randomUUID().slice(0, 6)}@example.test`
+          const sub2Email = `course-alert-2-${randomUUID().slice(0, 6)}@example.test`
+          const sub1Res = await postMailingList(
+            makeReq('/api/mailing-list', '', { email: sub1Email })
+          )
+          assert.equal(sub1Res.status, 200)
+          const sub1Body = await sub1Res.json()
+          assert.equal(
+            sub1Body.message,
+            'You’re on the list. We’ll email you when a new free research course opens.'
+          )
+          // Duplicate signup is idempotent
+          const dupSubRes = await postMailingList(
+            makeReq('/api/mailing-list', '', { email: `  ${sub1Email.toUpperCase()} ` })
+          )
+          assert.equal(dupSubRes.status, 200)
+
+          await postMailingList(makeReq('/api/mailing-list', '', { email: sub2Email }))
+
+          // Verify emails are encrypted at rest (zero plaintext email stored in SQL)
+          const rawSubRows = await rows(getPool(), 'SELECT * FROM course_mailing_list_subscribers')
+          assert.equal(rawSubRows.length, 2)
+          for (const sr of rawSubRows) {
+            assert.doesNotMatch(String(sr.email_encrypted), new RegExp(sub1Email, 'i'))
+            assert.doesNotMatch(String(sr.email_encrypted), new RegExp(sub2Email, 'i'))
+          }
+
+          // Unauthenticated & student callers cannot access researcher announcement preview
+          assert.equal(
+            (await getMailingListAnnounce(makeReq(`/api/mailing-list/announce?studyId=${study.id}`, ''))).status,
+            401
+          )
+          assert.equal(
+            (
+              await getMailingListAnnounce(
+                makeReq(`/api/mailing-list/announce?studyId=${study.id}`, learnerP1.cookie)
+              )
+            ).status,
+            403
+          )
+
+          // Approved researcher loads preview & queues announcement for active enrolling study
+          const previewRes = await (
+            await getMailingListAnnounce(
+              makeReq(`/api/mailing-list/announce?studyId=${study.id}`, adminUser.cookie)
+            )
+          ).json()
+          assert.equal(previewRes.canAnnounce, true)
+          assert.equal(previewRes.activeSubscriberCount, 2)
+          assert.equal(
+            previewRes.preview.subject,
+            'New free LearnLab research course on Theoretical Cognitive Task Analysis (20 seats)'
+          )
+
+          const sendRes = await postMailingListAnnounce(
+            makeReq('/api/mailing-list/announce', adminUser.cookie, { studyId: study.id })
+          )
+          assert.equal(sendRes.status, 200)
+          const sendBody = await sendRes.json()
+          assert.equal(sendBody.queuedCount, 2)
+
+          // Duplicate send without allowResend is rejected (409) to prevent accidental double-broadcast
+          const dupSendRes = await postMailingListAnnounce(
+            makeReq('/api/mailing-list/announce', adminUser.cookie, { studyId: study.id })
+          )
+          assert.equal(dupSendRes.status, 409)
+
+          // 1-click capability token unsubscribe cancels pending outbox row & clears encrypted email
+          const sub1Row = rawSubRows.find(
+            r => unprotectMail(String(r.email_encrypted)) === sub1Email
+          )!
+          assert.ok(sub1Row)
+          const firstToken = unprotectMail(String(sub1Row.unsubscribe_token_encrypted))
+          const unsubLinkRes = await postMailingListUnsubscribe(
+            makeReq('/api/mailing-list/unsubscribe', '', { token: firstToken })
+          )
+          assert.equal(unsubLinkRes.status, 200)
+
+          // Manual researcher email unsubscribe cancels second subscriber's pending outbox row
+          const manualUnsubRes = await postMailingListUnsubscribe(
+            makeReq('/api/mailing-list/unsubscribe', adminUser.cookie, { email: sub2Email })
+          )
+          assert.equal(manualUnsubRes.status, 200)
+
+          const outboxRows = await rows(
+            getPool(),
+            'SELECT payload, canceled_at FROM course_mailing_list_outbox WHERE broadcast_id=?',
+            [sendBody.broadcastId]
+          )
+          assert.equal(outboxRows.length, 2)
+          for (const ob of outboxRows) {
+            assert.equal(ob.payload, null)
+            assert.ok(ob.canceled_at)
+          }
+
+          // Append-only triggers block UPDATE and DELETE on course_mailing_list_broadcasts
+          await assert.rejects(
+            getPool().query("UPDATE course_mailing_list_broadcasts SET subject='Altered' WHERE id=?", [
+              sendBody.broadcastId,
+            ]),
+            /append-only/
+          )
+          await assert.rejects(
+            getPool().query('DELETE FROM course_mailing_list_broadcasts WHERE id=?', [sendBody.broadcastId]),
+            /cannot be deleted/
           )
         }
       )

@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { LearnLabLogo } from '@/components/LearnLabLogo'
+import { CourseMailingListSignup } from '@/components/CourseMailingListSignup'
 import { connection } from 'next/server'
 import { researchCollectionEnabled } from '@/lib/deployment'
 
@@ -75,6 +76,8 @@ export default async function Home() {
             </ol>
           </div>
         </section>
+
+        <CourseMailingListSignup />
       </main>
 
       <footer className="bg-white px-6 py-7 text-center text-xs text-slate-500">

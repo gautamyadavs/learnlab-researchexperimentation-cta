@@ -138,6 +138,8 @@ phase=migrations
 sed "s/'app-host'/'localhost'/g" "$target/tools/mysql-grants.example.sql" | "${client[@]}" >"$target/installation/runtime-grants.log" 2>&1
 "${client[@]}" >>"$target/installation/runtime-grants.log" 2>&1 <<'SQL'
 GRANT SELECT,UPDATE ON learnlab_research.auth_mail_outbox TO 'learnlab_mail'@'localhost';
+GRANT SELECT ON learnlab_research.course_mailing_list_subscribers TO 'learnlab_mail'@'localhost';
+GRANT SELECT,UPDATE ON learnlab_research.course_mailing_list_outbox TO 'learnlab_mail'@'localhost';
 SQL
 "$node" "$target/tools/verify-production-env.mjs" "$config/studies.env"
 "$node" --env-file="$config/studies.env" "$target/tools/production-check.cjs" --empty >"$target/installation/initial-counts.json"
