@@ -13,10 +13,15 @@ test('homepage describes voluntary research, free course completion certificate 
   assert.match(pageEntry, /HomeLandingContent/)
   const homepage = fs.readFileSync('components/HomeLandingContent.tsx', 'utf8')
   assert.match(homepage, /No direct benefit is guaranteed/)
-  assert.match(homepage, /Earn a free Course Completion Certificate/i)
+  assert.match(homepage, /earn a free Course Completion Certificate/i)
   assert.match(homepage, /80% or higher/i)
   assert.doesNotMatch(homepage, /Tell us your birth month and year/i)
   assert.doesNotMatch(homepage, /bg-emerald-/i)
+  assert.doesNotMatch(homepage, /STUDY2026_00000371/)
+  assert.ok(
+    homepage.indexOf('<CourseMailingListSignup />') < homepage.indexOf('id="how-it-works"'),
+    'Mailing list should appear above How it works on the homepage'
+  )
 })
 test('profile writes are disabled and legacy records are retained', () => {
   const profile = fs.readFileSync('app/api/student-profile/route.ts', 'utf8')

@@ -44,10 +44,10 @@ export function CourseMailingListSignup() {
     <section
       id="course-mailing-list-section"
       aria-labelledby="course-mailing-list-heading"
-      className="border-t border-slate-200 bg-[#faf9f7] px-5 py-12 sm:px-8 sm:py-16"
+      className="bg-white px-5 py-10 sm:px-8 sm:py-12"
     >
       <div className="mx-auto w-full max-w-6xl">
-        <div className="sm:rounded-2xl sm:border sm:border-slate-200/90 sm:bg-white sm:p-8 lg:p-10 sm:shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+        <div className="sm:rounded-2xl sm:border sm:border-slate-200/90 sm:bg-[#faf9f7]/55 sm:p-7 lg:p-9">
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start lg:gap-12">
             <div className="lg:col-span-6">
               <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-500">
