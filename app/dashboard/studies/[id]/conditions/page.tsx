@@ -33,6 +33,7 @@ export default function ConditionsPage() {
   const { id: studyId } = useParams<{ id: string }>()
   const [conditions, setConditions] = useState<Condition[]>([])
   const [studyTitle, setStudyTitle] = useState('')
+  const [studyStatus, setStudyStatus] = useState<string>('draft')
   const [loading, setLoading] = useState(true)
   const [showForm, setShowForm] = useState(false)
   const [form, setForm] = useState<ConditionForm>(emptyForm)
@@ -46,6 +47,7 @@ export default function ConditionsPage() {
     try {
       const { study, conditions } = await loadResearchData(studyId)
       setStudyTitle(study.title)
+      setStudyStatus(study.status)
       setForm(current => ({ ...current, max_enrollments: Number(study.target_per_condition ?? 500) }))
       setConditions(conditions)
     } catch (error) { setError((error as Error).message) }
@@ -121,7 +123,7 @@ export default function ConditionsPage() {
     await getToken()
     const res = await fetch(withBasePath(`/api/conditions?id=${id}`), {
       method: 'DELETE',
-      headers: {},
+      headers: { 'Content-Type': 'application/json' },
     })
     if (!res.ok) {
       const data = await res.json() as { error?: string }
@@ -130,6 +132,9 @@ export default function ConditionsPage() {
     }
     await load()
   }
+
+  const isDraft = studyStatus === 'draft'
+  const isClosed = studyStatus === 'closed'
 
   return (
     <div className="max-w-3xl pb-20">
@@ -141,18 +146,30 @@ export default function ConditionsPage() {
         <span className="text-slate-600">Conditions</span>
       </div>
 
-      <div className="flex items-center justify-between mb-6">
+      <div className="flex items-center justify-between gap-4 mb-6">
         <div>
           <h1 className="text-2xl font-bold text-slate-900">Conditions</h1>
           <p className="text-slate-500 text-sm mt-1">At least two conditions are required. Document the approved Appendix B variations in internal notes; materials are locked after launch.</p>
         </div>
-        <button onClick={() => setShowForm(true)}
-          className="bg-blue-600 text-white rounded-xl px-4 py-2 text-sm font-medium hover:bg-blue-700">
-          Add condition
-        </button>
+        {isDraft && (
+          <button
+            onClick={() => setShowForm(true)}
+            className="bg-blue-600 text-white rounded-xl px-4 py-2 text-sm font-medium hover:bg-blue-700 shrink-0"
+          >
+            Add condition
+          </button>
+        )}
       </div>
 
-      {error && <p className="text-sm text-red-600 mb-4">{error}</p>}
+      {!isDraft && (
+        <p className="text-sm bg-amber-50 border border-amber-200 p-4 rounded-xl text-amber-950 mb-4">
+          {isClosed
+            ? 'This study is closed. Condition assignments and seat caps are locked.'
+            : 'Condition definitions and course materials are locked after launch. You can still adjust condition seat caps below.'}
+        </p>
+      )}
+
+      {error && <p role="alert" className="text-sm text-red-600 mb-4">{error}</p>}
 
       {loading ? (
         <p className="text-slate-400 text-sm py-10 text-center">Loading...</p>
@@ -172,7 +189,7 @@ export default function ConditionsPage() {
                       {String.fromCharCode(65 + index)}
                     </span>
                     <h3 className="font-semibold text-slate-900">{condition.label}</h3>
-                    {editingCapId === condition.id ? (
+                    {editingCapId === condition.id && !isClosed ? (
                       <span className="inline-flex items-center gap-1.5">
                         <input
                           type="number"
@@ -198,6 +215,10 @@ export default function ConditionsPage() {
                           Cancel
                         </button>
                       </span>
+                    ) : isClosed ? (
+                      <span className="text-xs bg-slate-100 text-slate-600 rounded-full px-2.5 py-0.5">
+                        cap {condition.max_enrollments ?? 'open'}
+                      </span>
                     ) : (
                       <button
                         type="button"
@@ -222,8 +243,14 @@ export default function ConditionsPage() {
                     <p className="text-xs text-slate-400 mt-1 ml-10 italic">{condition.internal_notes}</p>
                   )}
                 </div>
-                <button onClick={() => deleteCondition(condition.id)}
-                  className="text-xs text-red-400 hover:text-red-600 ml-4">Delete</button>
+                {isDraft && conditions.length > 2 && (
+                  <button
+                    onClick={() => deleteCondition(condition.id)}
+                    className="text-xs text-red-500 hover:text-red-700 ml-4"
+                  >
+                    Delete
+                  </button>
+                )}
               </div>
             </div>
           ))}
@@ -301,7 +328,7 @@ export default function ConditionsPage() {
       )}
 
       <Link href="/dashboard"
-        className="fixed bottom-6 left-60 inline-flex items-center gap-2 text-sm font-medium text-slate-600 bg-white border border-slate-200 hover:border-blue-400 hover:text-blue-600 rounded-lg px-4 py-2 shadow-sm z-10">
+        className="fixed bottom-6 left-4 md:left-60 inline-flex items-center gap-2 text-sm font-medium text-slate-600 bg-white border border-slate-200 hover:border-blue-400 hover:text-blue-600 rounded-lg px-4 py-2 shadow-sm z-10">
         Back to studies
       </Link>
     </div>

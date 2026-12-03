@@ -52,7 +52,7 @@ export async function POST(req: NextRequest) {
     .select()
     .single()
 
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 })
+  if (error) return NextResponse.json({ error: error.message }, { status: error.code === 'P0001' ? 409 : 500 })
 
   return NextResponse.json({ condition })
 }
@@ -85,7 +85,7 @@ export async function DELETE(req: NextRequest) {
   }
 
   const { error } = await db.from('conditions').delete().eq('id', conditionId)
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 })
+  if (error) return NextResponse.json({ error: error.message }, { status: error.code === 'P0001' ? 409 : 500 })
 
   return NextResponse.json({ ok: true })
 }
@@ -125,7 +125,7 @@ export async function PATCH(req: NextRequest) {
     .eq('id', conditionId)
     .select()
     .single()
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 })
+  if (error) return NextResponse.json({ error: error.message }, { status: error.code === 'P0001' ? 409 : 500 })
 
   return NextResponse.json({ condition: updated })
 }

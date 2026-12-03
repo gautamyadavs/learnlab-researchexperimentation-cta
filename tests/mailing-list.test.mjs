@@ -67,6 +67,21 @@ test('composeCourseAnnouncementEmail matches IRB Theoretical CTA completed examp
   assert.match(openEndedOli.text, /automatically evaluated, 10-question post-test/)
   assert.match(openEndedOli.text, /Study activities follow consent\./)
   assert.match(openEndedOli.text, /Open Learning Initiative \(OLI\) platform/)
+
+  // Regression: canonical study.description containing preConsentText must never leak into p1
+  const withPreConsentDesc = composeCourseAnnouncementEmail({
+    learningTopic: 'Worked Examples in Limits',
+    description:
+      'Learning topic: Worked Examples in Limits\nExpected active study time: 60 minutes\nNumber of sessions: 1\nLearning materials available for: 1 month after enrollment.',
+    seatLimit: 400,
+    hasBackgroundCheck: true,
+    isNativeCourse: true,
+  })
+  assert.doesNotMatch(withPreConsentDesc.text, /Learning topic:|Expected active study time:/i)
+  assert.match(
+    withPreConsentDesc.text,
+    /In this online course, you’ll explore core concepts and practical methods in Worked Examples in Limits\./
+  )
 })
 
 test('Migration 014 keeps mailing list strictly isolated from student/participant research tables and homepage mounts optional signup', () => {

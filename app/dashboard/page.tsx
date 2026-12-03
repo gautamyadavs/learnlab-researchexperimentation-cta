@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
-import { accountClient } from '@/lib/account-client'
 import { loadResearchData } from '@/lib/research-client'
 import { Study, StudyStatus } from '@/lib/types'
 import { withBasePath } from '@/lib/base-path'
@@ -64,8 +63,10 @@ export default function DashboardPage() {
   // Launch announcement modal state
   const [announceLoadingStudyId, setAnnounceLoadingStudyId] = useState<string | null>(null)
   const [announceModal, setAnnounceModal] = useState<AnnouncementPreviewModalState | null>(null)
+  const [announceModalError, setAnnounceModalError] = useState('')
   const [allowResendChecked, setAllowResendChecked] = useState(false)
   const [sendingAnnouncement, setSendingAnnouncement] = useState(false)
+  const [downloadingRecruitmentId, setDownloadingRecruitmentId] = useState<string | null>(null)
 
   const loadMailingSummary = useCallback(async () => {
     try {
@@ -103,25 +104,57 @@ export default function DashboardPage() {
   }, [loadStudies])
 
   async function updateStatus(id: string, status: StudyStatus) {
-    const {
-      data: { session },
-    } = await accountClient.auth.getSession()
-    if (!session) return
+    setSaveError('')
+    setStatusNotice('')
+    try {
+      const res = await fetch(withBasePath('/api/studies'), {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ studyId: id, status }),
+      })
 
-    const res = await fetch(withBasePath('/api/studies'), {
-      method: 'PATCH',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({ studyId: id, status }),
-    })
-
-    if (!res.ok) {
-      const data = (await res.json()) as { error?: string }
-      setSaveError(data.error ?? 'Unable to update study status.')
-      return
+      if (!res.ok) {
+        const data = (await res.json().catch(() => ({}))) as { error?: string }
+        setSaveError(data.error ?? 'Unable to update study status.')
+        return
+      }
+      await loadStudies()
+    } catch {
+      setSaveError('Unable to update study status.')
     }
-    await loadStudies()
+  }
+
+  async function downloadRecruitmentEmail(studyId: string, studyTitle: string) {
+    setDownloadingRecruitmentId(studyId)
+    setSaveError('')
+    try {
+      const res = await fetch(
+        withBasePath(`/api/recruitment?studyId=${encodeURIComponent(studyId)}`),
+        { cache: 'no-store' }
+      )
+      if (!res.ok) {
+        const data = (await res.json().catch(() => ({}))) as { error?: string }
+        setSaveError(data.error ?? 'Could not generate recruitment email.')
+        return
+      }
+      const text = await res.text()
+      const blob = new Blob([text], { type: 'text/plain;charset=utf-8' })
+      const url = URL.createObjectURL(blob)
+      const link = document.createElement('a')
+      link.href = url
+      const slug = studyTitle.replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '').toLowerCase() || studyId
+      link.download = `learnlab-recruitment-${slug}.txt`
+      document.body.appendChild(link)
+      link.click()
+      link.remove()
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000)
+    } catch {
+      setSaveError('Could not generate recruitment email.')
+    } finally {
+      setDownloadingRecruitmentId(null)
+    }
   }
 
   async function handleManualUnsubscribe(e: React.FormEvent) {
@@ -168,6 +201,7 @@ export default function DashboardPage() {
     setAnnounceLoadingStudyId(studyId)
     setSaveError('')
     setStatusNotice('')
+    setAnnounceModalError('')
     setAllowResendChecked(false)
     try {
       const res = await fetch(
@@ -190,7 +224,7 @@ export default function DashboardPage() {
   async function confirmSendAnnouncement() {
     if (!announceModal) return
     setSendingAnnouncement(true)
-    setSaveError('')
+    setAnnounceModalError('')
     try {
       const res = await fetch(withBasePath('/api/mailing-list/announce'), {
         method: 'POST',
@@ -206,7 +240,7 @@ export default function DashboardPage() {
         error?: string
       }
       if (!res.ok) {
-        setSaveError(data.error ?? 'Could not queue mailing list announcement.')
+        setAnnounceModalError(data.error ?? 'Could not queue mailing list announcement.')
         return
       }
       const queued = Number(data.queuedCount ?? 0)
@@ -216,7 +250,7 @@ export default function DashboardPage() {
       )
       await loadMailingSummary()
     } catch {
-      setSaveError('Could not queue mailing list announcement.')
+      setAnnounceModalError('Could not queue mailing list announcement.')
     } finally {
       setSendingAnnouncement(false)
     }
@@ -267,6 +301,8 @@ export default function DashboardPage() {
               <p className="text-xs text-slate-500 mt-0.5">
                 <strong>{mailingSummary.activeSubscriberCount}</strong> active subscriber
                 {mailingSummary.activeSubscriberCount === 1 ? '' : 's'}
+                {mailingSummary.unsubscribedCount > 0 &&
+                  ` · ${mailingSummary.unsubscribedCount} unsubscribed`}
                 {mailingSummary.pendingOutboxCount > 0 &&
                   ` · ${mailingSummary.pendingOutboxCount} queued in mail outbox`}
                 {' · '}Honor emailed unsubscribe requests before sending a launch announcement.
@@ -274,7 +310,7 @@ export default function DashboardPage() {
             </div>
             <form
               onSubmit={e => void handleManualUnsubscribe(e)}
-              className="flex items-center gap-2"
+              className="flex w-full sm:w-auto items-center gap-2 shrink-0"
             >
               <input
                 id="manual-unsubscribe-email-input"
@@ -283,13 +319,13 @@ export default function DashboardPage() {
                 onChange={e => setUnsubEmail(e.target.value)}
                 placeholder="Unsubscribe email..."
                 aria-label="Email address to unsubscribe"
-                className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs text-slate-900 placeholder:text-slate-400 focus:border-blue-600 focus:outline-none"
+                className="min-w-0 flex-1 sm:w-52 rounded-lg border border-slate-300 px-3 py-1.5 text-xs text-slate-900 placeholder:text-slate-400 focus:border-blue-600 focus:outline-none"
               />
               <button
                 id="manual-unsubscribe-submit-btn"
                 type="submit"
                 disabled={unsubBusy || !unsubEmail.trim()}
-                className="rounded-lg border border-slate-300 bg-slate-50 hover:bg-slate-100 disabled:opacity-50 px-3 py-1.5 text-xs font-semibold text-slate-700 transition-colors"
+                className="shrink-0 rounded-lg border border-slate-300 bg-slate-50 hover:bg-slate-100 disabled:opacity-50 px-3 py-1.5 text-xs font-semibold text-slate-700 transition-colors"
               >
                 {unsubBusy ? 'Updating...' : 'Unsubscribe'}
               </button>
@@ -338,7 +374,9 @@ export default function DashboardPage() {
               seats={seatCounts[study.id] || study.target_per_condition}
               broadcastInfo={mailingSummary?.broadcastsByStudy[study.id]}
               announceLoading={announceLoadingStudyId === study.id}
+              downloadingRecruitment={downloadingRecruitmentId === study.id}
               onStatus={status => updateStatus(study.id, status)}
+              onDownloadRecruitment={() => void downloadRecruitmentEmail(study.id, study.title)}
               onOpenAnnounce={() => void openAnnouncementModal(study.id)}
             />
           ))}
@@ -386,6 +424,16 @@ export default function DashboardPage() {
               </div>
             )}
 
+            {announceModal.canAnnounce && announceModal.activeSubscriberCount === 0 && (
+              <div
+                id="announce-zero-subscribers-notice"
+                role="status"
+                className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-xs text-slate-700"
+              >
+                There are currently <strong>0 active subscribers</strong> on the mailing list. Once prospective learners subscribe on the homepage, you can send this launch announcement here.
+              </div>
+            )}
+
             {announceModal.previousBroadcastCount > 0 && (
               <div className="rounded-xl border border-amber-200 bg-amber-50/80 p-3.5 space-y-2 text-xs text-amber-950">
                 <p>
@@ -417,6 +465,16 @@ export default function DashboardPage() {
                 {announceModal.preview.text}
               </pre>
             </div>
+
+            {announceModalError && (
+              <p
+                id="announce-modal-error"
+                role="alert"
+                className="rounded-xl border border-red-200 bg-red-50 px-4 py-2.5 text-xs font-medium text-red-700"
+              >
+                {announceModalError}
+              </p>
+            )}
 
             <div className="flex flex-wrap items-center justify-end gap-2.5 pt-2">
               <button
@@ -465,7 +523,9 @@ function StudyCard({
   seats,
   broadcastInfo,
   announceLoading,
+  downloadingRecruitment,
   onStatus,
+  onDownloadRecruitment,
   onOpenAnnounce,
 }: {
   study: Study
@@ -473,13 +533,15 @@ function StudyCard({
   seats: number
   broadcastInfo?: { broadcastCount: number; lastSentAt: string; lastQueuedCount: number }
   announceLoading: boolean
+  downloadingRecruitment: boolean
   onStatus: (status: StudyStatus) => void
+  onDownloadRecruitment: () => void
   onOpenAnnounce: () => void
 }) {
   return (
-    <div className="bg-white rounded-2xl border border-slate-200 p-5">
+    <div className="bg-white rounded-2xl border border-slate-200 p-5 overflow-hidden">
       <div className="flex flex-col lg:flex-row items-start justify-between gap-4 mb-4">
-        <div className="flex-1 min-w-0">
+        <div className="w-full flex-1 min-w-0">
           <div className="flex items-center gap-3 mb-1 flex-wrap">
             <h3 className="font-semibold text-slate-900">{study.title}</h3>
             <span
@@ -498,7 +560,7 @@ function StudyCard({
               </span>
             )}
           </div>
-          <p className="text-sm text-slate-500 truncate">{study.description}</p>
+          <p className="text-sm text-slate-500 line-clamp-2 break-words">{study.description}</p>
           <div className="flex flex-wrap gap-2 mt-2">
             <span className="text-xs bg-blue-50 text-blue-700 rounded-full px-2 py-0.5">
               {study.course_domain}
@@ -541,12 +603,14 @@ function StudyCard({
           label="Eligibility screener"
         />
         <DashboardLink href={`/dashboard/studies/${study.id}/participants`} label="Participants" />
-        <a
-          href={withBasePath(`/api/recruitment?studyId=${study.id}`)}
-          className="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg px-3 py-1.5"
+        <button
+          type="button"
+          disabled={downloadingRecruitment}
+          onClick={onDownloadRecruitment}
+          className="text-xs bg-slate-100 hover:bg-slate-200 disabled:opacity-50 text-slate-700 rounded-lg px-3 py-1.5"
         >
-          Download recruitment email
-        </a>
+          {downloadingRecruitment ? 'Preparing...' : 'Download recruitment email'}
+        </button>
         {study.status === 'active' && (
           <button
             id={`announce-study-btn-${study.id}`}

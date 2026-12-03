@@ -225,24 +225,26 @@ export default function ParticipantsPage() {
     a.href = url
     const suffix = filterCondition === 'all' ? 'all' : filterCondition.replace(/[^a-z0-9]/gi, '_').toLowerCase()
     a.download = `${studyTitle.replace(/[^a-z0-9]/gi, '_').toLowerCase()}_participants_${suffix}.csv`
+    document.body.appendChild(a)
     a.click()
-    URL.revokeObjectURL(url)
+    a.remove()
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000)
   }
 
   async function downloadRecords(format: 'csv' | 'json') {
     setDownloading(true)
     setError('')
     try {
-      const { data: { session } } = await accountClient.auth.getSession()
-      if (!session) throw new Error('Sign in again to export study records.')
       const res = await fetch(withBasePath(`/api/export?studyId=${studyId}&format=${format}`), { headers: {} })
       if (!res.ok) throw new Error('Could not export all study records. Please try again.')
       const url = URL.createObjectURL(await res.blob())
       const link = document.createElement('a')
       link.href = url
       link.download = `study-${studyId}-records.${format}`
+      document.body.appendChild(link)
       link.click()
-      URL.revokeObjectURL(url)
+      link.remove()
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000)
     } catch (e) { setError((e as Error).message) }
     finally { setDownloading(false) }
   }
@@ -251,16 +253,16 @@ export default function ParticipantsPage() {
     setDownloading(true)
     setError('')
     try {
-      const { data: { session } } = await accountClient.auth.getSession()
-      if (!session) throw new Error('Sign in again to export course telemetry.')
       const res = await fetch(withBasePath(endpointPath))
       if (!res.ok) throw new Error('Could not export course dataset. Please try again.')
       const url = URL.createObjectURL(await res.blob())
       const link = document.createElement('a')
       link.href = url
       link.download = filename
+      document.body.appendChild(link)
       link.click()
-      URL.revokeObjectURL(url)
+      link.remove()
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000)
     } catch (e) { setError((e as Error).message) }
     finally { setDownloading(false) }
   }
@@ -552,7 +554,7 @@ export default function ParticipantsPage() {
       </section>}
 
       <Link href="/dashboard"
-        className="fixed bottom-6 left-60 inline-flex items-center gap-2 text-sm font-medium text-slate-600 bg-white border border-slate-200 hover:border-blue-400 hover:text-blue-600 rounded-lg px-4 py-2 shadow-sm z-10">
+        className="fixed bottom-6 left-4 md:left-60 inline-flex items-center gap-2 text-sm font-medium text-slate-600 bg-white border border-slate-200 hover:border-blue-400 hover:text-blue-600 rounded-lg px-4 py-2 shadow-sm z-10">
         Back to studies
       </Link>
     </div>

@@ -64,7 +64,8 @@ export default function ResearcherAdminPage() {
     setUpdating(null)
 
     if (!res.ok) {
-      setError('The researcher status could not be updated.')
+      const payload = (await res.json().catch(() => ({}))) as { error?: string }
+      setError(payload.error || 'The researcher status could not be updated.')
       return
     }
     await load()
@@ -79,12 +80,12 @@ export default function ResearcherAdminPage() {
             <h1 className="text-2xl font-bold text-slate-900">Researcher access</h1>
             <p className="text-sm text-slate-500 mt-1">Under STUDY2026_00000371, studies may be conducted only by Gautam Yadav, Ken Koedinger, Elizabeth McLaughlin, and Yue Wang. Verify account identity before approval. Outside researchers require a separate protocol.</p>
           </div>
-          <Link href="/dashboard" className="border border-slate-300 bg-white rounded-lg px-4 py-2 text-sm text-slate-700">
+          <Link href="/dashboard" className="border border-slate-300 bg-white rounded-lg px-4 py-2 text-sm text-slate-700 hover:bg-slate-50">
             Back to dashboard
           </Link>
         </div>
 
-        {error && <p className="mb-4 border border-red-200 bg-red-50 rounded-lg p-3 text-sm text-red-700">{error}</p>}
+        {error && <p role="alert" className="mb-4 border border-red-200 bg-red-50 rounded-lg p-3 text-sm text-red-700">{error}</p>}
 
         <div className="bg-white border border-slate-200 rounded-lg overflow-hidden">
           {loading ? (
@@ -108,6 +109,11 @@ export default function ResearcherAdminPage() {
                       <td className="px-5 py-4">
                         <p className="font-medium text-slate-900">{researcher.full_name || 'Unnamed researcher'}</p>
                         <p className="text-xs text-slate-500 mt-0.5">{researcher.email}</p>
+                        {researcher.protocol_personnel_name && (
+                          <p className="text-xs text-slate-600 mt-1">
+                            Verified IRB person: <strong>{researcher.protocol_personnel_name}</strong>
+                          </p>
+                        )}
                       </td>
                       <td className="px-5 py-4 text-slate-600">{new Date(researcher.created_at).toLocaleDateString()}</td>
                       <td className="px-5 py-4"><StatusBadge status={researcher.approval_status} /></td>

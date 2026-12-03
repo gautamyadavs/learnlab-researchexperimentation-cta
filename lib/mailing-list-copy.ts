@@ -48,8 +48,14 @@ function normalizeLearningSummarySentence(learningTopic: string, description?: s
   if (topicLower === 'theoretical cognitive task analysis') {
     return 'In this online course, you’ll learn to identify the knowledge and decisions involved in performing a task.'
   }
+  if (
+    topicLower.includes('quantitative cognitive task analysis') ||
+    topicLower.includes('difficulty factors assessment')
+  ) {
+    return 'In this online course, you’ll learn to design and interpret Difficulty Factors Assessments to uncover hidden learning bottlenecks.'
+  }
   const cleaned = (description ?? '').replace(/\s+/g, ' ').trim()
-  if (!cleaned) {
+  if (!cleaned || /^learning topic:\s/i.test(cleaned)) {
     return `In this online course, you’ll explore core concepts and practical methods in ${learningTopic.trim()}.`
   }
   const firstSentenceMatch = cleaned.match(/^[^.!?]+[.!?]/)
