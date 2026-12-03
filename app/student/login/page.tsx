@@ -40,7 +40,7 @@ function StudentLoginForm() {
   }
 
   return (
-    <div className="min-h-screen bg-[#faf9f7] flex items-center justify-center p-4 sm:p-6">
+    <main className="min-h-screen bg-[#faf9f7] flex items-center justify-center p-4 sm:p-6">
       <div className="bg-white rounded-2xl shadow-[0_1px_3px_rgba(15,23,42,0.04)] border border-slate-200/90 w-full max-w-md p-6 sm:p-8">
         <div className="mb-7">
           <Link href="/" className="inline-block mb-5"><LearnLabLogo /></Link>
@@ -51,9 +51,11 @@ function StudentLoginForm() {
         <GoogleSignIn destination={redirect} />
         <form onSubmit={handleLogin} className="space-y-4">
           <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1">Email</label>
+            <label htmlFor="student-login-email" className="block text-sm font-medium text-slate-700 mb-1">Email</label>
             <input
+              id="student-login-email"
               type="email"
+              autoComplete="email"
               required
               value={email}
               onChange={e => setEmail(e.target.value)}
@@ -62,9 +64,11 @@ function StudentLoginForm() {
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1">Password</label>
+            <label htmlFor="student-login-password" className="block text-sm font-medium text-slate-700 mb-1">Password</label>
             <input
+              id="student-login-password"
               type="password"
+              autoComplete="current-password"
               required
               value={password}
               onChange={e => setPassword(e.target.value)}
@@ -94,6 +98,6 @@ function StudentLoginForm() {
           </Link>
         </p>
       </div>
-    </div>
+    </main>
   )
 }

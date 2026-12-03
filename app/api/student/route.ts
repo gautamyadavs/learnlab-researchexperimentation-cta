@@ -9,6 +9,7 @@ type ParticipantCourseRow = {
   study_id: string
   condition_id: string | null
   consent_given_at: string | null
+  withdrawn_at?: string | null
   completed_pre_survey: boolean
   completed_course: boolean
   completed_post_survey: boolean
@@ -55,6 +56,7 @@ export async function GET(req: NextRequest) {
       study_id,
       condition_id,
       consent_given_at,
+      withdrawn_at,
       completed_pre_survey,
       completed_course,
       completed_post_survey,
@@ -80,6 +82,7 @@ export async function GET(req: NextRequest) {
       courseDomain: study?.course_domain || 'General',
       incentiveSummary: study?.incentive_summary || 'Voluntary research · No compensation',
     consentGiven: !!p.consent_given_at,
+    withdrawn: !!p.withdrawn_at,
     completedPreSurvey: p.completed_pre_survey || !condition?.survey_questions.some(q => q.survey_type === 'pre'),
     completedCourse: p.completed_course,
     completedPostSurvey: p.completed_post_survey || !condition?.survey_questions.some(q => q.survey_type === 'post'),

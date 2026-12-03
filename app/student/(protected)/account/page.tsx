@@ -21,8 +21,12 @@ export default function StudentAccountPage() {
       setLoading(false)
       return
     }
-    const userObj = (session as { user?: { name?: string; email?: string } }).user
-    setAccountName(userObj?.name ?? '')
+    const userObj = (
+      session as {
+        user?: { name?: string; email?: string; user_metadata?: { full_name?: string } }
+      }
+    ).user
+    setAccountName(userObj?.user_metadata?.full_name || userObj?.name || '')
     setAccountEmail(userObj?.email ?? '')
 
     try {

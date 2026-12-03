@@ -1,6 +1,7 @@
 'use client'
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
+import Link from 'next/link'
 import { withBasePath } from '@/lib/base-path'
 import {
   CERTIFICATE_SCORE_THRESHOLD_PCT,
@@ -61,16 +62,17 @@ export function CourseCertificateCard({
     return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`
   }, [certificate])
 
-  const verificationHref = useMemo(() => {
+  const verificationRoute = useMemo(() => {
     if (!certificate.verificationId) return null
-    return withBasePath(
-      `/verify-certificate?certificate_id=${encodeURIComponent(certificate.verificationId)}`
-    )
+    return `/verify-certificate?certificate_id=${encodeURIComponent(certificate.verificationId)}`
   }, [certificate.verificationId])
 
   const handleCopyVerificationLink = useCallback(async () => {
-    if (!verificationHref || typeof window === 'undefined') return
-    const absoluteUrl = new URL(verificationHref, window.location.origin).toString()
+    if (!verificationRoute || typeof window === 'undefined') return
+    const isHashPreview = window.location.hash.startsWith('#/')
+    const absoluteUrl = isHashPreview
+      ? `${window.location.origin}${window.location.pathname}#${verificationRoute}`
+      : new URL(withBasePath(verificationRoute), window.location.origin).toString()
     try {
       await navigator.clipboard.writeText(absoluteUrl)
       setCopiedLink(true)
@@ -78,7 +80,7 @@ export function CourseCertificateCard({
     } catch {
       // Clipboard API unavailable
     }
-  }, [verificationHref])
+  }, [verificationRoute])
 
   return (
     <div
@@ -112,16 +114,16 @@ export function CourseCertificateCard({
               {expanded ? 'Hide Preview' : 'View Certificate'}
             </button>
           )}
-          {!hideShareControls && verificationHref && (
+          {!hideShareControls && verificationRoute && (
             <>
-              <a
-                href={verificationHref}
+              <Link
+                href={verificationRoute}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="rounded-xl border border-emerald-300 bg-white hover:bg-emerald-50 text-emerald-900 px-3.5 py-2 text-xs font-semibold transition-colors"
               >
                 Verify Link
-              </a>
+              </Link>
               <button
                 type="button"
                 onClick={() => void handleCopyVerificationLink()}

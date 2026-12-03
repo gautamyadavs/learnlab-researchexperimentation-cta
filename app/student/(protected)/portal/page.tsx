@@ -21,6 +21,7 @@ interface Enrollment {
   completedPreSurvey: boolean
   completedPostSurvey: boolean
   consentGiven: boolean
+  withdrawn?: boolean
   accessExpiresAt: string | null
   accessExpired: boolean
   enrolledAt: string
@@ -28,6 +29,7 @@ interface Enrollment {
 
 function nextStep(course: Enrollment) {
   if (course.accessExpired) return 'View study record'
+  if (course.withdrawn) return 'Revisit materials'
   if (!course.consentGiven) return 'Review consent'
   if (!course.completedPreSurvey) return 'Continue'
   if (!course.completedCourse) return 'Open course'
@@ -194,13 +196,18 @@ function EnrollmentCard({
   course: Enrollment
   hasCertificate?: boolean
 }) {
-  const done = course.completedCourse && course.completedPreSurvey && course.completedPostSurvey
+  const done = !course.withdrawn && course.completedCourse && course.completedPreSurvey && course.completedPostSurvey
   return (
-    <div className="bg-white rounded-2xl border border-blue-100 shadow-sm p-5 flex items-center justify-between gap-4">
+    <div className="bg-white rounded-2xl border border-blue-100 shadow-sm p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-2 flex-wrap">
           <h3 className="font-semibold text-slate-900">{course.studyTitle}</h3>
           <span className="text-xs bg-blue-50 text-blue-700 rounded-full px-2 py-0.5">{course.courseDomain}</span>
+          {course.withdrawn && (
+            <span className="text-xs bg-slate-100 text-slate-600 rounded-full px-2 py-0.5 font-medium">
+              Participation withdrawn
+            </span>
+          )}
           {done && <span className="text-xs bg-green-100 text-green-700 rounded-full px-2 py-0.5">Completed</span>}
           {hasCertificate && (
             <span className="text-xs bg-emerald-100 text-emerald-800 rounded-full px-2 py-0.5 font-medium">
@@ -217,7 +224,7 @@ function EnrollmentCard({
       </div>
       <Link
         href={`/student/courses/${course.studyId}`}
-        className="flex-shrink-0 bg-blue-600 text-white rounded-xl px-4 py-2 text-sm font-medium hover:bg-blue-700 transition-colors"
+        className="self-start sm:self-center flex-shrink-0 bg-blue-600 text-white rounded-xl px-4 py-2 text-sm font-medium hover:bg-blue-700 transition-colors"
       >
         {nextStep(course)}
       </Link>
@@ -227,7 +234,7 @@ function EnrollmentCard({
 
 function CatalogCard({ course }: { course: CatalogStudy }) {
   return (
-    <div className="bg-white rounded-2xl border border-blue-100 shadow-sm p-5 flex items-center justify-between gap-4">
+    <div className="bg-white rounded-2xl border border-blue-100 shadow-sm p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-2 flex-wrap">
           <h3 className="font-semibold text-slate-900">{course.title}</h3>
@@ -240,7 +247,7 @@ function CatalogCard({ course }: { course: CatalogStudy }) {
       </div>
       <Link
         href={`/student/courses/${course.id}`}
-        className="flex-shrink-0 bg-blue-600 text-white rounded-xl px-4 py-2 text-sm font-medium hover:bg-blue-700 transition-colors"
+        className="self-start sm:self-center flex-shrink-0 bg-blue-600 text-white rounded-xl px-4 py-2 text-sm font-medium hover:bg-blue-700 transition-colors"
       >
         View study
       </Link>

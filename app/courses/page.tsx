@@ -118,7 +118,7 @@ export default function CoursesPage() {
             />
             <select value={domain} onChange={e => setDomain(e.target.value)} className="input bg-white">
               <option value="all">All domains</option>
-              {domains.map(item => <option key={item} value={item}>{catalogBadgeLabel(item as CatalogBadge)}</option>)}
+              {domains.map(item => <option key={item} value={item}>{item}</option>)}
             </select>
             <select
               value={badge}

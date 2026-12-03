@@ -418,15 +418,23 @@ export function NativeCoursePlayer({
         if (!res.ok) throw new Error(data.error || 'Could not load assigned course.')
         if (cancelled) return
 
-        if (mode === 'revisit' || data.completedCourse) {
+        if (mode === 'revisit' || mode === 'withdrawn' || data.completedCourse) {
+          const firstLessonSlug = data.primarySequence.find(
+            p =>
+              p.routeKind !== 'welcome' &&
+              p.routeKind !== 'pre_test' &&
+              p.routeKind !== 'post_quiz'
+          )?.slug
           const desiredSlug =
-            initialTargetKind === 'post_quiz'
+            initialTargetKind === 'post_quiz' && mode !== 'withdrawn'
               ? data.primarySequence.find(p => p.routeKind === 'post_quiz')?.slug
-              : data.activePage.routeKind === 'welcome' || data.activePage.routeKind === 'pre_test'
-                ? data.primarySequence.find(
-                    p => p.routeKind !== 'welcome' && p.routeKind !== 'pre_test'
-                  )?.slug
-                : undefined
+              : initialTargetKind === 'lesson' || mode === 'withdrawn'
+                ? ['welcome', 'pre_test', 'post_quiz'].includes(data.activePage.routeKind)
+                  ? firstLessonSlug
+                  : undefined
+                : data.activePage.routeKind === 'welcome' || data.activePage.routeKind === 'pre_test'
+                  ? firstLessonSlug
+                  : undefined
 
           if (desiredSlug && desiredSlug !== data.activePage.slug) {
             const targetQuery = new URLSearchParams({ participantId, pageSlug: desiredSlug })
@@ -615,9 +623,12 @@ export function NativeCoursePlayer({
     )?.slug ?? sessionData.primarySequence[0]?.slug
 
   const revisitSections =
-    mode === 'revisit'
+    mode === 'revisit' || mode === 'withdrawn'
       ? sessionData.primarySequence.filter(
-          item => item.routeKind !== 'welcome' && item.routeKind !== 'pre_test'
+          item =>
+            item.routeKind !== 'welcome' &&
+            item.routeKind !== 'pre_test' &&
+            (mode !== 'withdrawn' || item.routeKind !== 'post_quiz')
         )
       : []
 
@@ -629,7 +640,7 @@ export function NativeCoursePlayer({
     if (prevItem.routeKind === 'pre_test' && preTestLocked) {
       return null
     }
-    if (prevItem.routeKind === 'welcome' && mode === 'revisit') {
+    if (prevItem.routeKind === 'welcome' && (mode === 'revisit' || mode === 'withdrawn')) {
       return null
     }
     return {
@@ -650,6 +661,9 @@ export function NativeCoursePlayer({
     const targetItem = sessionData.primarySequence.find(
       item => item.slug === activePage.primaryAction?.targetSlug
     )
+    if (mode === 'withdrawn' && targetItem?.routeKind === 'post_quiz') {
+      return null
+    }
     if (preTestLocked && targetItem?.routeKind === 'pre_test' && firstLessonSlug) {
       return {
         targetSlug: firstLessonSlug,
@@ -3250,7 +3264,7 @@ function PostModuleQuizSection({
         <p className="text-xs sm:text-sm text-slate-700">
           {bestEvaluatedPct >= 80
             ? mode === 'revisit'
-              ? `Certificate score requirement met (${bestEvaluatedPct}% >= 80%). Your Course Completion Certificate is unlocked above.`
+              ? `Certificate score requirement met (${bestEvaluatedPct}% >= 80%). Return to the completion summary above to view and download your Course Completion Certificate.`
               : `Certificate score requirement met (${bestEvaluatedPct}% >= 80%): complete the Post-Course Survey after finishing the course to receive your Course Completion Certificate.`
             : `Certificate progress: highest score so far is ${bestEvaluatedPct}%. Score 80% or higher on any attempt and complete the Post-Course Survey to receive a Course Completion Certificate.`}
         </p>

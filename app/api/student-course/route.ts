@@ -112,16 +112,24 @@ export async function GET(req: NextRequest) {
   }
 
   let studyConsent: StudyConsentRow | null = null
+  let consentWithdrawn = false
   if (!participant) {
     const { data: studyConsentData } = await db
       .from('study_consents')
-      .select('consent_version, consented_at')
+      .select('consent_version, consented_at, withdrawn_at')
       .eq('study_id', studyId)
       .eq('student_id', user.id)
       .eq('consent_version', study.consent_version ?? 1)
-      .is('withdrawn_at', null)
       .maybeSingle()
-    studyConsent = studyConsentData as StudyConsentRow | null
+    const rawConsent = studyConsentData as (StudyConsentRow & { withdrawn_at?: string | null }) | null
+    if (rawConsent?.withdrawn_at) {
+      consentWithdrawn = true
+    } else if (rawConsent) {
+      studyConsent = {
+        consent_version: rawConsent.consent_version,
+        consented_at: rawConsent.consented_at,
+      }
+    }
   }
 
   const accessExpired = !!participant && !hasMaterialAccess(participant.access_expires_at)
@@ -223,6 +231,7 @@ export async function GET(req: NextRequest) {
     accessExpired,
     participant,
     studyConsent,
+    consentWithdrawn,
     condition: condition && (participant?.withdrawn_at || participant?.completed_pre_survey || !surveyQuestions.some(q => q.survey_type === 'pre'))
       ? {
           id: condition.id,

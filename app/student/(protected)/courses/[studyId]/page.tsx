@@ -85,6 +85,7 @@ type CoursePayload = {
   study: StudyInfo
   participant: ParticipantState | null
   studyConsent: StudyConsent | null
+  consentWithdrawn?: boolean
   condition: Condition | null
   surveyQuestions: SurveyQuestion[]
   screenerQuestions: QuestionLike[]
@@ -128,6 +129,18 @@ export default function StudentCoursePage() {
   const [certRefreshSeed, setCertRefreshSeed] = useState(0)
   const [revisitingCourse, setRevisitingCourse] = useState(false)
   const [revisitInitialKind, setRevisitInitialKind] = useState<'lesson' | 'post_quiz'>('lesson')
+  const [showWithdrawConfirm, setShowWithdrawConfirm] = useState(false)
+  const [withdrawing, setWithdrawing] = useState(false)
+  const [withinActiveAttempt, setWithinActiveAttempt] = useState(false)
+
+  useEffect(() => {
+    function onAttemptState(e: Event) {
+      const custom = e as CustomEvent<{ active?: boolean }>
+      setWithinActiveAttempt(Boolean(custom.detail?.active))
+    }
+    window.addEventListener('learnlab:active-attempt', onAttemptState)
+    return () => window.removeEventListener('learnlab:active-attempt', onAttemptState)
+  }, [])
 
   const preQuestions = useMemo(
     () =>
@@ -159,7 +172,7 @@ export default function StudentCoursePage() {
 
   const chooseStep = useCallback((data: CoursePayload): CourseStep => {
     if (data.accessExpired) return 'expired'
-    if (data.participant?.withdrawn_at) return 'withdrawn'
+    if (data.participant?.withdrawn_at || data.consentWithdrawn) return 'withdrawn'
     if (data.disqualified) return 'disqualified'
     if (!data.participant && !data.availability.canEnroll) return 'unavailable'
     if (!data.participant && !data.studyConsent) return 'pre_consent'
@@ -396,22 +409,54 @@ export default function StudentCoursePage() {
     setSubmitting(false)
   }
 
+  async function handleStudyWithdrawal() {
+    setWithdrawing(true)
+    setError('')
+    try {
+      const res = await fetch(withBasePath('/api/withdraw'), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ studyId }),
+      })
+      if (!res.ok) {
+        const data = (await res.json().catch(() => ({}))) as { error?: string }
+        setError(data.error ?? 'Unable to record withdrawal right now. Please try again.')
+        setWithdrawing(false)
+        return
+      }
+      setShowWithdrawConfirm(false)
+      setRevisitingCourse(false)
+      await loadCourse()
+    } catch {
+      setError('Unable to record withdrawal right now. Please try again.')
+    } finally {
+      setWithdrawing(false)
+    }
+  }
+
   const currentLabel = stepLabel(step)
   const stepIndex = visibleSteps.indexOf(currentLabel)
 
   if (step === 'loading' || !payload) {
     return (
-      <div className="max-w-2xl mx-auto px-4 py-20 text-center text-slate-400">
+      <main className="max-w-2xl mx-auto px-4 py-20 text-center text-slate-400">
         Loading...
-      </div>
+      </main>
     )
   }
 
   const isNativeCourse = payload.condition?.delivery_mode === 'native_course'
+  const canShowWithdrawFooter =
+    !withinActiveAttempt &&
+    Boolean(payload.studyConsent || payload.participant) &&
+    !payload.participant?.withdrawn_at &&
+    !payload.consentWithdrawn &&
+    !payload.accessExpired &&
+    !['pre_consent', 'consent', 'declined', 'withdrawn', 'expired', 'unavailable', 'disqualified', 'loading'].includes(step)
 
   if (step === 'course' && isNativeCourse && payload.participant) {
     return (
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 py-8 pb-24">
+      <main className="max-w-4xl mx-auto px-4 sm:px-6 py-8 pb-24">
         {error && (
           <p
             role="alert"
@@ -428,13 +473,22 @@ export default function StudentCoursePage() {
             submittingFinish={submitting}
           />
         </div>
-      </div>
+        {canShowWithdrawFooter && (
+          <LearnerStudyWithdrawalFooter
+            open={showWithdrawConfirm}
+            withdrawing={withdrawing}
+            onOpen={() => setShowWithdrawConfirm(true)}
+            onCancel={() => setShowWithdrawConfirm(false)}
+            onConfirm={() => void handleStudyWithdrawal()}
+          />
+        )}
+      </main>
     )
   }
 
   if (step === 'complete' && revisitingCourse && payload.condition && payload.participant) {
     return (
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 py-8 pb-24">
+      <main className="max-w-4xl mx-auto px-4 sm:px-6 py-8 pb-24">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <button
             id="back-to-certificate-btn"
@@ -463,12 +517,12 @@ export default function StudentCoursePage() {
             <CourseEmbed url={payload.condition.course_url} />
           )}
         </div>
-      </div>
+      </main>
     )
   }
 
   return (
-    <div className={`${isNativeCourse ? 'max-w-4xl' : 'max-w-3xl'} mx-auto px-4 py-10 pb-20`}>
+    <main className={`${isNativeCourse ? 'max-w-4xl' : 'max-w-3xl'} mx-auto px-4 py-10 pb-20`}>
       <Link
         href="/student/portal"
         className="inline-flex items-center gap-1.5 text-sm text-slate-500 hover:text-blue-600 mb-6 transition-colors"
@@ -492,11 +546,11 @@ export default function StudentCoursePage() {
 
       {stepIndex >= 0 && (
         <div className="mb-8">
-          <div className="flex items-center gap-2 mb-2">
+          <div className="flex items-center gap-1.5 sm:gap-2 mb-2">
             {visibleSteps.map((label, index) => (
-              <div key={label} className="flex items-center gap-2 flex-1">
+              <div key={label} className="flex items-center gap-1.5 sm:gap-2 flex-1 min-w-0">
                 <div
-                  className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold border-2 transition-all
+                  className={`w-6 h-6 sm:w-7 sm:h-7 shrink-0 rounded-full flex items-center justify-center text-[11px] sm:text-xs font-bold border-2 transition-all
                   ${
                     index < stepIndex
                       ? 'bg-blue-600 border-blue-600 text-white'
@@ -578,10 +632,11 @@ export default function StudentCoursePage() {
               Research participation withdrawn
             </h2>
             <p className="text-sm text-slate-600 mb-4">
-              You can revisit the learning material for the remainder of your
-              access period. No further survey responses or research telemetry are recorded.
+              {payload.condition && payload.participant
+                ? 'You can revisit the learning material for the remainder of your access period. No further survey responses or research telemetry are recorded.'
+                : 'Your formal withdrawal has been recorded. You will not proceed to further research procedures for this study.'}
             </p>
-            {payload.condition && payload.participant && (
+            {payload.condition && payload.participant ? (
               payload.condition.delivery_mode === 'native_course' ? (
                 <NativeCoursePlayer
                   participantId={payload.participant.id}
@@ -590,6 +645,13 @@ export default function StudentCoursePage() {
               ) : (
                 <CourseEmbed url={payload.condition.course_url} />
               )
+            ) : (
+              <Link
+                href="/student/portal"
+                className="inline-block bg-blue-600 text-white rounded-xl px-5 py-2.5 text-sm font-medium hover:bg-blue-700"
+              >
+                Return to portal
+              </Link>
             )}
           </div>
         )}
@@ -861,6 +923,80 @@ export default function StudentCoursePage() {
           />
         )}
       </div>
+
+      {canShowWithdrawFooter && (
+        <LearnerStudyWithdrawalFooter
+          open={showWithdrawConfirm}
+          withdrawing={withdrawing}
+          onOpen={() => setShowWithdrawConfirm(true)}
+          onCancel={() => setShowWithdrawConfirm(false)}
+          onConfirm={() => void handleStudyWithdrawal()}
+        />
+      )}
+    </main>
+  )
+}
+
+function LearnerStudyWithdrawalFooter({
+  open,
+  withdrawing,
+  onOpen,
+  onCancel,
+  onConfirm,
+}: {
+  open: boolean
+  withdrawing: boolean
+  onOpen: () => void
+  onCancel: () => void
+  onConfirm: () => void
+}) {
+  return (
+    <div id="learner-study-withdrawal-footer" className="mt-6 text-center print:hidden">
+      {!open ? (
+        <button
+          id="open-withdraw-confirm-btn"
+          type="button"
+          onClick={onOpen}
+          className="text-xs text-slate-500 hover:text-slate-700 underline underline-offset-4 transition-colors"
+        >
+          Withdraw from research participation
+        </button>
+      ) : (
+        <div
+          id="withdraw-confirm-card"
+          className="mx-auto max-w-xl rounded-2xl border border-slate-300 bg-white p-4 sm:p-5 text-left space-y-3 shadow-xs"
+        >
+          <p className="text-sm font-semibold text-slate-900">
+            Withdraw from research participation?
+          </p>
+          <p className="text-xs leading-5 text-slate-600">
+            Participation is voluntary, and there is no penalty for withdrawing. If you formally
+            withdraw, no further survey responses or research telemetry will be recorded for this
+            study, while any enrolled learning materials remain available for the remainder of your
+            stated access period.
+          </p>
+          <div className="flex flex-wrap items-center justify-end gap-2 pt-1">
+            <button
+              id="cancel-study-withdraw-btn"
+              type="button"
+              disabled={withdrawing}
+              onClick={onCancel}
+              className="rounded-xl border border-slate-300 bg-white hover:bg-slate-50 px-3.5 py-1.5 text-xs font-semibold text-slate-700"
+            >
+              Keep participating
+            </button>
+            <button
+              id="confirm-study-withdraw-btn"
+              type="button"
+              disabled={withdrawing}
+              onClick={onConfirm}
+              className="rounded-xl bg-red-600 hover:bg-red-700 disabled:opacity-50 px-3.5 py-1.5 text-xs font-semibold text-white"
+            >
+              {withdrawing ? 'Recording withdrawal...' : 'Confirm research withdrawal'}
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   )
 }
