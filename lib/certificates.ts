@@ -1,4 +1,5 @@
-import { createHash, randomBytes, randomUUID } from 'node:crypto'
+import { Buffer } from 'node:buffer'
+import { createHash, createHmac, randomBytes, randomUUID, timingSafeEqual } from 'node:crypto'
 import { insert, rows, transaction, type Connection, type Row } from '@/lib/mysql/pool'
 import { getCoursePackage } from '@/lib/courses/registry'
 import {
@@ -12,6 +13,44 @@ function certNotFoundError(message: string): Error {
   const err = new Error(message) as Error & { code?: string }
   err.code = 'P0001'
   return err
+}
+
+function getCertificateVerifySecret(): string {
+  const configured =
+    process.env.CERTIFICATE_VERIFY_SECRET?.trim() || process.env.BETTER_AUTH_SECRET?.trim() || ''
+  if (configured) return configured
+  if (process.env.NODE_ENV === 'production') {
+    throw new Error('BETTER_AUTH_SECRET or CERTIFICATE_VERIFY_SECRET is required in production.')
+  }
+  return 'learnlab-dev-certificate-verify-secret'
+}
+
+export function buildCertificateVerificationId(params: {
+  id: string
+  participantId: string
+  certificateCode: string
+}): string {
+  const sig = createHmac('sha256', getCertificateVerifySecret())
+    .update(`learnlab-cert-verify-v1:${params.id}:${params.participantId}:${params.certificateCode}`)
+    .digest('base64url')
+    .slice(0, 22)
+  return `${params.certificateCode}.${sig}`
+}
+
+export function isValidCertificateVerificationToken(
+  token: string,
+  expected: { id: string; participantId: string; certificateCode: string }
+): boolean {
+  const trimmed = token.trim()
+  const dotIdx = trimmed.indexOf('.')
+  if (dotIdx <= 0) return false
+  const codePart = trimmed.slice(0, dotIdx)
+  if (codePart !== expected.certificateCode) return false
+  const expectedFull = buildCertificateVerificationId(expected)
+  const a = Buffer.from(trimmed, 'utf8')
+  const b = Buffer.from(expectedFull, 'utf8')
+  if (a.length !== b.length) return false
+  return timingSafeEqual(a, b)
 }
 
 function deriveRecipientName(fullName: unknown, authName: unknown, email: string): string {
@@ -38,12 +77,16 @@ export function buildDeterministicCertificateCode(
 }
 
 function mapCertificateRow(r: Row): CourseCertificateView {
+  const id = String(r.id)
+  const certificateCode = String(r.certificate_code)
+  const participantId = String(r.participant_id)
   return {
-    id: String(r.id),
-    certificateCode: String(r.certificate_code),
+    id,
+    certificateCode,
+    verificationId: buildCertificateVerificationId({ id, participantId, certificateCode }),
     studyId: String(r.study_id),
     conditionId: r.condition_id ? String(r.condition_id) : undefined,
-    participantId: String(r.participant_id),
+    participantId,
     recipientName: String(r.recipient_name),
     recipientEmail: String(r.recipient_email),
     courseTitle: String(r.course_title),
@@ -322,6 +365,41 @@ export async function getStudentCertificateByCode(params: {
       [params.certificateCode, params.userId, email]
     )
     return row ? mapCertificateRow(row) : null
+  })
+}
+
+export async function verifyCertificateByPublicToken(
+  certificateIdToken: string
+): Promise<CourseCertificateView | null> {
+  const trimmed = certificateIdToken.trim()
+  const dotIdx = trimmed.indexOf('.')
+  if (dotIdx <= 0 || trimmed.length > 96) return null
+  const codePart = trimmed.slice(0, dotIdx)
+  if (!/^LL-CERT-\d{4}-[0-9A-F]{8}$/.test(codePart)) return null
+
+  return transaction(async db => {
+    const [row] = await rows(
+      db,
+      `SELECT cc.*
+       FROM course_certificates cc
+       JOIN participants p ON p.id = cc.participant_id
+       WHERE cc.certificate_code=?
+         AND p.withdrawn_at IS NULL
+       LIMIT 1`,
+      [codePart]
+    )
+    if (!row) return null
+    const valid = isValidCertificateVerificationToken(trimmed, {
+      id: String(row.id),
+      participantId: String(row.participant_id),
+      certificateCode: String(row.certificate_code),
+    })
+    if (!valid) return null
+    const view = mapCertificateRow(row)
+    return {
+      ...view,
+      recipientEmail: '',
+    }
   })
 }
 

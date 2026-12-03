@@ -27,6 +27,7 @@ import { GET as getExportDataShop } from '../app/api/export-datashop/route'
 import { GET as getExportTelemetry } from '../app/api/export-course-telemetry/route'
 import { GET as getRestrictedExport } from '../app/api/export/route'
 import { GET as getCertificates } from '../app/api/certificates/route'
+import { verifyCertificateByPublicToken } from '../lib/certificates'
 
 const enabled = !!process.env.MYSQL_TEST_URL
 if (enabled) {
@@ -1092,7 +1093,7 @@ test(
           assert.equal(postSurveyCertRes.status.certificate.qualifyingScorePct, 90)
           assert.match(postSurveyCertRes.status.certificate.certificateCode, /^LL-CERT-\d{4}-[0-9A-F]{8}$/)
 
-          // SVG render endpoint returns filled single-template SVG
+          // SVG render endpoint returns filled single-template v2 SVG with Gautam & Ken signatures
           const svgText = await (
             await getCertificates(
               makeReq(
@@ -1102,7 +1103,27 @@ test(
             )
           ).text()
           assert.match(svgText, /Certificate of Completion/)
-          assert.match(svgText, /90%/)
+          assert.match(svgText, /Gautam Yadav/)
+          assert.match(svgText, /Assistant Director, Learning Sciences/)
+          assert.match(svgText, /Ken Koedinger/)
+          assert.match(svgText, /Director, LearnLab/)
+          assert.match(svgText, new RegExp(postSurveyCertRes.status.certificate.certificateCode))
+
+          // Signed capability verification token resolves authentic certificate without leaking email, while raw code fails
+          const verifyToken = postSurveyCertRes.status.certificate.verificationId
+          assert.ok(typeof verifyToken === 'string' && verifyToken.startsWith(`${postSurveyCertRes.status.certificate.certificateCode}.`))
+          const verifiedView = await verifyCertificateByPublicToken(verifyToken)
+          assert.ok(verifiedView)
+          assert.equal(verifiedView.certificateCode, postSurveyCertRes.status.certificate.certificateCode)
+          assert.equal(verifiedView.recipientEmail, '')
+          assert.equal(
+            await verifyCertificateByPublicToken(postSurveyCertRes.status.certificate.certificateCode),
+            null
+          )
+          assert.equal(
+            await verifyCertificateByPublicToken(`${verifyToken.slice(0, -2)}ZZ`),
+            null
+          )
 
           // Learner P2 (70% post-test < 80%) completes course + post_survey -> does NOT earn certificate
           await recordProgress({
@@ -1125,7 +1146,7 @@ test(
           assert.equal(p2CertRes.status.earned, false)
           assert.equal(p2CertRes.status.bestPostQuizScorePct, 70)
 
-          // Unauthenticated certificate endpoint returns 401 (no public verification route)
+          // Unauthenticated /api/certificates endpoint returns 401
           const unauthCertRes = await getCertificates(
             makeReq(`/api/certificates?certificateCode=${postSurveyCertRes.status.certificate.certificateCode}`, '')
           )

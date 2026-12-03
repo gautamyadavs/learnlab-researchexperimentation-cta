@@ -47,15 +47,38 @@ export function openPrintableCertificateWindow(cert: CourseCertificateView) {
 export function CourseCertificateCard({
   certificate,
   defaultExpanded = true,
+  hideShareControls = false,
 }: {
   certificate: CourseCertificateView
   defaultExpanded?: boolean
+  hideShareControls?: boolean
 }) {
   const [expanded, setExpanded] = useState(defaultExpanded)
+  const [copiedLink, setCopiedLink] = useState(false)
+
   const svgDataUri = useMemo(() => {
     const svg = renderCertificateSvg(certificate)
     return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`
   }, [certificate])
+
+  const verificationHref = useMemo(() => {
+    if (!certificate.verificationId) return null
+    return withBasePath(
+      `/verify-certificate?certificate_id=${encodeURIComponent(certificate.verificationId)}`
+    )
+  }, [certificate.verificationId])
+
+  const handleCopyVerificationLink = useCallback(async () => {
+    if (!verificationHref || typeof window === 'undefined') return
+    const absoluteUrl = new URL(verificationHref, window.location.origin).toString()
+    try {
+      await navigator.clipboard.writeText(absoluteUrl)
+      setCopiedLink(true)
+      window.setTimeout(() => setCopiedLink(false), 2200)
+    } catch {
+      // Clipboard API unavailable
+    }
+  }, [verificationHref])
 
   return (
     <div
@@ -89,19 +112,38 @@ export function CourseCertificateCard({
               {expanded ? 'Hide Preview' : 'View Certificate'}
             </button>
           )}
-          <button
-            type="button"
-            onClick={() => downloadCertificateSvgFile(certificate)}
-            className="rounded-xl bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 text-xs font-semibold transition-colors"
-          >
-            Download Certificate (.svg)
-          </button>
+          {!hideShareControls && verificationHref && (
+            <>
+              <a
+                href={verificationHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="rounded-xl border border-emerald-300 bg-white hover:bg-emerald-50 text-emerald-900 px-3.5 py-2 text-xs font-semibold transition-colors"
+              >
+                Verify Link
+              </a>
+              <button
+                type="button"
+                onClick={() => void handleCopyVerificationLink()}
+                className="rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 px-3.5 py-2 text-xs font-semibold transition-colors"
+              >
+                {copiedLink ? 'Verification Link Copied' : 'Copy Verify URL'}
+              </button>
+            </>
+          )}
           <button
             type="button"
             onClick={() => openPrintableCertificateWindow(certificate)}
-            className="rounded-xl border border-blue-200 bg-white hover:bg-blue-50 text-blue-700 px-4 py-2 text-xs font-semibold transition-colors"
+            className="rounded-xl bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 text-xs font-semibold transition-colors"
           >
             Print / Save as PDF
+          </button>
+          <button
+            type="button"
+            onClick={() => downloadCertificateSvgFile(certificate)}
+            className="rounded-xl border border-blue-200 bg-white hover:bg-blue-50 text-blue-700 px-4 py-2 text-xs font-semibold transition-colors"
+          >
+            Download Certificate (.svg)
           </button>
         </div>
       </div>

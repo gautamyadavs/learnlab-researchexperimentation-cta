@@ -1,9 +1,19 @@
+import {
+  CERT_BG_DATA_URI,
+  CMU_LOGO_DATA_URI,
+  GAUTAM_SIGNATURE_GLYPH_PATHS,
+  GAUTAM_SIGNATURE_PLACEMENTS,
+  KEN_SIGNATURE_DATA_URI,
+  LEARNLAB_LOGO_DATA_URI,
+} from './certificate-assets'
+
 export const CERTIFICATE_SCORE_THRESHOLD_PCT = 80
-export const CERTIFICATE_TEMPLATE_VERSION = 'v1'
+export const CERTIFICATE_TEMPLATE_VERSION = 'v2'
 
 export interface CourseCertificateView {
   id: string
   certificateCode: string
+  verificationId?: string
   studyId: string
   conditionId?: string
   participantId: string
@@ -85,113 +95,121 @@ function wrapSvgLines(text: string, maxCharsPerLine: number, maxLines: number): 
   return lines.slice(0, maxLines)
 }
 
+const SERIF_FONT_STACK = "'Times New Roman', 'Liberation Serif', Times, Georgia, serif"
+
+// Coordinate mapping from Slide 6 (research_cert_2026) into LearnLab A4 landscape (841.89 x 595.28 pt)
+const PANEL_SCALE = 819.21 / 823.02
+const PANEL_ORIGIN_X = 89.54
+const PANEL_ORIGIN_Y = 292.8
+const CERT_OFFSET_X = 11.34 + 8.0
+const CERT_OFFSET_Y = 320.0
+
+function mapSlideX(slideX: number): number {
+  return CERT_OFFSET_X + (slideX - PANEL_ORIGIN_X) * PANEL_SCALE
+}
+
+function mapSlideY(slideY: number): number {
+  return CERT_OFFSET_Y + (slideY - PANEL_ORIGIN_Y) * PANEL_SCALE
+}
+
 /**
- * Single shared vector certificate template filled dynamically across ALL LearnLab studies.
+ * Shared CMU LearnLab Research Experimentation vector certificate template (v2).
+ * Matches official LearnLab certificate layout + Slide 6 (research_cert_2026) signatures & wordmarks.
  */
 export function renderCertificateSvg(cert: CourseCertificateView): string {
   const issuedDate = formatCertificateIssuedDate(cert.issuedAt)
-  const scoreFormatted = Number.isInteger(cert.qualifyingScorePct)
-    ? `${cert.qualifyingScorePct}%`
-    : `${cert.qualifyingScorePct.toFixed(1)}%`
-  const titleLines = wrapSvgLines(cert.courseTitle, 52, 2)
-  const titleYStart = titleLines.length === 1 ? 610 : 592
+  const recipientTrimmed = cert.recipientName.trim() || 'Learner'
+  const recipientFontSize =
+    recipientTrimmed.length > 44 ? 22 : recipientTrimmed.length > 34 ? 26 : 32
+
+  const titleLines = wrapSvgLines(cert.courseTitle, 54, 2)
+  const isSingleLineTitle = titleLines.length === 1
+  const titleFontSize = isSingleLineTitle ? 23 : 20.5
+  const titleYStart = isSingleLineTitle ? 237.92 : 226.0
+  const titleLineStep = isSingleLineTitle ? 26.0 : 25.0
+  const subtitleY = isSingleLineTitle ? 265.29 : 279.0
+
+  const gautamSignaturePaths = GAUTAM_SIGNATURE_PLACEMENTS.map(item => {
+    const d = GAUTAM_SIGNATURE_GLYPH_PATHS[item.k] ?? ''
+    const tx = mapSlideX(item.x).toFixed(2)
+    const ty = (mapSlideY(item.y) - 1.5).toFixed(2)
+    return `<path transform="translate(${tx},${ty}) scale(${PANEL_SCALE.toFixed(4)})" d="${d}" />`
+  }).join('\n    ')
+
+  const sigLineY = mapSlideY(364.75)
+  const gautamLineX1 = mapSlideX(233.28)
+  const gautamLineX2 = mapSlideX(233.28 + 212.46)
+  const gautamCenterX = (gautamLineX1 + gautamLineX2) / 2
+
+  const kenLineX1 = mapSlideX(526.2)
+  const kenLineX2 = mapSlideX(526.2 + 212.46)
+  const kenCenterX = (kenLineX1 + kenLineX2) / 2
+
+  const kenSigX = mapSlideX(568.73)
+  const kenSigY = mapSlideY(331.0)
+  const kenSigW = 127.51 * PANEL_SCALE
+  const kenSigH = 38.25 * PANEL_SCALE
+
+  const learnlabLogoX = mapSlideX(236.22)
+  const learnlabLogoY = mapSlideY(448.11)
+  const learnlabLogoW = 191.93 * PANEL_SCALE
+  const learnlabLogoH = 37.51 * PANEL_SCALE
+
+  const cmuLogoX = mapSlideX(522.05)
+  const cmuLogoY = mapSlideY(460.48)
+  const cmuLogoW = 293.23 * PANEL_SCALE
+  const cmuLogoH = 25.8 * PANEL_SCALE
+
+  const labelLine1Y = sigLineY + 14.5
+  const labelLineStep = 13.5
 
   return `<?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1131" width="1600" height="1131" role="img" aria-label="Course Completion Certificate for ${escapeXml(cert.recipientName)}">
-  <defs>
-    <linearGradient id="certBg" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#ffffff" />
-      <stop offset="100%" stop-color="#f8fafc" />
-    </linearGradient>
-    <linearGradient id="accentBar" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="#1e3a8a" />
-      <stop offset="50%" stop-color="#1d4ed8" />
-      <stop offset="100%" stop-color="#0f766e" />
-    </linearGradient>
-  </defs>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 841.89 595.28" width="1684" height="1191" role="img" aria-label="Certificate of Completion for ${escapeXml(recipientTrimmed)}">
+  <rect x="0" y="0" width="841.89" height="595.28" fill="#ffffff" />
+  <image x="11.34" y="11.34" width="819.21" height="572.60" preserveAspectRatio="none" href="${CERT_BG_DATA_URI}" />
 
-  <rect x="0" y="0" width="1600" height="1131" fill="url(#certBg)" />
-  <rect x="44" y="44" width="1512" height="1043" rx="20" fill="none" stroke="#1e3a8a" stroke-width="5" />
-  <rect x="62" y="62" width="1476" height="1007" rx="14" fill="none" stroke="#cbd5e1" stroke-width="2" />
-  <rect x="62" y="62" width="1476" height="14" fill="url(#accentBar)" />
+  <!-- Official LearnLab Double Olive-Gold Frame -->
+  <rect x="2.83" y="2.83" width="836.22" height="589.61" fill="none" stroke="#9A9A00" stroke-width="2.83" />
+  <rect x="8.50" y="8.50" width="824.88" height="578.27" fill="none" stroke="#9A9A00" stroke-width="1.42" />
 
-  <!-- Institution Header -->
-  <text x="800" y="158" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="22" font-weight="bold" letter-spacing="4" fill="#1e3a8a">
-    CARNEGIE MELLON UNIVERSITY · LEARNLAB
-  </text>
-  <text x="800" y="194" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="16" letter-spacing="2" fill="#64748b">
-    DIGITAL LEARNING RESEARCH &amp; OPEN LEARNING MODULE
-  </text>
+  <!-- Certificate Heading & Recipient Presentation -->
+  <text x="420.95" y="60.41" text-anchor="middle" font-family="${SERIF_FONT_STACK}" font-size="36" font-weight="700" fill="#9A9A00">Certificate of Completion</text>
+  <text x="420.95" y="88.12" text-anchor="middle" font-family="${SERIF_FONT_STACK}" font-size="15" font-weight="400" fill="#000000">This certificate is presented to</text>
+  <text x="420.95" y="141.41" text-anchor="middle" font-family="${SERIF_FONT_STACK}" font-size="${recipientFontSize}" font-weight="700" font-style="italic" fill="#000000">${escapeXml(recipientTrimmed)}</text>
+  <text x="420.95" y="188.75" text-anchor="middle" font-family="${SERIF_FONT_STACK}" font-size="15" font-weight="700" fill="#000000">on ${escapeXml(issuedDate)} for successfully completing</text>
 
-  <!-- Main Certificate Heading -->
-  <text x="800" y="292" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="54" font-weight="bold" fill="#0f172a">
-    Certificate of Completion
-  </text>
-  <line x1="560" y1="324" x2="1040" y2="324" stroke="#cbd5e1" stroke-width="2" />
-
-  <text x="800" y="384" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="21" fill="#475569">
-    This certifies that
-  </text>
-
-  <!-- Recipient Name -->
-  <text x="800" y="468" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="50" font-weight="bold" fill="#0f172a">
-    ${escapeXml(cert.recipientName)}
-  </text>
-  <line x1="430" y1="494" x2="1170" y2="494" stroke="#94a3b8" stroke-width="1.5" />
-
-  <text x="800" y="548" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="21" fill="#475569">
-    has successfully completed the online learning module and post-course requirements for
-  </text>
-
-  <!-- Course Title (supports 1-2 wrapped lines) -->
+  <!-- Course / Module Title -->
   ${titleLines
     .map(
       (line, idx) =>
-        `<text x="800" y="${titleYStart + idx * 44}" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="34" font-weight="bold" fill="#1e3a8a">${escapeXml(line)}</text>`
+        `<text x="420.95" y="${(titleYStart + idx * titleLineStep).toFixed(2)}" text-anchor="middle" font-family="${SERIF_FONT_STACK}" font-size="${titleFontSize}" font-weight="700" fill="#000000">${escapeXml(line)}</text>`
     )
     .join('\n  ')}
+  <text x="420.95" y="${subtitleY.toFixed(2)}" text-anchor="middle" font-family="${SERIF_FONT_STACK}" font-size="15" font-weight="400" fill="#000000">An online evidence-based course offered by LearnLab at Carnegie Mellon University</text>
 
-  <!-- Course Domain & Mastery Achievement -->
-  <text x="800" y="692" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="19" font-weight="600" fill="#334155">
-    Adapted from ${escapeXml(cert.courseDomain)}
-  </text>
+  <!-- Left Signatory: Gautam Yadav, Assistant Director, Learning Sciences (Slide 6: research_cert_2026) -->
+  <g fill="#0A0A0A">
+    ${gautamSignaturePaths}
+  </g>
+  <line x1="${gautamLineX1.toFixed(2)}" y1="${sigLineY.toFixed(2)}" x2="${gautamLineX2.toFixed(2)}" y2="${sigLineY.toFixed(2)}" stroke="#9A9A00" stroke-width="1.05" />
+  <text x="${gautamCenterX.toFixed(2)}" y="${labelLine1Y.toFixed(2)}" text-anchor="middle" font-family="${SERIF_FONT_STACK}" font-size="11.5" fill="#000000">Gautam Yadav</text>
+  <text x="${gautamCenterX.toFixed(2)}" y="${(labelLine1Y + labelLineStep).toFixed(2)}" text-anchor="middle" font-family="${SERIF_FONT_STACK}" font-size="11.5" fill="#000000">Assistant Director, Learning Sciences</text>
+  <text x="${gautamCenterX.toFixed(2)}" y="${(labelLine1Y + 2 * labelLineStep).toFixed(2)}" text-anchor="middle" font-family="${SERIF_FONT_STACK}" font-size="11.5" fill="#000000">LearnLab, Carnegie Mellon University</text>
 
-  <rect x="470" y="726" width="660" height="58" rx="29" fill="#eff6ff" stroke="#bfdbfe" stroke-width="1.5" />
-  <text x="800" y="762" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="20" font-weight="600" fill="#1d4ed8">
-    Post-Course Assessment Score: ${escapeXml(scoreFormatted)} (${cert.thresholdScorePct}% Mastery Standard Met)
-  </text>
+  <!-- Right Signatory: Ken Koedinger, Director, LearnLab (Slide 6: research_cert_2026) -->
+  <image x="${kenSigX.toFixed(2)}" y="${kenSigY.toFixed(2)}" width="${kenSigW.toFixed(2)}" height="${kenSigH.toFixed(2)}" preserveAspectRatio="xMidYMid meet" href="${KEN_SIGNATURE_DATA_URI}" />
+  <line x1="${kenLineX1.toFixed(2)}" y1="${sigLineY.toFixed(2)}" x2="${kenLineX2.toFixed(2)}" y2="${sigLineY.toFixed(2)}" stroke="#9A9A00" stroke-width="1.05" />
+  <text x="${kenCenterX.toFixed(2)}" y="${labelLine1Y.toFixed(2)}" text-anchor="middle" font-family="${SERIF_FONT_STACK}" font-size="11.5" fill="#000000">Ken Koedinger</text>
+  <text x="${kenCenterX.toFixed(2)}" y="${(labelLine1Y + labelLineStep).toFixed(2)}" text-anchor="middle" font-family="${SERIF_FONT_STACK}" font-size="11.5" fill="#000000">Director, LearnLab</text>
+  <text x="${kenCenterX.toFixed(2)}" y="${(labelLine1Y + 2 * labelLineStep).toFixed(2)}" text-anchor="middle" font-family="${SERIF_FONT_STACK}" font-size="11.5" fill="#000000">Carnegie Mellon University</text>
 
-  <!-- Footer Metadata Columns -->
-  <line x1="180" y1="888" x2="560" y2="888" stroke="#94a3b8" stroke-width="1.5" />
-  <text x="370" y="920" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="18" font-weight="600" fill="#0f172a">
-    ${escapeXml(issuedDate)}
-  </text>
-  <text x="370" y="948" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="14" letter-spacing="1.5" fill="#64748b">
-    DATE ISSUED (UTC)
-  </text>
+  <!-- Official LearnLab & Carnegie Mellon University Wordmarks -->
+  <image x="${learnlabLogoX.toFixed(2)}" y="${learnlabLogoY.toFixed(2)}" width="${learnlabLogoW.toFixed(2)}" height="${learnlabLogoH.toFixed(2)}" preserveAspectRatio="xMidYMid meet" href="${LEARNLAB_LOGO_DATA_URI}" />
+  <image x="${cmuLogoX.toFixed(2)}" y="${cmuLogoY.toFixed(2)}" width="${cmuLogoW.toFixed(2)}" height="${cmuLogoH.toFixed(2)}" preserveAspectRatio="xMidYMid meet" href="${CMU_LOGO_DATA_URI}" />
 
-  <!-- Center Seal -->
-  <circle cx="800" cy="895" r="56" fill="#1e3a8a" />
-  <circle cx="800" cy="895" r="47" fill="none" stroke="#93c5fd" stroke-width="2" />
-  <text x="800" y="889" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="16" font-weight="bold" fill="#ffffff">
-    CMU
-  </text>
-  <text x="800" y="911" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="12" font-weight="600" letter-spacing="1" fill="#dbeafe">
-    LEARNLAB
-  </text>
-
-  <line x1="1040" y1="888" x2="1420" y2="888" stroke="#94a3b8" stroke-width="1.5" />
-  <text x="1230" y="920" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="18" font-weight="600" fill="#0f172a">
-    ${escapeXml(cert.certificateCode)}
-  </text>
-  <text x="1230" y="948" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="14" letter-spacing="1.5" fill="#64748b">
-    CERTIFICATE ID
-  </text>
-
-  <!-- Non-credit educational notice -->
-  <text x="800" y="1026" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="14" fill="#64748b">
-    Non-credit educational module completion record issued through LearnLab Research Experimentation · Carnegie Mellon University
-  </text>
+  <!-- Certificate ID & LearnLab Validity Notice -->
+  <text x="18.00" y="578.43" text-anchor="start" font-family="${SERIF_FONT_STACK}" font-size="9.5" font-style="italic" fill="#334155">Certificate ID: ${escapeXml(cert.certificateCode)}</text>
+  <text x="823.89" y="578.43" text-anchor="end" font-family="${SERIF_FONT_STACK}" font-size="10" font-weight="700" font-style="italic" fill="#000000">This certificate is valid if only viewed on LearnLab.org or a Carnegie Mellon University website.</text>
 </svg>`
 }
 
@@ -201,14 +219,16 @@ export function renderPrintableCertificateHtml(cert: CourseCertificateView): str
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <title>Certificate - ${escapeXml(cert.courseTitle)} - ${escapeXml(cert.recipientName)}</title>
+  <title>Certificate of Completion - ${escapeXml(cert.courseTitle)} - ${escapeXml(cert.recipientName)}</title>
   <style>
-    @page { size: landscape; margin: 0.35in; }
+    @page { size: 297mm 210mm; margin: 0; }
     html, body {
       margin: 0;
       padding: 0;
       background: #f1f5f9;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
     }
     .toolbar {
       display: flex;
@@ -242,7 +262,7 @@ export function renderPrintableCertificateHtml(cert: CourseCertificateView): str
     @media print {
       html, body { background: #fff; }
       .toolbar { display: none !important; }
-      .sheet { margin: 0; max-width: none; box-shadow: none; }
+      .sheet { margin: 0; max-width: none; width: 100%; box-shadow: none; }
     }
   </style>
 </head>

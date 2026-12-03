@@ -7,10 +7,15 @@ const pkg = JSON.parse(fs.readFileSync('lib/courses/theoretical-cta-v1.json', 'u
 const { diagnoseOrderingSubmission } = loadTs('lib/courses/ordering-feedback.ts')
 const {
   CERTIFICATE_SCORE_THRESHOLD_PCT,
+  CERTIFICATE_TEMPLATE_VERSION,
   renderCertificateSvg,
   renderPrintableCertificateHtml,
 } = loadTs('lib/certificate-template.ts')
-const { buildDeterministicCertificateCode } = loadTs('lib/certificates.ts', {
+const {
+  buildDeterministicCertificateCode,
+  buildCertificateVerificationId,
+  isValidCertificateVerificationToken,
+} = loadTs('lib/certificates.ts', {
   '@/lib/mysql/pool': {},
   '@/lib/courses/registry': { getCoursePackage: () => pkg },
   './certificate-template': loadTs('lib/certificate-template.ts'),
@@ -147,15 +152,53 @@ test('Shared cross-study certificate template and Migration 012 enforce 80% thre
     thresholdScorePct: 80,
     postSurveyCompletedAt: '2026-12-02T20:00:00.000Z',
     issuedAt: '2026-12-02T20:00:05.000Z',
-    templateVersion: 'v1',
+    templateVersion: 'v2',
   }
 
+  assert.equal(CERTIFICATE_TEMPLATE_VERSION, 'v2')
   const svg = renderCertificateSvg(sampleCert)
   assert.match(svg, /Certificate of Completion/)
+  assert.match(svg, /This certificate is presented to/)
   assert.match(svg, /Ada &lt;Lovelace&gt; &amp; Co\./)
   assert.doesNotMatch(svg, /Ada <Lovelace>/)
-  assert.match(svg, /85% \(80% Mastery Standard Met\)/)
+  assert.match(svg, /Gautam Yadav/)
+  assert.match(svg, /Assistant Director, Learning Sciences/)
+  assert.match(svg, /Ken Koedinger/)
+  assert.match(svg, /Director, LearnLab/)
+  assert.match(svg, /#9A9A00/)
+  assert.match(svg, /This certificate is valid if only viewed on LearnLab\.org or a Carnegie Mellon University website\./)
   assert.match(svg, new RegExp(code))
+
+  const verifyId = buildCertificateVerificationId({
+    id: sampleCert.id,
+    participantId: sampleCert.participantId,
+    certificateCode: code,
+  })
+  assert.ok(verifyId.startsWith(`${code}.`))
+  assert.equal(
+    isValidCertificateVerificationToken(verifyId, {
+      id: sampleCert.id,
+      participantId: sampleCert.participantId,
+      certificateCode: code,
+    }),
+    true
+  )
+  assert.equal(
+    isValidCertificateVerificationToken(code, {
+      id: sampleCert.id,
+      participantId: sampleCert.participantId,
+      certificateCode: code,
+    }),
+    false
+  )
+  assert.equal(
+    isValidCertificateVerificationToken(`${verifyId.slice(0, -1)}X`, {
+      id: sampleCert.id,
+      participantId: sampleCert.participantId,
+      certificateCode: code,
+    }),
+    false
+  )
 
   const html = renderPrintableCertificateHtml(sampleCert)
   assert.match(html, /Print or Save as PDF/)
