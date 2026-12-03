@@ -2,14 +2,15 @@ export const MAILING_LIST_CONTACT_EMAIL = 'gyadav@andrew.cmu.edu'
 export const LEARNLAB_RESEARCH_PORTAL_URL = 'https://learnlab.org/researchexperimentation'
 
 export const MAILING_LIST_SIGNUP_COPY = {
-  heading: 'Hear about new free research courses',
-  body: 'Would you like an email when a free course opens as part of a Carnegie Mellon University LearnLab research study? Enter your email address to join the list. You can decide whether to take part in each study when it opens.',
+  eyebrow: 'Optional study notifications',
+  heading: 'Get notified when new research courses open',
+  body: 'Receive an occasional email when a new, no-cost Carnegie Mellon University LearnLab research course opens for enrollment. Joining this list does not enroll you in research—you review each study and decide whether to take part when it opens.',
   finePrint:
-    'Joining is optional. Your choice has no effect on study participation, course access, or eligibility for a certificate. Your email address is stored encrypted and separate from research records on CMU-managed servers only to send these announcements. You can unsubscribe at any time.',
+    'Optional. Joining has no effect on study participation, course access, or certificate eligibility. Your email address is stored encrypted and separate from research records on CMU-managed servers only to send these announcements, and you can unsubscribe at any time.',
   inputLabel: 'Email address',
   inputPlaceholder: 'you@example.com',
-  buttonLabel: 'Email me about free research courses',
-  successMessage: 'You’re on the list. We’ll email you when a new free research course opens.',
+  buttonLabel: 'Join mailing list',
+  successMessage: 'You’re on the list. We’ll email you when a new LearnLab research course opens.',
   unsubscribedMessage:
     'You have been unsubscribed and will not receive further LearnLab research course announcements.',
 } as const

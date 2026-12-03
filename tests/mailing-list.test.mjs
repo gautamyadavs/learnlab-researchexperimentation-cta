@@ -82,14 +82,16 @@ test('Migration 014 keeps mailing list strictly isolated from student/participan
   assert.match(sql, /CREATE TRIGGER course_mailing_list_broadcasts_no_delete/)
   assert.match(sql, /CREATE TRIGGER course_mailing_list_broadcasts_no_update/)
 
-  const homepage = fs.readFileSync('app/page.tsx', 'utf8')
+  const pageEntry = fs.readFileSync('app/page.tsx', 'utf8')
+  assert.match(pageEntry, /HomeLandingContent/)
+  const homepage = fs.readFileSync('components/HomeLandingContent.tsx', 'utf8')
   assert.match(homepage, /CourseMailingListSignup/)
   const signupComp = fs.readFileSync('components/CourseMailingListSignup.tsx', 'utf8')
   assert.ok(signupComp.includes('MAILING_LIST_SIGNUP_COPY'))
-  assert.equal(MAILING_LIST_SIGNUP_COPY.heading, 'Hear about new free research courses')
-  assert.equal(MAILING_LIST_SIGNUP_COPY.buttonLabel, 'Email me about free research courses')
+  assert.equal(MAILING_LIST_SIGNUP_COPY.heading, 'Get notified when new research courses open')
+  assert.equal(MAILING_LIST_SIGNUP_COPY.buttonLabel, 'Join mailing list')
   assert.equal(
     MAILING_LIST_SIGNUP_COPY.successMessage,
-    'You’re on the list. We’ll email you when a new free research course opens.'
+    'You’re on the list. We’ll email you when a new LearnLab research course opens.'
   )
 })

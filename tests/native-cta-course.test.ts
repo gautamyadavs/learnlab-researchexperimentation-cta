@@ -1264,7 +1264,7 @@ test(
           const sub1Body = await sub1Res.json()
           assert.equal(
             sub1Body.message,
-            'You’re on the list. We’ll email you when a new free research course opens.'
+            'You’re on the list. We’ll email you when a new LearnLab research course opens.'
           )
           // Duplicate signup is idempotent
           const dupSubRes = await postMailingList(
