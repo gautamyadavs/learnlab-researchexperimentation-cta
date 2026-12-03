@@ -585,7 +585,15 @@ export async function loadNativeCourseSession(params: {
     const postQuizRows = allQuizRows.filter(r => (r.assessment_phase ?? 'post_test') === 'post_test')
 
     // Determine active page slug
-    let activeSlug = routeSpec.entryPageSlug
+    const firstLessonSlug =
+      routeSpec.primarySequence.find(slug => {
+        const rk = ctx.pkg.pages[slug]?.routeKind
+        return rk !== 'welcome' && rk !== 'pre_test'
+      }) ?? routeSpec.entryPageSlug
+
+    let activeSlug = Boolean(ctx.participant.completed_course)
+      ? firstLessonSlug
+      : routeSpec.entryPageSlug
     if (params.requestedSlug && isSlugAllowedForVariant(ctx.pkg, ctx.variant, params.requestedSlug)) {
       activeSlug = params.requestedSlug
     } else if (!ctx.isWithdrawn) {
@@ -595,7 +603,17 @@ export async function loadNativeCourseSession(params: {
         [ctx.participant.id]
       )
       if (lastView?.page_slug && isSlugAllowedForVariant(ctx.pkg, ctx.variant, lastView.page_slug)) {
-        activeSlug = lastView.page_slug
+        const lastKind = ctx.pkg.pages[String(lastView.page_slug)]?.routeKind
+        if (
+          Boolean(ctx.participant.completed_course) &&
+          (lastKind === 'welcome' || lastKind === 'pre_test')
+        ) {
+          activeSlug = firstLessonSlug
+        } else if (lastKind === 'pre_test' && preTestRow?.status === 'evaluated') {
+          activeSlug = firstLessonSlug
+        } else {
+          activeSlug = String(lastView.page_slug)
+        }
       }
     }
 
@@ -1646,6 +1664,12 @@ export async function startOrResumePostQuizAttempt(params: {
       )
       const nowIso = new Date().toISOString()
       if (existingPre) {
+        if (String(existingPre.status) === 'evaluated') {
+          return {
+            operationalOnly: true,
+            preTest: formatPreTestRowForClient(ctx.pkg, existingPre),
+          }
+        }
         await appendCourseEventAndTouchView(db, {
           studyId: ctx.participant.study_id,
           participantId: ctx.participant.id,
@@ -1662,6 +1686,12 @@ export async function startOrResumePostQuizAttempt(params: {
           operationalOnly: false,
           preTest: formatPreTestRowForClient(ctx.pkg, existingPre),
         }
+      }
+
+      if (Boolean(ctx.participant.completed_course)) {
+        throw new StudyError(
+          'Baseline Pre-Test is limited to 1 attempt prior to completing the course.'
+        )
       }
 
       const id = randomUUID()

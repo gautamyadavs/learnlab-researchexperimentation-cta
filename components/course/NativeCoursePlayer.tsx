@@ -139,12 +139,14 @@ function watchedSecondsSetToRanges(secSet: Set<number>): [number, number][] {
 export function NativeCoursePlayer({
   participantId,
   mode,
+  initialTargetKind,
   onFinishCourse,
   submittingFinish = false,
   onQuizAttemptEvaluated,
 }: {
   participantId: string
   mode: 'active_study' | 'revisit' | 'withdrawn'
+  initialTargetKind?: 'lesson' | 'post_quiz'
   onFinishCourse?: () => void
   submittingFinish?: boolean
   onQuizAttemptEvaluated?: () => void
@@ -412,8 +414,32 @@ export function NativeCoursePlayer({
       try {
         const query = new URLSearchParams({ participantId })
         const res = await fetch(withBasePath(`/api/course-session?${query.toString()}`))
-        const data = (await res.json()) as CourseSessionPayload & { error?: string }
+        let data = (await res.json()) as CourseSessionPayload & { error?: string }
         if (!res.ok) throw new Error(data.error || 'Could not load assigned course.')
+        if (cancelled) return
+
+        if (mode === 'revisit' || data.completedCourse) {
+          const desiredSlug =
+            initialTargetKind === 'post_quiz'
+              ? data.primarySequence.find(p => p.routeKind === 'post_quiz')?.slug
+              : data.activePage.routeKind === 'welcome' || data.activePage.routeKind === 'pre_test'
+                ? data.primarySequence.find(
+                    p => p.routeKind !== 'welcome' && p.routeKind !== 'pre_test'
+                  )?.slug
+                : undefined
+
+          if (desiredSlug && desiredSlug !== data.activePage.slug) {
+            const targetQuery = new URLSearchParams({ participantId, pageSlug: desiredSlug })
+            const targetRes = await fetch(
+              withBasePath(`/api/course-session?${targetQuery.toString()}`)
+            )
+            const targetData = (await targetRes.json()) as CourseSessionPayload & { error?: string }
+            if (targetRes.ok) {
+              data = targetData
+            }
+          }
+        }
+
         if (cancelled) return
         setSessionData(data)
         await enterPageTelemetry(data.activePage.slug, null, 'initial_entry', null)
@@ -428,7 +454,7 @@ export function NativeCoursePlayer({
       cancelled = true
       flushActivePageExit()
     }
-  }, [enterPageTelemetry, flushActivePageExit, participantId])
+  }, [enterPageTelemetry, flushActivePageExit, initialTargetKind, mode, participantId])
 
   // Visibility & 15s heartbeat tracking for activeVisibleMs and active video progress
   useEffect(() => {
@@ -580,13 +606,30 @@ export function NativeCoursePlayer({
 
   const { activePage } = sessionData
   const primaryIdx = sessionData.primarySequence.findIndex(item => item.slug === activePage.slug)
+  const preTestLocked = Boolean(
+    sessionData.preTestCompleted || sessionData.completedCourse || mode !== 'active_study'
+  )
+  const firstLessonSlug =
+    sessionData.primarySequence.find(
+      item => item.routeKind !== 'welcome' && item.routeKind !== 'pre_test'
+    )?.slug ?? sessionData.primarySequence[0]?.slug
+
+  const revisitSections =
+    mode === 'revisit'
+      ? sessionData.primarySequence.filter(
+          item => item.routeKind !== 'welcome' && item.routeKind !== 'pre_test'
+        )
+      : []
 
   const previousTarget = (() => {
     if (withinActiveAttempt) return null
     if (primaryIdx <= 0) return null
     const prevItem = sessionData.primarySequence[primaryIdx - 1]
-    // Once Pre-Test is completed, do not offer a Previous button back into Pre-Test
-    if (prevItem.slug === 'pre_test' && sessionData.preTestCompleted) {
+    // Once Pre-Test is completed (or in revisit/withdrawn mode), never step backward into Pre-Test or Welcome
+    if (prevItem.routeKind === 'pre_test' && preTestLocked) {
+      return null
+    }
+    if (prevItem.routeKind === 'welcome' && mode === 'revisit') {
       return null
     }
     return {
@@ -602,10 +645,25 @@ export function NativeCoursePlayer({
     mode === 'active_study' &&
     !sessionData.isWithdrawn
 
+  const resolvedPrimaryAction = (() => {
+    if (!activePage.primaryAction) return null
+    const targetItem = sessionData.primarySequence.find(
+      item => item.slug === activePage.primaryAction?.targetSlug
+    )
+    if (preTestLocked && targetItem?.routeKind === 'pre_test' && firstLessonSlug) {
+      return {
+        targetSlug: firstLessonSlug,
+        label: 'Continue to Course Lessons',
+        trigger: activePage.primaryAction.trigger,
+      }
+    }
+    return activePage.primaryAction
+  })()
+
   const showPrimaryAction =
     !withinActiveAttempt &&
     !hasActiveTimedArena &&
-    Boolean(activePage.primaryAction) &&
+    Boolean(resolvedPrimaryAction) &&
     activePage.routeKind !== 'pre_test' &&
     activePage.routeKind !== 'post_quiz'
 
@@ -625,6 +683,32 @@ export function NativeCoursePlayer({
       onCut={e => handleBlockedCopyOrCut(e, 'cut')}
       onDragStart={e => handleBlockedCopyOrCut(e, 'dragstart')}
     >
+      {mode === 'revisit' && !withinActiveAttempt && revisitSections.length > 0 && (
+        <nav
+          aria-label="Course sections"
+          className="flex flex-wrap items-center gap-1.5 pb-2 border-b border-slate-100"
+        >
+          {revisitSections.map(sec => {
+            const isCurrent = sec.slug === activePage.slug
+            return (
+              <button
+                key={sec.slug}
+                type="button"
+                disabled={loading || isCurrent}
+                onClick={() => void navigateToPage(sec.slug, 'revisit_section_jump')}
+                className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
+                  isCurrent
+                    ? 'bg-blue-600 text-white'
+                    : 'border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700'
+                }`}
+              >
+                {sec.title}
+              </button>
+            )
+          })}
+        </nav>
+      )}
+
       {/* Lesson Header */}
       <header className="border-b border-slate-200 pb-4 space-y-1">
         <p className="text-xs font-medium text-slate-500">{sessionData.courseTitle}</p>
@@ -701,10 +785,10 @@ export function NativeCoursePlayer({
                 setSessionData(prev => (prev ? { ...prev, aiArenaState: nextArena } : prev))
               }}
               onProceedToPostQuiz={() => {
-                if (activePage.primaryAction) {
+                if (resolvedPrimaryAction) {
                   void navigateToPage(
-                    activePage.primaryAction.targetSlug,
-                    activePage.primaryAction.trigger,
+                    resolvedPrimaryAction.targetSlug,
+                    resolvedPrimaryAction.trigger,
                     { exitEvent: 'nav_continue_click' }
                   )
                 }
@@ -725,18 +809,19 @@ export function NativeCoursePlayer({
           </div>
         )}
 
-      {/* Dedicated Baseline Pre-Test Engine (Form A, closed-book, no item feedback) */}
+      {/* Dedicated Baseline Pre-Test Engine (Form A, closed-book, 1-attempt max, no item feedback) */}
       {activePage.routeKind === 'pre_test' && (
         <PreTestSection
           participantId={participantId}
           preTestAttempt={sessionData.preTestAttempt}
+          locked={preTestLocked}
           getPageViewId={() => activePageViewIdRef.current}
           onTelemetryEvent={sendTelemetryEvent}
           onActiveStateChange={handleActiveAttemptStateChange}
           onPreTestUpdated={handlePreTestUpdated}
           onAdvanceAfterSubmit={() =>
             void navigateToPage(
-              activePage.primaryAction?.targetSlug ?? 'what_is_cta',
+              activePage.primaryAction?.targetSlug ?? firstLessonSlug ?? 'what_is_cta',
               'pretest_completed'
             )
           }
@@ -787,21 +872,21 @@ export function NativeCoursePlayer({
           )}
 
           <div className="flex flex-wrap items-center gap-3">
-            {showPrimaryAction && activePage.primaryAction && (
+            {showPrimaryAction && resolvedPrimaryAction && (
               <button
                 id="primary-continue-btn"
                 type="button"
                 disabled={loading}
                 onClick={() =>
                   void navigateToPage(
-                    activePage.primaryAction!.targetSlug,
-                    activePage.primaryAction!.trigger,
+                    resolvedPrimaryAction.targetSlug,
+                    resolvedPrimaryAction.trigger,
                     { exitEvent: 'nav_continue_click' }
                   )
                 }
                 className="inline-flex items-center justify-center gap-1.5 bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white rounded-xl py-2.5 px-6 text-sm font-semibold shadow-2xs transition-colors"
               >
-                {loading ? 'Loading...' : `${activePage.primaryAction.label} →`}
+                {loading ? 'Loading...' : `${resolvedPrimaryAction.label} →`}
               </button>
             )}
 
@@ -2338,6 +2423,7 @@ function isAssessmentItemAnswered(q: ClientSafeActivity, rawValue: string | unde
 function PreTestSection({
   participantId,
   preTestAttempt,
+  locked = false,
   getPageViewId,
   onTelemetryEvent,
   onActiveStateChange,
@@ -2346,6 +2432,7 @@ function PreTestSection({
 }: {
   participantId: string
   preTestAttempt: PreTestClientView | null
+  locked?: boolean
   getPageViewId: () => string | null
   onTelemetryEvent: (event: CourseTelemetryEvent, extras?: TelemetryExtras) => Promise<void>
   onActiveStateChange: (active: boolean) => void
@@ -2364,10 +2451,10 @@ function PreTestSection({
   const { resume, record, flush } = useQuizAnswerRecorder(participantId, setPreError)
 
   useEffect(() => {
-    const isActive = activelyTaking && preTestAttempt?.status === 'in_progress'
+    const isActive = activelyTaking && preTestAttempt?.status === 'in_progress' && !locked
     onActiveStateChange(Boolean(isActive))
     return () => onActiveStateChange(false)
-  }, [activelyTaking, onActiveStateChange, preTestAttempt?.status])
+  }, [activelyTaking, locked, onActiveStateChange, preTestAttempt?.status])
 
   useEffect(() => {
     const timers = draftTimersRef.current
@@ -2483,14 +2570,14 @@ function PreTestSection({
     }
   }
 
-  if (preTestAttempt?.status === 'evaluated') {
+  if (preTestAttempt?.status === 'evaluated' || locked) {
     return (
       <div className="rounded-2xl border border-emerald-200 bg-emerald-50/70 p-6 space-y-4">
         <p className="text-xs font-semibold uppercase tracking-wider text-emerald-800">
-          Pre-Test Completed
+          Pre-Test Completed · 1 of 1 Attempt Used
         </p>
         <p className="text-sm text-slate-800 leading-6">
-          Your baseline responses have been recorded. Continue to the next course section.
+          Your single baseline Pre-Test attempt is complete. Continue to the course lessons.
         </p>
         <button
           type="button"

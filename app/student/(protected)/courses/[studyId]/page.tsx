@@ -126,6 +126,8 @@ export default function StudentCoursePage() {
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState('')
   const [certRefreshSeed, setCertRefreshSeed] = useState(0)
+  const [revisitingCourse, setRevisitingCourse] = useState(false)
+  const [revisitInitialKind, setRevisitInitialKind] = useState<'lesson' | 'post_quiz'>('lesson')
 
   const preQuestions = useMemo(
     () =>
@@ -430,6 +432,41 @@ export default function StudentCoursePage() {
     )
   }
 
+  if (step === 'complete' && revisitingCourse && payload.condition && payload.participant) {
+    return (
+      <div className="max-w-4xl mx-auto px-4 sm:px-6 py-8 pb-24">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+          <button
+            id="back-to-certificate-btn"
+            type="button"
+            onClick={() => setRevisitingCourse(false)}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 px-4 py-2 text-xs sm:text-sm font-semibold text-slate-800 transition-colors"
+          >
+            ← Back to certificate &amp; completion summary
+          </button>
+          <Link
+            href="/student/portal"
+            className="text-xs sm:text-sm text-slate-500 hover:text-blue-600 transition-colors"
+          >
+            Return to portal
+          </Link>
+        </div>
+        <div className="bg-white rounded-2xl border border-slate-200 shadow-xs px-5 py-7 sm:px-10 sm:py-9">
+          {payload.condition.delivery_mode === 'native_course' ? (
+            <NativeCoursePlayer
+              participantId={payload.participant.id}
+              mode="revisit"
+              initialTargetKind={revisitInitialKind}
+              onQuizAttemptEvaluated={() => setCertRefreshSeed(n => n + 1)}
+            />
+          ) : (
+            <CourseEmbed url={payload.condition.course_url} />
+          )}
+        </div>
+      </div>
+    )
+  }
+
   return (
     <div className={`${isNativeCourse ? 'max-w-4xl' : 'max-w-3xl'} mx-auto px-4 py-10 pb-20`}>
       <Link
@@ -576,20 +613,47 @@ export default function StudentCoursePage() {
 
         {step === 'complete' && (
           <>
-            <CenteredState
-              title={isNativeCourse ? 'Study participation complete' : 'Course activity reported complete'}
-              body={
-                isNativeCourse
+            <div className="text-center py-5">
+              <h2 className="text-xl font-bold text-slate-900 mb-2">
+                {isNativeCourse
+                  ? 'Study participation complete'
+                  : 'Course activity reported complete'}
+              </h2>
+              <p className="text-slate-500 text-sm mb-6 max-w-md mx-auto">
+                {isNativeCourse
                   ? 'Your responses have been saved. Thank you for contributing to education research.'
-                  : 'Your self-reported course activity has been saved. Thank you for contributing to education research.'
-              }
-              actionLabel="Return to portal"
-              href="/student/portal"
-            />
+                  : 'Your self-reported course activity has been saved. Thank you for contributing to education research.'}
+              </p>
+              <div className="flex flex-wrap items-center justify-center gap-3">
+                {payload.condition && payload.participant && (
+                  <button
+                    id="revisit-learning-materials-btn"
+                    type="button"
+                    onClick={() => {
+                      setRevisitInitialKind('lesson')
+                      setRevisitingCourse(true)
+                    }}
+                    className="inline-flex items-center justify-center rounded-xl bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 text-sm font-medium transition-colors"
+                  >
+                    Revisit learning materials
+                  </button>
+                )}
+                <Link
+                  href="/student/portal"
+                  className="inline-flex items-center justify-center rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 px-5 py-2.5 text-sm font-medium transition-colors"
+                >
+                  Return to portal
+                </Link>
+              </div>
+            </div>
             <StudyCompletionCertificateSection
               studyId={studyId}
               isNativeCourse={isNativeCourse}
               refreshSignal={certRefreshSeed}
+              onRevisitCourse={targetKind => {
+                setRevisitInitialKind(targetKind ?? 'lesson')
+                setRevisitingCourse(true)
+              }}
             />
           </>
         )}
@@ -733,20 +797,6 @@ export default function StudentCoursePage() {
           </div>
         )}
 
-        {step === 'complete' && payload.condition && payload.participant && (
-          <div className="mt-6">
-            <h2 className="font-semibold mb-3">Revisit learning materials</h2>
-            {payload.condition.delivery_mode === 'native_course' ? (
-              <NativeCoursePlayer
-                participantId={payload.participant.id}
-                mode="revisit"
-                onQuizAttemptEvaluated={() => setCertRefreshSeed(n => n + 1)}
-              />
-            ) : (
-              <CourseEmbed url={payload.condition.course_url} />
-            )}
-          </div>
-        )}
         {(step === 'complete' || step === 'withdrawn') && payload.participant?.access_expires_at && (
           <p className="text-xs text-slate-500 mt-5">
             Materials access ends{' '}

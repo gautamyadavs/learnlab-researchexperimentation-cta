@@ -166,10 +166,12 @@ export function StudyCompletionCertificateSection({
   studyId,
   isNativeCourse,
   refreshSignal = 0,
+  onRevisitCourse,
 }: {
   studyId: string
   isNativeCourse: boolean
   refreshSignal?: number
+  onRevisitCourse?: (targetKind?: 'lesson' | 'post_quiz') => void
 }) {
   const [status, setStatus] = useState<StudyCertificateEligibilityStatus | null>(null)
   const [loading, setLoading] = useState(isNativeCourse)
@@ -209,17 +211,35 @@ export function StudyCompletionCertificateSection({
   return (
     <div
       id="certificate-threshold-notice"
-      className="mt-6 rounded-2xl border border-amber-200 bg-amber-50/70 p-5 space-y-1.5 text-sm text-amber-950"
+      className="mt-6 rounded-2xl border border-amber-200 bg-amber-50/70 p-5 space-y-3 text-sm text-amber-950"
     >
       <p className="font-semibold">
         Course Completion Certificate: {CERTIFICATE_SCORE_THRESHOLD_PCT}% Quiz score required
       </p>
       <p className="text-xs sm:text-sm leading-6 text-amber-900">
         Your Post-Course Survey is complete, and your highest Quiz score so far is{' '}
-        <strong>{bestText}</strong>. Retake the Quiz in <strong>Revisit learning materials</strong>{' '}
-        below and score <strong>{CERTIFICATE_SCORE_THRESHOLD_PCT}% or higher</strong> to unlock your
-        downloadable Course Completion Certificate automatically.
+        <strong>{bestText}</strong>. Retake the Post-Course Quiz and score{' '}
+        <strong>{CERTIFICATE_SCORE_THRESHOLD_PCT}% or higher</strong> to unlock your downloadable
+        Course Completion Certificate automatically.
       </p>
+      {onRevisitCourse && (
+        <div className="flex flex-wrap items-center gap-2.5 pt-1">
+          <button
+            type="button"
+            onClick={() => onRevisitCourse('post_quiz')}
+            className="rounded-xl bg-amber-700 hover:bg-amber-800 text-white px-4 py-2 text-xs font-semibold transition-colors"
+          >
+            Retake Post-Course Quiz →
+          </button>
+          <button
+            type="button"
+            onClick={() => onRevisitCourse('lesson')}
+            className="rounded-xl border border-amber-300 bg-white hover:bg-amber-50 text-amber-950 px-4 py-2 text-xs font-semibold transition-colors"
+          >
+            Revisit learning materials
+          </button>
+        </div>
+      )}
     </div>
   )
 }
