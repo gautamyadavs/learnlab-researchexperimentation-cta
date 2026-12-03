@@ -88,8 +88,8 @@ test('Migration 014 keeps mailing list strictly isolated from student/participan
   assert.match(homepage, /CourseMailingListSignup/)
   const signupComp = fs.readFileSync('components/CourseMailingListSignup.tsx', 'utf8')
   assert.ok(signupComp.includes('MAILING_LIST_SIGNUP_COPY'))
-  assert.equal(MAILING_LIST_SIGNUP_COPY.heading, 'Get notified when new research courses open')
-  assert.equal(MAILING_LIST_SIGNUP_COPY.buttonLabel, 'Join mailing list')
+  assert.equal(MAILING_LIST_SIGNUP_COPY.heading, 'Sign up for our mailing list')
+  assert.equal(MAILING_LIST_SIGNUP_COPY.buttonLabel, 'Subscribe')
   assert.equal(
     MAILING_LIST_SIGNUP_COPY.successMessage,
     'You’re on the list. We’ll email you when a new LearnLab research course opens.'

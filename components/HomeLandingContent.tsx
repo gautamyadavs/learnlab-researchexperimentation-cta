@@ -68,7 +68,7 @@ export function HomeLandingContent({ researchOpen = true }: HomeLandingContentPr
               targetId="course-mailing-list-section"
               className="hidden lg:inline-block text-sm font-medium text-slate-600 transition-colors hover:text-slate-950"
             >
-              Course alerts
+              Mailing list
             </SectionJumpLink>
             <Link
               href="/student/login"
@@ -120,7 +120,7 @@ export function HomeLandingContent({ researchOpen = true }: HomeLandingContentPr
                     targetId="course-mailing-list-section"
                     className="inline-flex lg:hidden min-h-9 items-center justify-center sm:justify-start sm:px-2 text-sm font-medium text-slate-600 underline decoration-slate-300 underline-offset-4 transition-colors hover:text-blue-700"
                   >
-                    Get course alerts
+                    Mailing list
                   </SectionJumpLink>
                 </div>
 

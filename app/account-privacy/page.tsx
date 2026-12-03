@@ -58,10 +58,10 @@ export default async function AccountPrivacy() {
 
             <section className="space-y-3 border-t border-slate-100 pt-5">
               <h2 className="text-base font-semibold text-slate-950">
-                Optional course announcement mailing list
+                Course announcement mailing list
               </h2>
               <p>
-                If you join the optional homepage mailing list, your email address is encrypted with AES-256-GCM and stored in an isolated table on CMU-managed HCII servers solely to send announcements when new, no-cost LearnLab research courses open. Mailing-list records are never linked to LearnLab accounts, study consent records, or research datasets, and account holders or study participants are never subscribed automatically.
+                Subscribing to the homepage mailing list is optional. Your email address is encrypted with AES-256-GCM and stored in an isolated table on CMU-managed HCII servers solely to send announcements when new, no-cost LearnLab research courses open. Mailing-list records are never linked to LearnLab accounts, study consent records, or research datasets, and account holders or study participants are never subscribed automatically.
               </p>
               <p>
                 You can unsubscribe at any time using the personal one-click unsubscribe link included in every announcement email or by emailing{' '}

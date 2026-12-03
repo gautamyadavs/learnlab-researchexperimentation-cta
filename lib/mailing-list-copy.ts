@@ -2,14 +2,14 @@ export const MAILING_LIST_CONTACT_EMAIL = 'gyadav@andrew.cmu.edu'
 export const LEARNLAB_RESEARCH_PORTAL_URL = 'https://learnlab.org/researchexperimentation'
 
 export const MAILING_LIST_SIGNUP_COPY = {
-  eyebrow: 'Optional course alerts',
-  heading: 'Get notified when new research courses open',
-  body: 'Enter your email address to receive an announcement when a new, no-cost LearnLab study opens for enrollment. You decide separately whether to join each study when it opens.',
+  eyebrow: 'Course announcements',
+  heading: 'Sign up for our mailing list',
+  body: 'Enter your email address to be notified when a new, no-cost LearnLab research course opens for enrollment. You decide separately whether to join each study when it opens.',
   finePrint:
-    'Optional—no effect on study participation, course access, or certificate eligibility. Stored encrypted and separate from research records on CMU-managed servers only for these announcements; unsubscribe anytime.',
+    'Subscribing is optional and has no effect on study participation, course access, or certificate eligibility. Stored encrypted and separate from research records on CMU-managed servers only for these announcements; unsubscribe anytime.',
   inputLabel: 'Email address',
   inputPlaceholder: 'you@example.com',
-  buttonLabel: 'Join mailing list',
+  buttonLabel: 'Subscribe',
   successMessage: 'You’re on the list. We’ll email you when a new LearnLab research course opens.',
   unsubscribedMessage:
     'You have been unsubscribed and will not receive further LearnLab research course announcements.',

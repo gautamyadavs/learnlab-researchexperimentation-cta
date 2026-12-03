@@ -42,7 +42,7 @@ export function CourseMailingListUnsubscribeCard({
     return (
       <div className="rounded-2xl border border-slate-200/90 bg-white p-6 sm:p-8 shadow-[0_1px_3px_rgba(15,23,42,0.04)] space-y-3">
         <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-500">
-          Course alerts
+          Mailing list
         </p>
         <h1 className="text-xl sm:text-2xl font-semibold tracking-tight text-slate-950">
           Unsubscribe link not found or already used
@@ -73,7 +73,7 @@ export function CourseMailingListUnsubscribeCard({
     <div className="rounded-2xl border border-slate-200/90 bg-white p-6 sm:p-8 shadow-[0_1px_3px_rgba(15,23,42,0.04)] space-y-4">
       <div>
         <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-500">
-          Course alerts
+          Mailing list
         </p>
         <h1 className="mt-1.5 text-xl sm:text-2xl font-semibold tracking-tight text-slate-950">
           Unsubscribe from research course announcements
