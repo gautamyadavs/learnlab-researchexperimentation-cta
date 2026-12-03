@@ -5,6 +5,7 @@ export interface CourseCertificateView {
   id: string
   certificateCode: string
   studyId: string
+  conditionId?: string
   participantId: string
   recipientName: string
   recipientEmail: string
@@ -12,8 +13,15 @@ export interface CourseCertificateView {
   courseDomain: string
   learningTopic: string
   coursePackageId: string | null
+  coursePackageVersion?: string
+  routeVariant?: string | null
+  qualifyingQuizAttemptId?: string
+  qualifyingQuizFormId?: string
+  qualifyingRawScore?: number
+  qualifyingMaxScore?: number
   qualifyingScorePct: number
   thresholdScorePct: number
+  courseCompletedAt?: string
   postSurveyCompletedAt: string
   issuedAt: string
   templateVersion: string

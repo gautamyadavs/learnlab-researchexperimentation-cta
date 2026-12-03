@@ -163,11 +163,16 @@ test('Shared cross-study certificate template and Migration 012 enforce 80% thre
 
   const migrationSql = fs.readFileSync('mysql/migrations/012_course_certificates.sql', 'utf8')
   assert.match(migrationSql, /post_survey_completed_at datetime\(6\) NOT NULL/)
+  assert.match(migrationSql, /course_completed_at datetime\(6\) NOT NULL/)
   assert.doesNotMatch(
     migrationSql,
-    /\bcompleted_post_survey_at\b/,
+    /\bcompleted_post_survey_at\b|\bcompleted_course_at\b/,
     'Must not start timestamp column with completed_ due to pool.ts boolean coercion'
   )
+  assert.match(migrationSql, /FOREIGN KEY \(student_id\) REFERENCES students\(id\)/)
+  assert.match(migrationSql, /FOREIGN KEY \(condition_id, study_id\) REFERENCES conditions\(id, study_id\)/)
+  assert.match(migrationSql, /UNIQUE KEY uq_cert_study_student \(study_id, student_id\)/)
+  assert.match(migrationSql, /CREATE OR REPLACE VIEW research_course_certificates/)
   assert.match(migrationSql, /qualifying_score_pct >= threshold_score_pct/)
   assert.match(migrationSql, /CREATE TRIGGER course_certificates_no_delete/)
   assert.match(migrationSql, /CREATE TRIGGER course_certificates_no_update/)

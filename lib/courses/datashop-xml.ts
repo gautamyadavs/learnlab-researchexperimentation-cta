@@ -11,7 +11,7 @@ export interface DataShopInteractionRecord {
   pageLabel: string
   activityId: string
   partId: string
-  activitySubtype: 'oli_multiple_choice' | 'oli_ordering' | 'oli_ai_tutor'
+  activitySubtype: 'oli_multiple_choice' | 'oli_ordering' | 'oli_ai_tutor' | 'oli_short_answer'
   tutorFlag: 'tutor' | 'test'
   contextMessageId: string
   transactionId: string
@@ -28,6 +28,8 @@ export interface DataShopInteractionRecord {
   tutorMode?: string | null
   errorLabel?: string | null
   modelId?: string | null
+  evaluationMode?: string | null
+  gradingModelId?: string | null
 }
 
 export interface DataShopXmlOptions {
@@ -65,7 +67,7 @@ export function clampDataShopText(value: string, maxChars = 255): string {
  */
 export function formatDataShopLearnerInput(
   rawText: string,
-  subtype: 'oli_multiple_choice' | 'oli_ordering' | 'oli_ai_tutor'
+  subtype: 'oli_multiple_choice' | 'oli_ordering' | 'oli_ai_tutor' | 'oli_short_answer'
 ): string {
   const normalized = rawText.replace(/\s+/g, ' ').trim()
   if (normalized.length <= 255) return normalized
@@ -163,7 +165,9 @@ export function serializeDataShopTutorMessageXmlV4(
         ? 'Ordering submission'
         : row.activitySubtype === 'oli_ai_tutor'
           ? 'AI tutor response submission'
-          : 'Multiple choice submission'
+          : row.activitySubtype === 'oli_short_answer'
+            ? 'Short answer submission'
+            : 'Multiple choice submission'
 
     if (row.attemptNumberOnItem === 1 || !emittedContextIds.has(row.contextMessageId)) {
       emittedContextIds.add(row.contextMessageId)
@@ -181,6 +185,8 @@ export function serializeDataShopTutorMessageXmlV4(
         if (row.tutorMode) pairs.push(['ai_tutor_mode', row.tutorMode])
         if (row.errorLabel) pairs.push(['ai_error_label', row.errorLabel])
         if (row.modelId) pairs.push(['ai_model_id', row.modelId])
+        if (row.evaluationMode) pairs.push(['evaluation_mode', row.evaluationMode])
+        if (row.gradingModelId) pairs.push(['grading_model_id', row.gradingModelId])
         customFieldsXml = pairs
           .map(
             ([k, v]) =>

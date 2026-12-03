@@ -3,7 +3,7 @@ import { createServiceClient } from '@/lib/database'
 import { getUserFromRequest, isApprovedStudyResearcher } from '@/lib/server-auth'
 import { applyRateLimit } from '@/lib/rate-limit'
 import { exportStudyCourseTelemetry, type CourseTelemetryExportKind } from '@/lib/courses/engine'
-import { exportStudyCertificatesCsv } from '@/lib/certificates'
+import { exportStudyCertificatesTelemetry } from '@/lib/certificates'
 
 const ALLOWED_KINDS = new Set<CourseTelemetryExportKind>([
   'page_views',
@@ -45,15 +45,20 @@ export async function GET(req: NextRequest) {
   const safeName = String(study.title).replace(/[^a-z0-9]/gi, '_').toLowerCase()
 
   if (requestedKind === 'certificates') {
+    const certFormat = req.nextUrl.searchParams.get('format') === 'json' ? 'json' : 'csv'
     try {
-      const csv = await exportStudyCertificatesCsv(String(study.id))
-      return new NextResponse(csv, {
-        headers: {
-          'Content-Type': 'text/csv; charset=utf-8',
-          'Content-Disposition': `attachment; filename="${safeName}_course_certificates.csv"`,
-          'Cache-Control': 'private, no-store',
-        },
-      })
+      const out = await exportStudyCertificatesTelemetry(String(study.id))
+      return new NextResponse(
+        certFormat === 'json' ? JSON.stringify(out.records, null, 2) : out.csv,
+        {
+          headers: {
+            'Content-Type':
+              certFormat === 'json' ? 'application/json' : 'text/csv; charset=utf-8',
+            'Content-Disposition': `attachment; filename="${safeName}_course_certificates.${certFormat}"`,
+            'Cache-Control': 'private, no-store',
+          },
+        }
+      )
     } catch {
       return NextResponse.json(
         { error: 'Could not export course certificates. No partial output was produced.' },

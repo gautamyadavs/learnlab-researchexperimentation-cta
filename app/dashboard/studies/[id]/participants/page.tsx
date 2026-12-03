@@ -43,6 +43,7 @@ interface ConditionAnalyticsSummary {
   quizAttempt1Count: number
   quizRetriedCount: number
   courseCompletedCount: number
+  certificatesEarnedCount?: number
   meanPreTestPct: number | null
   meanQuizAttempt1Pct: number | null
   meanBestQuizPct: number | null
@@ -617,6 +618,9 @@ function CourseAnalyticsVisuals({ summary }: { summary: CourseAnalyticsSummary }
                           {' · '}<strong>{arm.meanAiScenariosResolved ?? '–'}</strong> scenarios resolved</>
                       ) : (
                         <> · Optional drawer opened: <strong>{formatPct(arm.optionalDrawerOpenRatePct)}</strong></>
+                      )}
+                      {arm.certificatesEarnedCount != null && (
+                        <> · Certificates earned: <strong>{arm.certificatesEarnedCount}</strong></>
                       )}
                     </p>
                   </div>

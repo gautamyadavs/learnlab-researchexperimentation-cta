@@ -25,6 +25,7 @@ import { POST as postCourseTelemetry } from '../app/api/course-telemetry/route'
 import { POST as postCourseInteraction } from '../app/api/course-interaction/route'
 import { GET as getExportDataShop } from '../app/api/export-datashop/route'
 import { GET as getExportTelemetry } from '../app/api/export-course-telemetry/route'
+import { GET as getRestrictedExport } from '../app/api/export/route'
 import { GET as getCertificates } from '../app/api/certificates/route'
 
 const enabled = !!process.env.MYSQL_TEST_URL
@@ -182,6 +183,14 @@ test(
         'SELECT id FROM background_check_questions WHERE study_id=?',
         [study.id]
       )
+      const postSurveyQId = randomUUID()
+      await insert(getPool(), 'survey_questions', {
+        id: postSurveyQId,
+        condition_id: passiveCond.id,
+        survey_type: 'post',
+        ...canonicalQuestion(33),
+        is_required: true,
+      })
 
       function validateXmlWithXsd(xmlString: string) {
         const xsdPath = '/tmp/cta_research/tutor_message_v4.xsd'
@@ -743,7 +752,8 @@ test(
           ).json()
           assert.equal(ordTry1.isCorrect, false)
           assert.doesNotMatch(ordTry1.feedbackShownText, /The proposed flow is/i)
-          assert.match(ordTry1.feedbackShownText, /of 7 subgoals are in the proposed position/)
+          assert.match(ordTry1.feedbackShownText, /of 7 steps (is|are) in (its|their) exact position/)
+          assert.match(ordTry1.feedbackShownText, /Check these ordering dependencies in your sequence:/)
 
           // Submit right T04 order on Try 2
           const ordTry2 = await (
@@ -1061,15 +1071,6 @@ test(
           fs.writeFileSync(path.join(sampleDir, 'sample_theoretical_cta_item_interactions.csv'), iiCsv)
 
           // Verify cross-study course_certificates: >=80% post-test + post-survey issues certificate; <80% does not
-          const postSurveyQId = randomUUID()
-          await insert(getPool(), 'survey_questions', {
-            id: postSurveyQId,
-            condition_id: passiveCond.id,
-            survey_type: 'post',
-            ...canonicalQuestion(33),
-            is_required: true,
-          })
-
           // Before post_survey is completed, learnerP1 (90%) does not yet have a certificate
           const preSurveyCertRes = await (
             await getCertificates(makeReq(`/api/certificates?studyId=${study.id}`, learnerP1.cookie))
@@ -1124,14 +1125,83 @@ test(
           assert.equal(p2CertRes.status.earned, false)
           assert.equal(p2CertRes.status.bestPostQuizScorePct, 70)
 
-          // Researcher export kind=certificates includes learnerP1 and excludes learnerP2
+          // Unauthenticated certificate endpoint returns 401 (no public verification route)
+          const unauthCertRes = await getCertificates(
+            makeReq(`/api/certificates?certificateCode=${postSurveyCertRes.status.certificate.certificateCode}`, '')
+          )
+          assert.equal(unauthCertRes.status, 401)
+
+          // Researcher telemetry export kind=certificates is strictly de-identified (omits PII, includes anon_student_id)
           const certCsv = await (
             await getExportTelemetry(
               makeReq(`/api/export-course-telemetry?studyId=${study.id}&kind=certificates&format=csv`, adminUser.cookie)
             )
           ).text()
           assert.match(certCsv, new RegExp(postSurveyCertRes.status.certificate.certificateCode))
+          assert.match(certCsv, /anon_student_id/)
+          assert.match(certCsv, /Stu_[0-9a-f]{10}/)
+          assert.doesNotMatch(certCsv, /recipient_email/)
+          assert.doesNotMatch(certCsv, /recipient_name/)
+          assert.doesNotMatch(certCsv, new RegExp(learnerP1.email))
           assert.doesNotMatch(certCsv, new RegExp(learnerP2.email))
+
+          const certJson = await (
+            await getExportTelemetry(
+              makeReq(`/api/export-course-telemetry?studyId=${study.id}&kind=certificates&format=json`, adminUser.cookie)
+            )
+          ).json()
+          assert.equal(certJson.length, 1)
+          assert.equal(certJson[0].certificate_code, postSurveyCertRes.status.certificate.certificateCode)
+          assert.equal('recipient_email' in certJson[0], false)
+          assert.equal('recipient_name' in certJson[0], false)
+
+          // Restricted /api/export (IRB audit) includes certificate summary columns & certificates array
+          const restrictedCsv = await (
+            await getRestrictedExport(makeReq(`/api/export?studyId=${study.id}&format=csv`, adminUser.cookie))
+          ).text()
+          assert.match(
+            restrictedCsv,
+            /"?certificate_earned"?,"?certificate_code"?,"?certificate_score_pct"?,"?certificate_issued_at"?/
+          )
+          assert.match(restrictedCsv, new RegExp(postSurveyCertRes.status.certificate.certificateCode))
+
+          const restrictedJson = await (
+            await getRestrictedExport(makeReq(`/api/export?studyId=${study.id}&format=json`, adminUser.cookie))
+          ).json()
+          assert.equal(Array.isArray(restrictedJson.certificates), true)
+          assert.equal(restrictedJson.certificates.length, 1)
+
+          // Anti-AI & accessibility telemetry events log cleanly without closing active page view
+          const guardEnterRes = await (
+            await postCourseTelemetry(
+              makeReq('/api/course-telemetry', learnerP1.cookie, {
+                participantId: learnerP1.participantId,
+                event: 'page_enter',
+                pageSlug: 'p1',
+                sessionKey: 'guard_test_sess',
+              })
+            )
+          ).json()
+          assert.ok(guardEnterRes.pageViewId)
+          for (const evType of [
+            'copy_blocked',
+            'paste_blocked',
+            'print_blocked',
+            'assessment_focus_lost',
+            'transcript_toggle',
+          ]) {
+            const evRes = await postCourseTelemetry(
+              makeReq('/api/course-telemetry', learnerP1.cookie, {
+                participantId: learnerP1.participantId,
+                pageViewId: guardEnterRes.pageViewId,
+                event: evType,
+                pageSlug: 'p1',
+                sessionKey: 'guard_test_sess',
+                metadata: { automatedTest: true },
+              })
+            )
+            assert.equal(evRes.status, 200, `Expected HTTP 200 for telemetry event ${evType}`)
+          }
 
           // Append-only triggers block UPDATE and DELETE on course_certificates
           await assert.rejects(
@@ -1143,6 +1213,17 @@ test(
           await assert.rejects(
             getPool().query('DELETE FROM course_certificates WHERE participant_id=?', [learnerP1.participantId]),
             /cannot be deleted/
+          )
+
+          // Migration 013 composite (condition_id, study_id) FK blocks cross-study condition mismatches
+          await assert.rejects(
+            getPool().query(
+              `INSERT INTO course_events
+               (id, study_id, participant_id, condition_id, session_key, page_slug, event_type, occurred_at)
+               VALUES (?, '00000000-0000-4000-8000-000000000999', ?, ?, 'fk_test', 'p1', 'page_open', UTC_TIMESTAMP(6))`,
+              [randomUUID(), learnerP1.participantId, passiveCond.id]
+            ),
+            /foreign key constraint fails/i
           )
         }
       )

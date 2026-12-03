@@ -4,8 +4,9 @@ import { getUserFromRequest, isApprovedStudyResearcher } from '@/lib/server-auth
 import { applyRateLimit } from '@/lib/rate-limit'
 
 function csvCell(val: string | null | undefined): string {
-  const s = String(val ?? '')
-  return s.includes(',') || s.includes('"') || s.includes('\n')
+  const raw = String(val ?? '')
+  const s = /^[=+\-@\t\r]/.test(raw) ? `'${raw}` : raw
+  return /[",\n\r]/.test(s)
     ? `"${s.replace(/"/g, '""')}"`
     : s
 }
@@ -70,7 +71,7 @@ export async function GET(req: NextRequest) {
 
   const { data: participants } = await db
     .from('participants')
-    .select('id, email, created_at')
+    .select('id, student_id, email, created_at')
     .eq('study_id', studyId)
     .order('created_at')
 
@@ -105,6 +106,7 @@ export async function GET(req: NextRequest) {
         })
 
         return {
+          student_id: p.student_id,
           email: p.email,
           enrolled_at: p.created_at,
           answers,
@@ -116,13 +118,14 @@ export async function GET(req: NextRequest) {
     return new NextResponse(JSON.stringify(data, null, 2), {
       headers: {
         'Content-Type': 'application/json',
-        'Content-Disposition': `attachment; filename="${slug}_background_check.json"`
+        'Content-Disposition': `attachment; filename="${slug}_background_check.json"`,
+        'Cache-Control': 'private, no-store',
       }
     })
   }
 
   // ── CSV export ───────────────────────────────────────────────
-  // Layout: email | enrolled_at | [Q1] | [Q2] | ... | [Q1]: Expected | [Q2]: Expected | [Q1]: Correct? | [Q2]: Correct?
+  // Layout: student_id | email | enrolled_at | [Q1] | [Q2] | ... | [Q1]: Expected | [Q2]: Expected | [Q1]: Correct? | [Q2]: Correct?
   // Student answers are the primary columns; expected/correct appended at the end for reference.
 
   const answerHeaders = questions.map(q => csvCell(q.question_text))
@@ -133,7 +136,7 @@ export async function GET(req: NextRequest) {
     .filter(q => q.correct_answer)
     .map(q => csvCell(`${q.question_text}: Correct?`))
 
-  const header = ['email', 'enrolled_at', ...answerHeaders, ...expectedHeaders, ...correctHeaders].join(',')
+  const header = ['student_id', 'email', 'enrolled_at', ...answerHeaders, ...expectedHeaders, ...correctHeaders].join(',')
 
   const rows = participants.map(p => {
     const answerCells = questions.map(q => {
@@ -153,15 +156,16 @@ export async function GET(req: NextRequest) {
         return csvCell(matched === null ? 'N/A' : matched ? 'yes' : 'no')
       })
 
-    return [csvCell(p.email), csvCell(p.created_at), ...answerCells, ...expectedCells, ...correctCells].join(',')
+    return [csvCell(p.student_id), csvCell(p.email), csvCell(p.created_at), ...answerCells, ...expectedCells, ...correctCells].join(',')
   })
 
   const csv = [header, ...rows].join('\n')
 
   return new NextResponse(csv, {
     headers: {
-      'Content-Type': 'text/csv',
-      'Content-Disposition': `attachment; filename="${slug}_background_check.csv"`
+      'Content-Type': 'text/csv; charset=utf-8',
+      'Content-Disposition': `attachment; filename="${slug}_background_check.csv"`,
+      'Cache-Control': 'private, no-store',
     }
   })
 }

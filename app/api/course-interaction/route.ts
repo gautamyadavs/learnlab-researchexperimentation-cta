@@ -36,6 +36,9 @@ export async function POST(req: NextRequest) {
     pageViewId?: string | null
     activityId?: string
     selectedChoiceIds?: string[]
+    learnerResponseText?: string
+    compositionMeta?: Record<string, unknown> | null
+    compositionMetaByActivity?: Record<string, Record<string, unknown>> | null
     learnerDiagnosis?: string
     learnerRedesign?: string
     elapsedActiveMs?: number
@@ -53,7 +56,11 @@ export async function POST(req: NextRequest) {
 
   try {
     if (body.action === 'tutor_attempt') {
-      if (!body.pageSlug || !body.activityId || !Array.isArray(body.selectedChoiceIds)) {
+      if (
+        !body.pageSlug ||
+        !body.activityId ||
+        (!Array.isArray(body.selectedChoiceIds) && typeof body.learnerResponseText !== 'string')
+      ) {
         return NextResponse.json({ error: 'Missing activity submission fields.' }, { status: 400 })
       }
       const result = await submitTutorInteraction({
@@ -63,7 +70,9 @@ export async function POST(req: NextRequest) {
         pageSlug: body.pageSlug,
         pageViewId: body.pageViewId ?? null,
         activityId: body.activityId,
-        selectedChoiceIds: body.selectedChoiceIds,
+        selectedChoiceIds: Array.isArray(body.selectedChoiceIds) ? body.selectedChoiceIds : [],
+        learnerResponseText: body.learnerResponseText,
+        compositionMeta: body.compositionMeta ?? null,
       })
       return NextResponse.json(result)
     }
@@ -94,6 +103,7 @@ export async function POST(req: NextRequest) {
         learnerDiagnosis: body.learnerDiagnosis,
         learnerRedesign: body.learnerRedesign,
         clientElapsedActiveMs: body.elapsedActiveMs,
+        compositionMeta: body.compositionMeta ?? null,
       })
       return NextResponse.json(result)
     }
@@ -154,6 +164,7 @@ export async function POST(req: NextRequest) {
         pageViewId: body.pageViewId ?? null,
         answers: body.answers,
         requireSavedAnswers: body.requireSavedAnswers === true,
+        compositionMetaByActivity: body.compositionMetaByActivity ?? null,
       })
       return NextResponse.json(result)
     }

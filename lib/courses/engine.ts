@@ -8,6 +8,7 @@ import {
   computePostQuizNudgeMode,
   getCoursePackage,
   isSlugAllowedForVariant,
+  resolveOpenEndedEvaluationMode,
   resolvePageForVariant,
   resolvePreTestForm,
   resolveQuizFormForAttempt,
@@ -19,6 +20,8 @@ import {
   type CoursePackageSpec,
   type CoursePageSpec,
   type NativeRouteVariant,
+  type OpenEndedEvaluationMode,
+  type ShortAnswerActivitySpec,
   type WorkedRedesignCard,
 } from './registry'
 import {
@@ -27,6 +30,11 @@ import {
   type DataShopInteractionRecord,
 } from './datashop-xml'
 import { evaluateWithGeminiTutor } from './gemini-tutor'
+import {
+  gradeOpenEndedActivity,
+  sanitizeCompositionMeta,
+  type CompositionProvenanceMeta,
+} from './ai-open-grader'
 import { diagnoseOrderingSubmission } from './ordering-feedback'
 import { ensureParticipantCertificateInTx } from '@/lib/certificates'
 
@@ -140,6 +148,28 @@ async function loadVerifiedParticipantContext(
   }
 }
 
+function resolveShortAnswerMaxPoints(act: ShortAnswerActivitySpec): number {
+  if (act.maxPoints && act.maxPoints > 0) return Math.round(act.maxPoints * 100) / 100
+  const criteriaSum = (act.rubricCriteria ?? []).reduce(
+    (acc, c) => acc + Math.max(0, Number(c.points) || 0),
+    0
+  )
+  return criteriaSum > 0 ? Math.round(criteriaSum * 100) / 100 : 1
+}
+
+function computeFormMaxScore(pkg: CoursePackageSpec, activityIds: string[]): number {
+  let total = 0
+  for (const aid of activityIds) {
+    const act = pkg.activities[aid]
+    if (act?.subtype === 'oli_short_answer') {
+      total += resolveShortAnswerMaxPoints(act)
+    } else {
+      total += 1
+    }
+  }
+  return Math.round(total * 100) / 100
+}
+
 export function evaluateActivitySubmission(
   act: CourseActivitySpec,
   selectedChoiceIds: string[],
@@ -174,6 +204,10 @@ export function evaluateActivitySubmission(
     throw new StudyError('AI tutor activities must be submitted via ai_tutor_turn.')
   }
 
+  if (act.subtype === 'oli_short_answer') {
+    throw new StudyError('Short-answer activities must be evaluated via gradeOpenEndedActivity.')
+  }
+
   // oli_ordering (T04 / T04_opt)
   if (
     !Array.isArray(selectedChoiceIds) ||
@@ -203,10 +237,15 @@ export function evaluateActivitySubmission(
 
 export interface EvaluatedQuizItemReview {
   activityId: string
+  subtype?: 'oli_multiple_choice' | 'oli_short_answer'
   stem: string
   choices: { id: string; text: string }[]
   selectedChoiceId: string
   correctChoiceId: string
+  learnerResponseText?: string
+  modelAnswer?: string
+  score?: number
+  maxScore?: number
   isCorrect: boolean
   feedbackShownText: string
   explanationText: string
@@ -248,28 +287,79 @@ export interface QuizAttemptClientView {
 function buildEvaluatedQuizItems(
   pkg: CoursePackageSpec,
   itemIds: string[],
-  answersMap: Record<string, string>
+  answersMap: Record<string, string>,
+  savedInteractionsByActivity?: Map<string, Row>
 ): EvaluatedQuizItemReview[] {
   return itemIds.map(aid => {
     const act = pkg.activities[aid]
-    if (!act || act.subtype !== 'oli_multiple_choice') {
+    if (!act || (act.subtype !== 'oli_multiple_choice' && act.subtype !== 'oli_short_answer')) {
       throw new Error(`Invalid quiz item ${aid}`)
+    }
+    if (act.subtype === 'oli_short_answer') {
+      const saved = savedInteractionsByActivity?.get(aid)
+      const maxScore = saved?.max_score != null ? Number(saved.max_score) : resolveShortAnswerMaxPoints(act)
+      const score = saved?.score != null ? Number(saved.score) : 0
+      return {
+        activityId: act.activityId,
+        subtype: 'oli_short_answer',
+        stem: act.stem,
+        choices: [],
+        selectedChoiceId: '',
+        correctChoiceId: '',
+        learnerResponseText: String(saved?.learner_input_text ?? answersMap[aid] ?? ''),
+        modelAnswer: act.modelAnswer,
+        score,
+        maxScore,
+        isCorrect: Boolean(saved?.is_correct),
+        feedbackShownText: String(saved?.feedback_shown_text ?? ''),
+        explanationText: act.explanation,
+        kcLabels: act.kcLabels,
+      }
     }
     const selectedId = answersMap[aid] ?? ''
     const selectedChoice = act.choices.find(c => c.id === selectedId)
     const correctChoice = act.choices.find(c => c.isCorrect)!
+    const isCorrect = Boolean(selectedChoice?.isCorrect)
     return {
       activityId: act.activityId,
+      subtype: 'oli_multiple_choice',
       stem: act.stem,
       choices: act.choices.map(c => ({ id: c.id, text: c.text })),
       selectedChoiceId: selectedId,
       correctChoiceId: correctChoice.id,
-      isCorrect: Boolean(selectedChoice?.isCorrect),
+      score: isCorrect ? 1 : 0,
+      maxScore: 1,
+      isCorrect,
       feedbackShownText: selectedChoice?.feedback ?? '',
       explanationText: act.explanation,
       kcLabels: act.kcLabels,
     }
   })
+}
+
+async function loadQuizInteractionsByAttemptMap(
+  db: Connection,
+  participantId: string
+): Promise<Map<string, Map<string, Row>>> {
+  const itemRows = await rows(
+    db,
+    `SELECT quiz_attempt_id, activity_id, learner_input_text, is_correct, score, max_score, feedback_shown_text
+     FROM course_item_interactions
+     WHERE participant_id=? AND tutor_flag='test' AND quiz_attempt_id IS NOT NULL
+     ORDER BY occurred_at ASC`,
+    [participantId]
+  )
+  const map = new Map<string, Map<string, Row>>()
+  for (const r of itemRows) {
+    const qid = String(r.quiz_attempt_id)
+    let inner = map.get(qid)
+    if (!inner) {
+      inner = new Map<string, Row>()
+      map.set(qid, inner)
+    }
+    inner.set(String(r.activity_id), r)
+  }
+  return map
 }
 
 function formatPreTestRowForClient(pkg: CoursePackageSpec, q: Row): PreTestClientView {
@@ -286,7 +376,7 @@ function formatPreTestRowForClient(pkg: CoursePackageSpec, q: Row): PreTestClien
     status,
     startedAt: String(q.started_at),
     submittedAt: q.submitted_at ? String(q.submitted_at) : null,
-    maxScore: Number(q.max_score ?? itemIds.length),
+    maxScore: Number(q.max_score ?? computeFormMaxScore(pkg, itemIds)),
     draftAnswers,
     questions: status === 'in_progress'
       ? itemIds.map(aid => sanitizeActivityForClient(pkg.activities[aid]))
@@ -294,7 +384,11 @@ function formatPreTestRowForClient(pkg: CoursePackageSpec, q: Row): PreTestClien
   }
 }
 
-function formatPostQuizRowsForClient(pkg: CoursePackageSpec, postRows: Row[]): QuizAttemptClientView[] {
+function formatPostQuizRowsForClient(
+  pkg: CoursePackageSpec,
+  postRows: Row[],
+  quizInteractionsByAttempt?: Map<string, Map<string, Row>>
+): QuizAttemptClientView[] {
   let runningBest = 0
   let runningEvalCount = 0
 
@@ -330,7 +424,7 @@ function formatPostQuizRowsForClient(pkg: CoursePackageSpec, postRows: Row[]): Q
       startedAt: String(q.started_at),
       submittedAt: q.submitted_at ? String(q.submitted_at) : null,
       rawScore: q.raw_score != null ? Number(q.raw_score) : null,
-      maxScore: Number(q.max_score ?? 10),
+      maxScore: Number(q.max_score ?? computeFormMaxScore(pkg, itemIds)),
       scorePct,
       referenceVisited: Boolean(q.reference_visited),
       nudgeMode,
@@ -338,7 +432,14 @@ function formatPostQuizRowsForClient(pkg: CoursePackageSpec, postRows: Row[]): Q
       draftAnswers,
       questions: itemIds.map(aid => sanitizeActivityForClient(pkg.activities[aid])),
       evaluatedItems:
-        status === 'evaluated' ? buildEvaluatedQuizItems(pkg, itemIds, draftAnswers) : null,
+        status === 'evaluated'
+          ? buildEvaluatedQuizItems(
+              pkg,
+              itemIds,
+              draftAnswers,
+              quizInteractionsByAttempt?.get(String(q.id))
+            )
+          : null,
     }
   })
 }
@@ -511,7 +612,8 @@ export async function loadNativeCourseSession(params: {
     // Load saved tutor item state so returning to a topic page preserves progress
     const savedTutorRows = await rows(
       db,
-      `SELECT activity_id, selected_choice_ids, is_correct, feedback_shown_text, attempt_number_on_item
+      `SELECT activity_id, selected_choice_ids, learner_input_text, is_correct, score, max_score,
+              feedback_shown_text, attempt_number_on_item, evaluation_mode
        FROM course_item_interactions
        WHERE participant_id=? AND tutor_flag='tutor'
        ORDER BY occurred_at ASC`,
@@ -522,14 +624,29 @@ export async function loadNativeCourseSession(params: {
       {
         attempts: number
         lastSelectedChoiceIds: string[]
+        lastLearnerInputText?: string
         isCorrect: boolean
+        score?: number
+        maxScore?: number
+        evaluationMode?: OpenEndedEvaluationMode
+        modelAnswer?: string
+        selfCheckPoints?: string[]
         feedbackShownText: string
       }
     > = {}
     for (const r of savedTutorRows) {
+      const act = ctx.pkg.activities[r.activity_id]
       tutorProgress[r.activity_id] = {
         attempts: Number(r.attempt_number_on_item),
         lastSelectedChoiceIds: Array.isArray(r.selected_choice_ids) ? r.selected_choice_ids : [],
+        ...(act?.subtype === 'oli_short_answer' && {
+          lastLearnerInputText: String(r.learner_input_text ?? ''),
+          score: r.score != null ? Number(r.score) : undefined,
+          maxScore: r.max_score != null ? Number(r.max_score) : resolveShortAnswerMaxPoints(act),
+          evaluationMode: (r.evaluation_mode as OpenEndedEvaluationMode | null) ?? resolveOpenEndedEvaluationMode(act),
+          modelAnswer: act.modelAnswer,
+          selfCheckPoints: Array.isArray(act.selfCheckPoints) ? act.selfCheckPoints : [],
+        }),
         isCorrect: Boolean(r.is_correct),
         feedbackShownText: String(r.feedback_shown_text ?? ''),
       }
@@ -542,8 +659,12 @@ export async function loadNativeCourseSession(params: {
     )
     const visitedSlugs = visitedRows.map(r => String(r.page_slug))
 
+    const quizInteractionsByAttempt =
+      postQuizRows.length > 0
+        ? await loadQuizInteractionsByAttemptMap(db, String(ctx.participant.id))
+        : undefined
     const preTestAttempt = preTestRow ? formatPreTestRowForClient(ctx.pkg, preTestRow) : null
-    const quizAttempts = formatPostQuizRowsForClient(ctx.pkg, postQuizRows)
+    const quizAttempts = formatPostQuizRowsForClient(ctx.pkg, postQuizRows, quizInteractionsByAttempt)
 
     const evaluatedQuizCount = quizAttempts.filter(a => a.status === 'evaluated').length
     const bestQuizScorePct =
@@ -592,6 +713,11 @@ export type CourseTelemetryEvent =
   | 'carousel_nav_click'
   | 'ordering_reorder'
   | 'quiz_attempt_review_switch'
+  | 'copy_blocked'
+  | 'paste_blocked'
+  | 'print_blocked'
+  | 'assessment_focus_lost'
+  | 'transcript_toggle'
   | 'video_play'
   | 'video_pause'
   | 'video_seek'
@@ -1104,7 +1230,12 @@ export async function recordPageTelemetry(params: {
       params.event === 'optional_close' ||
       params.event === 'carousel_nav_click' ||
       params.event === 'ordering_reorder' ||
-      params.event === 'quiz_attempt_review_switch'
+      params.event === 'quiz_attempt_review_switch' ||
+      params.event === 'copy_blocked' ||
+      params.event === 'paste_blocked' ||
+      params.event === 'print_blocked' ||
+      params.event === 'assessment_focus_lost' ||
+      params.event === 'transcript_toggle'
     ) {
       await db.query(
         'UPDATE course_page_views SET active_visible_ms=GREATEST(active_visible_ms, ?) WHERE id=? AND participant_id=?',
@@ -1189,7 +1320,164 @@ export async function submitTutorInteraction(params: {
   pageViewId?: string | null
   activityId: string
   selectedChoiceIds: string[]
+  learnerResponseText?: string
+  compositionMeta?: Record<string, unknown> | CompositionProvenanceMeta | null
 }) {
+  // Fast lock-free check whether this formative activity is an open-ended item needing evaluation
+  const openEndedCheck = await transaction(async db => {
+    const ctx = await loadVerifiedParticipantContext(
+      db,
+      params.participantId,
+      params.userId,
+      params.userEmail,
+      false
+    )
+    if (!isSlugAllowedForVariant(ctx.pkg, ctx.variant, params.pageSlug)) {
+      throw new StudyError('Page is not part of this assigned course route.')
+    }
+    const pageSpec = resolvePageForVariant(ctx.pkg, ctx.variant, params.pageSlug)
+    const { primaryIds, optionalIds } = collectPageActivityIds(pageSpec)
+    const isPrimary = primaryIds.has(params.activityId)
+    const isOptional = optionalIds.has(params.activityId)
+    if (!isPrimary && !isOptional) {
+      throw new StudyError('Activity does not belong to this page.')
+    }
+    const act = ctx.pkg.activities[params.activityId]
+    if (!act || act.tutorFlag !== 'tutor') {
+      throw new StudyError('Invalid formative/practice activity.')
+    }
+    if (act.subtype !== 'oli_short_answer') {
+      return null
+    }
+    const minChars = act.minChars ?? 15
+    const maxChars = act.maxChars ?? 1500
+    const rawText = String(params.learnerResponseText ?? '').trim().slice(0, maxChars)
+    if (rawText.length < minChars) {
+      throw new StudyError(`Please write at least ${minChars} characters explaining your reasoning before submitting.`)
+    }
+    return { act, rawText, isWithdrawn: ctx.isWithdrawn }
+  })
+
+  if (openEndedCheck) {
+    const graded = await gradeOpenEndedActivity({
+      activity: openEndedCheck.act,
+      learnerResponse: openEndedCheck.rawText,
+      compositionMeta: sanitizeCompositionMeta(params.compositionMeta),
+    })
+
+    if (openEndedCheck.isWithdrawn) {
+      return {
+        operationalOnly: true,
+        activityId: openEndedCheck.act.activityId,
+        attemptNumberOnItem: 1,
+        isCorrect: graded.isCorrect,
+        score: graded.score,
+        maxScore: graded.maxScore,
+        evaluationMode: graded.evaluationMode,
+        modelAnswer: graded.modelAnswer,
+        selfCheckPoints: graded.selfCheckPoints,
+        feedbackShownText: graded.feedbackText,
+      }
+    }
+
+    return transaction(async db => {
+      const ctx = await loadVerifiedParticipantContext(
+        db,
+        params.participantId,
+        params.userId,
+        params.userEmail,
+        true
+      )
+      if (!researchCollectionEnabled()) {
+        throw new StudyError('Studies are not currently accepting research participation.')
+      }
+      const pageSpec = resolvePageForVariant(ctx.pkg, ctx.variant, params.pageSlug)
+      const { optionalIds } = collectPageActivityIds(pageSpec)
+      const isOptional = optionalIds.has(params.activityId)
+      const act = openEndedCheck.act
+
+      const priorRows = await rows(
+        db,
+        'SELECT context_message_id, attempt_number_on_item FROM course_item_interactions WHERE participant_id=? AND activity_id=? ORDER BY attempt_number_on_item DESC LIMIT 1',
+        [ctx.participant.id, act.activityId]
+      )
+      const attemptNumberOnItem =
+        priorRows.length > 0 ? Number(priorRows[0].attempt_number_on_item) + 1 : 1
+      const contextMessageId =
+        priorRows.length > 0
+          ? String(priorRows[0].context_message_id)
+          : `${act.activityId}-part1-${shortToken(8)}`
+      const transactionId = `${act.activityId}-part1-${shortToken(8)}`
+      const nowIso = new Date().toISOString()
+      const containerLabel =
+        isOptional && pageSpec.optionalDrawer
+          ? pageSpec.optionalDrawer.containerLabel
+          : pageSpec.containerLabel
+
+      await insert(db, 'course_item_interactions', {
+        id: randomUUID(),
+        study_id: ctx.participant.study_id,
+        participant_id: ctx.participant.id,
+        condition_id: ctx.condition.id,
+        page_view_id: params.pageViewId ?? null,
+        quiz_attempt_id: null,
+        page_slug: pageSpec.slug,
+        container_label: containerLabel,
+        page_label: pageSpec.title,
+        activity_id: act.activityId,
+        part_id: '1',
+        activity_subtype: 'oli_short_answer',
+        tutor_flag: 'tutor',
+        context_message_id: contextMessageId,
+        transaction_id: transactionId,
+        attempt_number_on_item: attemptNumberOnItem,
+        selected_choice_ids: [],
+        learner_input_text: openEndedCheck.rawText,
+        is_correct: graded.isCorrect,
+        score: graded.score,
+        max_score: graded.maxScore,
+        evaluation_mode: graded.evaluationMode,
+        grading_metadata_json: graded.gradingMetadata,
+        feedback_shown_text: graded.feedbackText,
+        kc_labels_json: act.kcLabels,
+        occurred_at: nowIso,
+      })
+
+      await appendCourseEventAndTouchView(db, {
+        studyId: ctx.participant.study_id,
+        participantId: ctx.participant.id,
+        conditionId: ctx.condition.id,
+        pageViewId: params.pageViewId ?? null,
+        pageSlug: pageSpec.slug,
+        eventType: 'short_answer_submit',
+        activityId: act.activityId,
+        metadata: {
+          attemptNumberOnItem,
+          evaluationMode: graded.evaluationMode,
+          isCorrect: graded.isCorrect,
+          score: graded.score,
+          maxScore: graded.maxScore,
+          isOptional,
+        },
+        occurredIso: nowIso,
+        touchInteraction: true,
+      })
+
+      return {
+        operationalOnly: false,
+        activityId: act.activityId,
+        attemptNumberOnItem,
+        isCorrect: graded.isCorrect,
+        score: graded.score,
+        maxScore: graded.maxScore,
+        evaluationMode: graded.evaluationMode,
+        modelAnswer: graded.modelAnswer,
+        selfCheckPoints: graded.selfCheckPoints,
+        feedbackShownText: graded.feedbackText,
+      }
+    })
+  }
+
   return transaction(async db => {
     const ctx = await loadVerifiedParticipantContext(
       db,
@@ -1276,6 +1564,8 @@ export async function submitTutorInteraction(params: {
       is_correct: evaluated.isCorrect,
       score: evaluated.score,
       max_score: 1,
+      evaluation_mode: act.subtype === 'oli_ordering' ? 'ordering' : 'mcq',
+      grading_metadata_json: null,
       feedback_shown_text: evaluated.feedbackShownText,
       kc_labels_json: act.kcLabels,
       occurred_at: nowIso,
@@ -1328,6 +1618,7 @@ export async function startOrResumePostQuizAttempt(params: {
 
     if (phase === 'pre_test') {
       const formSpec = resolvePreTestForm(ctx.pkg)
+      const formMaxScore = computeFormMaxScore(ctx.pkg, formSpec.activityIds)
       if (ctx.isWithdrawn) {
         return {
           operationalOnly: true,
@@ -1338,7 +1629,7 @@ export async function startOrResumePostQuizAttempt(params: {
             status: 'in_progress' as const,
             startedAt: new Date().toISOString(),
             submittedAt: null,
-            maxScore: formSpec.activityIds.length,
+            maxScore: formMaxScore,
             draftAnswers: {},
             questions: formSpec.activityIds.map(aid => sanitizeActivityForClient(ctx.pkg.activities[aid])),
           },
@@ -1386,7 +1677,7 @@ export async function startOrResumePostQuizAttempt(params: {
         status: 'in_progress',
         draft_answers_json: {},
         raw_score: null,
-        max_score: formSpec.activityIds.length,
+        max_score: formMaxScore,
         score_pct: null,
         reference_visited: false,
         started_at: nowIso,
@@ -1415,7 +1706,7 @@ export async function startOrResumePostQuizAttempt(params: {
           status: 'in_progress' as const,
           startedAt: nowIso,
           submittedAt: null,
-          maxScore: formSpec.activityIds.length,
+          maxScore: formMaxScore,
           draftAnswers: {},
           questions: formSpec.activityIds.map(aid => sanitizeActivityForClient(ctx.pkg.activities[aid])),
         },
@@ -1425,6 +1716,7 @@ export async function startOrResumePostQuizAttempt(params: {
     // post_test phase
     if (ctx.isWithdrawn) {
       const formSpec = resolveQuizFormForAttempt(ctx.pkg, 1)
+      const formMaxScore = computeFormMaxScore(ctx.pkg, formSpec.activityIds)
       return {
         operationalOnly: true,
         attempt: {
@@ -1437,7 +1729,7 @@ export async function startOrResumePostQuizAttempt(params: {
           startedAt: new Date().toISOString(),
           submittedAt: null,
           rawScore: null,
-          maxScore: formSpec.activityIds.length,
+          maxScore: formMaxScore,
           scorePct: null,
           referenceVisited: false,
           nudgeMode: null,
@@ -1486,7 +1778,7 @@ export async function startOrResumePostQuizAttempt(params: {
           startedAt: String(q.started_at),
           submittedAt: null,
           rawScore: null,
-          maxScore: Number(q.max_score ?? 10),
+          maxScore: Number(q.max_score ?? computeFormMaxScore(ctx.pkg, itemIds)),
           scorePct: null,
           referenceVisited: Boolean(q.reference_visited),
           nudgeMode: null,
@@ -1500,6 +1792,7 @@ export async function startOrResumePostQuizAttempt(params: {
 
     const nextAttemptNumber = existing.length > 0 ? Number(existing[0].attempt_number) + 1 : 1
     const formSpec = resolveQuizFormForAttempt(ctx.pkg, nextAttemptNumber)
+    const formMaxScore = computeFormMaxScore(ctx.pkg, formSpec.activityIds)
     const id = randomUUID()
 
     await insert(db, 'course_quiz_attempts', {
@@ -1514,7 +1807,7 @@ export async function startOrResumePostQuizAttempt(params: {
       status: 'in_progress',
       draft_answers_json: {},
       raw_score: null,
-      max_score: formSpec.activityIds.length,
+      max_score: formMaxScore,
       score_pct: null,
       reference_visited: false,
       started_at: nowIso,
@@ -1546,7 +1839,7 @@ export async function startOrResumePostQuizAttempt(params: {
         startedAt: nowIso,
         submittedAt: null,
         rawScore: null,
-        maxScore: formSpec.activityIds.length,
+        maxScore: formMaxScore,
         scorePct: null,
         referenceVisited: false,
         nudgeMode: null,
@@ -1625,19 +1918,27 @@ export async function savePostQuizDraft(params: {
       }
     }
     const phase: AssessmentPhase = attempt.assessment_phase === 'pre_test' ? 'pre_test' : 'post_test'
-    for (const [aid, cid] of entries) {
+    for (const [aid, rawVal] of entries) {
       const act = ctx.pkg.activities[aid]
-      if (!itemIds.includes(aid) || act?.subtype !== 'oli_multiple_choice' || !act.choices.some(c => c.id === cid)) {
+      const isValidMcq =
+        act?.subtype === 'oli_multiple_choice' && act.choices.some(c => c.id === rawVal)
+      const isValidShortAnswer =
+        act?.subtype === 'oli_short_answer' &&
+        typeof rawVal === 'string' &&
+        rawVal.length <= (act.maxChars ?? 1500)
+      if (!itemIds.includes(aid) || (!isValidMcq && !isValidShortAnswer)) {
         if (selection) throw new StudyError('Invalid answer for this attempt.')
         continue
       }
-      if (!selection && merged[aid] === cid) continue
+      const normalizedVal =
+        act?.subtype === 'oli_short_answer' ? rawVal.slice(0, act.maxChars ?? 1500) : rawVal
+      if (!selection && merged[aid] === normalizedVal) continue
       const at = selection?.at ?? receivedAt
       // A bulk draft tells us only when the batch arrived. Its key order has no timing meaning.
       const sequence = selection ? ++timing.lastSequence : null
       const source = selection ? 'selection' : entries.length === 1 ? 'draft_received' : 'batch_received'
       if (!timing.items[aid] || at >= timing.items[aid].at) {
-        merged[aid] = cid
+        merged[aid] = normalizedVal
         timing.items[aid] = { at, sequence, source }
       }
       await appendCourseEventAndTouchView(db, {
@@ -1647,10 +1948,34 @@ export async function savePostQuizDraft(params: {
         conditionId: ctx.condition.id,
         pageViewId: params.pageViewId ?? null,
         pageSlug: phase === 'pre_test' ? 'pre_test' : 'post_quiz',
-        eventType: phase === 'pre_test' ? 'pretest_option_select' : 'quiz_option_select',
+        eventType:
+          act?.subtype === 'oli_short_answer'
+            ? phase === 'pre_test'
+              ? 'pretest_text_draft'
+              : 'quiz_text_draft'
+            : phase === 'pre_test'
+              ? 'pretest_option_select'
+              : 'quiz_option_select',
         activityId: aid,
         quizAttemptId: String(attempt.id),
-        metadata: { choiceId: cid, selectedAt: selection?.at ?? null, sequence, source, receivedAt, answeredCount: Object.keys(merged).length },
+        metadata:
+          act?.subtype === 'oli_short_answer'
+            ? {
+                charCount: normalizedVal.trim().length,
+                selectedAt: selection?.at ?? null,
+                sequence,
+                source,
+                receivedAt,
+                answeredCount: Object.keys(merged).length,
+              }
+            : {
+                choiceId: normalizedVal,
+                selectedAt: selection?.at ?? null,
+                sequence,
+                source,
+                receivedAt,
+                answeredCount: Object.keys(merged).length,
+              },
         occurredIso: at,
         touchInteraction: true,
       })
@@ -1672,7 +1997,156 @@ export async function submitPostQuizAttempt(params: {
   pageViewId?: string | null
   answers: Record<string, string>
   requireSavedAnswers?: boolean
+  compositionMetaByActivity?: Record<string, Record<string, unknown> | CompositionProvenanceMeta> | null
 }) {
+  // Phase 1: Lock-free validation & detection of any open-ended items so outbound Gemini calls never hold DB locks
+  const precheck = await transaction(async db => {
+    const ctx = await loadVerifiedParticipantContext(
+      db,
+      params.participantId,
+      params.userId,
+      params.userEmail,
+      false
+    )
+
+    if (ctx.isWithdrawn) {
+      const formSpec = resolveQuizFormForAttempt(ctx.pkg, 1)
+      return {
+        isWithdrawn: true as const,
+        ctx,
+        formSpec,
+        itemIds: formSpec.activityIds,
+        finalAnswers: { ...(params.answers ?? {}) },
+        shortAnswerItems: formSpec.activityIds
+          .map(aid => ctx.pkg.activities[aid])
+          .filter((a): a is ShortAnswerActivitySpec => a?.subtype === 'oli_short_answer'),
+      }
+    }
+
+    if (!researchCollectionEnabled()) {
+      throw new StudyError('Studies are not currently accepting research participation.')
+    }
+
+    const [attempt] = await rows(
+      db,
+      'SELECT * FROM course_quiz_attempts WHERE id=? AND participant_id=?',
+      [params.quizAttemptId, ctx.participant.id]
+    )
+    if (!attempt) throw new StudyError('Quiz attempt not found.')
+    if (attempt.status === 'evaluated') {
+      throw new StudyError('This attempt has already been submitted.')
+    }
+
+    const itemIds: string[] = attempt.item_order_json
+    const finalAnswers: Record<string, string> = {
+      ...(attempt.draft_answers_json ?? {}),
+      ...(params.answers ?? {}),
+    }
+
+    const shortAnswerItems: ShortAnswerActivitySpec[] = []
+    for (const aid of itemIds) {
+      const act = ctx.pkg.activities[aid]
+      if (!act || (act.subtype !== 'oli_multiple_choice' && act.subtype !== 'oli_short_answer')) {
+        throw new StudyError(`Invalid assessment item ${aid}.`)
+      }
+      const val = finalAnswers[aid]
+      if (act.subtype === 'oli_multiple_choice') {
+        if (!val || !act.choices.some(c => c.id === val)) {
+          throw new StudyError(`Please answer all ${itemIds.length} questions before submitting.`)
+        }
+      } else {
+        const minChars = act.minChars ?? 15
+        if (typeof val !== 'string' || val.trim().length < minChars) {
+          throw new StudyError(
+            `Please complete all open-ended responses (at least ${minChars} characters) before submitting.`
+          )
+        }
+        shortAnswerItems.push(act)
+      }
+      if (params.requireSavedAnswers && attempt.draft_answers_json?.[aid] !== val) {
+        throw new StudyError('Your saved answers changed. Reopen the attempt to review them before submitting.')
+      }
+    }
+
+    return {
+      isWithdrawn: false as const,
+      ctx,
+      itemIds,
+      finalAnswers,
+      shortAnswerItems,
+    }
+  })
+
+  // Phase 2: Grade any open-ended items outside DB locks (0ms no-op for pure MCQ forms)
+  const gradedShortAnswers = new Map<string, Awaited<ReturnType<typeof gradeOpenEndedActivity>>>()
+  if (precheck.shortAnswerItems.length > 0) {
+    const results = await Promise.all(
+      precheck.shortAnswerItems.map(async act => {
+        const res = await gradeOpenEndedActivity({
+          activity: act,
+          learnerResponse: precheck.finalAnswers[act.activityId] ?? '',
+          compositionMeta: sanitizeCompositionMeta(
+            params.compositionMetaByActivity?.[act.activityId]
+          ),
+        })
+        return [act.activityId, res] as const
+      })
+    )
+    for (const [aid, res] of results) {
+      gradedShortAnswers.set(aid, res)
+    }
+  }
+
+  if (precheck.isWithdrawn) {
+    const withdrawnSavedMap = new Map<string, Row>()
+    for (const [aid, g] of gradedShortAnswers.entries()) {
+      withdrawnSavedMap.set(aid, {
+        activity_id: aid,
+        learner_input_text: precheck.finalAnswers[aid] ?? '',
+        is_correct: g.isCorrect,
+        score: g.score,
+        max_score: g.maxScore,
+        feedback_shown_text: g.feedbackText,
+      })
+    }
+    const evaluatedItems = buildEvaluatedQuizItems(
+      precheck.ctx.pkg,
+      precheck.formSpec.activityIds,
+      precheck.finalAnswers,
+      withdrawnSavedMap
+    )
+    const rawScore =
+      Math.round(evaluatedItems.reduce((acc, i) => acc + (i.score ?? (i.isCorrect ? 1 : 0)), 0) * 100) /
+      100
+    const maxScore = computeFormMaxScore(precheck.ctx.pkg, precheck.formSpec.activityIds)
+    const scorePct = maxScore > 0 ? Math.round((rawScore / maxScore) * 10000) / 100 : 0
+    return {
+      operationalOnly: true,
+      attempt: {
+        id: 'withdrawn-preview',
+        phase: 'post_test' as const,
+        attemptNumber: 1,
+        formId: precheck.formSpec.formId,
+        formLabel: precheck.formSpec.label,
+        status: 'evaluated' as const,
+        startedAt: new Date().toISOString(),
+        submittedAt: new Date().toISOString(),
+        rawScore,
+        maxScore,
+        scorePct,
+        referenceVisited: false,
+        nudgeMode: 'encourage_retry' as const,
+        nextRetryFormLabel: resolveQuizFormForAttempt(precheck.ctx.pkg, 2).label,
+        draftAnswers: precheck.finalAnswers,
+        questions: precheck.formSpec.activityIds.map(aid =>
+          sanitizeActivityForClient(precheck.ctx.pkg.activities[aid])
+        ),
+        evaluatedItems,
+      },
+    }
+  }
+
+  // Phase 3: Short atomic FOR UPDATE write transaction
   return transaction(async db => {
     const ctx = await loadVerifiedParticipantContext(
       db,
@@ -1681,35 +2155,6 @@ export async function submitPostQuizAttempt(params: {
       params.userEmail,
       true
     )
-
-    if (ctx.isWithdrawn) {
-      const formSpec = resolveQuizFormForAttempt(ctx.pkg, 1)
-      const evaluatedItems = buildEvaluatedQuizItems(ctx.pkg, formSpec.activityIds, params.answers)
-      const rawScore = evaluatedItems.filter(i => i.isCorrect).length
-      const scorePct = Math.round((rawScore / formSpec.activityIds.length) * 10000) / 100
-      return {
-        operationalOnly: true,
-        attempt: {
-          id: 'withdrawn-preview',
-          phase: 'post_test' as const,
-          attemptNumber: 1,
-          formId: formSpec.formId,
-          formLabel: formSpec.label,
-          status: 'evaluated' as const,
-          startedAt: new Date().toISOString(),
-          submittedAt: new Date().toISOString(),
-          rawScore,
-          maxScore: formSpec.activityIds.length,
-          scorePct,
-          referenceVisited: false,
-          nudgeMode: 'encourage_retry' as const,
-          nextRetryFormLabel: resolveQuizFormForAttempt(ctx.pkg, 2).label,
-          draftAnswers: params.answers,
-          questions: formSpec.activityIds.map(aid => sanitizeActivityForClient(ctx.pkg.activities[aid])),
-          evaluatedItems,
-        },
-      }
-    }
     if (!researchCollectionEnabled()) {
       throw new StudyError('Studies are not currently accepting research participation.')
     }
@@ -1734,14 +2179,23 @@ export async function submitPostQuizAttempt(params: {
 
     for (const aid of itemIds) {
       const act = ctx.pkg.activities[aid]
-      if (!act || act.subtype !== 'oli_multiple_choice') {
+      if (!act || (act.subtype !== 'oli_multiple_choice' && act.subtype !== 'oli_short_answer')) {
         throw new StudyError(`Invalid assessment item ${aid}.`)
       }
-      const cid = finalAnswers[aid]
-      if (!cid || !act.choices.some(c => c.id === cid)) {
-        throw new StudyError('Please answer all 10 questions before submitting.')
+      const val = finalAnswers[aid]
+      if (act.subtype === 'oli_multiple_choice') {
+        if (!val || !act.choices.some(c => c.id === val)) {
+          throw new StudyError(`Please answer all ${itemIds.length} questions before submitting.`)
+        }
+      } else {
+        const minChars = act.minChars ?? 15
+        if (typeof val !== 'string' || val.trim().length < minChars) {
+          throw new StudyError(
+            `Please complete all open-ended responses (at least ${minChars} characters) before submitting.`
+          )
+        }
       }
-      if (params.requireSavedAnswers && attempt.draft_answers_json?.[aid] !== cid) {
+      if (params.requireSavedAnswers && attempt.draft_answers_json?.[aid] !== val) {
         throw new StudyError('Your saved answers changed. Reopen the attempt to review them before submitting.')
       }
     }
@@ -1749,6 +2203,7 @@ export async function submitPostQuizAttempt(params: {
     const submittedIso = new Date().toISOString()
     const timing: QuizAnswerTimes | null = attempt.answer_timing_json
     let rawScore = 0
+    let maxScore = 0
     const attemptNumber = Number(attempt.attempt_number)
     const formSpec =
       phase === 'pre_test'
@@ -1757,10 +2212,7 @@ export async function submitPostQuizAttempt(params: {
 
     for (const aid of itemIds) {
       const act = ctx.pkg.activities[aid]
-      const cid = finalAnswers[aid]
-      const evaluated = evaluateActivitySubmission(act, [cid])
-      if (evaluated.isCorrect) rawScore += 1
-
+      const val = finalAnswers[aid]
       const priorItemRows = await rows(
         db,
         'SELECT attempt_number_on_item FROM course_item_interactions WHERE participant_id=? AND activity_id=? ORDER BY attempt_number_on_item DESC LIMIT 1',
@@ -1768,49 +2220,104 @@ export async function submitPostQuizAttempt(params: {
       )
       const itemAttemptNum =
         priorItemRows.length > 0 ? Number(priorItemRows[0].attempt_number_on_item) + 1 : 1
-      const answerTime = attempt.draft_answers_json?.[aid] === cid ? timing?.items[aid] : null
+      const answerTime = attempt.draft_answers_json?.[aid] === val ? timing?.items[aid] : null
 
-      await insert(db, 'course_item_interactions', {
-        id: randomUUID(),
-        study_id: ctx.participant.study_id,
-        participant_id: ctx.participant.id,
-        condition_id: ctx.condition.id,
-        page_view_id: params.pageViewId ?? null,
-        quiz_attempt_id: attempt.id,
-        page_slug: phase === 'pre_test' ? 'pre_test' : 'post_quiz',
-        container_label: ctx.pkg.routes[ctx.variant].label,
-        page_label:
-          phase === 'pre_test'
-            ? `Pre-Test (${formSpec.label})`
-            : `Quiz (${formSpec.label}, Attempt ${attemptNumber})`,
-        activity_id: aid,
-        part_id: '1',
-        activity_subtype: 'oli_multiple_choice',
-        tutor_flag: 'test',
-        context_message_id: `${aid}-part1-${shortToken(8)}`,
-        transaction_id: `${aid}-part1-${shortToken(8)}`,
-        attempt_number_on_item: itemAttemptNum,
-        selected_choice_ids: [cid],
-        learner_input_text: evaluated.learnerInputText,
-        is_correct: evaluated.isCorrect,
-        score: evaluated.score,
-        max_score: 1,
-        // Pre-Test withholds all item-level correctness and explanations from the learner
-        feedback_shown_text: phase === 'pre_test' ? '' : evaluated.feedbackShownText,
-        kc_labels_json: act.kcLabels,
-        occurred_at: answerTime?.at ?? submittedIso,
-        answer_time_source: answerTime?.source ?? 'submission',
-        answer_sequence: answerTime?.sequence ?? null,
-      })
+      if (act.subtype === 'oli_short_answer') {
+        const graded =
+          gradedShortAnswers.get(aid) ??
+          (await gradeOpenEndedActivity({
+            activity: act,
+            learnerResponse: val,
+            compositionMeta: sanitizeCompositionMeta(params.compositionMetaByActivity?.[aid]),
+          }))
+        rawScore += graded.score
+        maxScore += graded.maxScore
+
+        await insert(db, 'course_item_interactions', {
+          id: randomUUID(),
+          study_id: ctx.participant.study_id,
+          participant_id: ctx.participant.id,
+          condition_id: ctx.condition.id,
+          page_view_id: params.pageViewId ?? null,
+          quiz_attempt_id: attempt.id,
+          page_slug: phase === 'pre_test' ? 'pre_test' : 'post_quiz',
+          container_label: ctx.pkg.routes[ctx.variant].label,
+          page_label:
+            phase === 'pre_test'
+              ? `Pre-Test (${formSpec.label})`
+              : `Quiz (${formSpec.label}, Attempt ${attemptNumber})`,
+          activity_id: aid,
+          part_id: '1',
+          activity_subtype: 'oli_short_answer',
+          tutor_flag: 'test',
+          context_message_id: `${aid}-part1-${shortToken(8)}`,
+          transaction_id: `${aid}-part1-${shortToken(8)}`,
+          attempt_number_on_item: itemAttemptNum,
+          selected_choice_ids: [],
+          learner_input_text: val.trim().slice(0, act.maxChars ?? 1500),
+          is_correct: graded.isCorrect,
+          score: graded.score,
+          max_score: graded.maxScore,
+          evaluation_mode: graded.evaluationMode,
+          grading_metadata_json: graded.gradingMetadata,
+          feedback_shown_text: phase === 'pre_test' ? '' : graded.feedbackText,
+          kc_labels_json: act.kcLabels,
+          occurred_at: answerTime?.at ?? submittedIso,
+          answer_time_source: answerTime?.source ?? 'submission',
+          answer_sequence: answerTime?.sequence ?? null,
+        })
+      } else {
+        const evaluated = evaluateActivitySubmission(act, [val])
+        rawScore += evaluated.score
+        maxScore += 1
+
+        await insert(db, 'course_item_interactions', {
+          id: randomUUID(),
+          study_id: ctx.participant.study_id,
+          participant_id: ctx.participant.id,
+          condition_id: ctx.condition.id,
+          page_view_id: params.pageViewId ?? null,
+          quiz_attempt_id: attempt.id,
+          page_slug: phase === 'pre_test' ? 'pre_test' : 'post_quiz',
+          container_label: ctx.pkg.routes[ctx.variant].label,
+          page_label:
+            phase === 'pre_test'
+              ? `Pre-Test (${formSpec.label})`
+              : `Quiz (${formSpec.label}, Attempt ${attemptNumber})`,
+          activity_id: aid,
+          part_id: '1',
+          activity_subtype: 'oli_multiple_choice',
+          tutor_flag: 'test',
+          context_message_id: `${aid}-part1-${shortToken(8)}`,
+          transaction_id: `${aid}-part1-${shortToken(8)}`,
+          attempt_number_on_item: itemAttemptNum,
+          selected_choice_ids: [val],
+          learner_input_text: evaluated.learnerInputText,
+          is_correct: evaluated.isCorrect,
+          score: evaluated.score,
+          max_score: 1,
+          evaluation_mode: 'mcq',
+          grading_metadata_json: null,
+          // Pre-Test withholds all item-level correctness and explanations from the learner
+          feedback_shown_text: phase === 'pre_test' ? '' : evaluated.feedbackShownText,
+          kc_labels_json: act.kcLabels,
+          occurred_at: answerTime?.at ?? submittedIso,
+          answer_time_source: answerTime?.source ?? 'submission',
+          answer_sequence: answerTime?.sequence ?? null,
+        })
+      }
     }
 
-    const scorePct = Math.round((rawScore / itemIds.length) * 10000) / 100
+    rawScore = Math.round(rawScore * 100) / 100
+    maxScore = Math.round(maxScore * 100) / 100
+    const scorePct = maxScore > 0 ? Math.round((rawScore / maxScore) * 10000) / 100 : 0
 
     await db.query(
-      "UPDATE course_quiz_attempts SET status='evaluated', draft_answers_json=?, raw_score=?, score_pct=?, submitted_at=? WHERE id=?",
+      "UPDATE course_quiz_attempts SET status='evaluated', draft_answers_json=?, raw_score=?, max_score=?, score_pct=?, submitted_at=? WHERE id=?",
       [
         sqlValue('draft_answers_json', finalAnswers),
         rawScore,
+        maxScore,
         scorePct,
         sqlValue('submitted_at', submittedIso),
         attempt.id,
@@ -1830,7 +2337,7 @@ export async function submitPostQuizAttempt(params: {
         attemptNumber,
         formId: formSpec.formId,
         rawScore,
-        maxScore: itemIds.length,
+        maxScore,
         scorePct,
       },
       occurredIso: submittedIso,
@@ -1849,7 +2356,7 @@ export async function submitPostQuizAttempt(params: {
           status: 'evaluated' as const,
           startedAt: String(attempt.started_at),
           submittedAt: submittedIso,
-          maxScore: itemIds.length,
+          maxScore,
           draftAnswers: {},
           questions: [],
         },
@@ -1863,7 +2370,11 @@ export async function submitPostQuizAttempt(params: {
       "SELECT * FROM course_quiz_attempts WHERE participant_id=? AND assessment_phase='post_test' ORDER BY attempt_number ASC",
       [ctx.participant.id]
     )
-    const formattedAll = formatPostQuizRowsForClient(ctx.pkg, postRows)
+    const quizInteractionsByAttempt = await loadQuizInteractionsByAttemptMap(
+      db,
+      String(ctx.participant.id)
+    )
+    const formattedAll = formatPostQuizRowsForClient(ctx.pkg, postRows, quizInteractionsByAttempt)
     const updatedView = formattedAll.find(a => a.id === String(attempt.id))!
 
     return {
@@ -1915,6 +2426,7 @@ export async function submitAiTutorTurn(params: {
   learnerDiagnosis: string
   learnerRedesign: string
   clientElapsedActiveMs?: number
+  compositionMeta?: Record<string, unknown> | CompositionProvenanceMeta | null
 }) {
   const cleanDiagnosis = String(params.learnerDiagnosis ?? '').trim()
   const cleanRedesign = String(params.learnerRedesign ?? '').trim()
@@ -2214,6 +2726,7 @@ export async function submitAiTutorTurn(params: {
         scenarioResolved: evalResult.scenarioResolved,
         latencyMs: evalResult.latencyMs,
         fallbackUsed: evalResult.fallbackUsed,
+        compositionMeta: sanitizeCompositionMeta(params.compositionMeta),
       },
       occurredIso: nowIso,
       touchInteraction: true,
@@ -2412,34 +2925,42 @@ export async function exportStudyDataShopXml(params: {
 
     const { allowedActivityIds, allowedSkillLabels } = buildAllowedCatalogSets(pkg)
 
-    const itemRecords: DataShopInteractionRecord[] = interactions.map(r => ({
-      userId:
-        params.mode === 'datashop_anon'
-          ? anonMap.get(String(r.participant_id))!
-          : String(r.research_student_code),
-      occurredAt: String(r.occurred_at),
-      evaluatedAt: r.answer_time_source && r.submitted_at ? String(r.submitted_at) : undefined,
-      answerTimeSource: r.answer_time_source ?? (r.quiz_attempt_id ? 'legacy_submission' : 'practice_submission'),
-      answerSequence: r.answer_sequence,
-      containerLabel: String(r.container_label),
-      pageLabel: String(r.page_label),
-      activityId: String(r.activity_id),
-      partId: String(r.part_id),
-      activitySubtype: r.activity_subtype as 'oli_multiple_choice' | 'oli_ordering',
-      tutorFlag: r.tutor_flag as 'tutor' | 'test',
-      contextMessageId: String(r.context_message_id),
-      transactionId: String(r.transaction_id),
-      attemptNumberOnItem: Number(r.attempt_number_on_item),
-      learnerInputText: String(r.learner_input_text),
-      isCorrect: Boolean(r.is_correct),
-      feedbackShownText: String(r.feedback_shown_text),
-      kcLabels: Array.isArray(r.kc_labels_json) ? r.kc_labels_json : [],
-      conditionVariant: r.route_variant ? String(r.route_variant) : undefined,
-      routeKind: String(r.page_slug),
-      assessmentPhase: r.assessment_phase ? String(r.assessment_phase) : null,
-      quizAttemptNumber: r.quiz_attempt_number != null ? Number(r.quiz_attempt_number) : null,
-      quizFormId: r.quiz_form_id ? String(r.quiz_form_id) : null,
-    }))
+    const itemRecords: DataShopInteractionRecord[] = interactions.map(r => {
+      const gradingMeta =
+        r.grading_metadata_json && typeof r.grading_metadata_json === 'object'
+          ? (r.grading_metadata_json as Record<string, unknown>)
+          : null
+      return {
+        userId:
+          params.mode === 'datashop_anon'
+            ? anonMap.get(String(r.participant_id))!
+            : String(r.research_student_code),
+        occurredAt: String(r.occurred_at),
+        evaluatedAt: r.answer_time_source && r.submitted_at ? String(r.submitted_at) : undefined,
+        answerTimeSource: r.answer_time_source ?? (r.quiz_attempt_id ? 'legacy_submission' : 'practice_submission'),
+        answerSequence: r.answer_sequence,
+        containerLabel: String(r.container_label),
+        pageLabel: String(r.page_label),
+        activityId: String(r.activity_id),
+        partId: String(r.part_id),
+        activitySubtype: r.activity_subtype as 'oli_multiple_choice' | 'oli_ordering' | 'oli_short_answer',
+        tutorFlag: r.tutor_flag as 'tutor' | 'test',
+        contextMessageId: String(r.context_message_id),
+        transactionId: String(r.transaction_id),
+        attemptNumberOnItem: Number(r.attempt_number_on_item),
+        learnerInputText: String(r.learner_input_text),
+        isCorrect: Boolean(r.is_correct),
+        feedbackShownText: String(r.feedback_shown_text),
+        kcLabels: Array.isArray(r.kc_labels_json) ? r.kc_labels_json : [],
+        conditionVariant: r.route_variant ? String(r.route_variant) : undefined,
+        routeKind: String(r.page_slug),
+        assessmentPhase: r.assessment_phase ? String(r.assessment_phase) : null,
+        quizAttemptNumber: r.quiz_attempt_number != null ? Number(r.quiz_attempt_number) : null,
+        quizFormId: r.quiz_form_id ? String(r.quiz_form_id) : null,
+        evaluationMode: r.evaluation_mode ? String(r.evaluation_mode) : null,
+        gradingModelId: gradingMeta?.modelId ? String(gradingMeta.modelId) : null,
+      }
+    })
 
     const aiRecords: DataShopInteractionRecord[] = aiTurns.map(a => ({
       userId:
@@ -3039,6 +3560,43 @@ export async function exportStudyCourseTelemetry(params: {
       const nativeCondition = conditions.find(c => c.delivery_mode === 'native_course')
       const pkg = getCoursePackage(nativeCondition?.course_package_id ?? 'theoretical_cta_v1')
 
+      const certRows = await rows(
+        db,
+        'SELECT participant_id, condition_id FROM research_course_certificates WHERE study_id = ?',
+        [params.studyId]
+      )
+      const certCountByCid = new Map<string, number>()
+      for (const cr of certRows) {
+        const cid = String(cr.condition_id)
+        certCountByCid.set(cid, (certCountByCid.get(cid) ?? 0) + 1)
+      }
+
+      const pageHasTimedAiArena = (p: CoursePageSpec | undefined) =>
+        Boolean(p?.blocks.some(b => b.kind === 'timed_ai_arena'))
+      const pageHasVideo = (p: CoursePageSpec | undefined) =>
+        Boolean(
+          p?.blocks.some(b => b.kind === 'video') ||
+            p?.optionalDrawer?.blocks.some(b => b.kind === 'video')
+        )
+      const pageHasOptional = (p: CoursePageSpec | undefined) =>
+        Boolean(p?.optionalDrawer) || Boolean(p?.optionalAction)
+
+      const pkgPages = Object.values(pkg?.pages ?? {})
+      const nonArenaTopicPages = pkgPages.filter(
+        p => p.routeKind === 'primary_topic' && !pageHasTimedAiArena(p)
+      )
+      const topic1SlugSet = new Set(
+        nonArenaTopicPages.filter(p => p.topicNumber === 1).map(p => p.slug)
+      )
+      const maxTopicNum = Math.max(0, ...nonArenaTopicPages.map(p => p.topicNumber ?? 0))
+      const topicEndSlugSet = new Set(
+        maxTopicNum > 1
+          ? nonArenaTopicPages.filter(p => p.topicNumber === maxTopicNum).map(p => p.slug)
+          : []
+      )
+      const optionalSlugSet = new Set(pkgPages.filter(p => pageHasOptional(p)).map(p => p.slug))
+      const arenaSlugSet = new Set(pkgPages.filter(p => pageHasTimedAiArena(p)).map(p => p.slug))
+
       const meanOrNull = (vals: number[]): number | null =>
         vals.length === 0
           ? null
@@ -3069,13 +3627,17 @@ export async function exportStudyCourseTelemetry(params: {
           slugsByPid.set(pid, s)
         }
         s.add(slug)
-        if (pv.optional_section_opened && ['p1', 'p2', 'p3', 'a1', 'a2', 'a3'].includes(slug)) {
+        if (pv.optional_section_opened && optionalSlugSet.has(slug)) {
           optionalOpenedTopicsByPid.add(pid)
         }
       }
 
       const conditionSummaries = conditions.map(c => {
         const cid = String(c.id)
+        const condPkg = getCoursePackage(c.course_package_id ? String(c.course_package_id) : null)
+        const condHasTimedAiArena = Boolean(
+          condPkg && Object.values(condPkg.pages).some(p => pageHasTimedAiArena(p))
+        )
         const armPids = activeParticipants
           .filter(p => String(p.condition_id) === cid)
           .map(p => String(p.id))
@@ -3097,13 +3659,13 @@ export async function exportStudyCourseTelemetry(params: {
 
         for (const pid of armPids) {
           const visited = slugsByPid.get(pid) ?? new Set<string>()
-          if (visited.has('p1') || visited.has('a1')) topic1Count += 1
-          if (visited.has('p3') || visited.has('a3')) topic3Count += 1
-          if (['p1', 'p2', 'p3', 'a1', 'a2', 'a3'].some(sl => visited.has(sl))) {
+          if ([...topic1SlugSet].some(sl => visited.has(sl))) topic1Count += 1
+          if ([...topicEndSlugSet].some(sl => visited.has(sl))) topic3Count += 1
+          if ([...optionalSlugSet].some(sl => visited.has(sl))) {
             topicVisitorsCount += 1
             if (optionalOpenedTopicsByPid.has(pid)) optionalOpenersCount += 1
           }
-          if (visited.has('practice_arena') || aiTurnCountByPid.has(pid)) {
+          if ([...arenaSlugSet].some(sl => visited.has(sl)) || aiTurnCountByPid.has(pid)) {
             const tc = aiTurnCountByPid.get(pid) ?? 0
             aiTurnsSubmittedCounts.push(tc)
             aiScenariosResolvedCounts.push(aiResolvedByPid.get(pid)?.size ?? 0)
@@ -3139,7 +3701,7 @@ export async function exportStudyCourseTelemetry(params: {
           preTestCompletedCount: preScores.length,
           topic1VisitedCount: topic1Count,
           topic3VisitedCount: topic3Count,
-          ...(c.course_package_id === 'dfa_ai01_v1' && {
+          ...(condHasTimedAiArena && {
             practiceProgress: {
               entered: aiTurnsSubmittedCounts.length,
               submitted: aiTurnsSubmittedCounts.filter(count => count > 0).length,
@@ -3150,6 +3712,7 @@ export async function exportStudyCourseTelemetry(params: {
           quizAttempt1Count: attempt1Scores.length,
           quizRetriedCount: retriedCount,
           courseCompletedCount: completedCourseCount,
+          certificatesEarnedCount: certCountByCid.get(cid) ?? 0,
           meanPreTestPct: meanOrNull(preScores),
           meanQuizAttempt1Pct: meanOrNull(attempt1Scores),
           meanBestQuizPct: meanOrNull(bestScores),
@@ -3173,20 +3736,10 @@ export async function exportStudyCourseTelemetry(params: {
         ...Object.keys(pkg?.pages ?? {}),
         ...pageViews.map(view => String(view.page_slug)),
       ])
-      const pageOrder = new Set([
+      const pageOrder = new Set<string>([
         ...Object.values(pkg?.routes ?? {}).map(route => route.entryPageSlug),
-        'pre_test',
-        'what_is_cta',
-        'how_dfa_works',
-        'p1',
-        'p2',
-        'p3',
-        'a1',
-        'a2',
-        'a3',
-        'practice_arena',
-        'post_quiz',
-        'reference',
+        ...Object.values(pkg?.routes ?? {}).flatMap(route => route.primarySequence),
+        ...Object.keys(pkg?.pages ?? {}),
         ...knownPageSlugs,
       ])
 
@@ -3247,8 +3800,8 @@ export async function exportStudyCourseTelemetry(params: {
         .map(slug => {
           const rowsForSlug = [...perStudentPage.values()].filter(e => e.slug === slug)
           const pageMeta = pkg?.pages[slug]
-          const hasVideo = ['p1', 'p2', 'p3', 'a1', 'a2', 'a3'].includes(slug)
-          const hasOptional = ['p1', 'p2', 'p3', 'a1', 'a2', 'a3'].includes(slug)
+          const hasVideo = pageHasVideo(pageMeta)
+          const hasOptional = pageHasOptional(pageMeta)
           const n = rowsForSlug.length
 
           const covValues = rowsForSlug.map(r => {
@@ -3285,6 +3838,7 @@ export async function exportStudyCourseTelemetry(params: {
         packageId: pkg?.packageId ?? 'theoretical_cta_v1',
         totalCourseEvents: Number(eventCountRow?.cnt ?? 0),
         totalAiTutorTurns: aiTurns.length,
+        totalCertificatesEarned: certRows.length,
         conditions: conditionSummaries,
         pageMetrics,
       }

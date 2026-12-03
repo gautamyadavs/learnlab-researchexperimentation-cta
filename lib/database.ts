@@ -5,7 +5,7 @@ import { captureConsent, createStudy, enrollStudent, recordProgress, takeRateLim
 import { isValidCourseCondition, normalizeCourseConditionFields } from './oli-course'
 import { canonicalQuestion, QUESTION_BANK } from './irb'
 
-const tables = new Set(['researchers','students','app_admins','researcher_approval_events','studies','study_researchers','conditions','survey_questions','background_check_questions','participants','study_consents','study_consent_declines','study_disqualifications','screening_attempts','survey_responses','background_check_responses','research_survey_responses','research_background_check_responses'])
+const tables = new Set(['researchers','students','app_admins','researcher_approval_events','studies','study_researchers','conditions','survey_questions','background_check_questions','participants','study_consents','study_consent_declines','study_disqualifications','screening_attempts','survey_responses','background_check_responses','research_survey_responses','research_background_check_responses','course_certificates','research_course_certificates'])
 function identifier(value: string) {
   if (!/^[a-z_][a-z_0-9]*$/.test(value)) throw new Error('Invalid database identifier.')
   return `\`${value}\``
@@ -23,6 +23,8 @@ const relationMap: Record<string, Record<string, [string,string,boolean]>> = {
   background_check_responses: { participants:['participant_id','id',false] },
   research_survey_responses: { participants:['participant_id','id',false] },
   research_background_check_responses: { participants:['participant_id','id',false] },
+  course_certificates: { participants:['participant_id','id',false], studies:['study_id','id',false], conditions:['condition_id','id',false] },
+  research_course_certificates: { participants:['participant_id','id',false], studies:['study_id','id',false], conditions:['condition_id','id',false] },
   conditions: { survey_questions:['id','condition_id',true] },
 }
 function selections(text: string) { return text.split(/,(?![^()]*\))/).map(s=>s.trim()).filter(Boolean) }

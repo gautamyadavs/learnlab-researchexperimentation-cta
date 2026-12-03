@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { withBasePath } from '@/lib/base-path'
+import { ProtectedResponseTextarea } from './ProtectedResponseTextarea'
+import type { CompositionProvenanceMeta } from '@/lib/courses/ai-open-grader'
 import type { ClientSafeActivity, WorkedRedesignCard } from '@/lib/courses/registry'
 import type { AiArenaClientState, AiTurnClientRecord } from '@/lib/courses/engine'
 
@@ -34,6 +36,7 @@ export function TimedAiPracticeArena({
   activities,
   initialArenaState,
   getPageViewId,
+  onPasteBlocked,
   onArenaStateChange,
   onProceedToPostQuiz,
 }: {
@@ -43,6 +46,7 @@ export function TimedAiPracticeArena({
   activities: Record<string, ClientSafeActivity>
   initialArenaState: AiArenaClientState
   getPageViewId: () => string | null
+  onPasteBlocked?: (activityId: string) => void
   onArenaStateChange: (next: AiArenaClientState) => void
   onProceedToPostQuiz: () => void
 }) {
@@ -66,6 +70,7 @@ export function TimedAiPracticeArena({
   const [draftsByScenario, setDraftsByScenario] = useState<
     Record<string, { diagnosis: string; redesign: string }>
   >({})
+  const compositionByFieldRef = useRef<Record<string, CompositionProvenanceMeta>>({})
 
   const diagnosisDraft =
     draftsByScenario[currentScenarioId]?.diagnosis ??
@@ -82,6 +87,18 @@ export function TimedAiPracticeArena({
         redesign: patch.redesign ?? redesignDraft,
       },
     }))
+  }
+
+  function combinedCompositionMetaForScenario(sid: string): CompositionProvenanceMeta {
+    const d = compositionByFieldRef.current[`${sid}:diag`]
+    const r = compositionByFieldRef.current[`${sid}:redesign`]
+    return {
+      typedCharCount: (d?.typedCharCount ?? 0) + (r?.typedCharCount ?? 0),
+      backspaceCount: (d?.backspaceCount ?? 0) + (r?.backspaceCount ?? 0),
+      pasteBlockedCount: (d?.pasteBlockedCount ?? 0) + (r?.pasteBlockedCount ?? 0),
+      totalComposeMs: (d?.totalComposeMs ?? 0) + (r?.totalComposeMs ?? 0),
+      maxBurstCharsPerSec: Math.max(d?.maxBurstCharsPerSec ?? 0, r?.maxBurstCharsPerSec ?? 0),
+    }
   }
 
   const elapsedRef = useRef<number>(initialArenaState.elapsedActiveMs)
@@ -220,6 +237,7 @@ export function TimedAiPracticeArena({
           learnerDiagnosis: diagnosisDraft.trim(),
           learnerRedesign: redesignDraft.trim(),
           elapsedActiveMs: Math.round(elapsedRef.current),
+          compositionMeta: combinedCompositionMetaForScenario(currentScenarioId),
         }),
       })
       const data = await res.json()
@@ -508,15 +526,19 @@ export function TimedAiPracticeArena({
                 >
                   1. Diagnose the 2x2 Task Flaw &amp; Error-Table Misinterpretation
                 </label>
-                <textarea
+                <ProtectedResponseTextarea
                   id={`diag-input-${currentScenarioId}`}
                   rows={3}
+                  maxLength={2000}
                   disabled={submitting}
                   value={diagnosisDraft}
-                  onChange={e => updateCurrentDraft({ diagnosis: e.target.value })}
-                  aria-describedby="dfa-effect-instructions"
+                  onChange={val => updateCurrentDraft({ diagnosis: val })}
+                  onPasteBlocked={() => onPasteBlocked?.(currentScenarioId)}
+                  onCompositionMetaChange={meta => {
+                    compositionByFieldRef.current[`${currentScenarioId}:diag`] = meta
+                  }}
+                  ariaDescribedBy="dfa-effect-instructions"
                   placeholder="Identify the confound and interpret the error table."
-                  className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm leading-6 text-slate-900 focus:border-blue-600 focus:outline-none disabled:bg-slate-100"
                 />
                 <p id="dfa-effect-instructions" className="text-xs text-slate-600">
                   Give both marginal main effects and the interaction in signed percentage points.
@@ -531,14 +553,18 @@ export function TimedAiPracticeArena({
                 >
                   2. Specify the Repaired Task/Form &amp; Targeted Instructional Fix
                 </label>
-                <textarea
+                <ProtectedResponseTextarea
                   id={`redesign-input-${currentScenarioId}`}
                   rows={3}
+                  maxLength={2000}
                   disabled={submitting}
                   value={redesignDraft}
-                  onChange={e => updateCurrentDraft({ redesign: e.target.value })}
+                  onChange={val => updateCurrentDraft({ redesign: val })}
+                  onPasteBlocked={() => onPasteBlocked?.(currentScenarioId)}
+                  onCompositionMetaChange={meta => {
+                    compositionByFieldRef.current[`${currentScenarioId}:redesign`] = meta
+                  }}
                   placeholder="Write the clean matched cell/Latin-square fix AND the instructional practice/scaffolding targeting the true empirical bottleneck..."
-                  className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm leading-6 text-slate-900 focus:border-blue-600 focus:outline-none disabled:bg-slate-100"
                 />
               </div>
 

@@ -1,14 +1,15 @@
 import ctaPackageRaw from './theoretical-cta-v1.json'
 import ai01PackageRaw from './dfa-ai01-v1.json'
+import {
+  NATIVE_COURSE_OPTIONS,
+  type NativePackageId,
+  type NativeRouteVariant,
+} from './catalog'
 
-export type NativeRouteVariant =
-  | 'passive_emphasis'
-  | 'active_emphasis'
-  | 'early_worked'
-  | 'socratic'
-export type NativePackageId = 'theoretical_cta_v1' | 'dfa_ai01_v1'
+export { NATIVE_COURSE_OPTIONS, type NativePackageId, type NativeRouteVariant }
 export type PracticeFeedbackMode = 'end_of_question' | 'end_of_topic'
 export type AssessmentPhase = 'pre_test' | 'post_test'
+export type OpenEndedEvaluationMode = 'submit_and_compare' | 'ai_rubric'
 
 export type PageRouteKind =
   | 'welcome'
@@ -17,6 +18,8 @@ export type PageRouteKind =
   | 'primary_topic'
   | 'optional_side_route'
   | 'common_formative'
+  | 'practice_arena'
+  | 'worked_example'
   | 'post_quiz'
   | 'reference_page'
 
@@ -179,7 +182,40 @@ export interface AiTutorActivitySpec {
   kcLabels: string[]
 }
 
-export type CourseActivitySpec = McqActivitySpec | OrderingActivitySpec | AiTutorActivitySpec
+export interface OpenEndedRubricCriterion {
+  criterionId: string
+  label: string
+  requiredConcept: string
+  points: number
+  detectionKeywords: string[]
+  feedbackIfMissing: string
+}
+
+export interface ShortAnswerActivitySpec {
+  activityId: string
+  oliResourceId: string
+  title: string
+  subtype: 'oli_short_answer'
+  tutorFlag: 'tutor' | 'test'
+  evaluationMode?: OpenEndedEvaluationMode
+  stem: string
+  inputPlaceholder?: string
+  minChars?: number
+  maxChars?: number
+  maxPoints?: number
+  modelAnswer: string
+  selfCheckPoints?: string[]
+  rubricCriteria?: OpenEndedRubricCriterion[]
+  explanation: string
+  objectiveIds: string[]
+  kcLabels: string[]
+}
+
+export type CourseActivitySpec =
+  | McqActivitySpec
+  | OrderingActivitySpec
+  | AiTutorActivitySpec
+  | ShortAnswerActivitySpec
 
 export interface QuizFormSpec {
   formId: string
@@ -215,13 +251,18 @@ export interface CoursePackageSpec {
 export interface ClientSafeActivity {
   activityId: string
   title: string
-  subtype: 'oli_multiple_choice' | 'oli_ordering' | 'oli_ai_tutor'
+  subtype: 'oli_multiple_choice' | 'oli_ordering' | 'oli_ai_tutor' | 'oli_short_answer'
   tutorFlag: 'tutor' | 'test'
   stem: string
   choices: { id: string; text: string }[]
   kcLabels: string[]
   domainBadge?: string
   maxSocraticTurns?: number
+  evaluationMode?: OpenEndedEvaluationMode
+  inputPlaceholder?: string
+  minChars?: number
+  maxChars?: number
+  maxPoints?: number
 }
 
 const PACKAGES: Record<string, CoursePackageSpec> = {
@@ -229,32 +270,9 @@ const PACKAGES: Record<string, CoursePackageSpec> = {
   dfa_ai01_v1: ai01PackageRaw as unknown as CoursePackageSpec,
 }
 
-export const NATIVE_COURSE_OPTIONS = [
-  {
-    packageId: 'theoretical_cta_v1' as const,
-    routeVariant: 'passive_emphasis' as const,
-    label: 'Theoretical CTA v1: Passive Emphasis (Video Explanations + Optional Practice)',
-    syntheticCourseUrl: 'learnlab://course/theoretical_cta_v1/passive_emphasis',
-  },
-  {
-    packageId: 'theoretical_cta_v1' as const,
-    routeVariant: 'active_emphasis' as const,
-    label: 'Theoretical CTA v1: Active Emphasis (Guided Practice + Optional Video Review)',
-    syntheticCourseUrl: 'learnlab://course/theoretical_cta_v1/active_emphasis',
-  },
-  {
-    packageId: 'dfa_ai01_v1' as const,
-    routeVariant: 'early_worked' as const,
-    label: 'Quantitative CTA (DFA) AI 01 v1: Early Personalized Diagnosis + Worked Redesign (20-min Gemini)',
-    syntheticCourseUrl: 'learnlab://course/dfa_ai01_v1/early_worked',
-  },
-  {
-    packageId: 'dfa_ai01_v1' as const,
-    routeVariant: 'socratic' as const,
-    label: 'Quantitative CTA (DFA) AI 01 v1: Multi-Turn Socratic Error Probing + Worked Redesign (20-min Gemini)',
-    syntheticCourseUrl: 'learnlab://course/dfa_ai01_v1/socratic',
-  },
-] as const
+export function listRegisteredCoursePackages(): CoursePackageSpec[] {
+  return Object.values(PACKAGES)
+}
 
 export function getCoursePackage(packageId: string | null | undefined): CoursePackageSpec | null {
   if (!packageId || !Object.hasOwn(PACKAGES, packageId)) return null
@@ -361,6 +379,13 @@ export function computePostQuizNudgeMode(params: {
   return params.bestScorePct > params.masteryThresholdPct ? 'equal_emphasis' : 'encourage_retry'
 }
 
+export function resolveOpenEndedEvaluationMode(act: ShortAnswerActivitySpec): OpenEndedEvaluationMode {
+  if (act.evaluationMode === 'ai_rubric' || act.evaluationMode === 'submit_and_compare') {
+    return act.evaluationMode
+  }
+  return act.tutorFlag === 'test' ? 'ai_rubric' : 'submit_and_compare'
+}
+
 export function sanitizeActivityForClient(act: CourseActivitySpec): ClientSafeActivity {
   if (act.subtype === 'oli_ai_tutor') {
     return {
@@ -373,6 +398,27 @@ export function sanitizeActivityForClient(act: CourseActivitySpec): ClientSafeAc
       kcLabels: act.kcLabels,
       domainBadge: act.domainBadge,
       maxSocraticTurns: act.maxSocraticTurns,
+    }
+  }
+  if (act.subtype === 'oli_short_answer') {
+    const resolvedPoints =
+      act.maxPoints ??
+      (Array.isArray(act.rubricCriteria) && act.rubricCriteria.length > 0
+        ? act.rubricCriteria.reduce((acc, c) => acc + c.points, 0)
+        : 1)
+    return {
+      activityId: act.activityId,
+      title: act.title,
+      subtype: act.subtype,
+      tutorFlag: act.tutorFlag,
+      stem: act.stem,
+      choices: [],
+      kcLabels: act.kcLabels,
+      evaluationMode: resolveOpenEndedEvaluationMode(act),
+      inputPlaceholder: act.inputPlaceholder,
+      minChars: act.minChars ?? 15,
+      maxChars: act.maxChars ?? 1500,
+      maxPoints: resolvedPoints,
     }
   }
   return {

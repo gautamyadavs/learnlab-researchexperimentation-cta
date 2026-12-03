@@ -519,12 +519,21 @@ export default function StudentCoursePage() {
           />
         )}
         {step === 'expired' && (
-          <CenteredState
-            title="Materials access has ended"
-            body="Your study record remains in your history. The learning materials are no longer available because the access period has ended."
-            actionLabel="Return to portal"
-            href="/student/portal"
-          />
+          <>
+            <CenteredState
+              title="Materials access has ended"
+              body="Your study record remains in your history. The learning materials are no longer available because the access period has ended."
+              actionLabel="Return to portal"
+              href="/student/portal"
+            />
+            {payload.participant?.completed_course && (
+              <StudyCompletionCertificateSection
+                studyId={studyId}
+                isNativeCourse={isNativeCourse}
+                refreshSignal={certRefreshSeed}
+              />
+            )}
+          </>
         )}
         {step === 'withdrawn' && (
           <div>

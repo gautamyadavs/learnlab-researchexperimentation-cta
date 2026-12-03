@@ -1,4 +1,4 @@
-import { createHash, randomUUID } from 'node:crypto'
+import { createHash, randomBytes, randomUUID } from 'node:crypto'
 import { insert, rows, transaction, type Connection, type Row } from '@/lib/mysql/pool'
 import { getCoursePackage } from '@/lib/courses/registry'
 import {
@@ -24,7 +24,11 @@ function deriveRecipientName(fullName: unknown, authName: unknown, email: string
   return local.replace(/\b\w/g, ch => ch.toUpperCase())
 }
 
-export function buildDeterministicCertificateCode(participantId: string, studyId: string, issuedYear: number): string {
+export function buildDeterministicCertificateCode(
+  participantId: string,
+  studyId: string,
+  issuedYear: number
+): string {
   const digest = createHash('sha256')
     .update(`learnlab-cert:${studyId}:${participantId}`)
     .digest('hex')
@@ -38,6 +42,7 @@ function mapCertificateRow(r: Row): CourseCertificateView {
     id: String(r.id),
     certificateCode: String(r.certificate_code),
     studyId: String(r.study_id),
+    conditionId: r.condition_id ? String(r.condition_id) : undefined,
     participantId: String(r.participant_id),
     recipientName: String(r.recipient_name),
     recipientEmail: String(r.recipient_email),
@@ -45,8 +50,17 @@ function mapCertificateRow(r: Row): CourseCertificateView {
     courseDomain: String(r.course_domain),
     learningTopic: String(r.learning_topic),
     coursePackageId: r.course_package_id ? String(r.course_package_id) : null,
+    coursePackageVersion: r.course_package_version ? String(r.course_package_version) : undefined,
+    routeVariant: r.route_variant ? String(r.route_variant) : null,
+    qualifyingQuizAttemptId: r.qualifying_quiz_attempt_id
+      ? String(r.qualifying_quiz_attempt_id)
+      : undefined,
+    qualifyingQuizFormId: r.qualifying_quiz_form_id ? String(r.qualifying_quiz_form_id) : undefined,
+    qualifyingRawScore: r.qualifying_raw_score != null ? Number(r.qualifying_raw_score) : undefined,
+    qualifyingMaxScore: r.qualifying_max_score != null ? Number(r.qualifying_max_score) : undefined,
     qualifyingScorePct: Number(r.qualifying_score_pct),
     thresholdScorePct: Number(r.threshold_score_pct),
+    courseCompletedAt: r.course_completed_at ? String(r.course_completed_at) : undefined,
     postSurveyCompletedAt: String(r.post_survey_completed_at),
     issuedAt: String(r.issued_at),
     templateVersion: String(r.template_version ?? CERTIFICATE_TEMPLATE_VERSION),
@@ -54,23 +68,30 @@ function mapCertificateRow(r: Row): CourseCertificateView {
 }
 
 /**
- * Evaluates whether a participant in ANY study has met both requirements:
+ * Evaluates whether a non-withdrawn participant in ANY study has met all requirements:
  *   1. Completed the course + completed the post-survey (or condition has 0 post-survey questions)
- *   2. Achieved >= 80% on at least one evaluated post-test quiz attempt
+ *   2. Achieved >= threshold (default 80%, or pkg.masteryThresholdPct) on at least one evaluated post-test quiz attempt
  * If met, idempotently inserts and returns their permanent row in `course_certificates`.
  */
 export async function ensureParticipantCertificateInTx(
   db: Connection,
   participantId: string
 ): Promise<StudyCertificateEligibilityStatus> {
-  const [participant] = await rows(
-    db,
-    'SELECT * FROM participants WHERE id=?',
-    [participantId]
-  )
+  const [participant] = await rows(db, 'SELECT * FROM participants WHERE id=?', [participantId])
   if (!participant) {
     throw certNotFoundError('Participant enrollment not found.')
   }
+
+  const [condition] = participant.condition_id
+    ? await rows(db, 'SELECT * FROM conditions WHERE id=? AND study_id=?', [
+        participant.condition_id,
+        participant.study_id,
+      ])
+    : [null]
+  const pkg = condition?.course_package_id
+    ? getCoursePackage(String(condition.course_package_id))
+    : null
+  const thresholdPct = pkg?.masteryThresholdPct ?? CERTIFICATE_SCORE_THRESHOLD_PCT
 
   const [existingCert] = await rows(
     db,
@@ -80,7 +101,7 @@ export async function ensureParticipantCertificateInTx(
 
   const [bestQuizRow] = await rows(
     db,
-    `SELECT id, score_pct
+    `SELECT id, form_id, raw_score, max_score, score_pct, submitted_at
      FROM course_quiz_attempts
      WHERE participant_id=? AND assessment_phase='post_test' AND status='evaluated'
      ORDER BY score_pct DESC, submitted_at ASC
@@ -102,6 +123,16 @@ export async function ensureParticipantCertificateInTx(
   const completedPostSurvey = Boolean(participant.completed_post_survey) || !hasPostSurvey
 
   if (existingCert) {
+    if (participant.withdrawn_at && String(existingCert.issued_at) >= String(participant.withdrawn_at)) {
+      return {
+        earned: false,
+        certificate: null,
+        thresholdScorePct: thresholdPct,
+        bestPostQuizScorePct,
+        completedCourse,
+        completedPostSurvey,
+      }
+    }
     const view = mapCertificateRow(existingCert)
     return {
       earned: true,
@@ -113,14 +144,18 @@ export async function ensureParticipantCertificateInTx(
     }
   }
 
+  const isEligibleAccount =
+    !participant.withdrawn_at &&
+    Boolean(participant.student_auth_id) &&
+    Boolean(participant.condition_id)
   const qualifiesByScore =
-    bestPostQuizScorePct !== null && bestPostQuizScorePct >= CERTIFICATE_SCORE_THRESHOLD_PCT
+    bestPostQuizScorePct !== null && bestPostQuizScorePct >= thresholdPct && Boolean(bestQuizRow)
 
-  if (!completedCourse || !completedPostSurvey || !qualifiesByScore) {
+  if (!isEligibleAccount || !completedCourse || !completedPostSurvey || !qualifiesByScore) {
     return {
       earned: false,
       certificate: null,
-      thresholdScorePct: CERTIFICATE_SCORE_THRESHOLD_PCT,
+      thresholdScorePct: thresholdPct,
       bestPostQuizScorePct,
       completedCourse,
       completedPostSurvey,
@@ -128,64 +163,79 @@ export async function ensureParticipantCertificateInTx(
   }
 
   const [study] = await rows(db, 'SELECT * FROM studies WHERE id=?', [participant.study_id])
-  const [condition] = participant.condition_id
-    ? await rows(db, 'SELECT * FROM conditions WHERE id=?', [participant.condition_id])
-    : [null]
 
-  let fullName: string | null = null
-  let authName: string | null = null
-  if (participant.student_auth_id) {
-    const [stu] = await rows(db, 'SELECT full_name FROM students WHERE id=?', [
-      participant.student_auth_id,
-    ])
-    const [au] = await rows(db, 'SELECT name FROM auth_user WHERE id=?', [
-      participant.student_auth_id,
-    ])
-    fullName = stu?.full_name ? String(stu.full_name) : null
-    authName = au?.name ? String(au.name) : null
-  }
+  const studentId = String(participant.student_auth_id)
+  const [stu] = await rows(db, 'SELECT full_name FROM students WHERE id=?', [studentId])
+  const [au] = await rows(db, 'SELECT name FROM auth_user WHERE id=?', [studentId])
+  const fullName = stu?.full_name ? String(stu.full_name) : null
+  const authName = au?.name ? String(au.name) : null
 
-  const pkg = condition?.course_package_id
-    ? getCoursePackage(String(condition.course_package_id))
-    : null
   const learningTopic = String(study?.learning_topic || study?.title || 'LearnLab Course Module')
   const courseTitle = pkg?.title || learningTopic
   const courseDomain = String(study?.course_domain || 'Carnegie Mellon University LearnLab')
   const recipientEmail = String(participant.email || '').toLowerCase().trim()
   const recipientName = deriveRecipientName(fullName, authName, recipientEmail)
 
+  const [clockRow] = await rows(db, 'SELECT UTC_TIMESTAMP(6) AS now')
+  const dbNowIso = String(clockRow?.now ?? new Date().toISOString())
+
+  const [courseEvent] = await rows(
+    db,
+    "SELECT created_at FROM research_progress_events WHERE participant_id=? AND action='course_complete' ORDER BY created_at DESC LIMIT 1",
+    [participantId]
+  )
   const [postEvent] = await rows(
     db,
     "SELECT created_at FROM research_progress_events WHERE participant_id=? AND action='post_survey' ORDER BY created_at DESC LIMIT 1",
     [participantId]
   )
-  const nowIso = new Date().toISOString()
-  const postSurveyCompletedAt = postEvent?.created_at ? String(postEvent.created_at) : nowIso
-  const issuedYear = new Date(nowIso).getUTCFullYear()
+  const courseCompletedAt = courseEvent?.created_at
+    ? String(courseEvent.created_at)
+    : bestQuizRow?.submitted_at
+      ? String(bestQuizRow.submitted_at)
+      : dbNowIso
+  const postSurveyCompletedAt = postEvent?.created_at ? String(postEvent.created_at) : dbNowIso
+  const issuedYear = new Date(dbNowIso).getUTCFullYear()
   const certificateCode = buildDeterministicCertificateCode(
     participantId,
     String(participant.study_id),
     issuedYear
   )
 
+  const qualifyingMaxScore =
+    bestQuizRow?.max_score != null ? Number(bestQuizRow.max_score) : 10
+  const qualifyingRawScore =
+    bestQuizRow?.raw_score != null
+      ? Number(bestQuizRow.raw_score)
+      : Math.round((bestPostQuizScorePct! / 100) * qualifyingMaxScore * 100) / 100
+
   try {
     await insert(db, 'course_certificates', {
       id: randomUUID(),
       certificate_code: certificateCode,
+      student_id: studentId,
       study_id: String(participant.study_id),
+      condition_id: String(participant.condition_id),
       participant_id: participantId,
-      student_auth_id: participant.student_auth_id ? String(participant.student_auth_id) : null,
       recipient_name: recipientName,
       recipient_email: recipientEmail,
       course_title: courseTitle,
       course_domain: courseDomain,
       learning_topic: learningTopic,
-      course_package_id: condition?.course_package_id ? String(condition.course_package_id) : null,
-      qualifying_quiz_attempt_id: bestQuizRow?.id ? String(bestQuizRow.id) : null,
+      course_package_id: condition?.course_package_id
+        ? String(condition.course_package_id)
+        : 'oli_external',
+      course_package_version: pkg?.version ?? '1.0.0',
+      route_variant: condition?.route_variant ? String(condition.route_variant) : null,
+      qualifying_quiz_attempt_id: String(bestQuizRow!.id),
+      qualifying_quiz_form_id: String(bestQuizRow!.form_id ?? 'Form_B'),
+      qualifying_raw_score: qualifyingRawScore,
+      qualifying_max_score: qualifyingMaxScore,
       qualifying_score_pct: bestPostQuizScorePct!,
-      threshold_score_pct: CERTIFICATE_SCORE_THRESHOLD_PCT,
+      threshold_score_pct: thresholdPct,
+      course_completed_at: courseCompletedAt,
       post_survey_completed_at: postSurveyCompletedAt,
-      issued_at: nowIso,
+      issued_at: dbNowIso,
       template_version: CERTIFICATE_TEMPLATE_VERSION,
     })
   } catch (err) {
@@ -194,8 +244,8 @@ export async function ensureParticipantCertificateInTx(
 
   const [saved] = await rows(
     db,
-    'SELECT * FROM course_certificates WHERE participant_id=?',
-    [participantId]
+    'SELECT * FROM course_certificates WHERE participant_id=? OR (study_id=? AND student_id=?) LIMIT 1',
+    [participantId, participant.study_id, studentId]
   )
   const view = mapCertificateRow(saved)
   return {
@@ -233,7 +283,7 @@ export async function listStudentCertificates(params: {
     const email = params.userEmail.toLowerCase().trim()
     const enrollments = await rows(
       db,
-      'SELECT id FROM participants WHERE (student_auth_id=? OR email=?) AND completed_course=TRUE',
+      'SELECT id FROM participants WHERE (student_auth_id=? OR email=?) AND completed_course=TRUE AND withdrawn_at IS NULL',
       [params.userId, email]
     )
     for (const p of enrollments) {
@@ -241,7 +291,12 @@ export async function listStudentCertificates(params: {
     }
     const certRows = await rows(
       db,
-      'SELECT * FROM course_certificates WHERE student_auth_id=? OR recipient_email=? ORDER BY issued_at DESC',
+      `SELECT cc.*
+       FROM course_certificates cc
+       JOIN participants p ON p.id = cc.participant_id
+       WHERE (cc.student_id=? OR cc.recipient_email=?)
+         AND (p.withdrawn_at IS NULL OR cc.issued_at < p.withdrawn_at)
+       ORDER BY cc.issued_at DESC`,
       [params.userId, email]
     )
     return certRows.map(mapCertificateRow)
@@ -257,7 +312,13 @@ export async function getStudentCertificateByCode(params: {
     const email = params.userEmail.toLowerCase().trim()
     const [row] = await rows(
       db,
-      'SELECT * FROM course_certificates WHERE certificate_code=? AND (student_auth_id=? OR recipient_email=?) LIMIT 1',
+      `SELECT cc.*
+       FROM course_certificates cc
+       JOIN participants p ON p.id = cc.participant_id
+       WHERE cc.certificate_code=?
+         AND (cc.student_id=? OR cc.recipient_email=?)
+         AND (p.withdrawn_at IS NULL OR cc.issued_at < p.withdrawn_at)
+       LIMIT 1`,
       [params.certificateCode, params.userId, email]
     )
     return row ? mapCertificateRow(row) : null
@@ -273,12 +334,51 @@ function csvCell(val: unknown): string {
   return guarded
 }
 
-export async function exportStudyCertificatesCsv(studyId: string): Promise<string> {
+async function getOrCreateCertAnonMap(
+  db: Connection,
+  participantIds: string[]
+): Promise<Map<string, string>> {
+  const map = new Map<string, string>()
+  if (participantIds.length === 0) return map
+  const placeholders = participantIds.map(() => '?').join(',')
+  const existing = await rows(
+    db,
+    `SELECT participant_id, anon_student_id FROM datashop_anon_map WHERE participant_id IN (${placeholders})`,
+    participantIds
+  )
+  for (const r of existing) {
+    map.set(String(r.participant_id), String(r.anon_student_id))
+  }
+  for (const pid of participantIds) {
+    if (!map.has(pid)) {
+      const anonId = `Stu_${randomBytes(5).toString('hex')}`
+      await db.query(
+        'INSERT IGNORE INTO datashop_anon_map (participant_id, anon_student_id, created_at) VALUES (?, ?, UTC_TIMESTAMP(6))',
+        [pid, anonId]
+      )
+      const [saved] = await rows(
+        db,
+        'SELECT anon_student_id FROM datashop_anon_map WHERE participant_id=?',
+        [pid]
+      )
+      map.set(pid, String(saved.anon_student_id))
+    }
+  }
+  return map
+}
+
+/**
+ * De-identified research telemetry export of earned certificates via `research_course_certificates`.
+ * Strictly omits `recipient_name` and `recipient_email` so research telemetry exports stay 100% de-identified.
+ */
+export async function exportStudyCertificatesTelemetry(studyId: string): Promise<{
+  records: Record<string, unknown>[]
+  csv: string
+}> {
   return transaction(async db => {
-    // Reconcile any completed participants in this study before exporting
     const completed = await rows(
       db,
-      'SELECT id FROM participants WHERE study_id=? AND completed_course=TRUE',
+      'SELECT id FROM participants WHERE study_id=? AND completed_course=TRUE AND withdrawn_at IS NULL',
       [studyId]
     )
     for (const p of completed) {
@@ -287,55 +387,67 @@ export async function exportStudyCertificatesCsv(studyId: string): Promise<strin
 
     const certs = await rows(
       db,
-      `SELECT cc.*, p.student_id AS research_student_code
-       FROM course_certificates cc
-       JOIN participants p ON p.id = cc.participant_id
-       WHERE cc.study_id = ?
-       ORDER BY cc.issued_at ASC`,
+      `SELECT rc.*, p.student_id AS research_student_code, c.label AS condition_label
+       FROM research_course_certificates rc
+       JOIN participants p ON p.id = rc.participant_id
+       JOIN conditions c ON c.id = rc.condition_id
+       WHERE rc.study_id = ?
+       ORDER BY rc.issued_at ASC`,
       [studyId]
     )
+
+    const participantIds = [...new Set(certs.map(c => String(c.participant_id)))]
+    const anonMap = await getOrCreateCertAnonMap(db, participantIds)
+
+    const records = certs.map(c => ({
+      certificate_code: String(c.certificate_code),
+      study_id: String(c.study_id),
+      student_id: String(c.research_student_code),
+      anon_student_id: anonMap.get(String(c.participant_id)) ?? '',
+      condition_label: String(c.condition_label),
+      route_variant: c.route_variant ? String(c.route_variant) : '',
+      course_package_id: String(c.course_package_id),
+      course_package_version: String(c.course_package_version),
+      qualifying_quiz_form_id: String(c.qualifying_quiz_form_id),
+      qualifying_raw_score: Number(c.qualifying_raw_score),
+      qualifying_max_score: Number(c.qualifying_max_score),
+      qualifying_score_pct: Number(c.qualifying_score_pct),
+      threshold_score_pct: Number(c.threshold_score_pct),
+      course_completed_at: String(c.course_completed_at),
+      post_survey_completed_at: String(c.post_survey_completed_at),
+      issued_at: String(c.issued_at),
+      template_version: String(c.template_version),
+    }))
 
     const headers = [
       'certificate_code',
       'study_id',
-      'participant_id',
       'student_id',
-      'recipient_name',
-      'recipient_email',
-      'course_title',
-      'course_domain',
-      'learning_topic',
+      'anon_student_id',
+      'condition_label',
+      'route_variant',
       'course_package_id',
+      'course_package_version',
+      'qualifying_quiz_form_id',
+      'qualifying_raw_score',
+      'qualifying_max_score',
       'qualifying_score_pct',
       'threshold_score_pct',
+      'course_completed_at',
       'post_survey_completed_at',
       'issued_at',
       'template_version',
+    ] as const
+
+    const out = [
+      headers.join(','),
+      ...records.map(r => headers.map(h => csvCell(r[h])).join(',')),
     ]
-    const out = [headers.join(',')]
-    for (const c of certs) {
-      out.push(
-        [
-          c.certificate_code,
-          c.study_id,
-          c.participant_id,
-          c.research_student_code,
-          c.recipient_name,
-          c.recipient_email,
-          c.course_title,
-          c.course_domain,
-          c.learning_topic,
-          c.course_package_id ?? '',
-          c.qualifying_score_pct,
-          c.threshold_score_pct,
-          c.post_survey_completed_at,
-          c.issued_at,
-          c.template_version,
-        ]
-          .map(csvCell)
-          .join(',')
-      )
-    }
-    return out.join('\n')
+    return { records, csv: out.join('\n') + '\n' }
   })
+}
+
+export async function exportStudyCertificatesCsv(studyId: string): Promise<string> {
+  const { csv } = await exportStudyCertificatesTelemetry(studyId)
+  return csv
 }

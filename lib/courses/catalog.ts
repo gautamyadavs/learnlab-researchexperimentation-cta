@@ -1,0 +1,53 @@
+export type NativePackageId = 'theoretical_cta_v1' | 'dfa_ai01_v1'
+
+export type NativeRouteVariant =
+  | 'passive_emphasis'
+  | 'active_emphasis'
+  | 'early_worked'
+  | 'socratic'
+
+export interface NativeCourseOption {
+  packageId: NativePackageId
+  routeVariant: NativeRouteVariant
+  label: string
+  syntheticCourseUrl: string
+}
+
+export const NATIVE_COURSE_OPTIONS: readonly NativeCourseOption[] = [
+  {
+    packageId: 'theoretical_cta_v1',
+    routeVariant: 'passive_emphasis',
+    label: 'Theoretical CTA v1: Passive Emphasis (Video Explanations + Optional Practice)',
+    syntheticCourseUrl: 'learnlab://course/theoretical_cta_v1/passive_emphasis',
+  },
+  {
+    packageId: 'theoretical_cta_v1',
+    routeVariant: 'active_emphasis',
+    label: 'Theoretical CTA v1: Active Emphasis (Guided Practice + Optional Video Review)',
+    syntheticCourseUrl: 'learnlab://course/theoretical_cta_v1/active_emphasis',
+  },
+  {
+    packageId: 'dfa_ai01_v1',
+    routeVariant: 'early_worked',
+    label: 'Quantitative CTA (DFA) AI 01 v1: Early Personalized Diagnosis + Worked Redesign (20-min Gemini)',
+    syntheticCourseUrl: 'learnlab://course/dfa_ai01_v1/early_worked',
+  },
+  {
+    packageId: 'dfa_ai01_v1',
+    routeVariant: 'socratic',
+    label: 'Quantitative CTA (DFA) AI 01 v1: Multi-Turn Socratic Error Probing + Worked Redesign (20-min Gemini)',
+    syntheticCourseUrl: 'learnlab://course/dfa_ai01_v1/socratic',
+  },
+] as const
+
+export const REGISTERED_NATIVE_PACKAGES: Record<NativePackageId, readonly NativeRouteVariant[]> = {
+  theoretical_cta_v1: ['passive_emphasis', 'active_emphasis'],
+  dfa_ai01_v1: ['early_worked', 'socratic'],
+}
+
+export function isRegisteredNativeRoute(packageId: unknown, routeVariant: unknown): boolean {
+  if (typeof packageId !== 'string' || typeof routeVariant !== 'string') return false
+  if (!Object.hasOwn(REGISTERED_NATIVE_PACKAGES, packageId)) return false
+  const allowed = REGISTERED_NATIVE_PACKAGES[packageId as NativePackageId]
+  return Array.isArray(allowed) && allowed.includes(routeVariant as NativeRouteVariant)
+}

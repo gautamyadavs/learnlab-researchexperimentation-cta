@@ -223,6 +223,22 @@ function sanitizeActivity(act: CourseActivitySpec): ClientSafeActivity {
       maxSocraticTurns: act.maxSocraticTurns,
     }
   }
+  if (act.subtype === 'oli_short_answer') {
+    return {
+      activityId: act.activityId,
+      title: act.title,
+      subtype: act.subtype,
+      tutorFlag: act.tutorFlag,
+      stem: act.stem,
+      choices: [],
+      kcLabels: act.kcLabels,
+      evaluationMode: act.evaluationMode ?? (act.tutorFlag === 'test' ? 'ai_rubric' : 'submit_and_compare'),
+      inputPlaceholder: act.inputPlaceholder,
+      minChars: act.minChars,
+      maxChars: act.maxChars,
+      maxPoints: act.maxPoints,
+    }
+  }
   return {
     activityId: act.activityId,
     title: act.title,

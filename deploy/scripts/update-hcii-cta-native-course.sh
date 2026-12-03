@@ -77,11 +77,11 @@ recover() {
 }
 trap recover ERR
 
-# 3. Stop app, apply versioned SQL migrations (including 010–012), and grant runtime permissions on native-course, AI & certificate tables/views.
+# 3. Stop app, apply versioned SQL migrations (including 010–013), and grant runtime permissions on native-course, AI & certificate tables/views.
 systemctl stop learnlab-app.service
 cd "$release/tools"
 "$node" --env-file=/etc/learnlab/migration.env migrate.cjs
-for mig_file in 010_assessment_answer_timing.sql 011_ai_tutor_telemetry.sql 012_course_certificates.sql; do
+for mig_file in 010_assessment_answer_timing.sql 011_ai_tutor_telemetry.sql 012_course_certificates.sql 013_multi_study_schema_standardization.sql; do
   mig_hash=$(sha256sum "mysql/migrations/$mig_file" | awk '{print $1}')
   applied_hash=$("${mariadb_client[@]}" learnlab_research -e "SELECT checksum FROM schema_migrations WHERE version='$mig_file' AND state='complete'")
   [[ "$applied_hash" == "$mig_hash" ]]

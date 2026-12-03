@@ -52,6 +52,16 @@ a {
   box-shadow: 0 0 0 2px rgb(157 34 53 / 18%);
 }
 
+#native-course-player textarea,
+#native-course-player input {
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+.active-assessment-print-notice {
+  display: none;
+}
+
 @media print {
   header, nav, button { display: none !important; }
   a { color: inherit !important; text-decoration: underline; }
@@ -59,4 +69,11 @@ a {
   .approved-consent h3 { break-after: avoid; }
   .overflow-y-auto { overflow: visible !important; max-height: none !important; }
   body { background: white !important; }
+  #pretest-active-form,
+  #post-quiz-active-attempt {
+    display: none !important;
+  }
+  .active-assessment-print-notice {
+    display: block !important;
+  }
 }

@@ -4,6 +4,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useQuizAnswerRecorder } from './useQuizAnswerRecorder'
 import { withBasePath } from '@/lib/base-path'
 import { TimedAiPracticeArena } from './TimedAiPracticeArena'
+import { ProtectedResponseTextarea } from './ProtectedResponseTextarea'
+import type { CompositionProvenanceMeta } from '@/lib/courses/ai-open-grader'
 import type {
   CarouselCardSpec,
   CarouselContextBlock,
@@ -12,6 +14,7 @@ import type {
   ConceptCardItem,
   CoursePageSpec,
   NativeRouteVariant,
+  OpenEndedEvaluationMode,
   OptionalDrawerSpec,
   PageBlock,
   PracticeFeedbackMode,
@@ -34,8 +37,26 @@ interface PrimarySequenceItem {
 interface TutorItemProgress {
   attempts: number
   lastSelectedChoiceIds: string[]
+  lastLearnerInputText?: string
   isCorrect: boolean
+  score?: number
+  maxScore?: number
+  evaluationMode?: OpenEndedEvaluationMode
+  modelAnswer?: string
+  selfCheckPoints?: string[]
   feedbackShownText: string
+}
+
+interface TutorSubmissionResult {
+  attemptNumberOnItem: number
+  isCorrect: boolean
+  score?: number
+  maxScore?: number
+  evaluationMode?: OpenEndedEvaluationMode
+  modelAnswer?: string
+  selfCheckPoints?: string[]
+  feedbackShownText: string
+  learnerResponseText?: string
 }
 
 interface CourseSessionPayload {
@@ -132,7 +153,13 @@ export function NativeCoursePlayer({
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [withinActiveAttempt, setWithinActiveAttempt] = useState(false)
+  const [integrityStatusNotice, setIntegrityStatusNotice] = useState('')
+  const [focusReturnReminder, setFocusReturnReminder] = useState(false)
   const sessionKeyRef = useRef<string>('')
+  const integrityNoticeTimerRef = useRef<number | null>(null)
+  const lastCopyTelemetryAtRef = useRef<number>(0)
+  const lastPrintTelemetryAtRef = useRef<number>(0)
+  const lastFocusLostTelemetryAtRef = useRef<number>(0)
 
   // Telemetry refs for current active page view
   const activePageViewIdRef = useRef<string | null>(null)
@@ -140,6 +167,25 @@ export function NativeCoursePlayer({
   const visibleAccumulatedMsRef = useRef<number>(0)
   const visibleStartAtRef = useRef<number | null>(null)
   const activeVideoSnapshotRef = useRef<VideoProgressSnapshot | null>(null)
+
+  const showPoliteIntegrityNotice = useCallback((message: string) => {
+    setIntegrityStatusNotice(message)
+    if (typeof window !== 'undefined') {
+      if (integrityNoticeTimerRef.current !== null) {
+        window.clearTimeout(integrityNoticeTimerRef.current)
+      }
+      integrityNoticeTimerRef.current = window.setTimeout(() => {
+        setIntegrityStatusNotice('')
+      }, 5000)
+    }
+  }, [])
+
+  const handleActiveAttemptStateChange = useCallback((active: boolean) => {
+    setWithinActiveAttempt(active)
+    if (!active) {
+      setFocusReturnReminder(false)
+    }
+  }, [])
 
   useEffect(() => {
     broadcastActiveAttemptLock(withinActiveAttempt)
@@ -194,6 +240,53 @@ export function NativeCoursePlayer({
     },
     [computeVisibleMs, participantId]
   )
+
+  // Active assessment print-shield telemetry + tab/window focus-loss reminder
+  useEffect(() => {
+    if (!withinActiveAttempt) return
+
+    const onBeforePrint = () => {
+      showPoliteIntegrityNotice(
+        'Printing or saving active assessment questions as PDF is disabled during this study. Earned certificates remain printable after course completion.'
+      )
+      const now = Date.now()
+      if (now - lastPrintTelemetryAtRef.current >= 3000) {
+        lastPrintTelemetryAtRef.current = now
+        void sendTelemetryEvent('print_blocked', {
+          metadata: { pageSlug: activeSlugRef.current },
+        })
+      }
+    }
+
+    const recordFocusLoss = (source: 'visibility_hidden' | 'window_blur') => {
+      setFocusReturnReminder(true)
+      const now = Date.now()
+      if (now - lastFocusLostTelemetryAtRef.current >= 4000) {
+        lastFocusLostTelemetryAtRef.current = now
+        void sendTelemetryEvent('assessment_focus_lost', {
+          metadata: { source, pageSlug: activeSlugRef.current },
+        })
+      }
+    }
+
+    const onVis = () => {
+      if (document.visibilityState === 'hidden') {
+        recordFocusLoss('visibility_hidden')
+      }
+    }
+    const onBlur = () => {
+      recordFocusLoss('window_blur')
+    }
+
+    window.addEventListener('beforeprint', onBeforePrint)
+    document.addEventListener('visibilitychange', onVis)
+    window.addEventListener('blur', onBlur)
+    return () => {
+      window.removeEventListener('beforeprint', onBeforePrint)
+      document.removeEventListener('visibilitychange', onVis)
+      window.removeEventListener('blur', onBlur)
+    }
+  }, [sendTelemetryEvent, showPoliteIntegrityNotice, withinActiveAttempt])
 
   const flushActivePageExit = useCallback(() => {
     const pvId = activePageViewIdRef.current
@@ -373,11 +466,7 @@ export function NativeCoursePlayer({
   }, [flushActivePageExit, sendTelemetryEvent])
 
   const handleTutorAttemptSubmitted = useCallback(
-    (
-      activityId: string,
-      selectedChoiceIds: string[],
-      result: { attemptNumberOnItem: number; isCorrect: boolean; feedbackShownText: string }
-    ) => {
+    (activityId: string, selectedChoiceIds: string[], result: TutorSubmissionResult) => {
       setSessionData(prev => {
         if (!prev) return prev
         return {
@@ -387,7 +476,15 @@ export function NativeCoursePlayer({
             [activityId]: {
               attempts: result.attemptNumberOnItem,
               lastSelectedChoiceIds: selectedChoiceIds,
+              lastLearnerInputText:
+                result.learnerResponseText ?? prev.tutorProgress[activityId]?.lastLearnerInputText,
               isCorrect: result.isCorrect,
+              score: result.score ?? prev.tutorProgress[activityId]?.score,
+              maxScore: result.maxScore ?? prev.tutorProgress[activityId]?.maxScore,
+              evaluationMode: result.evaluationMode ?? prev.tutorProgress[activityId]?.evaluationMode,
+              modelAnswer: result.modelAnswer ?? prev.tutorProgress[activityId]?.modelAnswer,
+              selfCheckPoints:
+                result.selfCheckPoints ?? prev.tutorProgress[activityId]?.selfCheckPoints,
               feedbackShownText: result.feedbackShownText,
             },
           },
@@ -408,7 +505,7 @@ export function NativeCoursePlayer({
     })
   }, [])
 
-      const handleQuizAttemptUpdated = useCallback(
+  const handleQuizAttemptUpdated = useCallback(
     (updatedAttempt: QuizAttemptClientView) => {
       setSessionData(prev => {
         if (!prev) return prev
@@ -445,6 +542,23 @@ export function NativeCoursePlayer({
     flushActivePageExit()
     onFinishCourse()
   }, [flushActivePageExit, onFinishCourse, sendTelemetryEvent])
+
+  const handleBlockedCopyOrCut = useCallback(
+    (e: React.ClipboardEvent | React.DragEvent, method: 'copy' | 'cut' | 'dragstart') => {
+      e.preventDefault()
+      showPoliteIntegrityNotice(
+        'Copying or dragging course and assessment text is disabled during this study so responses reflect your own reasoning.'
+      )
+      const now = Date.now()
+      if (now - lastCopyTelemetryAtRef.current >= 3000) {
+        lastCopyTelemetryAtRef.current = now
+        void sendTelemetryEvent('copy_blocked', {
+          metadata: { method, withinActiveAttempt },
+        })
+      }
+    },
+    [sendTelemetryEvent, showPoliteIntegrityNotice, withinActiveAttempt]
+  )
 
   if (loading && !sessionData) {
     return (
@@ -504,12 +618,61 @@ export function NativeCoursePlayer({
     Boolean(onFinishCourse)
 
   return (
-    <div id="native-course-player" className="space-y-7">
+    <div
+      id="native-course-player"
+      className="space-y-7 select-none"
+      onCopy={e => handleBlockedCopyOrCut(e, 'copy')}
+      onCut={e => handleBlockedCopyOrCut(e, 'cut')}
+      onDragStart={e => handleBlockedCopyOrCut(e, 'dragstart')}
+    >
       {/* Lesson Header */}
       <header className="border-b border-slate-200 pb-4 space-y-1">
         <p className="text-xs font-medium text-slate-500">{sessionData.courseTitle}</p>
         <h1 className="text-2xl font-bold text-slate-950 tracking-tight">{activePage.title}</h1>
       </header>
+
+      {integrityStatusNotice && (
+        <div
+          id="course-integrity-status-banner"
+          role="status"
+          aria-live="polite"
+          className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-2.5 text-xs font-medium text-amber-950"
+        >
+          {integrityStatusNotice}
+        </div>
+      )}
+
+      {withinActiveAttempt && focusReturnReminder && (
+        <div
+          id="assessment-focus-return-banner"
+          role="status"
+          aria-live="polite"
+          className="rounded-xl border border-blue-200 bg-blue-50/90 px-4 py-3 flex items-center justify-between gap-3 text-xs sm:text-sm text-slate-800"
+        >
+          <span>
+            Welcome back. Please complete all assessment questions using your own reasoning without
+            external AI tools or outside resources.
+          </span>
+          <button
+            type="button"
+            onClick={() => setFocusReturnReminder(false)}
+            className="shrink-0 rounded-lg border border-blue-300 bg-white hover:bg-blue-50 px-2.5 py-1 text-xs font-semibold text-blue-800"
+          >
+            Dismiss
+          </button>
+        </div>
+      )}
+
+      {withinActiveAttempt && (
+        <div
+          id="active-assessment-print-warning"
+          className="active-assessment-print-notice rounded-xl border border-slate-300 p-6 text-sm text-slate-800"
+        >
+          <strong>Study Assessment Protection:</strong> Active Pre-Test and Quiz questions cannot be
+          printed or saved as PDF during an attempt. Earned Course Completion Certificates remain
+          printable after you complete the course and Post-Course Survey.
+        </div>
+      )}
 
       {error && (
         <p role="alert" className="text-sm text-red-700 bg-red-50 border border-red-200 rounded-xl p-3">
@@ -568,7 +731,8 @@ export function NativeCoursePlayer({
           participantId={participantId}
           preTestAttempt={sessionData.preTestAttempt}
           getPageViewId={() => activePageViewIdRef.current}
-          onActiveStateChange={setWithinActiveAttempt}
+          onTelemetryEvent={sendTelemetryEvent}
+          onActiveStateChange={handleActiveAttemptStateChange}
           onPreTestUpdated={handlePreTestUpdated}
           onAdvanceAfterSubmit={() =>
             void navigateToPage(
@@ -592,7 +756,7 @@ export function NativeCoursePlayer({
           completedCourse={sessionData.completedCourse}
           getPageViewId={() => activePageViewIdRef.current}
           onTelemetryEvent={sendTelemetryEvent}
-          onActiveStateChange={setWithinActiveAttempt}
+          onActiveStateChange={handleActiveAttemptStateChange}
           onAttemptUpdated={handleQuizAttemptUpdated}
           onFinishCourse={onFinishCourse ? () => void handleFinishCourseWithTelemetry() : undefined}
           submittingFinish={submittingFinish}
@@ -702,7 +866,7 @@ function OptionalModalityDrawer({
   onTutorSubmitted: (
     activityId: string,
     selectedChoiceIds: string[],
-    result: { attemptNumberOnItem: number; isCorrect: boolean; feedbackShownText: string }
+    result: TutorSubmissionResult
   ) => void
 }) {
   const [expanded, setExpanded] = useState(false)
@@ -859,6 +1023,35 @@ function ComparisonGridSection({
   )
 }
 
+function parseWebVttTranscript(vttRaw: string): string {
+  const lines = vttRaw.replace(/\r\n/g, '\n').split('\n')
+  const blocks: string[] = []
+  let currentTime = ''
+  let currentText: string[] = []
+
+  for (const line of lines) {
+    const trimmed = line.trim()
+    if (!trimmed || trimmed === 'WEBVTT' || /^\d+$/.test(trimmed)) {
+      if (!trimmed && currentText.length > 0) {
+        blocks.push(`[${currentTime}] ${currentText.join(' ')}`)
+        currentTime = ''
+        currentText = []
+      }
+      continue
+    }
+    if (trimmed.includes('-->')) {
+      const start = trimmed.split('-->')[0].trim().replace(/\.\d+$/, '')
+      currentTime = start.startsWith('00:') ? start.slice(3) : start
+      continue
+    }
+    currentText.push(trimmed)
+  }
+  if (currentText.length > 0) {
+    blocks.push(`[${currentTime}] ${currentText.join(' ')}`)
+  }
+  return blocks.join('\n\n')
+}
+
 function InstrumentedVideoBlock({
   title,
   durationLabel,
@@ -881,6 +1074,32 @@ function InstrumentedVideoBlock({
   const lastTickWallMsRef = useRef<number | null>(null)
   const watchedSecondsSetRef = useRef<Set<number>>(new Set())
   const seekFromPosRef = useRef<number | null>(null)
+  const [transcriptText, setTranscriptText] = useState<string>('')
+  const [transcriptLoading, setTranscriptLoading] = useState(false)
+
+  const loadTranscriptIfNeeded = useCallback(async () => {
+    if (transcriptText || transcriptLoading) return
+    setTranscriptLoading(true)
+    try {
+      const resolvedUrl = withBasePath(vttPath)
+      if (resolvedUrl.startsWith('data:text/vtt;base64,')) {
+        const b64 = resolvedUrl.slice('data:text/vtt;base64,'.length)
+        const bytes = Uint8Array.from(atob(b64), c => c.charCodeAt(0))
+        const decoded = new TextDecoder('utf-8').decode(bytes)
+        setTranscriptText(parseWebVttTranscript(decoded))
+      } else {
+        const res = await fetch(resolvedUrl)
+        if (res.ok) {
+          const raw = await res.text()
+          setTranscriptText(parseWebVttTranscript(raw))
+        }
+      }
+    } catch {
+      // Non-fatal fallback
+    } finally {
+      setTranscriptLoading(false)
+    }
+  }, [transcriptLoading, transcriptText, vttPath])
 
   const buildSnapshot = useCallback((el: HTMLVideoElement | null): VideoProgressSnapshot => {
     const dur =
@@ -1003,6 +1222,32 @@ function InstrumentedVideoBlock({
           default
         />
       </video>
+      <details
+        data-inline-vtt="true"
+        onToggle={e => {
+          const isOpen = (e.currentTarget as HTMLDetailsElement).open
+          if (isOpen) {
+            void loadTranscriptIfNeeded()
+          }
+          void onTelemetryEvent('transcript_toggle', {
+            metadata: { open: isOpen, vttPath },
+          })
+        }}
+        className="bg-slate-900 border-t border-slate-800 px-4 py-2.5 text-xs text-slate-300"
+      >
+        <summary className="cursor-pointer font-medium text-blue-300 hover:text-blue-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 rounded">
+          Show accessible video transcript ({durationLabel})
+        </summary>
+        <div
+          role="region"
+          aria-label={`Transcript for ${title}`}
+          className="mt-2.5 max-h-56 overflow-y-auto whitespace-pre-wrap rounded-lg bg-slate-950/80 p-3 font-sans text-xs leading-6 text-slate-200 border border-slate-800"
+        >
+          {transcriptLoading
+            ? 'Loading caption transcript...'
+            : transcriptText || 'Captions are enabled directly in the video player above.'}
+        </div>
+      </details>
     </div>
   )
 }
@@ -1037,7 +1282,7 @@ function CourseBlockRenderer({
   onTutorSubmitted: (
     activityId: string,
     selectedChoiceIds: string[],
-    result: { attemptNumberOnItem: number; isCorrect: boolean; feedbackShownText: string }
+    result: TutorSubmissionResult
   ) => void
 }) {
   if (block.kind === 'section_heading') {
@@ -1157,6 +1402,22 @@ function CourseBlockRenderer({
         />
       )
     }
+    if (act.subtype === 'oli_short_answer') {
+      return (
+        <ShortAnswerTutorCard
+          activity={act}
+          participantId={participantId}
+          pageSlug={pageSlug}
+          getPageViewId={getPageViewId}
+          onPasteBlocked={() =>
+            void onTelemetryEvent('paste_blocked', { activityId: act.activityId })
+          }
+          savedProgress={saved}
+          hideFeedback={false}
+          onSubmitted={onTutorSubmitted}
+        />
+      )
+    }
     return (
       <MultipleChoiceTutorCard
         activity={act}
@@ -1180,6 +1441,7 @@ function CourseBlockRenderer({
         activities={activities}
         initialArenaState={aiArenaState}
         getPageViewId={getPageViewId}
+        onPasteBlocked={aid => void onTelemetryEvent('paste_blocked', { activityId: aid })}
         onArenaStateChange={next => onArenaStateChange?.(next)}
         onProceedToPostQuiz={() => onProceedToPostQuiz?.()}
       />
@@ -1215,7 +1477,7 @@ function ActivityCarouselSection({
   onTutorSubmitted: (
     activityId: string,
     selectedChoiceIds: string[],
-    result: { attemptNumberOnItem: number; isCorrect: boolean; feedbackShownText: string }
+    result: TutorSubmissionResult
   ) => void
 }) {
   const [currentIndex, setCurrentIndex] = useState(0)
@@ -1370,6 +1632,20 @@ function ActivityCarouselSection({
             hideFeedback={hideFeedback}
             onSubmitted={onTutorSubmitted}
           />
+        ) : activeActivity.subtype === 'oli_short_answer' ? (
+          <ShortAnswerTutorCard
+            key={activeActivity.activityId}
+            activity={activeActivity}
+            participantId={participantId}
+            pageSlug={pageSlug}
+            getPageViewId={getPageViewId}
+            onPasteBlocked={() =>
+              void onTelemetryEvent('paste_blocked', { activityId: activeActivity.activityId })
+            }
+            savedProgress={saved}
+            hideFeedback={hideFeedback}
+            onSubmitted={onTutorSubmitted}
+          />
         ) : (
           <MultipleChoiceTutorCard
             key={activeActivity.activityId}
@@ -1503,7 +1779,7 @@ function MultipleChoiceTutorCard({
   onSubmitted: (
     activityId: string,
     selectedChoiceIds: string[],
-    result: { attemptNumberOnItem: number; isCorrect: boolean; feedbackShownText: string }
+    result: TutorSubmissionResult
   ) => void
 }) {
   const [selectedId, setSelectedId] = useState<string>(
@@ -1536,12 +1812,7 @@ function MultipleChoiceTutorCard({
           selectedChoiceIds: [choiceId],
         }),
       })
-      const data = (await res.json()) as {
-        error?: string
-        attemptNumberOnItem: number
-        isCorrect: boolean
-        feedbackShownText: string
-      }
+      const data = (await res.json()) as TutorSubmissionResult & { error?: string }
       if (!res.ok) throw new Error(data.error || 'Could not evaluate answer.')
       onSubmitted(activity.activityId, [choiceId], data)
     } catch (e) {
@@ -1615,6 +1886,197 @@ function MultipleChoiceTutorCard({
   )
 }
 
+function ShortAnswerTutorCard({
+  activity,
+  participantId,
+  pageSlug,
+  getPageViewId,
+  onPasteBlocked,
+  savedProgress,
+  hideFeedback,
+  onSubmitted,
+}: {
+  activity: ClientSafeActivity
+  participantId: string
+  pageSlug: string
+  getPageViewId: () => string | null
+  onPasteBlocked?: () => void
+  savedProgress?: TutorItemProgress
+  hideFeedback: boolean
+  onSubmitted: (
+    activityId: string,
+    selectedChoiceIds: string[],
+    result: TutorSubmissionResult
+  ) => void
+}) {
+  const [responseText, setResponseText] = useState<string>(
+    savedProgress?.lastLearnerInputText ?? ''
+  )
+  const [submitting, setSubmitting] = useState(false)
+  const [localError, setLocalError] = useState('')
+  const compositionMetaRef = useRef<CompositionProvenanceMeta | null>(null)
+
+  const evalMode: OpenEndedEvaluationMode =
+    activity.evaluationMode ?? (activity.tutorFlag === 'test' ? 'ai_rubric' : 'submit_and_compare')
+  const minChars = activity.minChars ?? 15
+  const maxChars = activity.maxChars ?? 1500
+  const trimmedLen = responseText.trim().length
+  const inputId = `short-answer-${activity.activityId}`
+  const helperId = `${inputId}-helper`
+
+  async function handleSubmitResponse() {
+    const trimmed = responseText.trim()
+    if (trimmed.length < minChars) {
+      setLocalError(
+        `Please write at least ${minChars} characters in your own words before submitting (${trimmed.length}/${minChars}).`
+      )
+      return
+    }
+    setSubmitting(true)
+    setLocalError('')
+    try {
+      const res = await fetch(withBasePath('/api/course-interaction'), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          participantId,
+          action: 'tutor_attempt',
+          pageSlug,
+          pageViewId: getPageViewId(),
+          activityId: activity.activityId,
+          selectedChoiceIds: [],
+          learnerResponseText: trimmed,
+          compositionMeta: compositionMetaRef.current,
+        }),
+      })
+      const data = (await res.json()) as TutorSubmissionResult & { error?: string }
+      if (!res.ok) throw new Error(data.error || 'Could not evaluate open-ended response.')
+      onSubmitted(activity.activityId, [], {
+        ...data,
+        learnerResponseText: trimmed,
+      })
+    } catch (e) {
+      setLocalError((e as Error).message)
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
+  return (
+    <div className="rounded-xl border border-slate-200 bg-white p-5 space-y-4 shadow-2xs">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <span className="text-[11px] font-semibold uppercase tracking-wider text-blue-700 bg-blue-50 border border-blue-200 rounded-full px-2.5 py-0.5">
+          {evalMode === 'ai_rubric' ? 'Open-Ended · AI Rubric Feedback' : 'Open-Ended · Submit & Compare'}
+        </span>
+        {savedProgress && !hideFeedback && evalMode === 'ai_rubric' && savedProgress.maxScore != null && (
+          <span className="text-xs font-semibold text-slate-600">
+            Score: {savedProgress.score ?? 0} / {savedProgress.maxScore}
+          </span>
+        )}
+      </div>
+
+      <label
+        htmlFor={inputId}
+        className="block text-sm font-medium leading-6 text-slate-900 whitespace-pre-wrap"
+      >
+        {activity.stem}
+      </label>
+
+      <ProtectedResponseTextarea
+        id={inputId}
+        value={responseText}
+        onChange={val => {
+          setResponseText(val)
+          if (localError) setLocalError('')
+        }}
+        onPasteBlocked={onPasteBlocked}
+        onCompositionMetaChange={meta => {
+          compositionMetaRef.current = meta
+        }}
+        rows={4}
+        disabled={submitting}
+        maxLength={maxChars}
+        ariaDescribedBy={helperId}
+        placeholder={activity.inputPlaceholder ?? 'Type your explanation in your own words...'}
+      />
+
+      <div id={helperId} className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+        <span>
+          Minimum {minChars} characters · Type directly in your own words
+        </span>
+        <span>
+          {trimmedLen} / {maxChars} chars
+        </span>
+      </div>
+
+      {localError && (
+        <p role="alert" className="text-xs text-red-600">
+          {localError}
+        </p>
+      )}
+
+      <div>
+        <button
+          type="button"
+          onClick={() => void handleSubmitResponse()}
+          disabled={submitting}
+          className="bg-slate-900 hover:bg-slate-800 disabled:opacity-50 text-white rounded-lg px-4 py-2 text-xs font-semibold transition-colors"
+        >
+          {submitting
+            ? evalMode === 'ai_rubric'
+              ? 'Evaluating response...'
+              : 'Saving response...'
+            : evalMode === 'ai_rubric'
+              ? 'Submit for Feedback'
+              : 'Submit & Compare'}
+        </button>
+      </div>
+
+      {!hideFeedback && savedProgress && (
+        <div role="status" className="space-y-3 pt-1">
+          {savedProgress.feedbackShownText && (
+            <div
+              className={`rounded-xl p-3.5 text-xs leading-6 border whitespace-pre-wrap ${
+                evalMode === 'submit_and_compare'
+                  ? 'bg-blue-50/80 border-blue-200 text-slate-900'
+                  : savedProgress.isCorrect
+                    ? 'bg-emerald-50 border-emerald-200 text-emerald-950'
+                    : 'bg-amber-50 border-amber-200 text-amber-950'
+              }`}
+            >
+              {savedProgress.feedbackShownText}
+            </div>
+          )}
+
+          {savedProgress.selfCheckPoints && savedProgress.selfCheckPoints.length > 0 && (
+            <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5 space-y-1.5">
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-600">
+                Key Points to Check in Your Reasoning
+              </p>
+              <ul className="list-disc pl-4 space-y-1 text-xs leading-5 text-slate-800">
+                {savedProgress.selfCheckPoints.map((pt, idx) => (
+                  <li key={idx}>{pt}</li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          {savedProgress.modelAnswer && (
+            <div className="rounded-xl border border-emerald-200 bg-emerald-50/60 p-3.5 space-y-1.5">
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-emerald-800">
+                Expert Model Response
+              </p>
+              <p className="text-xs leading-6 text-slate-900 whitespace-pre-wrap">
+                {savedProgress.modelAnswer}
+              </p>
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  )
+}
+
 function OrderingActivityCard({
   activity,
   participantId,
@@ -1635,7 +2097,7 @@ function OrderingActivityCard({
   onSubmitted: (
     activityId: string,
     selectedChoiceIds: string[],
-    result: { attemptNumberOnItem: number; isCorrect: boolean; feedbackShownText: string }
+    result: TutorSubmissionResult
   ) => void
 }) {
   const initialIds = useMemo(() => {
@@ -1772,12 +2234,7 @@ function OrderingActivityCard({
           selectedChoiceIds: orderedIds,
         }),
       })
-      const data = (await res.json()) as {
-        error?: string
-        attemptNumberOnItem: number
-        isCorrect: boolean
-        feedbackShownText: string
-      }
+      const data = (await res.json()) as TutorSubmissionResult & { error?: string }
       if (!res.ok) throw new Error(data.error || 'Could not check sequence.')
       onSubmitted(activity.activityId, orderedIds, data)
     } catch (e) {
@@ -1870,10 +2327,19 @@ function OrderingActivityCard({
   )
 }
 
+function isAssessmentItemAnswered(q: ClientSafeActivity, rawValue: string | undefined): boolean {
+  if (q.subtype === 'oli_short_answer') {
+    const minChars = q.minChars ?? 15
+    return (rawValue ?? '').trim().length >= minChars
+  }
+  return Boolean(rawValue)
+}
+
 function PreTestSection({
   participantId,
   preTestAttempt,
   getPageViewId,
+  onTelemetryEvent,
   onActiveStateChange,
   onPreTestUpdated,
   onAdvanceAfterSubmit,
@@ -1881,16 +2347,20 @@ function PreTestSection({
   participantId: string
   preTestAttempt: PreTestClientView | null
   getPageViewId: () => string | null
+  onTelemetryEvent: (event: CourseTelemetryEvent, extras?: TelemetryExtras) => Promise<void>
   onActiveStateChange: (active: boolean) => void
   onPreTestUpdated: (updated: PreTestClientView) => void
   onAdvanceAfterSubmit: () => void
 }) {
   const [activelyTaking, setActivelyTaking] = useState(false)
+  const [pledgeChecked, setPledgeChecked] = useState(false)
   const [localAnswers, setLocalAnswers] = useState<Record<string, string>>(
     preTestAttempt?.status === 'in_progress' ? preTestAttempt.draftAnswers : {}
   )
   const [busy, setBusy] = useState(false)
   const [preError, setPreError] = useState('')
+  const compositionMetaByActivityRef = useRef<Record<string, CompositionProvenanceMeta>>({})
+  const draftTimersRef = useRef<Record<string, number>>({})
   const { resume, record, flush } = useQuizAnswerRecorder(participantId, setPreError)
 
   useEffect(() => {
@@ -1898,6 +2368,15 @@ function PreTestSection({
     onActiveStateChange(Boolean(isActive))
     return () => onActiveStateChange(false)
   }, [activelyTaking, onActiveStateChange, preTestAttempt?.status])
+
+  useEffect(() => {
+    const timers = draftTimersRef.current
+    return () => {
+      if (typeof window !== 'undefined') {
+        for (const tId of Object.values(timers)) window.clearTimeout(tId)
+      }
+    }
+  }, [])
 
   async function handleStartOrResume() {
     setBusy(true)
@@ -1933,15 +2412,51 @@ function PreTestSection({
     record(attempt.id, getPageViewId(), activityId, choiceId)
   }
 
+  function updateShortAnswer(attempt: PreTestClientView, activityId: string, textValue: string) {
+    setLocalAnswers(prev => ({ ...prev, [activityId]: textValue }))
+    if (preError) setPreError('')
+    if (typeof window !== 'undefined') {
+      if (draftTimersRef.current[activityId] != null) {
+        window.clearTimeout(draftTimersRef.current[activityId])
+      }
+      draftTimersRef.current[activityId] = window.setTimeout(() => {
+        delete draftTimersRef.current[activityId]
+        record(attempt.id, getPageViewId(), activityId, textValue)
+      }, 600)
+    }
+  }
+
+  function flushDebouncedDrafts(attemptId: string) {
+    if (typeof window === 'undefined') return
+    for (const [aid, timerId] of Object.entries(draftTimersRef.current)) {
+      window.clearTimeout(timerId)
+      delete draftTimersRef.current[aid]
+      record(attemptId, getPageViewId(), aid, localAnswers[aid] ?? '')
+    }
+  }
+
   async function handleSubmit(attempt: PreTestClientView) {
-    const unanswered = attempt.questions.filter(q => !localAnswers[q.activityId])
-    if (unanswered.length > 0) {
-      setPreError(`Please answer all 10 questions before submitting (${unanswered.length} remaining).`)
+    const incomplete = attempt.questions.filter(
+      q => !isAssessmentItemAnswered(q, localAnswers[q.activityId])
+    )
+    if (incomplete.length > 0) {
+      const firstShort = incomplete.find(q => q.subtype === 'oli_short_answer')
+      if (firstShort) {
+        const minChars = firstShort.minChars ?? 15
+        setPreError(
+          `Please answer all ${attempt.questions.length} questions before submitting (${incomplete.length} remaining; open-ended responses require at least ${minChars} characters).`
+        )
+      } else {
+        setPreError(
+          `Please answer all ${attempt.questions.length} questions before submitting (${incomplete.length} remaining).`
+        )
+      }
       return
     }
     setBusy(true)
     setPreError('')
     try {
+      flushDebouncedDrafts(attempt.id)
       await flush()
       const res = await fetch(withBasePath('/api/course-interaction'), {
         method: 'POST',
@@ -1953,6 +2468,7 @@ function PreTestSection({
           quizAttemptId: attempt.id,
           pageViewId: getPageViewId(),
           answers: localAnswers,
+          compositionMetaByActivity: compositionMetaByActivityRef.current,
         }),
       })
       const data = (await res.json()) as { error?: string; preTest: PreTestClientView }
@@ -1974,14 +2490,14 @@ function PreTestSection({
           Pre-Test Completed
         </p>
         <p className="text-sm text-slate-800 leading-6">
-          Your baseline responses have been recorded. Continue to the brief introduction to Cognitive Task Analysis.
+          Your baseline responses have been recorded. Continue to the next course section.
         </p>
         <button
           type="button"
           onClick={onAdvanceAfterSubmit}
           className="bg-blue-600 hover:bg-blue-700 text-white rounded-xl py-2.5 px-5 text-sm font-semibold transition-colors"
         >
-          Continue to What is Cognitive Task Analysis? →
+          Continue to Course Lessons →
         </button>
       </div>
     )
@@ -2003,7 +2519,7 @@ function PreTestSection({
             Resume your Pre-Test where you left off
           </h2>
           <p className="text-sm text-slate-700">
-            {savedCount} of {preTestAttempt.maxScore} questions answered so far.
+            {savedCount} of {preTestAttempt.questions.length} questions saved so far.
           </p>
         </div>
         <button
@@ -2037,12 +2553,28 @@ function PreTestSection({
 
         <ul className="list-disc pl-5 space-y-2 text-sm leading-6 text-slate-700">
           <li>
-            No prior background in Cognitive Task Analysis is expected, so simply choose the option that makes the most sense to you right now.
+            No prior background is expected, so simply respond based on what makes the most sense to you right now.
           </li>
           <li>
             Scores and answer explanations are withheld on this baseline Pre-Test. As soon as you submit, you will advance directly into the course.
           </li>
         </ul>
+
+        <label
+          htmlFor="pretest-own-reasoning-pledge"
+          className="flex items-start gap-3 rounded-xl border border-slate-200 bg-slate-50/80 p-3.5 cursor-pointer text-xs sm:text-sm text-slate-800"
+        >
+          <input
+            id="pretest-own-reasoning-pledge"
+            type="checkbox"
+            checked={pledgeChecked}
+            onChange={e => setPledgeChecked(e.target.checked)}
+            className="mt-0.5 h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
+          />
+          <span>
+            I will complete this baseline check using my own reasoning without external AI tools or outside assistance.
+          </span>
+        </label>
 
         {preError && (
           <p role="alert" className="text-sm text-red-700 bg-red-50 border border-red-200 rounded-xl p-3">
@@ -2053,7 +2585,7 @@ function PreTestSection({
         <button
           id="start-pretest-btn"
           type="button"
-          disabled={busy}
+          disabled={busy || !pledgeChecked}
           onClick={() => void handleStartOrResume()}
           className="bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white rounded-xl py-3 px-6 text-sm font-semibold transition-colors"
         >
@@ -2064,12 +2596,15 @@ function PreTestSection({
   }
 
   // Actively answering Pre-Test (locked distraction-free view)
-  const answeredCount = preTestAttempt.questions.filter(q => Boolean(localAnswers[q.activityId])).length
+  const answeredCount = preTestAttempt.questions.filter(q =>
+    isAssessmentItemAnswered(q, localAnswers[q.activityId])
+  ).length
 
   return (
     <div id="pretest-active-form" className="space-y-5">
       {preTestAttempt.questions.map((q, qIdx) => {
         const currentVal = localAnswers[q.activityId] ?? ''
+        const inputId = `pretest-${preTestAttempt.id}-${q.activityId}`
         return (
           <div
             key={q.activityId}
@@ -2078,39 +2613,73 @@ function PreTestSection({
             <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">
               Question {qIdx + 1} of {preTestAttempt.questions.length}
             </p>
-            <p className="text-sm font-medium leading-6 text-slate-900 whitespace-pre-wrap">
-              {q.stem}
-            </p>
-            <div className="space-y-2">
-              {q.choices.map((choice, cIdx) => {
-                const letter = String.fromCharCode(65 + cIdx)
-                const checked = currentVal === choice.id
-                return (
-                  <label
-                    key={choice.id}
-                    className={`flex items-start gap-3 rounded-xl border p-3.5 cursor-pointer text-sm transition-colors ${
-                      checked
-                        ? 'border-blue-500 bg-blue-50/50 text-slate-900'
-                        : 'border-slate-200 hover:border-slate-300 text-slate-700'
-                    }`}
-                  >
-                    <input
-                      type="radio"
-                      name={`pretest-${preTestAttempt.id}-${q.activityId}`}
-                      value={choice.id}
-                      checked={checked}
-                      disabled={busy}
-                      onChange={() => selectOption(preTestAttempt, q.activityId, choice.id)}
-                      className="mt-1"
-                    />
-                    <span>
-                      <strong className="font-semibold mr-1.5">{letter}.</strong>
-                      {choice.text}
-                    </span>
-                  </label>
-                )
-              })}
-            </div>
+            {q.subtype === 'oli_short_answer' ? (
+              <div className="space-y-2.5">
+                <label
+                  htmlFor={inputId}
+                  className="block text-sm font-medium leading-6 text-slate-900 whitespace-pre-wrap"
+                >
+                  {q.stem}
+                </label>
+                <ProtectedResponseTextarea
+                  id={inputId}
+                  value={currentVal}
+                  onChange={val => updateShortAnswer(preTestAttempt, q.activityId, val)}
+                  onPasteBlocked={() =>
+                    void onTelemetryEvent('paste_blocked', {
+                      activityId: q.activityId,
+                      quizAttemptId: preTestAttempt.id,
+                    })
+                  }
+                  onCompositionMetaChange={meta => {
+                    compositionMetaByActivityRef.current[q.activityId] = meta
+                  }}
+                  rows={4}
+                  disabled={busy}
+                  maxLength={q.maxChars ?? 1500}
+                  placeholder={q.inputPlaceholder ?? 'Type your answer directly in your own words...'}
+                />
+                <p className="text-xs text-slate-500">
+                  Minimum {q.minChars ?? 15} characters ({currentVal.trim().length} typed)
+                </p>
+              </div>
+            ) : (
+              <>
+                <p className="text-sm font-medium leading-6 text-slate-900 whitespace-pre-wrap">
+                  {q.stem}
+                </p>
+                <div className="space-y-2">
+                  {q.choices.map((choice, cIdx) => {
+                    const letter = String.fromCharCode(65 + cIdx)
+                    const checked = currentVal === choice.id
+                    return (
+                      <label
+                        key={choice.id}
+                        className={`flex items-start gap-3 rounded-xl border p-3.5 cursor-pointer text-sm transition-colors ${
+                          checked
+                            ? 'border-blue-500 bg-blue-50/50 text-slate-900'
+                            : 'border-slate-200 hover:border-slate-300 text-slate-700'
+                        }`}
+                      >
+                        <input
+                          type="radio"
+                          name={`pretest-${preTestAttempt.id}-${q.activityId}`}
+                          value={choice.id}
+                          checked={checked}
+                          disabled={busy}
+                          onChange={() => selectOption(preTestAttempt, q.activityId, choice.id)}
+                          className="mt-1"
+                        />
+                        <span>
+                          <strong className="font-semibold mr-1.5">{letter}.</strong>
+                          {choice.text}
+                        </span>
+                      </label>
+                    )
+                  })}
+                </div>
+              </>
+            )}
           </div>
         )
       })}
@@ -2170,6 +2739,7 @@ function PostModuleQuizSection({
   const latestAttempt = quizAttempts[quizAttempts.length - 1] ?? null
   // Tracks which attempt was explicitly started or resumed in this browser view
   const [activeAttemptId, setActiveAttemptId] = useState<string | null>(null)
+  const [pledgeChecked, setPledgeChecked] = useState(false)
   const [selectedViewAttemptNum, setSelectedViewAttemptNum] = useState<number | null>(
     latestAttempt?.attemptNumber ?? null
   )
@@ -2178,6 +2748,8 @@ function PostModuleQuizSection({
   )
   const [busy, setBusy] = useState(false)
   const [quizError, setQuizError] = useState('')
+  const compositionMetaByActivityRef = useRef<Record<string, CompositionProvenanceMeta>>({})
+  const draftTimersRef = useRef<Record<string, number>>({})
   const { resume, record, flush } = useQuizAnswerRecorder(participantId, setQuizError)
 
   const inProgressAttempt = quizAttempts.find(a => a.status === 'in_progress') ?? null
@@ -2188,6 +2760,15 @@ function PostModuleQuizSection({
     onActiveStateChange(isActivelyInsideAttempt)
     return () => onActiveStateChange(false)
   }, [isActivelyInsideAttempt, onActiveStateChange])
+
+  useEffect(() => {
+    const timers = draftTimersRef.current
+    return () => {
+      if (typeof window !== 'undefined') {
+        for (const tId of Object.values(timers)) window.clearTimeout(tId)
+      }
+    }
+  }, [])
 
   async function startNewOrResumeAttempt() {
     setBusy(true)
@@ -2206,6 +2787,7 @@ function PostModuleQuizSection({
       const data = (await res.json()) as { error?: string; serverTime: number; attempt: QuizAttemptClientView }
       if (!res.ok) throw new Error(data.error || 'Could not start quiz attempt.')
       onAttemptUpdated(data.attempt)
+      compositionMetaByActivityRef.current = {}
       setLocalAnswers(resume(data.serverTime, data.attempt.id, data.attempt.draftAnswers ?? {}))
       setSelectedViewAttemptNum(data.attempt.attemptNumber)
       setActiveAttemptId(data.attempt.id)
@@ -2225,15 +2807,51 @@ function PostModuleQuizSection({
     record(attempt.id, getPageViewId(), activityId, choiceId)
   }
 
+  function updateShortAnswer(attempt: QuizAttemptClientView, activityId: string, textValue: string) {
+    setLocalAnswers(prev => ({ ...prev, [activityId]: textValue }))
+    if (quizError) setQuizError('')
+    if (typeof window !== 'undefined') {
+      if (draftTimersRef.current[activityId] != null) {
+        window.clearTimeout(draftTimersRef.current[activityId])
+      }
+      draftTimersRef.current[activityId] = window.setTimeout(() => {
+        delete draftTimersRef.current[activityId]
+        record(attempt.id, getPageViewId(), activityId, textValue)
+      }, 600)
+    }
+  }
+
+  function flushDebouncedDrafts(attemptId: string) {
+    if (typeof window === 'undefined') return
+    for (const [aid, timerId] of Object.entries(draftTimersRef.current)) {
+      window.clearTimeout(timerId)
+      delete draftTimersRef.current[aid]
+      record(attemptId, getPageViewId(), aid, localAnswers[aid] ?? '')
+    }
+  }
+
   async function handleSubmitQuiz(attempt: QuizAttemptClientView) {
-    const unanswered = attempt.questions.filter(q => !localAnswers[q.activityId])
-    if (unanswered.length > 0) {
-      setQuizError(`Please answer all 10 questions before submitting (${unanswered.length} remaining).`)
+    const incomplete = attempt.questions.filter(
+      q => !isAssessmentItemAnswered(q, localAnswers[q.activityId])
+    )
+    if (incomplete.length > 0) {
+      const firstShort = incomplete.find(q => q.subtype === 'oli_short_answer')
+      if (firstShort) {
+        const minChars = firstShort.minChars ?? 15
+        setQuizError(
+          `Please answer all ${attempt.questions.length} questions before submitting (${incomplete.length} remaining; open-ended responses require at least ${minChars} characters).`
+        )
+      } else {
+        setQuizError(
+          `Please answer all ${attempt.questions.length} questions before submitting (${incomplete.length} remaining).`
+        )
+      }
       return
     }
     setBusy(true)
     setQuizError('')
     try {
+      flushDebouncedDrafts(attempt.id)
       await flush()
       const res = await fetch(withBasePath('/api/course-interaction'), {
         method: 'POST',
@@ -2245,6 +2863,7 @@ function PostModuleQuizSection({
           quizAttemptId: attempt.id,
           pageViewId: getPageViewId(),
           answers: localAnswers,
+          compositionMetaByActivity: compositionMetaByActivityRef.current,
         }),
       })
       const data = (await res.json()) as { error?: string; attempt: QuizAttemptClientView }
@@ -2301,6 +2920,22 @@ function PostModuleQuizSection({
           </li>
         </ul>
 
+        <label
+          htmlFor="post-quiz-own-reasoning-pledge"
+          className="flex items-start gap-3 rounded-xl border border-slate-200 bg-slate-50/80 p-3.5 cursor-pointer text-xs sm:text-sm text-slate-800"
+        >
+          <input
+            id="post-quiz-own-reasoning-pledge"
+            type="checkbox"
+            checked={pledgeChecked}
+            onChange={e => setPledgeChecked(e.target.checked)}
+            className="mt-0.5 h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
+          />
+          <span>
+            I will complete this quiz using my own reasoning without external AI tools or outside assistance.
+          </span>
+        </label>
+
         {quizError && (
           <p role="alert" className="text-sm text-red-700 bg-red-50 border border-red-200 rounded-xl p-3">
             {quizError}
@@ -2310,7 +2945,7 @@ function PostModuleQuizSection({
         <button
           id="start-post-quiz-attempt-1-btn"
           type="button"
-          disabled={busy}
+          disabled={busy || !pledgeChecked}
           onClick={() => void startNewOrResumeAttempt()}
           className="bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white rounded-xl py-3 px-6 text-sm font-semibold shadow-2xs transition-colors"
         >
@@ -2322,8 +2957,8 @@ function PostModuleQuizSection({
 
   // 2. Actively inside an in-progress attempt (zero back/exit/switching links anywhere)
   if (inProgressAttempt && isActivelyInsideAttempt) {
-    const answeredCount = inProgressAttempt.questions.filter(
-      q => Boolean(localAnswers[q.activityId])
+    const answeredCount = inProgressAttempt.questions.filter(q =>
+      isAssessmentItemAnswered(q, localAnswers[q.activityId])
     ).length
     const submitLabel =
       inProgressAttempt.attemptNumber === 1
@@ -2334,6 +2969,7 @@ function PostModuleQuizSection({
       <div id="post-quiz-active-attempt" className="space-y-5">
         {inProgressAttempt.questions.map((q, qIdx) => {
           const currentVal = localAnswers[q.activityId] ?? ''
+          const inputId = `quiz-${inProgressAttempt.id}-${q.activityId}`
           return (
             <div
               key={q.activityId}
@@ -2342,39 +2978,78 @@ function PostModuleQuizSection({
               <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">
                 Question {qIdx + 1} of {inProgressAttempt.questions.length}
               </p>
-              <p className="text-sm font-medium leading-6 text-slate-900 whitespace-pre-wrap">
-                {q.stem}
-              </p>
-              <div className="space-y-2">
-                {q.choices.map((choice, cIdx) => {
-                  const letter = String.fromCharCode(65 + cIdx)
-                  const checked = currentVal === choice.id
-                  return (
-                    <label
-                      key={choice.id}
-                      className={`flex items-start gap-3 rounded-xl border p-3.5 cursor-pointer text-sm transition-colors ${
-                        checked
-                          ? 'border-blue-500 bg-blue-50/50 text-slate-900'
-                          : 'border-slate-200 hover:border-slate-300 text-slate-700'
-                      }`}
-                    >
-                      <input
-                        type="radio"
-                        name={`quiz-${inProgressAttempt.id}-${q.activityId}`}
-                        value={choice.id}
-                        checked={checked}
-                        disabled={busy}
-                        onChange={() => selectOption(inProgressAttempt, q.activityId, choice.id)}
-                        className="mt-1"
-                      />
-                      <span>
-                        <strong className="font-semibold mr-1.5">{letter}.</strong>
-                        {choice.text}
-                      </span>
-                    </label>
-                  )
-                })}
-              </div>
+              {q.subtype === 'oli_short_answer' ? (
+                <div className="space-y-2.5">
+                  <label
+                    htmlFor={inputId}
+                    className="block text-sm font-medium leading-6 text-slate-900 whitespace-pre-wrap"
+                  >
+                    {q.stem}
+                  </label>
+                  <ProtectedResponseTextarea
+                    id={inputId}
+                    value={currentVal}
+                    onChange={val => updateShortAnswer(inProgressAttempt, q.activityId, val)}
+                    onPasteBlocked={() =>
+                      void onTelemetryEvent('paste_blocked', {
+                        activityId: q.activityId,
+                        quizAttemptId: inProgressAttempt.id,
+                      })
+                    }
+                    onCompositionMetaChange={meta => {
+                      compositionMetaByActivityRef.current[q.activityId] = meta
+                    }}
+                    rows={4}
+                    disabled={busy}
+                    maxLength={q.maxChars ?? 1500}
+                    placeholder={q.inputPlaceholder ?? 'Type your answer directly in your own words...'}
+                  />
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+                    <span>
+                      Minimum {q.minChars ?? 15} characters ({currentVal.trim().length} typed)
+                    </span>
+                    {q.maxPoints != null && (
+                      <span>Up to {q.maxPoints} pts (AI-graded rubric)</span>
+                    )}
+                  </div>
+                </div>
+              ) : (
+                <>
+                  <p className="text-sm font-medium leading-6 text-slate-900 whitespace-pre-wrap">
+                    {q.stem}
+                  </p>
+                  <div className="space-y-2">
+                    {q.choices.map((choice, cIdx) => {
+                      const letter = String.fromCharCode(65 + cIdx)
+                      const checked = currentVal === choice.id
+                      return (
+                        <label
+                          key={choice.id}
+                          className={`flex items-start gap-3 rounded-xl border p-3.5 cursor-pointer text-sm transition-colors ${
+                            checked
+                              ? 'border-blue-500 bg-blue-50/50 text-slate-900'
+                              : 'border-slate-200 hover:border-slate-300 text-slate-700'
+                          }`}
+                        >
+                          <input
+                            type="radio"
+                            name={`quiz-${inProgressAttempt.id}-${q.activityId}`}
+                            value={choice.id}
+                            checked={checked}
+                            disabled={busy}
+                            onChange={() => selectOption(inProgressAttempt, q.activityId, choice.id)}
+                            className="mt-1"
+                          />
+                          <span>
+                            <strong className="font-semibold mr-1.5">{letter}.</strong>
+                            {choice.text}
+                          </span>
+                        </label>
+                      )
+                    })}
+                  </div>
+                </>
+              )}
             </div>
           )
         })}
@@ -2440,6 +3115,7 @@ function PostModuleQuizSection({
   const bestEvaluatedPct = Math.max(...evaluatedAttempts.map(a => a.scorePct ?? 0))
   const nextAttemptNumber = latestEvaluated.attemptNumber + 1
   const encourageRetry = latestEvaluated.nudgeMode !== 'equal_emphasis'
+  const totalReviewItems = (displayedAttempt.evaluatedItems ?? []).length
 
   return (
     <div className="space-y-6">
@@ -2496,78 +3172,118 @@ function PostModuleQuizSection({
         </p>
       </div>
 
-      {/* Item-by-Item Feedback & Explanations (Questions 1..10) */}
+      {/* Item-by-Item Feedback & Explanations */}
       <div className="space-y-4">
         <h4 className="text-sm font-bold text-slate-900">
           Question-by-Question Feedback (Attempt {displayedAttempt.attemptNumber})
         </h4>
-        {(displayedAttempt.evaluatedItems ?? []).map((item: EvaluatedQuizItemReview, idx: number) => (
-          <div
-            key={item.activityId}
-            className="rounded-xl border border-slate-200 bg-white p-5 space-y-3"
-          >
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">
-                Question {idx + 1} of 10
-              </span>
-              <span
-                className={`text-xs font-semibold px-2.5 py-0.5 rounded-full ${
-                  item.isCorrect
-                    ? 'bg-emerald-100 text-emerald-800'
-                    : 'bg-amber-100 text-amber-800'
-                }`}
-              >
-                {item.isCorrect ? 'Correct (1/1)' : 'Incorrect (0/1)'}
-              </span>
-            </div>
-            <p className="text-sm font-medium leading-6 text-slate-900 whitespace-pre-wrap">
-              {item.stem}
-            </p>
-            <div className="space-y-2">
-              {item.choices.map((c, cIdx) => {
-                const letter = String.fromCharCode(65 + cIdx)
-                const isSelected = c.id === item.selectedChoiceId
-                const isKey = c.id === item.correctChoiceId
-                return (
-                  <div
-                    key={c.id}
-                    className={`rounded-lg border px-3.5 py-2.5 text-sm ${
-                      isKey
-                        ? 'border-emerald-300 bg-emerald-50/60 text-emerald-950'
-                        : isSelected
-                          ? 'border-amber-300 bg-amber-50/60 text-amber-950'
-                          : 'border-slate-200 text-slate-600'
-                    }`}
-                  >
-                    <strong className="font-semibold mr-1.5">{letter}.</strong>
-                    {c.text}
-                    {isKey && (
-                      <span className="ml-2 text-xs font-semibold text-emerald-700">
-                        [Correct Answer]
-                      </span>
-                    )}
-                    {isSelected && !isKey && (
-                      <span className="ml-2 text-xs font-semibold text-amber-800">
-                        [Your Answer]
-                      </span>
-                    )}
-                  </div>
-                )
-              })}
-            </div>
-            <div className="rounded-lg bg-slate-50 border border-slate-200 p-3.5 text-xs leading-6 text-slate-800 space-y-2">
-              <p>
-                <strong>Feedback: </strong>
-                {item.feedbackShownText}
+        {(displayedAttempt.evaluatedItems ?? []).map((item: EvaluatedQuizItemReview, idx: number) => {
+          const isShortAnswer = item.subtype === 'oli_short_answer'
+          const itemScore = item.score ?? (item.isCorrect ? 1 : 0)
+          const itemMax = item.maxScore ?? 1
+          const badgeLabel = isShortAnswer
+            ? item.isCorrect
+              ? `Full Credit (${itemScore}/${itemMax})`
+              : itemScore > 0
+                ? `Partial Credit (${itemScore}/${itemMax})`
+                : `Needs Revision (${itemScore}/${itemMax})`
+            : item.isCorrect
+              ? 'Correct (1/1)'
+              : 'Incorrect (0/1)'
+
+          return (
+            <div
+              key={item.activityId}
+              className="rounded-xl border border-slate-200 bg-white p-5 space-y-3"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+                  Question {idx + 1} of {totalReviewItems}
+                </span>
+                <span
+                  className={`text-xs font-semibold px-2.5 py-0.5 rounded-full ${
+                    item.isCorrect
+                      ? 'bg-emerald-100 text-emerald-800'
+                      : itemScore > 0
+                        ? 'bg-blue-100 text-blue-800'
+                        : 'bg-amber-100 text-amber-800'
+                  }`}
+                >
+                  {badgeLabel}
+                </span>
+              </div>
+              <p className="text-sm font-medium leading-6 text-slate-900 whitespace-pre-wrap">
+                {item.stem}
               </p>
-              {item.explanationText && (
-                <p className="whitespace-pre-wrap text-slate-600 border-t border-slate-200 pt-2">
-                  {item.explanationText}
-                </p>
+              {isShortAnswer ? (
+                <div className="space-y-2.5">
+                  <div className="rounded-lg border border-slate-200 bg-slate-50/70 p-3.5 space-y-1">
+                    <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                      Your Submitted Response
+                    </p>
+                    <p className="text-xs leading-6 text-slate-900 whitespace-pre-wrap">
+                      {item.learnerResponseText || '(No response recorded)'}
+                    </p>
+                  </div>
+                  {item.modelAnswer && (
+                    <div className="rounded-lg border border-emerald-200 bg-emerald-50/60 p-3.5 space-y-1">
+                      <p className="text-[11px] font-semibold uppercase tracking-wider text-emerald-800">
+                        Expert Model Response
+                      </p>
+                      <p className="text-xs leading-6 text-slate-900 whitespace-pre-wrap">
+                        {item.modelAnswer}
+                      </p>
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <div className="space-y-2">
+                  {item.choices.map((c, cIdx) => {
+                    const letter = String.fromCharCode(65 + cIdx)
+                    const isSelected = c.id === item.selectedChoiceId
+                    const isKey = c.id === item.correctChoiceId
+                    return (
+                      <div
+                        key={c.id}
+                        className={`rounded-lg border px-3.5 py-2.5 text-sm ${
+                          isKey
+                            ? 'border-emerald-300 bg-emerald-50/60 text-emerald-950'
+                            : isSelected
+                              ? 'border-amber-300 bg-amber-50/60 text-amber-950'
+                              : 'border-slate-200 text-slate-600'
+                        }`}
+                      >
+                        <strong className="font-semibold mr-1.5">{letter}.</strong>
+                        {c.text}
+                        {isKey && (
+                          <span className="ml-2 text-xs font-semibold text-emerald-700">
+                            [Correct Answer]
+                          </span>
+                        )}
+                        {isSelected && !isKey && (
+                          <span className="ml-2 text-xs font-semibold text-amber-800">
+                            [Your Answer]
+                          </span>
+                        )}
+                      </div>
+                    )
+                  })}
+                </div>
               )}
+              <div className="rounded-lg bg-slate-50 border border-slate-200 p-3.5 text-xs leading-6 text-slate-800 space-y-2">
+                <p>
+                  <strong>Feedback: </strong>
+                  {item.feedbackShownText}
+                </p>
+                {item.explanationText && (
+                  <p className="whitespace-pre-wrap text-slate-600 border-t border-slate-200 pt-2">
+                    {item.explanationText}
+                  </p>
+                )}
+              </div>
             </div>
-          </div>
-        ))}
+          )
+        })}
       </div>
 
       {/* Bottom Decision Card (Placed AFTER Question 10 so Learners Review Feedback First) */}

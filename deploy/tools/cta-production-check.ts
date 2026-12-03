@@ -57,19 +57,20 @@ async function main() {
 
   // Check native-course tables and research views with the runtime identity without adding rows.
   await rows(pool, 'SELECT id, last_interaction_at, exit_button_clicked_at, video_watch_ms, video_coverage_pct FROM course_page_views LIMIT 0')
-  await rows(pool, 'SELECT id, answer_timing_json FROM course_quiz_attempts LIMIT 0')
-  await rows(pool, 'SELECT id, answer_time_source, answer_sequence FROM course_item_interactions LIMIT 0')
+  await rows(pool, 'SELECT id, answer_timing_json, raw_score, max_score FROM course_quiz_attempts LIMIT 0')
+  await rows(pool, 'SELECT id, answer_time_source, answer_sequence, evaluation_mode, grading_metadata_json FROM course_item_interactions LIMIT 0')
   await rows(pool, 'SELECT id FROM course_events LIMIT 0')
   await rows(pool, 'SELECT id, elapsed_active_ms, completed_scenario_ids_json FROM course_practice_timers LIMIT 0')
   await rows(pool, 'SELECT id, tutor_mode, missing_kc_codes_json, fallback_used FROM course_ai_tutor_turns LIMIT 0')
-  await rows(pool, 'SELECT id, certificate_code, qualifying_score_pct, post_survey_completed_at FROM course_certificates LIMIT 0')
+  await rows(pool, 'SELECT id, certificate_code, student_id, condition_id, qualifying_raw_score, qualifying_max_score, qualifying_score_pct, course_completed_at, post_survey_completed_at FROM course_certificates LIMIT 0')
   await rows(pool, 'SELECT participant_id FROM datashop_anon_map LIMIT 0')
   await rows(pool, 'SELECT id, video_watch_ms FROM research_course_page_views LIMIT 0')
-  await rows(pool, 'SELECT id FROM research_course_quiz_attempts LIMIT 0')
-  await rows(pool, 'SELECT id, answer_time_source, answer_sequence FROM research_course_item_interactions LIMIT 0')
+  await rows(pool, 'SELECT id, raw_score, max_score FROM research_course_quiz_attempts LIMIT 0')
+  await rows(pool, 'SELECT id, answer_time_source, answer_sequence, evaluation_mode, grading_metadata_json FROM research_course_item_interactions LIMIT 0')
   await rows(pool, 'SELECT id FROM research_course_events LIMIT 0')
   await rows(pool, 'SELECT id FROM research_course_practice_timers LIMIT 0')
   await rows(pool, 'SELECT id FROM research_course_ai_tutor_turns LIMIT 0')
+  await rows(pool, 'SELECT id, certificate_code, condition_id, qualifying_score_pct FROM research_course_certificates LIMIT 0')
   await pool.query(
     'INSERT INTO linkage_events (id,participant_id,actor_id,action,verification_reference,source_oli_account_id,source_email) SELECT NULL,NULL,NULL,NULL,NULL,NULL,NULL WHERE FALSE'
   )
