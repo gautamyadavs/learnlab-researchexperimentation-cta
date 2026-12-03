@@ -9,7 +9,7 @@ import { GoogleSignIn } from '@/components/student/GoogleSignIn'
 
 export default function StudentLoginPage() {
   return (
-    <Suspense fallback={<div className="min-h-screen bg-blue-50" />}>
+    <Suspense fallback={<div className="min-h-screen bg-[#faf9f7]" />}>
       <StudentLoginForm />
     </Suspense>
   )
@@ -40,12 +40,12 @@ function StudentLoginForm() {
   }
 
   return (
-    <div className="min-h-screen bg-blue-50 flex items-center justify-center p-4">
-      <div className="bg-white rounded-2xl shadow-sm border border-blue-100 w-full max-w-md p-8">
-        <div className="mb-8">
+    <div className="min-h-screen bg-[#faf9f7] flex items-center justify-center p-4 sm:p-6">
+      <div className="bg-white rounded-2xl shadow-[0_1px_3px_rgba(15,23,42,0.04)] border border-slate-200/90 w-full max-w-md p-6 sm:p-8">
+        <div className="mb-7">
           <Link href="/" className="inline-block mb-5"><LearnLabLogo /></Link>
-          <h1 className="text-2xl font-bold text-slate-900">Student Sign In</h1>
-          <p className="text-slate-500 mt-1 text-sm">Sign in to browse voluntary digital learning research studies</p>
+          <h1 className="text-2xl font-semibold tracking-tight text-slate-950">Sign in</h1>
+          <p className="text-slate-600 mt-1.5 text-sm">Sign in to browse open LearnLab research studies and access your courses.</p>
         </div>
 
         <GoogleSignIn destination={redirect} />

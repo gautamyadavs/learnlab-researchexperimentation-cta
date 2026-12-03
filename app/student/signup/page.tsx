@@ -10,7 +10,7 @@ import { AccountPrivacyNotice } from '@/components/AccountPrivacyNotice'
 import { GoogleSignIn } from '@/components/student/GoogleSignIn'
 export default function StudentSignupPage() {
   return (
-    <Suspense fallback={<div className="min-h-screen bg-blue-50" />}>
+    <Suspense fallback={<div className="min-h-screen bg-[#faf9f7]" />}>
       <StudentSignupForm />
     </Suspense>
   )
@@ -63,19 +63,19 @@ function StudentSignupForm() {
   }
 
   return (
-    <div className="min-h-screen bg-blue-50 flex items-center justify-center p-4">
-      <div className="bg-white rounded-lg shadow-sm border border-blue-100 w-full max-w-2xl p-8">
-        <div className="mb-8">
+    <div className="min-h-screen bg-[#faf9f7] flex items-center justify-center p-4 sm:p-6">
+      <div className="bg-white rounded-2xl shadow-[0_1px_3px_rgba(15,23,42,0.04)] border border-slate-200/90 w-full max-w-2xl p-6 sm:p-8">
+        <div className="mb-7">
           <Link href="/" className="inline-block mb-5"><LearnLabLogo /></Link>
-          <h1 className="text-2xl font-bold text-slate-900">Create Student Account</h1>
-          <p className="text-slate-500 mt-1 text-sm">Create your account to browse learning research studies</p>
+          <h1 className="text-2xl font-semibold tracking-tight text-slate-950">Create account</h1>
+          <p className="text-slate-600 mt-1.5 text-sm">Create a LearnLab account to browse open digital learning studies.</p>
         </div>
 
         {!confirmationSent && <AccountPrivacyNotice />}
         {!confirmationSent&&<GoogleSignIn destination={redirect} />}
         {confirmationSent ? (
-          <div className="border border-emerald-200 bg-emerald-50 rounded-lg p-4 text-sm text-emerald-800">
-            Check your email to confirm your account, then sign in to browse courses.
+          <div className="border border-slate-300 bg-slate-50 rounded-xl p-4 text-sm text-slate-800">
+            Check your email to confirm your account, then sign in to browse studies.
           </div>
         ) : <form method="post" onSubmit={handleSignup} className="space-y-4">
           <div>

@@ -50,10 +50,10 @@ export function HomeLandingContent({ researchOpen = true }: HomeLandingContentPr
             <LearnLabLogo priority className="h-7 sm:h-8 w-auto shrink-0" />
             <span aria-hidden="true" className="hidden md:block h-5 w-px shrink-0 bg-slate-200" />
             <span className="hidden md:block xl:hidden truncate text-xs font-medium tracking-tight text-slate-600">
-              CMU · Research Experimentation
+              CMU · HCII
             </span>
             <span className="hidden xl:block truncate text-xs font-medium tracking-tight text-slate-600">
-              Carnegie Mellon University · Research Experimentation
+              Human-Computer Interaction Institute · Carnegie Mellon University
             </span>
           </Link>
 
@@ -68,13 +68,13 @@ export function HomeLandingContent({ researchOpen = true }: HomeLandingContentPr
               targetId="course-mailing-list-section"
               className="hidden lg:inline-block text-sm font-medium text-slate-600 transition-colors hover:text-slate-950"
             >
-              Course updates
+              Course alerts
             </SectionJumpLink>
             <Link
               href="/student/login"
               className="whitespace-nowrap text-xs sm:text-sm font-medium text-slate-700 transition-colors hover:text-blue-700"
             >
-              Student sign in
+              Sign in
             </Link>
             <Link
               href="/student/signup"
@@ -92,13 +92,13 @@ export function HomeLandingContent({ researchOpen = true }: HomeLandingContentPr
             <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-start lg:gap-12">
               <div className="lg:col-span-7">
                 <p className="text-[11px] sm:text-xs font-semibold uppercase tracking-[0.08em] text-blue-700">
-                  Carnegie Mellon University · Human-Computer Interaction Institute
+                  LearnLab Research Experimentation
                 </p>
                 <h1 className="mt-3 text-3xl sm:text-4xl lg:text-[2.65rem] font-semibold tracking-tight leading-[1.15] text-slate-950">
-                  Learn from Carnegie Mellon courses while advancing learning science
+                  Short online courses that advance learning science
                 </h1>
                 <p className="mt-4 max-w-[60ch] text-base sm:text-lg leading-7 sm:leading-8 text-slate-700">
-                  LearnLab Research Experimentation invites adults (18+) to study selected topics from four CMU Master’s in Learning Engineering courses and Learnvia Calculus I and II. By comparing carefully designed versions of the same lesson, researchers investigate which instructional methods best support human understanding and skill transfer.
+                  Study selected topics adapted from four Carnegie Mellon Master’s in Learning Engineering courses and Learnvia Calculus I and II. Each study compares instructional approaches—such as guided practice, worked examples, or targeted feedback—to measure what helps adults build and transfer complex skills.
                 </p>
 
                 <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
@@ -107,20 +107,20 @@ export function HomeLandingContent({ researchOpen = true }: HomeLandingContentPr
                     href="/student/signup"
                     className="inline-flex min-h-11 items-center justify-center rounded-lg bg-blue-600 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-blue-700"
                   >
-                    Create student account
+                    Create account
                   </Link>
                   <Link
                     id="home-student-signin-cta"
                     href="/student/login"
                     className="inline-flex min-h-11 items-center justify-center rounded-lg border border-slate-300 bg-white px-6 py-3 text-sm font-semibold text-slate-800 transition-colors hover:border-slate-400 hover:bg-slate-50"
                   >
-                    Student sign in
+                    Sign in
                   </Link>
                   <SectionJumpLink
                     targetId="course-mailing-list-section"
-                    className="inline-flex min-h-9 items-center justify-center sm:justify-start sm:px-2 text-sm font-medium text-slate-600 underline decoration-slate-300 underline-offset-4 transition-colors hover:text-blue-700"
+                    className="inline-flex lg:hidden min-h-9 items-center justify-center sm:justify-start sm:px-2 text-sm font-medium text-slate-600 underline decoration-slate-300 underline-offset-4 transition-colors hover:text-blue-700"
                   >
-                    Get notified of new courses
+                    Get course alerts
                   </SectionJumpLink>
                 </div>
 
@@ -131,51 +131,46 @@ export function HomeLandingContent({ researchOpen = true }: HomeLandingContentPr
                 )}
 
                 <p className="mt-7 max-w-[60ch] border-t border-slate-200/90 pt-5 text-xs leading-5 text-slate-600">
-                  For adults age 18 and older. Creating a LearnLab account lets you browse open studies and does not enroll you in research. Participation in each study is voluntary and unpaid. No direct benefit is guaranteed. Learning materials are available for the period shown before consent, up to three months.
+                  Open to adults age 18 and older who can understand English study instructions. Participation is voluntary, unpaid, and carries no CMU academic credit. No direct benefit is guaranteed.
                 </p>
               </div>
 
               <aside
-                aria-label="Program overview"
+                aria-label="Study snapshot"
                 className="lg:col-span-5 rounded-2xl border border-slate-200/90 bg-white p-6 sm:p-7 shadow-[0_1px_3px_rgba(15,23,42,0.04)]"
               >
-                <div className="border-b border-slate-100 pb-4">
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-500">
-                    Program at a glance
-                  </p>
-                  <h2 className="mt-1 text-base font-semibold text-slate-950">
-                    Study structure &amp; completion credential
-                  </h2>
-                </div>
+                <p className="border-b border-slate-100 pb-3.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-500">
+                  Study snapshot
+                </p>
 
-                <dl className="mt-5 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-1 lg:gap-4">
+                <dl className="mt-4 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-1 lg:gap-4">
                   <div>
-                    <dt className="text-xs font-semibold text-slate-900">Curriculum sources</dt>
+                    <dt className="text-xs font-semibold text-slate-900">Source curriculum</dt>
                     <dd className="mt-1 text-xs leading-5 text-slate-600">
-                      Selected modules from CMU M.S. in Learning Engineering (05-823, 05-738, 05-840, 05-660) and Learnvia Calculus I &amp; II.
+                      05-823 E-Learning Design Principles, 05-738 Evidence-Based Educational Design, 05-840 Tools for Online Learning, 05-660 Interaction Design Fundamentals, and Learnvia Calculus I &amp; II.
                     </dd>
                   </div>
 
                   <div>
-                    <dt className="text-xs font-semibold text-slate-900">Format &amp; time commitment</dt>
+                    <dt className="text-xs font-semibold text-slate-900">Time &amp; material access</dt>
                     <dd className="mt-1 text-xs leading-5 text-slate-600">
-                      1–3 self-paced online sessions (typically 30–120 minutes active time) completed in your browser on LearnLab or CMU’s OLI platform.
+                      1–3 self-paced sessions (30, 60, 90, or 120 minutes total active time); materials remain open for 3 weeks to 3 months after enrollment.
                     </dd>
                   </div>
 
                   <div>
-                    <dt className="text-xs font-semibold text-slate-900">Separate informed consent</dt>
+                    <dt className="text-xs font-semibold text-slate-900">Delivery platform</dt>
                     <dd className="mt-1 text-xs leading-5 text-slate-600">
-                      Reviewed individually per study before any eligibility screening or research data collection. You may withdraw at any time.
+                      Completed in your browser on LearnLab or, when specified by a study, via a separate account on CMU’s Open Learning Initiative (OLI).
                     </dd>
                   </div>
 
-                  <div className="sm:border-t-0 border-t border-slate-100 pt-4 sm:pt-0 lg:border-t lg:pt-4">
+                  <div className="border-t border-slate-100 pt-4 sm:border-t-0 sm:pt-0 lg:border-t lg:pt-4">
                     <dt className="text-xs font-semibold text-slate-900">
                       Earn a free Course Completion Certificate
                     </dt>
                     <dd className="mt-1 text-xs leading-5 text-slate-600">
-                      Score <strong className="font-semibold text-slate-800">80% or higher</strong> on the post-course assessment and submit the post-study survey to receive a verifiable CMU LearnLab certificate.
+                      Score <strong className="font-semibold text-slate-800">80% or higher</strong> on the post-test (including a retake when offered) and submit the post-study survey to unlock a verifiable CMU LearnLab certificate.
                     </dd>
                   </div>
                 </dl>
@@ -192,48 +187,42 @@ export function HomeLandingContent({ researchOpen = true }: HomeLandingContentPr
           <div className="mx-auto w-full max-w-6xl">
             <div className="max-w-2xl">
               <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-500">
-                How participation works
+                Step-by-step
               </p>
               <h2
                 id="how-it-works-heading"
                 className="mt-2 text-2xl sm:text-3xl font-semibold tracking-tight text-slate-950"
               >
-                What to expect before and during a study
+                How participation works
               </h2>
-              <p className="mt-2.5 text-sm sm:text-base leading-6 sm:leading-7 text-slate-600">
-                Account registration is separate from study enrollment so you can inspect the topic, expected duration, and informed consent terms before deciding whether to participate.
-              </p>
             </div>
 
-            <ol className="mt-9 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 sm:gap-5">
-              <WorkflowStep number="01" title="Create a LearnLab account">
-                Register once with your email address to browse available studies. Creating an account does not enroll you in research or collect demographic profiles.
+            <ol className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 sm:gap-5">
+              <WorkflowStep number="01" title="Create an account">
+                Register with your full name, email address, and password to browse open studies. Account registration does not enroll you in research.
               </WorkflowStep>
-              <WorkflowStep number="02" title="Review study details">
-                Inspect each open study’s learning topic, expected active time, session schedule, and material access window before making a decision.
+              <WorkflowStep number="02" title="Review & consent">
+                Inspect a study’s specific topic, session schedule, and CMU informed consent form before deciding whether to take part.
               </WorkflowStep>
-              <WorkflowStep number="03" title="Consent & complete lessons">
-                Read the CMU informed consent form before any pre-study questions. Eligible participants complete interactive modules, practice activities, and assessments.
+              <WorkflowStep number="03" title="Screen & complete lessons">
+                Answer any post-consent eligibility questions. Eligible participants complete the assigned lessons and assessments and may withdraw at any time.
               </WorkflowStep>
-              <WorkflowStep number="04" title="Complete survey & verify">
-                Submit the post-study survey to finish the study. Participants who score 80% or higher on the post-course assessment unlock a verifiable CMU LearnLab certificate.
+              <WorkflowStep number="04" title="Finish & access certificate">
+                Submit the post-study survey to conclude participation. Qualifying learners can view, download, and share their certificate from their account.
               </WorkflowStep>
             </ol>
 
-            <div className="mt-12 rounded-2xl border border-slate-200/90 bg-white p-6 sm:p-8 lg:p-10">
+            <div className="mt-10 rounded-2xl border border-slate-200/90 bg-white p-6 sm:p-8 lg:p-10">
               <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center">
                 <div className="lg:col-span-7">
                   <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-500">
-                    Why we compare instructional designs
+                    Research integrity &amp; privacy
                   </p>
                   <h3 className="mt-2 text-lg sm:text-xl font-semibold tracking-tight text-slate-950">
-                    Evidence-based learning engineering at Carnegie Mellon
+                    Shared learning objectives and de-identified research data
                   </h3>
                   <p className="mt-3 max-w-[62ch] text-sm sm:text-[15px] leading-6 sm:leading-7 text-slate-600">
-                    LearnLab studies compare two or more instructional versions of the same academic topic—such as guided active practice, worked examples, or targeted feedback—to understand what helps adult learners build durable mental models and transfer skills to new tasks.
-                  </p>
-                  <p className="mt-3 max-w-[62ch] text-xs sm:text-sm leading-6 text-slate-600">
-                    Every study condition teaches the same core learning objectives, and research analyses use de-identified learning records under Carnegie Mellon University Institutional Review Board oversight.
+                    Every instructional version within a study teaches the same core concepts and target skills. Direct identifiers (your name and email address) are stored on CMU-managed systems and removed before de-identified learning records are analyzed or archived under Carnegie Mellon Institutional Review Board oversight (STUDY2026_00000371).
                   </p>
                 </div>
 
@@ -245,8 +234,8 @@ export function HomeLandingContent({ researchOpen = true }: HomeLandingContentPr
                     height={514}
                     className="h-auto w-full object-contain"
                   />
-                  <figcaption className="mt-2.5 text-center text-[11px] leading-4 text-slate-500">
-                    The CMU LearnLab learning engineering cycle connecting cognitive theory, instructional design, and learner evidence.
+                  <figcaption className="mt-2 text-center text-[11px] leading-4 text-slate-500">
+                    CMU LearnLab’s learning engineering cycle
                   </figcaption>
                 </figure>
               </div>
@@ -268,12 +257,6 @@ export function HomeLandingContent({ researchOpen = true }: HomeLandingContentPr
               className="text-slate-600 underline decoration-slate-300 underline-offset-4 hover:text-blue-700"
             >
               Account &amp; privacy
-            </Link>
-            <Link
-              href="/student/login"
-              className="text-slate-600 underline decoration-slate-300 underline-offset-4 hover:text-blue-700"
-            >
-              Student sign in
             </Link>
             <Link
               href="/auth/login"

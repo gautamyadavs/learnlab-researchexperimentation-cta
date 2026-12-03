@@ -7,7 +7,7 @@ import { verifyUnsubscribeTokenExists } from '@/lib/mailing-list'
 export const dynamic = 'force-dynamic'
 
 export const metadata: Metadata = {
-  title: 'Unsubscribe | CMU LearnLab',
+  title: 'Unsubscribe | LearnLab Research Experimentation',
   robots: {
     index: false,
     follow: false,
@@ -26,22 +26,22 @@ export default async function MailingListUnsubscribePage({
   const tokenValid = token ? await verifyUnsubscribeTokenExists(token) : false
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900">
-      <header className="h-[72px] border-b border-slate-200 bg-white px-5 sm:px-8">
-        <div className="mx-auto flex h-full w-full max-w-4xl items-center justify-between gap-4">
-          <Link href="/" aria-label="LearnLab Studies home">
-            <LearnLabLogo priority />
+    <div className="min-h-screen bg-[#faf9f7] text-slate-950">
+      <header className="border-b border-slate-200/90 bg-white">
+        <div className="mx-auto flex h-16 sm:h-[72px] w-full max-w-5xl items-center justify-between gap-4 px-5 sm:px-8">
+          <Link href="/" aria-label="LearnLab Research Experimentation home">
+            <LearnLabLogo priority className="h-7 sm:h-8 w-auto" />
           </Link>
           <Link
             href="/"
-            className="rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+            className="rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-50"
           >
-            LearnLab Research Home
+            LearnLab home
           </Link>
         </div>
       </header>
 
-      <main className="mx-auto max-w-2xl px-6 py-12">
+      <main className="mx-auto max-w-2xl px-5 py-12 sm:px-8">
         <CourseMailingListUnsubscribeCard token={token} tokenValid={tokenValid} />
       </main>
     </div>
