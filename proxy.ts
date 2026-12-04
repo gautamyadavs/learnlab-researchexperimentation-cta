@@ -16,4 +16,4 @@ export function proxy(request: NextRequest) {
   response.headers.set('X-Content-Type-Options','nosniff')
   return response
 }
-export const config={matcher:['/api/:path*','/auth/:path*','/dashboard/:path*','/student/:path*','/admin/:path*']}
+export const config={matcher:['/api/:path*','/auth/:path*','/dashboard/:path*','/student/:path*','/admin/:path*','/courses/:path*','/mailing-list/:path*','/verify-certificate']}

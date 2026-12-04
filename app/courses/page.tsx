@@ -21,6 +21,7 @@ export default function CoursesPage() {
   const router = useRouter()
   const [courses, setCourses] = useState<CatalogStudy[]>([])
   const [loading, setLoading] = useState(true)
+  const [isResearcherPreview, setIsResearcherPreview] = useState(false)
   const [query, setQuery] = useState('')
   const [domain, setDomain] = useState('all')
   const [badge, setBadge] = useState<'all' | CatalogBadge>('all')
@@ -31,6 +32,7 @@ export default function CoursesPage() {
       router.replace(`/student/login?redirect=${encodeURIComponent('/courses')}`)
       return
     }
+    setIsResearcherPreview(session.user?.user_metadata?.account_type === 'researcher')
 
     const res = await fetch(withBasePath('/api/catalog'), {
       headers: {  },
@@ -80,6 +82,11 @@ export default function CoursesPage() {
             <LearnLabLogo className="hidden sm:block" />
           </Link>
           <nav className="flex items-center gap-4 text-sm">
+            {isResearcherPreview && (
+              <Link href="/dashboard" className="text-amber-800 font-semibold hover:text-amber-950">
+                ← Researcher Dashboard
+              </Link>
+            )}
             <Link href="/student/portal" className="text-slate-500 hover:text-blue-600">My courses</Link>
             <Link href="/student/account" className="text-blue-600 font-medium hover:text-blue-700">
               Account details
@@ -87,6 +94,19 @@ export default function CoursesPage() {
           </nav>
         </div>
       </header>
+
+      {isResearcherPreview && (
+        <div id="researcher-preview-banner" className="bg-amber-50 border-b border-amber-200 px-6 py-3">
+          <div className="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-3 text-xs sm:text-sm text-amber-900">
+            <p>
+              <span className="font-semibold">Researcher preview mode:</span> Live consent and enrollment are disabled for researcher accounts so protocol seat counts and research datasets stay clean.
+            </p>
+            <Link href="/dashboard" className="font-semibold text-amber-950 underline hover:no-underline whitespace-nowrap">
+              ← Back to Researcher Dashboard
+            </Link>
+          </div>
+        </div>
+      )}
 
       <div className="max-w-6xl mx-auto px-6 py-8">
         <section className="mb-6">

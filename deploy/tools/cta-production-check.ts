@@ -54,8 +54,13 @@ async function main() {
     pool.query("UPDATE course_certificates SET recipient_name='forbidden' WHERE 1=0"),
     /denied/
   )
+  await assert.rejects(pool.query('DELETE FROM course_mailing_list_broadcasts WHERE 1=0'), /denied/)
+  await assert.rejects(
+    pool.query("UPDATE course_mailing_list_broadcasts SET subject='forbidden' WHERE 1=0"),
+    /denied/
+  )
 
-  // Check native-course tables and research views with the runtime identity without adding rows.
+  // Check native-course, certificate & mailing-list tables and research views with the runtime identity without adding rows.
   await rows(pool, 'SELECT id, last_interaction_at, exit_button_clicked_at, video_watch_ms, video_coverage_pct FROM course_page_views LIMIT 0')
   await rows(pool, 'SELECT id, answer_timing_json, raw_score, max_score FROM course_quiz_attempts LIMIT 0')
   await rows(pool, 'SELECT id, answer_time_source, answer_sequence, evaluation_mode, grading_metadata_json FROM course_item_interactions LIMIT 0')
@@ -63,6 +68,9 @@ async function main() {
   await rows(pool, 'SELECT id, elapsed_active_ms, completed_scenario_ids_json FROM course_practice_timers LIMIT 0')
   await rows(pool, 'SELECT id, tutor_mode, missing_kc_codes_json, fallback_used FROM course_ai_tutor_turns LIMIT 0')
   await rows(pool, 'SELECT id, certificate_code, student_id, condition_id, qualifying_raw_score, qualifying_max_score, qualifying_score_pct, course_completed_at, post_survey_completed_at FROM course_certificates LIMIT 0')
+  await rows(pool, 'SELECT id, status FROM course_mailing_list_subscribers LIMIT 0')
+  await rows(pool, 'SELECT id, study_id, queued_count FROM course_mailing_list_broadcasts LIMIT 0')
+  await rows(pool, 'SELECT id, broadcast_id, attempts FROM course_mailing_list_outbox LIMIT 0')
   await rows(pool, 'SELECT participant_id FROM datashop_anon_map LIMIT 0')
   await rows(pool, 'SELECT id, video_watch_ms FROM research_course_page_views LIMIT 0')
   await rows(pool, 'SELECT id, raw_score, max_score FROM research_course_quiz_attempts LIMIT 0')
@@ -73,6 +81,15 @@ async function main() {
   await rows(pool, 'SELECT id, certificate_code, condition_id, qualifying_score_pct FROM research_course_certificates LIMIT 0')
   await pool.query(
     'INSERT INTO linkage_events (id,participant_id,actor_id,action,verification_reference,source_oli_account_id,source_email) SELECT NULL,NULL,NULL,NULL,NULL,NULL,NULL WHERE FALSE'
+  )
+
+  const [stalledAuth] = await rows(
+    pool,
+    'SELECT COUNT(*) AS n FROM auth_mail_outbox WHERE sent_at IS NULL AND attempts >= 8'
+  )
+  const [stalledAnnouncements] = await rows(
+    pool,
+    'SELECT COUNT(*) AS n FROM course_mailing_list_outbox WHERE sent_at IS NULL AND canceled_at IS NULL AND attempts >= 8'
   )
 
   const [passwords] = await rows(
@@ -117,6 +134,11 @@ async function main() {
     0,
     'The daily backup timer must remain active.'
   )
+  assert.equal(
+    spawnSync('systemctl', ['is-active', '--quiet', 'learnlab-auth-mail.timer']).status,
+    0,
+    'The authentication & announcement mail timer must remain active.'
+  )
 
   const manifest = JSON.parse(readFileSync('material-manifest.json', 'utf8'))
   const pdf = readFileSync('/opt/learnlab/current/public/irb/LearnLab_Online_Informed_Consent_v1.3.pdf')
@@ -149,10 +171,14 @@ async function main() {
       nativeCourseGrantsVerified: true,
       aiTutorGrantsVerified: true,
       courseCertificatesGrantsVerified: true,
+      courseMailingListGrantsVerified: true,
       assessmentTimingColumnsVerified: true,
       credentialHashEncodingVerified: true,
       credentialCount: Number(passwords.credentials),
+      stalledAuthMailCount: Number(stalledAuth?.n ?? 0),
+      stalledAnnouncementMailCount: Number(stalledAnnouncements?.n ?? 0),
       dailyBackupTimerActive: true,
+      authMailTimerActive: true,
       recentEncryptedBackupAuthenticated: true,
       backupAgeMinutes: Math.round((Date.now() - files[0].mtime) / 60000),
       consentPdfMatchesReviewedArtifact: true,

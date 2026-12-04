@@ -16,5 +16,7 @@ export async function GET(req: NextRequest) {
     status: access.status,
     isApproved: access.isApproved,
     isAdmin: admin,
+    accountType: user.user_metadata?.account_type ?? 'student',
+    protocolPersonnelName: access.protocolPersonnelName ?? null,
   })
 }

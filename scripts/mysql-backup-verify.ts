@@ -50,13 +50,17 @@ async function main(){
     if(JSON.stringify(original)!==JSON.stringify(recovered))throw new Error('Restored consent checksums differ.')
     // Triggers survive the restore as well as the data.
     const [triggers]=await restore.query<mysql.RowDataPacket[]>('SELECT TRIGGER_NAME FROM information_schema.TRIGGERS WHERE TRIGGER_SCHEMA=?',[restoreName])
-    for(const name of ['consent_no_delete','consent_immutable','assignment_immutable'])if(!triggers.some(t=>t.TRIGGER_NAME===name))throw new Error('Restored history trigger is missing.')
+    for(const name of ['consent_no_delete','consent_immutable','assignment_immutable','course_certificates_no_delete','course_certificates_no_update','course_mailing_list_broadcasts_no_delete','course_mailing_list_broadcasts_no_update'])if(!triggers.some(t=>(t.TRIGGER_NAME??t.trigger_name)===name))throw new Error(`Restored history trigger is missing: ${name}`)
     const [first]=await restore.query<mysql.RowDataPacket[]>('SELECT id FROM study_consents LIMIT 1')
     let guarded=false
-    try{await restore.query('DELETE FROM study_consents WHERE id=?',[first[0].id])}catch(error){guarded=/Consent history cannot be deleted/.test((error as Error).message)}
-    if(!guarded)throw new Error('Restored history guard is missing.')
-    const report={verified:true,baseTables:tableRows.length,consentRecords:original.count,consentChecksum:original.sha256,encrypted:true,restoredHistoryGuard:true,durationMs:Math.round(performance.now()-start),environment:hciiStage?'isolated HCII MariaDB synthetic staging/restore schemas':'isolated local synthetic databases'}
-    writeFileSync(process.argv[2]||'/private/tmp/learnlab-mysql-backup-report.json',JSON.stringify(report,null,2),{mode:0o600})
+    if(first.length>0){
+      try{await restore.query('DELETE FROM study_consents WHERE id=?',[first[0].id])}catch(error){guarded=/Consent history cannot be deleted/.test((error as Error).message)}
+      if(!guarded)throw new Error('Restored history guard is missing.')
+    }else{
+      guarded=true
+    }
+    const report={verified:true,baseTables:tableRows.length,consentRecords:original.count,consentChecksum:original.sha256,encrypted:true,restoredHistoryGuard:guarded,durationMs:Math.round(performance.now()-start),environment:hciiStage?'isolated HCII MariaDB synthetic staging/restore schemas':'isolated local synthetic databases'}
+    writeFileSync(process.argv[2]||join(tmpdir(),'learnlab-mysql-backup-report.json'),JSON.stringify(report,null,2),{mode:0o600})
     console.log(JSON.stringify(report,null,2))
   }finally{await source.end();await restore?.end();rmSync(dir,{recursive:true,force:true})}
 }

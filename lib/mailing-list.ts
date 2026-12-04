@@ -224,6 +224,7 @@ export interface MailingListDashboardSummary {
   activeSubscriberCount: number
   unsubscribedCount: number
   pendingOutboxCount: number
+  failedOutboxCount: number
   broadcastsByStudy: Record<
     string,
     {
@@ -247,7 +248,11 @@ export async function getMailingListDashboardSummary(
   )
   const [outboxRow] = await rows(
     pool,
-    'SELECT COUNT(*) AS pending_n FROM course_mailing_list_outbox WHERE sent_at IS NULL AND canceled_at IS NULL'
+    `SELECT
+       SUM(CASE WHEN attempts < 8 THEN 1 ELSE 0 END) AS pending_n,
+       SUM(CASE WHEN attempts >= 8 THEN 1 ELSE 0 END) AS failed_n
+     FROM course_mailing_list_outbox
+     WHERE sent_at IS NULL AND canceled_at IS NULL`
   )
 
   const broadcastsByStudy: MailingListDashboardSummary['broadcastsByStudy'] = {}
@@ -276,6 +281,7 @@ export async function getMailingListDashboardSummary(
     activeSubscriberCount: Number(subCounts?.active_n ?? 0),
     unsubscribedCount: Number(subCounts?.unsub_n ?? 0),
     pendingOutboxCount: Number(outboxRow?.pending_n ?? 0),
+    failedOutboxCount: Number(outboxRow?.failed_n ?? 0),
     broadcastsByStudy,
   }
 }

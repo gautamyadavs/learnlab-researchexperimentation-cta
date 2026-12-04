@@ -7,6 +7,7 @@ import { ResearcherApprovalStatus } from '@/lib/types'
 export type ResearcherAccess = {
   status: ResearcherApprovalStatus
   isApproved: boolean
+  protocolPersonnelName?: string | null
 }
 
 export async function getUserFromRequest(req: NextRequest, _db?: DatabaseClient) {
@@ -52,11 +53,23 @@ export async function getResearcherAccess(
       .single()
 
     const status = (created?.approval_status ?? 'pending') as ResearcherApprovalStatus
-    return { status, isApproved: status === 'approved' && STUDY_PERSONNEL.some(name => name === created?.protocol_personnel_name) }
+    const personnelName =
+      typeof created?.protocol_personnel_name === 'string' ? created.protocol_personnel_name : null
+    return {
+      status,
+      isApproved: status === 'approved' && STUDY_PERSONNEL.some(name => name === personnelName),
+      protocolPersonnelName: personnelName,
+    }
   }
 
   const status = (data?.approval_status ?? 'pending') as ResearcherApprovalStatus
-  return { status, isApproved: status === 'approved' && STUDY_PERSONNEL.some(name => name === data?.protocol_personnel_name) }
+  const personnelName =
+    typeof data?.protocol_personnel_name === 'string' ? data.protocol_personnel_name : null
+  return {
+    status,
+    isApproved: status === 'approved' && STUDY_PERSONNEL.some(name => name === personnelName),
+    protocolPersonnelName: personnelName,
+  }
 }
 
 export async function isAppAdmin(db: DatabaseClient, userId: string) {

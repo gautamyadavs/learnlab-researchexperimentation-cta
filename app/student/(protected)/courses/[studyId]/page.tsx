@@ -132,6 +132,7 @@ export default function StudentCoursePage() {
   const [showWithdrawConfirm, setShowWithdrawConfirm] = useState(false)
   const [withdrawing, setWithdrawing] = useState(false)
   const [withinActiveAttempt, setWithinActiveAttempt] = useState(false)
+  const [isResearcherPreview, setIsResearcherPreview] = useState(false)
 
   useEffect(() => {
     function onAttemptState(e: Event) {
@@ -202,6 +203,7 @@ export default function StudentCoursePage() {
       router.push(`/student/login?redirect=/student/courses/${studyId}`)
       return
     }
+    setIsResearcherPreview(session.user?.user_metadata?.account_type === 'researcher')
 
     const res = await fetch(
       withBasePath(`/api/student-course?studyId=${studyId}`),
@@ -789,7 +791,7 @@ export default function StudentCoursePage() {
             ) : (
               <div className="space-y-5 mb-6">
                 {CONSENT_AFFIRMATIONS.map((text, index) => (
-                  <fieldset key={text}>
+                  <fieldset key={text} disabled={isResearcherPreview}>
                     <legend className="text-sm font-medium mb-2">{text}</legend>
                     <div className="flex gap-6">
                       {['Yes', 'No'].map((value) => (
@@ -798,8 +800,10 @@ export default function StudentCoursePage() {
                             type="radio"
                             name={`affirmation-${index}`}
                             value={value}
+                            disabled={isResearcherPreview}
                             checked={affirmations[index] === value}
                             onChange={() => {
+                              if (isResearcherPreview) return
                               const next = affirmations.map((v, i) =>
                                 i === index ? value : v
                               )
@@ -840,21 +844,34 @@ export default function StudentCoursePage() {
             >
               Print or save study information and consent
             </button>
+            {isResearcherPreview && (
+              <div id="researcher-consent-preview-notice" className="mb-4 rounded-xl border border-amber-200 bg-amber-50 p-3.5 text-xs sm:text-sm text-amber-900">
+                <span className="font-semibold">Researcher preview mode:</span> Live consent and enrollment are disabled for researcher accounts so IRB protocol seat counts and research datasets stay clean. Use a separate learner account to test enrollment, or{' '}
+                <Link href="/dashboard" className="font-semibold underline hover:no-underline">
+                  return to the Researcher Dashboard
+                </Link>
+                .
+              </div>
+            )}
             {error && <p className="text-red-500 text-sm mb-4">{error}</p>}
             <button
+              id="consent-submit-btn"
               onClick={handleConsent}
               disabled={
+                isResearcherPreview ||
                 (!payload.studyConsent &&
                   affirmations.some((value) => value !== 'Yes')) ||
                 submitting
               }
               className="w-full bg-blue-600 text-white rounded-xl py-2.5 text-sm font-medium hover:bg-blue-700 disabled:opacity-50"
             >
-              {submitting
-                ? 'Saving...'
-                : payload.studyConsent
-                  ? 'Continue'
-                  : 'I agree and continue'}
+              {isResearcherPreview
+                ? 'Disabled in Researcher Preview'
+                : submitting
+                  ? 'Saving...'
+                  : payload.studyConsent
+                    ? 'Continue'
+                    : 'I agree and continue'}
             </button>
           </div>
         )}

@@ -73,6 +73,17 @@ export async function POST(req: NextRequest) {
   const { user, error: authError } = await getUserFromRequest(req, db)
   if (!user?.email) return NextResponse.json({ error: authError }, { status: 401 })
 
+  if (user.user_metadata?.account_type === 'researcher') {
+    return NextResponse.json(
+      {
+        code: 'researcher_preview_only',
+        error:
+          'Researcher accounts can preview study listings but cannot submit live learner consent or enrollment. Use a separate learner account to test enrollment.',
+      },
+      { status: 403 }
+    )
+  }
+
   const email = normalizeEmail(user.email)
 
   // Ensure student row exists

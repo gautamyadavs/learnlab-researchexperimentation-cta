@@ -47,6 +47,16 @@ export async function POST(req: NextRequest) {
   const { user, error: authError } = await getUserFromRequest(req, db)
   if (!user?.email)
     return NextResponse.json({ error: authError }, { status: 401 })
+  if (user.user_metadata?.account_type === 'researcher') {
+    return NextResponse.json(
+      {
+        error:
+          'Researcher accounts are in read-only preview mode and cannot submit live learner consent. Sign in with a separate learner account to test enrollment.',
+        code: 'researcher_preview_only',
+      },
+      { status: 403 }
+    )
+  }
 
   const body = (await req.json()) as ConsentBody
   if (

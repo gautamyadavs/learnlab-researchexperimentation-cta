@@ -11,6 +11,7 @@ type ResearcherStatusResponse = {
   status: ResearcherApprovalStatus
   isApproved: boolean
   isAdmin: boolean
+  accountType?: string
 }
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
@@ -23,6 +24,8 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     accountClient.auth.getUser().then(async ({ data }) => {
       if (!data.user) {
         router.push('/auth/login')
+      } else if (data.user.user_metadata?.account_type === 'student') {
+        router.replace('/student/portal')
       } else {
         setEmail(data.user.email || '')
         const { data: { session } } = await accountClient.auth.getSession()
@@ -30,7 +33,14 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         const res = await fetch(withBasePath('/api/researcher-status'), {
           headers: {  },
         })
-        if (res.ok) setAccess(await res.json() as ResearcherStatusResponse)
+        if (res.ok) {
+          const statusPayload = (await res.json()) as ResearcherStatusResponse
+          if (statusPayload.accountType === 'student' && !statusPayload.isAdmin) {
+            router.replace('/student/portal')
+            return
+          }
+          setAccess(statusPayload)
+        }
       }
     })
   }, [router])
@@ -97,7 +107,8 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           <p className="hidden md:block text-xs font-semibold text-slate-400 uppercase tracking-wide px-3 mb-2">
             Research
           </p>
-          <NavLink href="/dashboard" label="Studies" icon="📋" active={pathname?.startsWith('/dashboard') ?? false} />
+          <NavLink href="/dashboard" label="Studies" icon="📋" active={(pathname?.startsWith('/dashboard') ?? false) && pathname !== '/dashboard/account'} />
+          <NavLink href="/dashboard/account" label="Account" icon="👤" active={pathname === '/dashboard/account'} />
           <NavLink href="/courses" label="Student Portal ↗" icon="🎓" active={false} />
           {access.isAdmin && (
             <NavLink

@@ -1,9 +1,9 @@
 'use client'
-import { Suspense } from 'react'
-import { useState } from 'react'
+import { Suspense, useEffect, useState } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import { accountClient } from '@/lib/account-client'
+import { withBasePath } from '@/lib/base-path'
 import { LearnLabLogo } from '@/components/LearnLabLogo'
 import { GoogleSignIn } from '@/components/student/GoogleSignIn'
 
@@ -15,6 +15,11 @@ export default function StudentLoginPage() {
   )
 }
 
+function isUnverifiedSignInError(err: { code?: string; message?: string } | null | undefined): boolean {
+  if (!err) return false
+  return err.code === 'EMAIL_NOT_VERIFIED' || /not verified|verify your email/i.test(err.message ?? '')
+}
+
 function StudentLoginForm() {
   const router = useRouter()
   const searchParams = useSearchParams()
@@ -23,19 +28,64 @@ function StudentLoginForm() {
 
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
-  const [error, setError] = useState(searchParams.has('googleError')?'Google sign-in was not completed. Try again or use email and password.':'')
+  const [error, setError] = useState(
+    searchParams.has('googleError')
+      ? 'Google sign-in was not completed. Try again or use email and password.'
+      : ''
+  )
+  const [unverifiedNotice, setUnverifiedNotice] = useState(false)
+  const [resending, setResending] = useState(false)
+  const [resendCooldown, setResendCooldown] = useState(0)
+  const [resendMessage, setResendMessage] = useState('')
   const [loading, setLoading] = useState(false)
+
+  useEffect(() => {
+    if (resendCooldown <= 0) return
+    const timer = window.setInterval(() => {
+      setResendCooldown(prev => (prev > 1 ? prev - 1 : 0))
+    }, 1000)
+    return () => window.clearInterval(timer)
+  }, [resendCooldown])
 
   async function handleLogin(e: React.FormEvent) {
     e.preventDefault()
     setLoading(true)
     setError('')
-    const { error } = await accountClient.auth.signInWithPassword({ email, password })
-    if (error) {
-      setError(error.message ?? 'Please try again.')
+    setUnverifiedNotice(false)
+    setResendMessage('')
+    const { error: loginErr } = await accountClient.auth.signInWithPassword({ email, password })
+    if (loginErr) {
+      if (isUnverifiedSignInError(loginErr as { code?: string; message?: string })) {
+        setUnverifiedNotice(true)
+      } else {
+        setError(loginErr.message ?? 'Please try again.')
+      }
       setLoading(false)
     } else {
       router.push(redirect)
+    }
+  }
+
+  async function handleResendVerification() {
+    if (!email.trim() || resending || resendCooldown > 0) return
+    setResending(true)
+    setResendMessage('')
+    setError('')
+    try {
+      const callbackPath = `/auth/confirm?role=student&redirect=${encodeURIComponent(redirect)}`
+      const { error: resendErr } = await accountClient.auth.resendVerificationEmail(email, {
+        redirectTo: `${window.location.origin}${withBasePath(callbackPath)}`,
+      })
+      if (resendErr) {
+        setError(resendErr.message ?? 'Could not resend verification email. Please wait a minute and try again.')
+      } else {
+        setResendCooldown(60)
+        setResendMessage(
+          'Verification email sent. Check your inbox and spam folder for the LearnLab confirmation link.'
+        )
+      }
+    } finally {
+      setResending(false)
     }
   }
 
@@ -80,7 +130,37 @@ function StudentLoginForm() {
               Forgot password?
             </Link>
           </div>
-          {error && <p className="text-red-600 text-sm">{error}</p>}
+          {unverifiedNotice && (
+            <div
+              id="unverified-email-notice"
+              role="alert"
+              className="rounded-xl border border-amber-200 bg-amber-50 p-3.5 text-xs sm:text-sm text-amber-950 space-y-2.5"
+            >
+              <p>
+                <span className="font-semibold">Please verify your email address before signing in.</span>{' '}
+                Check your inbox (and spam folder) for the verification link sent when you created your account.
+              </p>
+              <button
+                id="resend-verification-btn"
+                type="button"
+                disabled={resending || resendCooldown > 0 || !email.trim()}
+                onClick={() => void handleResendVerification()}
+                className="rounded-lg border border-amber-300 bg-white hover:bg-amber-100/60 disabled:opacity-60 px-3 py-1.5 text-xs font-semibold text-amber-950 transition-colors"
+              >
+                {resending
+                  ? 'Sending verification email…'
+                  : resendCooldown > 0
+                    ? `Resend available in ${resendCooldown}s`
+                    : 'Resend verification email'}
+              </button>
+              {resendMessage && (
+                <p id="resend-verification-status" role="status" className="text-xs text-emerald-800 font-medium">
+                  {resendMessage}
+                </p>
+              )}
+            </div>
+          )}
+          {error && <p role="alert" className="text-red-600 text-sm">{error}</p>}
           <button
             type="submit"
             disabled={loading}

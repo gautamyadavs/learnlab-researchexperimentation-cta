@@ -1,0 +1,10 @@
+[Unit]
+Description=Run LearnLab ephemeral database scratchpad maintenance nightly
+
+[Timer]
+OnCalendar=*-*-* 03:35:00 UTC
+Persistent=true
+RandomizedDelaySec=300
+
+[Install]
+WantedBy=timers.target

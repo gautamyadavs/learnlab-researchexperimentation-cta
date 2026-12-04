@@ -59,7 +59,7 @@ function makeAuth() {
       ipAddress: { ipAddressHeaders: process.env.TRUST_PROXY === 'true' ? ['x-real-ip'] : [] },
     },
     rateLimit: { enabled: true, storage: 'database', modelName: 'auth_rate_limit', window: 60, max: 60,
-      customRules: { '/get-session': false, '/sign-in/email': { window: 60, max: 10 }, '/sign-up/email': { window: 60, max: 5 }, '/request-password-reset': { window: 60, max: 3 } } },
+      customRules: { '/get-session': false, '/sign-in/email': { window: 60, max: 10 }, '/sign-up/email': { window: 60, max: 5 }, '/request-password-reset': { window: 60, max: 3 }, '/change-password': { window: 60, max: 5 }, '/send-verification-email': { window: 60, max: 3 } } },
     telemetry: { enabled: false },
     logger: { disabled: true },
   })

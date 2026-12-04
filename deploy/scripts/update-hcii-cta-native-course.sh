@@ -77,11 +77,11 @@ recover() {
 }
 trap recover ERR
 
-# 3. Stop app, apply versioned SQL migrations (including 010–013), and grant runtime permissions on native-course, AI & certificate tables/views.
+# 3. Stop app, apply versioned SQL migrations (including 010–014), and grant runtime & mail-worker permissions on native-course, AI, certificate & mailing-list tables/views.
 systemctl stop learnlab-app.service
 cd "$release/tools"
 "$node" --env-file=/etc/learnlab/migration.env migrate.cjs
-for mig_file in 010_assessment_answer_timing.sql 011_ai_tutor_telemetry.sql 012_course_certificates.sql 013_multi_study_schema_standardization.sql; do
+for mig_file in 010_assessment_answer_timing.sql 011_ai_tutor_telemetry.sql 012_course_certificates.sql 013_multi_study_schema_standardization.sql 014_course_mailing_list.sql; do
   mig_hash=$(sha256sum "mysql/migrations/$mig_file" | awk '{print $1}')
   applied_hash=$("${mariadb_client[@]}" learnlab_research -e "SELECT checksum FROM schema_migrations WHERE version='$mig_file' AND state='complete'")
   [[ "$applied_hash" == "$mig_hash" ]]
@@ -90,16 +90,26 @@ done
 "${mariadb_client[@]}" < "$release/tools/mysql-grants-009-cta-telemetry.sql"
 "${mariadb_client[@]}" < "$release/tools/mysql-grants-011-ai-tutor.sql"
 "${mariadb_client[@]}" < "$release/tools/mysql-grants-012-certificates.sql"
+"${mariadb_client[@]}" < "$release/tools/mysql-grants-014-mailing-list.sql"
 cleanup_admin
 admin_config=''
 
-# 4. Atomically switch /opt/learnlab/current and restart learnlab-app.service.
+# 4. Atomically switch /opt/learnlab/current, install maintenance timer & GFS retention default, and restart services.
 ln -s "$release/app" "$target/.cta-next"
 mv -Tf "$target/.cta-next" "$target/current"
 cp -a "$release/tools/." "$target/tools/"
 chown -R root:root "$target/tools"
 chmod -R go-w "$target/tools"
 chmod 755 "$target/tools/deploy/scripts/backup-mysql.sh" "$target/tools/deploy/scripts/restore-mysql.sh"
+
+if [[ -f /etc/learnlab/mysql-backup.env ]] && ! grep -q '^BACKUP_RETENTION_DAYS=' /etc/learnlab/mysql-backup.env; then
+  printf '\nBACKUP_RETENTION_DAYS=90\n' >> /etc/learnlab/mysql-backup.env
+fi
+install -m 644 "$target/tools/systemd/learnlab-db-maintenance.service" /etc/systemd/system/learnlab-db-maintenance.service
+install -m 644 "$target/tools/systemd/learnlab-db-maintenance.timer" /etc/systemd/system/learnlab-db-maintenance.timer
+systemctl daemon-reload
+systemctl enable --now learnlab-db-maintenance.timer
+systemctl enable --now learnlab-auth-mail.timer
 
 systemctl restart learnlab-app.service
 ready=false
@@ -114,6 +124,18 @@ done
 
 "$node" -e 'const h=require("/opt/learnlab/installation/cta-v1.1-health.json");if(h.irbVersion!=="1.3"||h.consentRevision!==13||h.status!=="ok")process.exit(1)'
 "$node" --env-file=/etc/learnlab/studies.env --env-file=/etc/learnlab/mysql-backup.env cta-production-check.cjs >"$target/installation/cta-v1.1-operational.json"
+"$node" --env-file=/etc/learnlab/mail.env -e '
+const mysql=require("/opt/learnlab/current/node_modules/mysql2/promise");
+(async()=>{
+  const u=new URL(process.env.MYSQL_URL);
+  const c=await mysql.createConnection({host:u.hostname,user:decodeURIComponent(u.username),password:decodeURIComponent(u.password),database:u.pathname.slice(1),...(process.env.MYSQL_SOCKET_PATH?{socketPath:process.env.MYSQL_SOCKET_PATH}:{})});
+  try{
+    await c.query("SELECT id FROM auth_mail_outbox LIMIT 0");
+    await c.query("SELECT id, status FROM course_mailing_list_subscribers LIMIT 0");
+    await c.query("SELECT id, broadcast_id FROM course_mailing_list_outbox LIMIT 0");
+  }finally{await c.end();}
+})().catch(e=>{console.error("Mail worker DB grant check failed:",e.message);process.exit(1);});
+'
 "$node" --env-file=/etc/learnlab/studies.env mail-check.cjs >"$target/installation/cta-v1.1-mail-check.txt"
 
 # Verify retired v1.2 PDF returns 410 and native CTA Topic 1 video serves HTTP 200

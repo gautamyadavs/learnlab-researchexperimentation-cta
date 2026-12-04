@@ -24,4 +24,6 @@ export const accountClient={auth:{
     return {data:{session:null},error:result.error}
   },
   resetPasswordForEmail:(email:string,options:{redirectTo:string})=>authClient.requestPasswordReset({email:email.trim().toLowerCase(),redirectTo:options.redirectTo}),
+  changePassword:({currentPassword,newPassword}:{currentPassword:string;newPassword:string})=>authClient.changePassword({currentPassword,newPassword,revokeOtherSessions:true}),
+  resendVerificationEmail:(email:string,options:{redirectTo:string})=>authClient.sendVerificationEmail({email:email.trim().toLowerCase(),callbackURL:options.redirectTo}),
 }}

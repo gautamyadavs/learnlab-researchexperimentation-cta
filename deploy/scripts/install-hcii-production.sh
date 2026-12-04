@@ -126,6 +126,7 @@ MYSQL_BACKUP_CNF_FILE=/etc/learnlab/mysql-backup.cnf
 MYSQL_DATABASE=learnlab_research
 BACKUP_ENCRYPTION_KEY=$backup_key
 BACKUP_DIR=/var/backups/learnlab-mysql
+BACKUP_RETENTION_DAYS=90
 ENV
 chown root:learnlab "$config/studies.env"
 chown root:learnlab-mail "$config/mail.env"
@@ -149,6 +150,8 @@ install -m 644 "$target/tools/systemd/learnlab-auth-mail.service" /etc/systemd/s
 install -m 644 "$target/tools/systemd/learnlab-auth-mail.timer" /etc/systemd/system/learnlab-auth-mail.timer
 install -m 644 "$target/tools/systemd/learnlab-mysql-backup.service" /etc/systemd/system/learnlab-mysql-backup.service
 install -m 644 "$target/tools/systemd/learnlab-mysql-backup.timer" /etc/systemd/system/learnlab-mysql-backup.timer
+install -m 644 "$target/tools/systemd/learnlab-db-maintenance.service" /etc/systemd/system/learnlab-db-maintenance.service
+install -m 644 "$target/tools/systemd/learnlab-db-maintenance.timer" /etc/systemd/system/learnlab-db-maintenance.timer
 chmod 755 "$target/tools/deploy/scripts/backup-mysql.sh" "$target/tools/deploy/scripts/restore-mysql.sh"
 systemctl daemon-reload
 systemctl enable --now learnlab-app.service
@@ -160,6 +163,7 @@ done
 [[ "$ready" == true ]] || { echo 'Private production health failed; inspect the service journal. Public routing was not changed.' >&2; exit 1; }
 systemctl start learnlab-mysql-backup.service
 systemctl enable --now learnlab-mysql-backup.timer
+systemctl enable --now learnlab-db-maintenance.timer
 phase=mail-check
 "$node" --env-file="$config/mail.env" "$target/tools/mail-check.cjs" --send-setup-check
 phase=source-archive-key

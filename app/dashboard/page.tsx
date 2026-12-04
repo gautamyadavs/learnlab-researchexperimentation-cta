@@ -18,6 +18,7 @@ type MailingListSummary = {
   activeSubscriberCount: number
   unsubscribedCount: number
   pendingOutboxCount: number
+  failedOutboxCount?: number
   broadcastsByStudy: Record<
     string,
     {
@@ -305,6 +306,11 @@ export default function DashboardPage() {
                   ` · ${mailingSummary.unsubscribedCount} unsubscribed`}
                 {mailingSummary.pendingOutboxCount > 0 &&
                   ` · ${mailingSummary.pendingOutboxCount} queued in mail outbox`}
+                {(mailingSummary.failedOutboxCount ?? 0) > 0 && (
+                  <span className="ml-1 font-semibold text-amber-700">
+                    · {mailingSummary.failedOutboxCount} stalled after 8 SMTP retries
+                  </span>
+                )}
                 {' · '}Honor emailed unsubscribe requests before sending a launch announcement.
               </p>
             </div>

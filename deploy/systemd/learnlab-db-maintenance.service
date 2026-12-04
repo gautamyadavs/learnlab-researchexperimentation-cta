@@ -1,0 +1,16 @@
+[Unit]
+Description=Prune expired LearnLab rate-limit, session, verification, and 90-day empty mail-outbox receipts
+After=mariadb.service
+
+[Service]
+Type=oneshot
+User=root
+Group=root
+WorkingDirectory=/opt/learnlab/tools
+EnvironmentFile=/etc/learnlab/migration.env
+Environment=PATH=/opt/learnlab/runtime/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin
+ExecStart=/opt/learnlab/runtime/bin/node db-maintenance.cjs
+PrivateTmp=true
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true

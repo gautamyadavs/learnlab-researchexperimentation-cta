@@ -9,6 +9,7 @@ export default function StudentLayout({ children }: { children: React.ReactNode 
   const router = useRouter()
   const pathname = usePathname()
   const [email, setEmail] = useState('')
+  const [isResearcherPreview, setIsResearcherPreview] = useState(false)
   const [ready, setReady] = useState(false)
 
   useEffect(() => {
@@ -17,6 +18,7 @@ export default function StudentLayout({ children }: { children: React.ReactNode 
         router.push(`/student/login?redirect=${encodeURIComponent(pathname)}`)
       } else {
         setEmail(data.user.email || '')
+        setIsResearcherPreview(data.user.user_metadata?.account_type === 'researcher')
         setReady(true)
       }
     })
@@ -61,6 +63,12 @@ export default function StudentLayout({ children }: { children: React.ReactNode 
           <div className="flex items-center gap-4">
             {!lockHeaderNav && (
               <>
+                {isResearcherPreview && (
+                  <Link href="/dashboard"
+                    className="text-sm font-semibold text-amber-800 hover:text-amber-950 transition-colors">
+                    ← Dashboard
+                  </Link>
+                )}
                 <Link href="/student/portal"
                   className={`text-sm font-medium transition-colors ${pathname === '/student/portal' ? 'text-blue-600' : 'text-slate-500 hover:text-slate-700'}`}>
                   My Courses
@@ -81,6 +89,18 @@ export default function StudentLayout({ children }: { children: React.ReactNode 
           </div>
         </div>
       </header>
+      {isResearcherPreview && (
+        <div id="researcher-preview-banner" className="bg-amber-50 border-b border-amber-200 px-6 py-3">
+          <div className="max-w-4xl mx-auto flex flex-wrap items-center justify-between gap-3 text-xs sm:text-sm text-amber-900">
+            <p>
+              <span className="font-semibold">Researcher preview mode:</span> Live consent and enrollment are disabled for researcher accounts so protocol seat counts and research datasets stay clean.
+            </p>
+            <Link href="/dashboard" className="font-semibold text-amber-950 underline hover:no-underline whitespace-nowrap">
+              ← Back to Researcher Dashboard
+            </Link>
+          </div>
+        </div>
+      )}
       {children}
     </div>
   )
