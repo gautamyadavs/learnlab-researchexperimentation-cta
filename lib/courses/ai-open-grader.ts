@@ -105,22 +105,61 @@ function resolveCriteriaAndMaxScore(activity: ShortAnswerActivitySpec): {
   return { criteria, maxScore }
 }
 
-function evaluateDeterministicOpenRubric(
+export function isCriterionDisallowedByGuardrail(
+  crit: OpenEndedRubricCriterion,
+  cleanText: string
+): boolean {
+  const disallowed = Array.isArray(crit.disallowedPatterns) ? crit.disallowedPatterns : []
+  for (const pat of disallowed) {
+    if (!pat) continue
+    try {
+      if (new RegExp(pat, 'i').test(cleanText)) {
+        return true
+      }
+    } catch {
+      // Ignore malformed pattern rather than crashing student grading
+    }
+  }
+  return false
+}
+
+export function evaluateDeterministicOpenRubric(
   criteria: OpenEndedRubricCriterion[],
   cleanText: string
 ): {
   satisfiedCriterionIds: string[]
   missingCriteria: OpenEndedRubricCriterion[]
 } {
-  const lower = cleanText.toLowerCase()
+  const trimmed = cleanText.trim()
+  const lower = trimmed.toLowerCase()
   const satisfiedCriterionIds: string[] = []
   const missingCriteria: OpenEndedRubricCriterion[] = []
 
   for (const crit of criteria) {
-    const keywords = Array.isArray(crit.detectionKeywords)
-      ? crit.detectionKeywords.map(k => k.trim().toLowerCase()).filter(Boolean)
+    if (isCriterionDisallowedByGuardrail(crit, trimmed)) {
+      missingCriteria.push(crit)
+      continue
+    }
+
+    const reqGroups = Array.isArray(crit.requiredConceptGroups)
+      ? crit.requiredConceptGroups.filter(Boolean)
       : []
-    const matched = keywords.length > 0 && keywords.some(kw => lower.includes(kw))
+    let matched = false
+    if (reqGroups.length > 0) {
+      matched = reqGroups.every(grp => {
+        try {
+          return new RegExp(grp, 'i').test(trimmed)
+        } catch {
+          return false
+        }
+      })
+    } else {
+      const keywords = Array.isArray(crit.detectionKeywords)
+        ? crit.detectionKeywords.map(k => k.trim().toLowerCase()).filter(Boolean)
+        : []
+      matched = keywords.length > 0 && keywords.some(kw => lower.includes(kw))
+    }
+
     if (matched) {
       satisfiedCriterionIds.push(crit.criterionId)
     } else {
@@ -434,11 +473,22 @@ export async function gradeOpenEndedActivity(
     }
 
     const validSet = new Set(validCriterionIds)
-    const claimedSet = new Set(
+    const rawClaimedSet = new Set(
       Array.isArray(parsed.satisfiedCriterionIds)
         ? parsed.satisfiedCriterionIds.map(String).filter(id => validSet.has(id))
         : []
     )
+    const guardrailOverriddenCriteria: OpenEndedRubricCriterion[] = []
+    const claimedSet = new Set<string>()
+    for (const c of criteria) {
+      if (!rawClaimedSet.has(c.criterionId)) continue
+      if (isCriterionDisallowedByGuardrail(c, cleanResponse)) {
+        guardrailOverriddenCriteria.push(c)
+      } else {
+        claimedSet.add(c.criterionId)
+      }
+    }
+
     const satisfiedCriterionIds = validCriterionIds.filter(id => claimedSet.has(id))
     const missingCriteria = criteria.filter(c => !claimedSet.has(c.criterionId))
     const missingCriterionIds = missingCriteria.map(c => c.criterionId)
@@ -452,10 +502,15 @@ export async function gradeOpenEndedActivity(
         ? parsed.conciseFeedback.replace(/\u2014/g, ', ').replace(/\s+/g, ' ').trim()
         : ''
     const feedbackText =
-      rawFeedback ||
-      (isCorrect
-        ? `Full credit (${score}/${maxScore}). ${params.activity.explanation}`
-        : missingCriteria.map(c => c.feedbackIfMissing).join(' ') || params.activity.explanation)
+      guardrailOverriddenCriteria.length > 0
+        ? `${score > 0 ? `Partial credit (${score}/${maxScore}). ` : ''}${missingCriteria
+            .map(c => c.feedbackIfMissing)
+            .join(' ')}`.trim()
+        : rawFeedback ||
+          (isCorrect
+            ? `Full credit (${score}/${maxScore}). ${params.activity.explanation}`
+            : missingCriteria.map(c => c.feedbackIfMissing).join(' ') ||
+              params.activity.explanation)
 
     return {
       evaluationMode: 'ai_rubric',
@@ -482,6 +537,7 @@ export async function gradeOpenEndedActivity(
         scorePct,
         satisfiedCriterionIds,
         missingCriterionIds,
+        guardrailOverriddenCriterionIds: guardrailOverriddenCriteria.map(c => c.criterionId),
         modelId: configuredModel,
         promptVersion: OPEN_GRADER_PROMPT_VERSION,
         latencyMs,

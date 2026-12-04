@@ -1,5 +1,6 @@
 import ctaPackageRaw from './theoretical-cta-v1.json'
 import ai01PackageRaw from './dfa-ai01-v1.json'
+import writingLosPackageRaw from './writing-los-v1.json'
 import {
   NATIVE_COURSE_OPTIONS,
   type NativePackageId,
@@ -53,6 +54,28 @@ export interface CarouselCardSpec {
   contextBlocks: CarouselContextBlock[]
 }
 
+export interface TimedArenaPrincipleItem {
+  code: string
+  title: string
+  summary: string
+}
+
+export interface TimedArenaUiConfig {
+  checklistButtonLabel?: string
+  checklistTitle?: string
+  principles?: TimedArenaPrincipleItem[]
+  diagnosisLabel?: string
+  diagnosisPlaceholder?: string
+  diagnosisHelperText?: string
+  redesignLabel?: string
+  redesignPlaceholder?: string
+  diagnosisRows?: number
+  redesignRows?: number
+  completeBannerTitle?: string
+  allCompletedHeading?: string
+  workedProtocolLabel?: string
+}
+
 export type PageBlock =
   | { kind: 'paragraph'; text: string }
   | { kind: 'section_heading'; text: string }
@@ -75,6 +98,7 @@ export type PageBlock =
       arenaId: string
       durationSeconds: number
       scenarioIds: string[]
+      arenaConfig?: TimedArenaUiConfig
     }
 
 export interface PageAction {
@@ -158,6 +182,9 @@ export interface AiTutorRubricCriterion {
   detectionKeywords: string[]
   socraticQuestion: string
   conciseDiagnosis: string
+  rewriteVerbPattern?: string
+  rewriteConditionPattern?: string
+  rewriteCriterionPattern?: string
 }
 
 export interface WorkedRedesignCard {
@@ -188,6 +215,8 @@ export interface OpenEndedRubricCriterion {
   requiredConcept: string
   points: number
   detectionKeywords: string[]
+  requiredConceptGroups?: string[]
+  disallowedPatterns?: string[]
   feedbackIfMissing: string
 }
 
@@ -268,6 +297,7 @@ export interface ClientSafeActivity {
 const PACKAGES: Record<string, CoursePackageSpec> = {
   theoretical_cta_v1: ctaPackageRaw as unknown as CoursePackageSpec,
   dfa_ai01_v1: ai01PackageRaw as unknown as CoursePackageSpec,
+  writing_los_v1: writingLosPackageRaw as unknown as CoursePackageSpec,
 }
 
 export function listRegisteredCoursePackages(): CoursePackageSpec[] {

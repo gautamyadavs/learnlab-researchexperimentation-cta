@@ -1537,6 +1537,7 @@ function CourseBlockRenderer({
         participantId={participantId}
         pageSlug={pageSlug}
         scenarioIds={block.scenarioIds}
+        arenaConfig={block.arenaConfig}
         activities={activities}
         initialArenaState={aiArenaState}
         getPageViewId={getPageViewId}
@@ -2735,7 +2736,7 @@ function PreTestSection({
                   onCompositionMetaChange={meta => {
                     compositionMetaByActivityRef.current[q.activityId] = meta
                   }}
-                  rows={4}
+                  rows={(q.maxChars ?? 1500) <= 400 ? 2 : 4}
                   disabled={busy}
                   maxLength={q.maxChars ?? 1500}
                   placeholder={q.inputPlaceholder ?? 'Type your answer directly in your own words...'}
@@ -3100,7 +3101,7 @@ function PostModuleQuizSection({
                     onCompositionMetaChange={meta => {
                       compositionMetaByActivityRef.current[q.activityId] = meta
                     }}
-                    rows={4}
+                    rows={(q.maxChars ?? 1500) <= 400 ? 2 : 4}
                     disabled={busy}
                     maxLength={q.maxChars ?? 1500}
                     placeholder={q.inputPlaceholder ?? 'Type your answer directly in your own words...'}
@@ -3376,7 +3377,7 @@ function PostModuleQuizSection({
                   <strong>Feedback: </strong>
                   {item.feedbackShownText}
                 </p>
-                {item.explanationText && (
+                {item.explanationText && !item.feedbackShownText.includes(item.explanationText) && (
                   <p className="whitespace-pre-wrap text-slate-600 border-t border-slate-200 pt-2">
                     {item.explanationText}
                   </p>

@@ -4,7 +4,11 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { withBasePath } from '@/lib/base-path'
 import { ProtectedResponseTextarea } from './ProtectedResponseTextarea'
 import type { CompositionProvenanceMeta } from '@/lib/courses/ai-open-grader'
-import type { ClientSafeActivity, WorkedRedesignCard } from '@/lib/courses/registry'
+import type {
+  ClientSafeActivity,
+  TimedArenaUiConfig,
+  WorkedRedesignCard,
+} from '@/lib/courses/registry'
 import type { AiArenaClientState, AiTurnClientRecord } from '@/lib/courses/engine'
 
 const QUICK_AUDIT_PRINCIPLES = [
@@ -33,6 +37,7 @@ export function TimedAiPracticeArena({
   participantId,
   pageSlug,
   scenarioIds,
+  arenaConfig,
   activities,
   initialArenaState,
   getPageViewId,
@@ -43,6 +48,7 @@ export function TimedAiPracticeArena({
   participantId: string
   pageSlug: string
   scenarioIds: string[]
+  arenaConfig?: TimedArenaUiConfig
   activities: Record<string, ClientSafeActivity>
   initialArenaState: AiArenaClientState
   getPageViewId: () => string | null
@@ -352,7 +358,9 @@ export function TimedAiPracticeArena({
             onClick={() => setShowChecklist(prev => !prev)}
             className="rounded-xl border border-slate-300 bg-slate-50 hover:bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-700 transition-colors"
           >
-            {showChecklist ? 'Hide 2-KC Checklist' : '2-KC Audit Checklist'}
+            {showChecklist
+              ? 'Hide Checklist'
+              : (arenaConfig?.checklistButtonLabel ?? '2-KC Audit Checklist')}
           </button>
 
           <div
@@ -379,7 +387,7 @@ export function TimedAiPracticeArena({
       {/* Collapsible 2-KC Quick Reference */}
       {showChecklist && (
         <div className="rounded-xl border border-blue-200 bg-blue-50/50 p-4 grid gap-3 sm:grid-cols-2">
-          {QUICK_AUDIT_PRINCIPLES.map(item => (
+          {(arenaConfig?.principles ?? QUICK_AUDIT_PRINCIPLES).map(item => (
             <div key={item.code} className="rounded-lg bg-white border border-slate-200 p-3 space-y-1">
               <span className="text-[11px] font-bold uppercase tracking-wider text-blue-700">
                 {item.code}
@@ -397,11 +405,11 @@ export function TimedAiPracticeArena({
           <div className="space-y-1">
             <h2 className="text-base font-bold text-emerald-950">
               {arenaState.completedReason === 'all_scenarios_completed'
-                ? 'All 12 DFA Audit Scenarios Completed!'
+                ? (arenaConfig?.allCompletedHeading ?? 'All 12 DFA Audit Scenarios Completed!')
                 : '20-Minute Active Practice Session Complete!'}
             </h2>
             <p className="text-sm text-emerald-900">
-              Great work practicing 2x2 task-contrast auditing and error-table diagnosis. Continue to the 10-question Post-Quiz when ready.
+              Great work practicing both core skills across scenarios. Continue to the 10-question Post-Quiz when ready.
             </p>
           </div>
           <button
@@ -447,7 +455,7 @@ export function TimedAiPracticeArena({
           <div className="space-y-2">
             <div className="flex items-center justify-between gap-2 flex-wrap">
               <span className="inline-flex items-center rounded-md bg-slate-100 px-2.5 py-0.5 text-xs font-semibold text-slate-700">
-                {currentActivity.domainBadge ?? 'DFA Study Vignette'}
+                {currentActivity.domainBadge ?? 'Study Vignette'}
               </span>
               {isCurrentResolved && (
                 <span className="inline-flex items-center rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-semibold text-emerald-800">
@@ -497,7 +505,7 @@ export function TimedAiPracticeArena({
                   >
                     <p className="text-xs font-bold uppercase tracking-wider mb-1 text-slate-700">
                       {turn.allCriteriaMet
-                        ? 'AI Tutor — Complete DFA Audit & Redesign'
+                        ? (arenaConfig?.completeBannerTitle ?? 'AI Tutor — Complete DFA Audit & Redesign')
                         : turn.scenarioResolved
                           ? 'AI Tutor — Personalized Error Diagnosis'
                           : `AI Tutor — Socratic Probe (Turn ${turn.turnNumber} of ${maxSocraticTurns})`}
@@ -524,11 +532,12 @@ export function TimedAiPracticeArena({
                   htmlFor={`diag-input-${currentScenarioId}`}
                   className="block text-sm font-semibold text-slate-900"
                 >
-                  1. Diagnose the 2x2 Task Flaw &amp; Error-Table Misinterpretation
+                  {arenaConfig?.diagnosisLabel ??
+                    '1. Diagnose the 2x2 Task Flaw & Error-Table Misinterpretation'}
                 </label>
                 <ProtectedResponseTextarea
                   id={`diag-input-${currentScenarioId}`}
-                  rows={3}
+                  rows={arenaConfig?.diagnosisRows ?? 3}
                   maxLength={2000}
                   disabled={submitting}
                   value={diagnosisDraft}
@@ -538,11 +547,14 @@ export function TimedAiPracticeArena({
                     compositionByFieldRef.current[`${currentScenarioId}:diag`] = meta
                   }}
                   ariaDescribedBy="dfa-effect-instructions"
-                  placeholder="Identify the confound and interpret the error table."
+                  placeholder={
+                    arenaConfig?.diagnosisPlaceholder ??
+                    'Identify the confound and interpret the error table.'
+                  }
                 />
                 <p id="dfa-effect-instructions" className="text-xs text-slate-600">
-                  Give both marginal main effects and the interaction in signed percentage points.
-                  You can write A = …, B = …, interaction = … using the cell-code order shown above.
+                  {arenaConfig?.diagnosisHelperText ??
+                    'Give both marginal main effects and the interaction in signed percentage points. You can write A = …, B = …, interaction = … using the cell-code order shown above.'}
                 </p>
               </div>
 
@@ -551,11 +563,12 @@ export function TimedAiPracticeArena({
                   htmlFor={`redesign-input-${currentScenarioId}`}
                   className="block text-sm font-semibold text-slate-900"
                 >
-                  2. Specify the Repaired Task/Form &amp; Targeted Instructional Fix
+                  {arenaConfig?.redesignLabel ??
+                    '2. Specify the Repaired Task/Form & Targeted Instructional Fix'}
                 </label>
                 <ProtectedResponseTextarea
                   id={`redesign-input-${currentScenarioId}`}
-                  rows={3}
+                  rows={arenaConfig?.redesignRows ?? 3}
                   maxLength={2000}
                   disabled={submitting}
                   value={redesignDraft}
@@ -564,7 +577,10 @@ export function TimedAiPracticeArena({
                   onCompositionMetaChange={meta => {
                     compositionByFieldRef.current[`${currentScenarioId}:redesign`] = meta
                   }}
-                  placeholder="Write the clean matched cell/Latin-square fix AND the instructional practice/scaffolding targeting the true empirical bottleneck..."
+                  placeholder={
+                    arenaConfig?.redesignPlaceholder ??
+                    'Write the clean matched cell/Latin-square fix AND the instructional practice/scaffolding targeting the true empirical bottleneck...'
+                  }
                 />
               </div>
 
@@ -615,7 +631,9 @@ export function TimedAiPracticeArena({
                 <li>{currentRedesign.flaw2Fix}</li>
               </ul>
               <div className="rounded-xl bg-white border border-emerald-200 p-3.5 text-xs sm:text-sm leading-6 text-slate-800">
-                <span className="font-semibold text-emerald-950">Clean Protocol Summary: </span>
+                <span className="font-semibold text-emerald-950">
+                  {arenaConfig?.workedProtocolLabel ?? 'Clean Protocol Summary: '}
+                </span>
                 {currentRedesign.cleanDesignProtocol}
               </div>
 

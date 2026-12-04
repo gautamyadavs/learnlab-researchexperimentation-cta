@@ -1255,6 +1255,9 @@ test(
           )
 
           // Migration 014: Isolated homepage mailing list + manual researcher active-study announcement outbox
+          await getPool().query('DELETE FROM course_mailing_list_outbox')
+          await getPool().query('DELETE FROM course_mailing_list_broadcasts')
+          await getPool().query('DELETE FROM course_mailing_list_subscribers')
           const sub1Email = `course-alert-1-${randomUUID().slice(0, 6)}@example.test`
           const sub2Email = `course-alert-2-${randomUUID().slice(0, 6)}@example.test`
           const sub1Res = await postMailingList(

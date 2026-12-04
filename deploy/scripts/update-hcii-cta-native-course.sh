@@ -157,7 +157,12 @@ if [[ "$seed_flag" == "--seed-ai01-study" || "$seed_flag" == "--seed-all-studies
   "$node" --env-file=/etc/learnlab/studies.env seed-production-ai01-study.cjs | tee "$target/installation/ai01-dfa-v1.3-study-seed.json"
 fi
 
+if [[ "$seed_flag" == "--seed-lo-study" || "$seed_flag" == "--seed-all-studies" ]]; then
+  printf '%s\n' 'Ensuring Study 3 (Writing Measurable Learning Objectives, writing_los_v1, 1,000 seats) exists in learnlab_research...'
+  "$node" --env-file=/etc/learnlab/studies.env seed-production-lo-study.cjs | tee "$target/installation/lo-ai01-v1.0-study-seed.json"
+fi
+
 trap - ERR
 cat "$target/installation/cta-v1.1-operational.json"
 cat "$target/installation/cta-v1.1-mail-check.txt"
-printf '%s\n' 'HCII Native Theoretical CTA + Quantitative CTA (DFA AI 01 v1.3.0) + Migrations 008–012 installed and verified.'
+printf '%s\n' 'HCII Native Theoretical CTA + DFA AI 01 + Writing Learning Objectives (writing_los_v1) + Migrations 008–014 installed and verified.'

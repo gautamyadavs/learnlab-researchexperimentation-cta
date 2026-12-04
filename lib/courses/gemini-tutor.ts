@@ -12,6 +12,7 @@ import {
   parseScenarioCells,
   type EffectEvidence,
 } from './dfa-tutor-rubric'
+import { evaluateLoWithGeminiTutor } from './lo-tutor-rubric'
 
 export type AiTutorMode = 'early_worked' | 'socratic' | 'template_feedback' | 'generated_feedback'
 
@@ -306,9 +307,14 @@ function buildFallbackResult(params: {
 export async function evaluateWithGeminiTutor(
   params: EvaluateAiTutorTurnParams
 ): Promise<EvaluateAiTutorTurnResult> {
+  if (params.activity.objectiveIds.some(id => id.startsWith('KC_LO_'))) {
+    return evaluateLoWithGeminiTutor(params, customFetchOverride)
+  }
+
   const startedAt = Date.now()
-  const apiKey = process.env.GEMINI_API_KEY?.trim() ?? ''
-  const configuredModel = process.env.GEMINI_MODEL?.trim() || DEFAULT_GEMINI_MODEL
+  const runtimeEnv = typeof process !== 'undefined' ? process.env : undefined
+  const apiKey = runtimeEnv?.GEMINI_API_KEY?.trim() ?? ''
+  const configuredModel = runtimeEnv?.GEMINI_MODEL?.trim() || DEFAULT_GEMINI_MODEL
 
   const cleanDiagnosis = scrubAccidentalPii(params.learnerDiagnosis, 1200)
   const cleanRedesign = scrubAccidentalPii(params.learnerRedesign, 1200)
@@ -475,7 +481,7 @@ export async function evaluateWithGeminiTutor(
 
   const fetchFn = customFetchOverride ?? globalThis.fetch
   const apiBaseUrl = (
-    process.env.GEMINI_API_BASE_URL?.trim() || 'https://generativelanguage.googleapis.com'
+    runtimeEnv?.GEMINI_API_BASE_URL?.trim() || 'https://generativelanguage.googleapis.com'
   ).replace(/\/+$/, '')
   const endpoint = `${apiBaseUrl}/v1beta/models/${encodeURIComponent(
     configuredModel

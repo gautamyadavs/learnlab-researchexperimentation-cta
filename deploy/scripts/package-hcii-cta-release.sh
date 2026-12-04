@@ -54,6 +54,7 @@ cp deploy/systemd/learnlab-app.service deploy/systemd/learnlab-auth-mail.service
   deploy/tools/cta-production-check.ts \
   deploy/tools/seed-production-cta-study.ts \
   deploy/tools/seed-production-ai01-study.ts \
+  deploy/tools/seed-production-lo-study.ts \
   --bundle --platform=node --target=node22 --format=cjs --outbase=deploy/tools --outdir="$package_dir/tools" --out-extension:.js=.cjs
 
 ./node_modules/.bin/esbuild \
@@ -61,7 +62,7 @@ cp deploy/systemd/learnlab-app.service deploy/systemd/learnlab-auth-mail.service
   scripts/prepare-hcii-synthetic-restore.ts \
   --bundle --platform=node --target=node22 --format=cjs --outbase=scripts --outdir="$package_dir/tools" --out-extension:.js=.cjs
 
-for utility in migrate auth-mail db-maintenance mail-check production-check legacy-archive-check bootstrap-owner irb12-production-check approved-production-check cta-production-check seed-production-cta-study seed-production-ai01-study mysql-backup-verify prepare-hcii-synthetic-restore; do
+for utility in migrate auth-mail db-maintenance mail-check production-check legacy-archive-check bootstrap-owner irb12-production-check approved-production-check cta-production-check seed-production-cta-study seed-production-ai01-study seed-production-lo-study mysql-backup-verify prepare-hcii-synthetic-restore; do
   [[ -s "$package_dir/tools/$utility.cjs" ]] || { echo "Missing packaged utility: $utility" >&2; exit 1; }
   node --check "$package_dir/tools/$utility.cjs"
 done

@@ -1,4 +1,4 @@
-export type NativePackageId = 'theoretical_cta_v1' | 'dfa_ai01_v1'
+export type NativePackageId = 'theoretical_cta_v1' | 'dfa_ai01_v1' | 'writing_los_v1'
 
 export type NativeRouteVariant =
   | 'passive_emphasis'
@@ -38,11 +38,24 @@ export const NATIVE_COURSE_OPTIONS: readonly NativeCourseOption[] = [
     label: 'Quantitative CTA (DFA) AI 01 v1: Multi-Turn Socratic Error Probing + Worked Redesign (20-min Gemini)',
     syntheticCourseUrl: 'learnlab://course/dfa_ai01_v1/socratic',
   },
+  {
+    packageId: 'writing_los_v1',
+    routeVariant: 'early_worked',
+    label: 'Writing Learning Objectives v1: Early Personalized Diagnosis + Worked Objective Rewrite (20-min Gemini)',
+    syntheticCourseUrl: 'learnlab://course/writing_los_v1/early_worked',
+  },
+  {
+    packageId: 'writing_los_v1',
+    routeVariant: 'socratic',
+    label: 'Writing Learning Objectives v1: Multi-Turn Socratic Error Probing + Worked Objective Rewrite (20-min Gemini)',
+    syntheticCourseUrl: 'learnlab://course/writing_los_v1/socratic',
+  },
 ] as const
 
 export const REGISTERED_NATIVE_PACKAGES: Record<NativePackageId, readonly NativeRouteVariant[]> = {
   theoretical_cta_v1: ['passive_emphasis', 'active_emphasis'],
   dfa_ai01_v1: ['early_worked', 'socratic'],
+  writing_los_v1: ['early_worked', 'socratic'],
 }
 
 export function isRegisteredNativeRoute(packageId: unknown, routeVariant: unknown): boolean {

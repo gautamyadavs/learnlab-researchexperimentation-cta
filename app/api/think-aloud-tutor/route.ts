@@ -41,6 +41,7 @@ export async function POST(req: NextRequest) {
   }
 
   const body = (await req.json()) as {
+    packageId?: string
     activityId?: string
     tutorMode?: string
     turnNumber?: number
@@ -49,10 +50,15 @@ export async function POST(req: NextRequest) {
     priorTurns?: PriorAiTurnContext[]
   }
 
-  const pkg = getCoursePackage('dfa_ai01_v1')
-  const act = pkg?.activities[String(body.activityId ?? '')] as AiTutorActivitySpec | undefined
-  if (!act || act.subtype !== 'oli_ai_tutor') {
-    return NextResponse.json({ error: 'Invalid DFA scenario ID.' }, { status: 400 })
+  const requestedActivityId = String(body.activityId ?? '')
+  const candidatePackages = body.packageId
+    ? [getCoursePackage(String(body.packageId))]
+    : [getCoursePackage('dfa_ai01_v1'), getCoursePackage('writing_los_v1')]
+  const act = candidatePackages
+    .map(p => p?.activities[requestedActivityId] as AiTutorActivitySpec | undefined)
+    .find(a => a && a.subtype === 'oli_ai_tutor')
+  if (!act) {
+    return NextResponse.json({ error: 'Invalid AI tutor scenario ID.' }, { status: 400 })
   }
 
   const tutorMode: AiTutorMode = body.tutorMode === 'early_worked' ? 'early_worked' : 'socratic'

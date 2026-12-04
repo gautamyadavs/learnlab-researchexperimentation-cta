@@ -3121,9 +3121,9 @@ export async function exportStudyCourseTelemetry(params: {
         'active_clock_elapsed_ms',
         'occurred_at',
       ]
-      // A draft DFA study still needs its full header before its first tutor turn.
+      // A draft AI-arena study still needs its full header before its first tutor turn.
       if (aiTurns.length || (await rows(db,
-        "SELECT 1 FROM conditions WHERE study_id = ? AND course_package_id = 'dfa_ai01_v1' LIMIT 1",
+        "SELECT 1 FROM conditions WHERE study_id = ? AND course_package_id IN ('dfa_ai01_v1', 'writing_los_v1') LIMIT 1",
         [params.studyId]
       )).length) {
         headers.push('tutor_message_text')
