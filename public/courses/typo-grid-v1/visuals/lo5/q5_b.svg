@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 270" width="360" height="270" role="img">
+  <rect x="0" y="0" width="360" height="270" rx="14" fill="#F8FAFC" />
+  <rect x="14" y="12" width="332" height="246" rx="10" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5" />
+  <rect x="14" y="12" width="332" height="18" rx="10" fill="#F1F5F9" />
+  <line x1="14" y1="30" x2="346" y2="30" stroke="#E2E8F0" stroke-width="1" />
+  <circle cx="26" cy="21" r="2.8" fill="#94A3B8" />
+  <circle cx="35" cy="21" r="2.8" fill="#94A3B8" />
+  <circle cx="44" cy="21" r="2.8" fill="#94A3B8" />
+  
+  <rect x="28" y="42" width="142" height="200" rx="6" fill="#F8FAFC" stroke="#CBD5E1" />
+  <rect x="170" y="42" width="20" height="200" fill="#DCFCE7" opacity="0.65" />
+  <rect x="190" y="42" width="142" height="200" rx="6" fill="#F8FAFC" stroke="#CBD5E1" />
+  <text x="38" y="62" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#0F172A">Question Editor</text>
+  <text x="38" y="82" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.0" font-weight="400" fill="#334155" text-anchor="start">Edit stem wording,</text>
+  <text x="38" y="97" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.0" font-weight="400" fill="#334155" text-anchor="start">distractor choices,</text>
+  <text x="38" y="112" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.0" font-weight="400" fill="#334155" text-anchor="start">and hint prompts.</text>
+  <text x="200" y="62" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#0F172A">Learner Preview</text>
+  <text x="200" y="82" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.0" font-weight="400" fill="#334155" text-anchor="start">Inspect rendered</text>
+  <text x="200" y="97" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.0" font-weight="400" fill="#334155" text-anchor="start">mobile typography</text>
+  <text x="200" y="112" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.0" font-weight="400" fill="#334155" text-anchor="start">and option cards.</text>
+
+</svg>

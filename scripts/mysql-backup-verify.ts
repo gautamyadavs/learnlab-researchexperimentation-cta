@@ -50,7 +50,7 @@ async function main(){
     if(JSON.stringify(original)!==JSON.stringify(recovered))throw new Error('Restored consent checksums differ.')
     // Triggers survive the restore as well as the data.
     const [triggers]=await restore.query<mysql.RowDataPacket[]>('SELECT TRIGGER_NAME FROM information_schema.TRIGGERS WHERE TRIGGER_SCHEMA=?',[restoreName])
-    for(const name of ['consent_no_delete','consent_immutable','assignment_immutable','course_certificates_no_delete','course_certificates_no_update','course_mailing_list_broadcasts_no_delete','course_mailing_list_broadcasts_no_update'])if(!triggers.some(t=>(t.TRIGGER_NAME??t.trigger_name)===name))throw new Error(`Restored history trigger is missing: ${name}`)
+    for(const name of ['consent_no_delete','consent_immutable','assignment_immutable','course_certificates_no_delete','course_certificates_no_update','course_mailing_list_broadcasts_no_delete','course_mailing_list_broadcasts_no_update','course_manual_grade_reviews_no_delete','course_manual_grade_reviews_no_update'])if(!triggers.some(t=>(t.TRIGGER_NAME??t.trigger_name)===name))throw new Error(`Restored history trigger is missing: ${name}`)
     const [first]=await restore.query<mysql.RowDataPacket[]>('SELECT id FROM study_consents LIMIT 1')
     let guarded=false
     if(first.length>0){

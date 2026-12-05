@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 270" width="360" height="270" role="img">
+  <rect x="0" y="0" width="360" height="270" rx="14" fill="#F8FAFC" />
+  <rect x="18" y="10" width="324" height="250" rx="14" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5" />
+  <rect x="148" y="16" width="64" height="4" rx="2" fill="#CBD5E1" />
+  <line x1="18" y1="26" x2="342" y2="26" stroke="#E2E8F0" stroke-width="1" />
+  <circle cx="32" cy="18" r="2.5" fill="#0F172A" opacity="0.45" />
+  
+  <text x="180" y="52" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="16" font-weight="700" fill="#0F172A" text-anchor="middle">The Hydrologic Cycle</text>
+  <text x="180" y="78.0" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.3" font-weight="400" fill="#334155" text-anchor="middle">Solar radiation warms surface ocean water, driving</text>
+  <text x="180" y="95.5" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.3" font-weight="400" fill="#334155" text-anchor="middle">steady evaporation into the atmosphere.</text>
+  <text x="180" y="113.0" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.3" font-weight="400" fill="#334155" text-anchor="middle">Rising water vapor cools at higher altitudes and</text>
+  <text x="180" y="130.5" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.3" font-weight="400" fill="#334155" text-anchor="middle">condenses around aerosol nuclei</text>
+  <text x="180" y="148.0" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.3" font-weight="400" fill="#334155" text-anchor="middle">to form dense stratocumulus cloud layers.</text>
+  <text x="180" y="165.5" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.3" font-weight="400" fill="#334155" text-anchor="middle">Precipitation returns freshwater to watersheds.</text>
+
+</svg>

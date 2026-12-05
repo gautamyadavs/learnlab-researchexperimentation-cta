@@ -77,11 +77,11 @@ recover() {
 }
 trap recover ERR
 
-# 3. Stop app, apply versioned SQL migrations (including 010–014), and grant runtime & mail-worker permissions on native-course, AI, certificate & mailing-list tables/views.
+# 3. Stop app, apply versioned SQL migrations (including 010–015), and grant runtime & mail-worker permissions on native-course, AI, certificate, mailing-list & manual-grading tables/views.
 systemctl stop learnlab-app.service
 cd "$release/tools"
 "$node" --env-file=/etc/learnlab/migration.env migrate.cjs
-for mig_file in 010_assessment_answer_timing.sql 011_ai_tutor_telemetry.sql 012_course_certificates.sql 013_multi_study_schema_standardization.sql 014_course_mailing_list.sql; do
+for mig_file in 010_assessment_answer_timing.sql 011_ai_tutor_telemetry.sql 012_course_certificates.sql 013_multi_study_schema_standardization.sql 014_course_mailing_list.sql 015_manual_worksheet_grading.sql; do
   mig_hash=$(sha256sum "mysql/migrations/$mig_file" | awk '{print $1}')
   applied_hash=$("${mariadb_client[@]}" learnlab_research -e "SELECT checksum FROM schema_migrations WHERE version='$mig_file' AND state='complete'")
   [[ "$applied_hash" == "$mig_hash" ]]
@@ -91,6 +91,7 @@ done
 "${mariadb_client[@]}" < "$release/tools/mysql-grants-011-ai-tutor.sql"
 "${mariadb_client[@]}" < "$release/tools/mysql-grants-012-certificates.sql"
 "${mariadb_client[@]}" < "$release/tools/mysql-grants-014-mailing-list.sql"
+"${mariadb_client[@]}" < "$release/tools/mysql-grants-015-manual-grading.sql"
 cleanup_admin
 admin_config=''
 
@@ -138,11 +139,13 @@ const mysql=require("/opt/learnlab/current/node_modules/mysql2/promise");
 '
 "$node" --env-file=/etc/learnlab/studies.env mail-check.cjs >"$target/installation/cta-v1.1-mail-check.txt"
 
-# Verify retired v1.2 PDF returns 410 and native CTA Topic 1 video serves HTTP 200
+# Verify retired v1.2 PDF returns 410, native CTA Topic 1 video serves HTTP 200, and Study 4 SVG visual asset serves HTTP 200
 old_status=$(curl --connect-timeout 2 --max-time 4 -sS -o /dev/null -w '%{http_code}' http://127.0.0.1:3000/researchexperimentation/irb/02_LearnLab_Online_Informed_Consent_v1.2.pdf)
 [[ "$old_status" == 410 ]]
 video_status=$(curl --connect-timeout 2 --max-time 6 -sS -I -o /dev/null -w '%{http_code}' http://127.0.0.1:3000/researchexperimentation/courses/theoretical-cta-v1/media/topic1.mp4)
 [[ "$video_status" == 200 ]]
+svg_status=$(curl --connect-timeout 2 --max-time 6 -sS -I -o /dev/null -w '%{http_code}' http://127.0.0.1:3000/researchexperimentation/courses/typo-grid-v1/visuals/lo1/q1_a.svg)
+[[ "$svg_status" == 200 ]]
 
 curl --noproxy '*' --connect-timeout 5 --max-time 20 --resolve learnlab.org:443:127.0.0.1 -fsS https://learnlab.org/researchexperimentation/api/health >"$target/installation/cta-v1.1-public-health.json"
 printf '%s\n' "$previous" >"$target/installation/cta-v1.1-previous-release"
@@ -162,7 +165,12 @@ if [[ "$seed_flag" == "--seed-lo-study" || "$seed_flag" == "--seed-all-studies" 
   "$node" --env-file=/etc/learnlab/studies.env seed-production-lo-study.cjs | tee "$target/installation/lo-ai01-v1.0-study-seed.json"
 fi
 
+if [[ "$seed_flag" == "--seed-typo-grid-study" || "$seed_flag" == "--seed-all-studies" ]]; then
+  printf '%s\n' 'Ensuring Study 4 (Typography, Hierarchy, and Grid Systems for Mobile Readability, typo_grid_v1, 1,000 seats) exists in learnlab_research...'
+  "$node" --env-file=/etc/learnlab/studies.env seed-production-typo-grid-study.cjs | tee "$target/installation/typo-grid-v1.0-study-seed.json"
+fi
+
 trap - ERR
 cat "$target/installation/cta-v1.1-operational.json"
 cat "$target/installation/cta-v1.1-mail-check.txt"
-printf '%s\n' 'HCII Native Theoretical CTA + DFA AI 01 + Writing Learning Objectives (writing_los_v1) + Migrations 008–014 installed and verified.'
+printf '%s\n' 'HCII Native Theoretical CTA + DFA AI 01 + Writing LOs + Typography & Grid Systems (typo_grid_v1) + Migrations 008–015 installed and verified.'

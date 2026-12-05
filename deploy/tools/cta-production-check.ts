@@ -11,6 +11,14 @@ import {
   packageId as dfaPackageId,
   version as dfaCourseVersion,
 } from '../../lib/courses/dfa-ai01-v1.json'
+import {
+  packageId as loPackageId,
+  version as loCourseVersion,
+} from '../../lib/courses/writing-los-v1.json'
+import {
+  packageId as typoGridPackageId,
+  version as typoGridCourseVersion,
+} from '../../lib/courses/typo-grid-v1.json'
 
 async function main() {
   assert.equal(new URL(process.env.MYSQL_URL || '').pathname, '/learnlab_research')
@@ -59,8 +67,13 @@ async function main() {
     pool.query("UPDATE course_mailing_list_broadcasts SET subject='forbidden' WHERE 1=0"),
     /denied/
   )
+  await assert.rejects(pool.query('DELETE FROM course_manual_grade_reviews WHERE 1=0'), /denied/)
+  await assert.rejects(
+    pool.query("UPDATE course_manual_grade_reviews SET overall_feedback_text='forbidden' WHERE 1=0"),
+    /denied/
+  )
 
-  // Check native-course, certificate & mailing-list tables and research views with the runtime identity without adding rows.
+  // Check native-course, certificate, mailing-list & manual-grading tables and research views with the runtime identity without adding rows.
   await rows(pool, 'SELECT id, last_interaction_at, exit_button_clicked_at, video_watch_ms, video_coverage_pct FROM course_page_views LIMIT 0')
   await rows(pool, 'SELECT id, answer_timing_json, raw_score, max_score FROM course_quiz_attempts LIMIT 0')
   await rows(pool, 'SELECT id, answer_time_source, answer_sequence, evaluation_mode, grading_metadata_json FROM course_item_interactions LIMIT 0')
@@ -71,6 +84,7 @@ async function main() {
   await rows(pool, 'SELECT id, status FROM course_mailing_list_subscribers LIMIT 0')
   await rows(pool, 'SELECT id, study_id, queued_count FROM course_mailing_list_broadcasts LIMIT 0')
   await rows(pool, 'SELECT id, broadcast_id, attempts FROM course_mailing_list_outbox LIMIT 0')
+  await rows(pool, 'SELECT id, blind_graded, raw_score, max_score, score_pct, notification_queued FROM course_manual_grade_reviews LIMIT 0')
   await rows(pool, 'SELECT participant_id FROM datashop_anon_map LIMIT 0')
   await rows(pool, 'SELECT id, video_watch_ms FROM research_course_page_views LIMIT 0')
   await rows(pool, 'SELECT id, raw_score, max_score FROM research_course_quiz_attempts LIMIT 0')
@@ -79,6 +93,7 @@ async function main() {
   await rows(pool, 'SELECT id FROM research_course_practice_timers LIMIT 0')
   await rows(pool, 'SELECT id FROM research_course_ai_tutor_turns LIMIT 0')
   await rows(pool, 'SELECT id, certificate_code, condition_id, qualifying_score_pct FROM research_course_certificates LIMIT 0')
+  await rows(pool, 'SELECT id, blind_graded, raw_score, max_score, score_pct FROM research_course_manual_grade_reviews LIMIT 0')
   await pool.query(
     'INSERT INTO linkage_events (id,participant_id,actor_id,action,verification_reference,source_oli_account_id,source_email) SELECT NULL,NULL,NULL,NULL,NULL,NULL,NULL WHERE FALSE'
   )
@@ -156,6 +171,15 @@ async function main() {
     assert.ok(existsSync(p) && statSync(p).size > 0, `Missing native CTA media asset: ${mediaRel}`)
   }
 
+  for (const visualRel of [
+    'lo1/q1_a.svg',
+    'lo4/q4_b.svg',
+    'lo7/q7_c.svg',
+  ]) {
+    const vp = `/opt/learnlab/current/public/courses/typo-grid-v1/visuals/${visualRel}`
+    assert.ok(existsSync(vp) && statSync(vp).size > 0, `Missing Study 4 visual SVG asset: ${visualRel}`)
+  }
+
   console.log(
     JSON.stringify({
       verified: true,
@@ -163,6 +187,8 @@ async function main() {
       consentRevision: CONSENT_REVISION,
       nativeCoursePackage: `${packageId}@${courseVersion}`,
       dfaAi01CoursePackage: `${dfaPackageId}@${dfaCourseVersion}`,
+      writingLosCoursePackage: `${loPackageId}@${loCourseVersion}`,
+      typoGridCoursePackage: `${typoGridPackageId}@${typoGridCourseVersion}`,
       geminiKeyConfigured: Boolean(process.env.GEMINI_API_KEY?.trim()),
       researchCollectionEnabled: process.env.LEARNLAB_RESEARCH_ENABLED === 'true',
       databaseVersion: identity.version,
@@ -172,6 +198,7 @@ async function main() {
       aiTutorGrantsVerified: true,
       courseCertificatesGrantsVerified: true,
       courseMailingListGrantsVerified: true,
+      manualWorksheetGrantsVerified: true,
       assessmentTimingColumnsVerified: true,
       credentialHashEncodingVerified: true,
       credentialCount: Number(passwords.credentials),
@@ -183,6 +210,7 @@ async function main() {
       backupAgeMinutes: Math.round((Date.now() - files[0].mtime) / 60000),
       consentPdfMatchesReviewedArtifact: true,
       ctaMediaAssetsVerified: true,
+      typoGridVisualAssetsVerified: true,
     })
   )
 }

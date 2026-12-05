@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 270" width="360" height="270" role="img">
+  <rect x="0" y="0" width="360" height="270" rx="14" fill="#F8FAFC" />
+  <rect x="18" y="10" width="324" height="250" rx="14" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5" />
+  <rect x="148" y="16" width="64" height="4" rx="2" fill="#CBD5E1" />
+  <line x1="18" y1="26" x2="342" y2="26" stroke="#E2E8F0" stroke-width="1" />
+  <circle cx="32" cy="18" r="2.5" fill="#0F172A" opacity="0.45" />
+  
+  <text x="34" y="54" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="15.5" font-weight="700" fill="#0F172A">Pythagorean Theorem</text>
+  <text x="34" y="80.0" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.0" font-weight="400" fill="#334155" text-anchor="start">For every planar right triangle, the square</text>
+  <text x="34" y="90.8" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.0" font-weight="400" fill="#334155" text-anchor="start">of the hypotenuse equals the sum of squares</text>
+  <text x="34" y="101.6" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.0" font-weight="400" fill="#334155" text-anchor="start">of the two perpendicular legs. Clay tablets</text>
+  <text x="34" y="112.4" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.0" font-weight="400" fill="#334155" text-anchor="start">show Babylonian surveyors applied this rule</text>
+  <text x="34" y="123.2" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.0" font-weight="400" fill="#334155" text-anchor="start">more than a millennium before Pythagoras.</text>
+
+</svg>

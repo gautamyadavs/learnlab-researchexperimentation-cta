@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 270" width="360" height="270" role="img">
+  <rect x="0" y="0" width="360" height="270" rx="14" fill="#F8FAFC" />
+  <rect x="18" y="10" width="324" height="250" rx="14" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5" />
+  <rect x="148" y="16" width="64" height="4" rx="2" fill="#CBD5E1" />
+  <line x1="18" y1="26" x2="342" y2="26" stroke="#E2E8F0" stroke-width="1" />
+  <circle cx="32" cy="18" r="2.5" fill="#0F172A" opacity="0.45" />
+  <rect x="32.0" y="52.0" width="142.0" height="57.3" fill="#DBEAFE" opacity="0.3" rx="2" />
+  <rect x="186.0" y="52.0" width="142.0" height="57.3" fill="#DBEAFE" opacity="0.3" rx="2" />
+  <rect x="32.0" y="119.3" width="142.0" height="57.3" fill="#DBEAFE" opacity="0.3" rx="2" />
+  <rect x="186.0" y="119.3" width="142.0" height="57.3" fill="#DBEAFE" opacity="0.3" rx="2" />
+  <rect x="32.0" y="186.7" width="142.0" height="57.3" fill="#DBEAFE" opacity="0.3" rx="2" />
+  <rect x="186.0" y="186.7" width="142.0" height="57.3" fill="#DBEAFE" opacity="0.3" rx="2" />
+  <text x="32" y="44" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#0F172A">Skill Mastery Matrix</text>
+  <rect x="32.0" y="52.0" width="142.0" height="57.33" rx="6" fill="#FFFFFF" stroke="#CBD5E1" />
+  <text x="42.0" y="72.0" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.8" font-weight="700" fill="#0F172A">Leading</text>
+  <rect x="42.0" y="83.0" width="122.0" height="6" rx="3" fill="#E2E8F0" />
+  <rect x="42.0" y="83.0" width="79.3" height="6" rx="3" fill="#2563EB" />
+  <rect x="186.0" y="52.0" width="142.0" height="57.33" rx="6" fill="#FFFFFF" stroke="#CBD5E1" />
+  <text x="196.0" y="72.0" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.8" font-weight="700" fill="#0F172A">Hierarchy</text>
+  <rect x="196.0" y="83.0" width="122.0" height="6" rx="3" fill="#E2E8F0" />
+  <rect x="196.0" y="83.0" width="86.6" height="6" rx="3" fill="#2563EB" />
+  <rect x="32.0" y="119.33" width="142.0" height="57.33999999999999" rx="6" fill="#FFFFFF" stroke="#CBD5E1" />
+  <text x="42.0" y="139.32999999999998" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.8" font-weight="700" fill="#0F172A">Measure</text>
+  <rect x="42.0" y="150.32999999999998" width="122.0" height="6" rx="3" fill="#E2E8F0" />
+  <rect x="42.0" y="150.32999999999998" width="93.9" height="6" rx="3" fill="#2563EB" />
+  <rect x="186.0" y="119.33" width="142.0" height="57.33999999999999" rx="6" fill="#FFFFFF" stroke="#CBD5E1" />
+  <text x="196.0" y="139.32999999999998" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.8" font-weight="700" fill="#0F172A">Column Grid</text>
+  <rect x="196.0" y="150.32999999999998" width="122.0" height="6" rx="3" fill="#E2E8F0" />
+  <rect x="196.0" y="150.32999999999998" width="101.3" height="6" rx="3" fill="#2563EB" />
+  <rect x="32.0" y="186.67" width="142.0" height="57.33000000000001" rx="6" fill="#FFFFFF" stroke="#CBD5E1" />
+  <text x="42.0" y="206.67" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.8" font-weight="700" fill="#0F172A">Modular</text>
+  <rect x="42.0" y="217.67" width="122.0" height="6" rx="3" fill="#E2E8F0" />
+  <rect x="42.0" y="217.67" width="108.6" height="6" rx="3" fill="#2563EB" />
+  <rect x="186.0" y="186.67" width="142.0" height="57.33000000000001" rx="6" fill="#FFFFFF" stroke="#CBD5E1" />
+  <text x="196.0" y="206.67" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.8" font-weight="700" fill="#0F172A">Flowlines</text>
+  <rect x="196.0" y="217.67" width="122.0" height="6" rx="3" fill="#E2E8F0" />
+  <rect x="196.0" y="217.67" width="79.3" height="6" rx="3" fill="#2563EB" />
+</svg>

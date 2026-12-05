@@ -1,6 +1,7 @@
 import ctaPackageRaw from './theoretical-cta-v1.json'
 import ai01PackageRaw from './dfa-ai01-v1.json'
 import writingLosPackageRaw from './writing-los-v1.json'
+import typoGridPackageRaw from './typo-grid-v1.json'
 import {
   NATIVE_COURSE_OPTIONS,
   type NativePackageId,
@@ -133,6 +134,8 @@ export interface CoursePageSpec {
 export interface McqChoiceSpec {
   id: string
   text: string
+  imagePath?: string
+  imageAlt?: string
   isCorrect: boolean
   feedback: string
 }
@@ -252,6 +255,43 @@ export interface QuizFormSpec {
   activityIds: string[]
 }
 
+export interface ReadabilityWorksheetCriterionSpec {
+  criterionNumber: number
+  code: string
+  title: string
+  prompt: string
+  kcIds: string[]
+}
+
+export interface ReadabilityWorksheetCellSpec {
+  activityId: string
+  designNumber: 1 | 2
+  criterionNumber: number
+  criterionTitle: string
+  criterionPrompt: string
+}
+
+export interface ReadabilityWorksheetGenAiPolicy {
+  heading: string
+  paragraphs: string[]
+  allowedExamples: string[]
+  prohibitedExamples: string[]
+  academicIntegrityUrl: string
+  mlaCitationUrl: string
+}
+
+export interface ReadabilityWorksheetSpec {
+  title: string
+  instructions: string[]
+  gradingCriteriaSummary: string
+  screenshotPrivacyNote: string
+  generativeAiPolicy: ReadabilityWorksheetGenAiPolicy
+  criteria: ReadabilityWorksheetCriterionSpec[]
+  cells: ReadabilityWorksheetCellSpec[]
+}
+
+export type PostQuizMode = 'standard_auto' | 'manual_worksheet'
+
 export interface CoursePackageSpec {
   packageId: NativePackageId
   version: string
@@ -260,6 +300,10 @@ export interface CoursePackageSpec {
   title: string
   practiceFeedbackMode?: PracticeFeedbackMode
   contactEmail?: string
+  hasPreTest?: boolean
+  requireAllPageActivitiesCompleted?: boolean
+  postQuizMode?: PostQuizMode
+  worksheetSpec?: ReadabilityWorksheetSpec
   routes: Record<
     NativeRouteVariant,
     {
@@ -277,13 +321,20 @@ export interface CoursePackageSpec {
   activities: Record<string, CourseActivitySpec>
 }
 
+export interface ClientSafeChoice {
+  id: string
+  text: string
+  imagePath?: string
+  imageAlt?: string
+}
+
 export interface ClientSafeActivity {
   activityId: string
   title: string
   subtype: 'oli_multiple_choice' | 'oli_ordering' | 'oli_ai_tutor' | 'oli_short_answer'
   tutorFlag: 'tutor' | 'test'
   stem: string
-  choices: { id: string; text: string }[]
+  choices: ClientSafeChoice[]
   kcLabels: string[]
   domainBadge?: string
   maxSocraticTurns?: number
@@ -298,6 +349,7 @@ const PACKAGES: Record<string, CoursePackageSpec> = {
   theoretical_cta_v1: ctaPackageRaw as unknown as CoursePackageSpec,
   dfa_ai01_v1: ai01PackageRaw as unknown as CoursePackageSpec,
   writing_los_v1: writingLosPackageRaw as unknown as CoursePackageSpec,
+  typo_grid_v1: typoGridPackageRaw as unknown as CoursePackageSpec,
 }
 
 export function listRegisteredCoursePackages(): CoursePackageSpec[] {
@@ -317,6 +369,14 @@ export function isValidNativeCourseConfig(
   const pkg = getCoursePackage(packageId)
   if (!pkg) return false
   return Object.hasOwn(pkg.routes, routeVariant)
+}
+
+export function packageHasPreTest(pkg: CoursePackageSpec): boolean {
+  return (
+    pkg.hasPreTest !== false &&
+    Array.isArray(pkg.preTestForm?.activityIds) &&
+    pkg.preTestForm.activityIds.length > 0
+  )
 }
 
 export function resolvePreTestForm(pkg: CoursePackageSpec): QuizFormSpec {
@@ -349,6 +409,18 @@ export function resolvePageForVariant(
   if (!base) throw new Error(`Unknown page slug ${slug}`)
   if (pkg.packageId === 'theoretical_cta_v1' && slug === 'what_is_cta') {
     const nextTopicSlug = variant === 'passive_emphasis' ? 'p1' : 'a1'
+    return {
+      ...base,
+      primaryAction: base.primaryAction
+        ? { ...base.primaryAction, targetSlug: nextTopicSlug }
+        : null,
+    }
+  }
+  if (pkg.packageId === 'typo_grid_v1' && slug === 'welcome') {
+    const nextTopicSlug =
+      variant === 'visual_application'
+        ? 'g_lo1_typographic_systems'
+        : 'v_lo1_typographic_systems'
     return {
       ...base,
       primaryAction: base.primaryAction
@@ -451,13 +523,28 @@ export function sanitizeActivityForClient(act: CourseActivitySpec): ClientSafeAc
       maxPoints: resolvedPoints,
     }
   }
+  if (act.subtype === 'oli_ordering') {
+    return {
+      activityId: act.activityId,
+      title: act.title,
+      subtype: act.subtype,
+      tutorFlag: act.tutorFlag,
+      stem: act.stem,
+      choices: act.choices.map(c => ({ id: c.id, text: c.text })),
+      kcLabels: act.kcLabels,
+    }
+  }
   return {
     activityId: act.activityId,
     title: act.title,
     subtype: act.subtype,
     tutorFlag: act.tutorFlag,
     stem: act.stem,
-    choices: act.choices.map(c => ({ id: c.id, text: c.text })),
+    choices: act.choices.map(c => ({
+      id: c.id,
+      text: c.text,
+      ...(c.imagePath ? { imagePath: c.imagePath, imageAlt: c.imageAlt ?? c.text } : {}),
+    })),
     kcLabels: act.kcLabels,
   }
 }

@@ -53,6 +53,8 @@ GRANT SELECT ON learnlab_research.research_course_certificates TO 'learnlab_app'
 GRANT SELECT,INSERT,UPDATE ON learnlab_research.course_mailing_list_subscribers TO 'learnlab_app'@'app-host';
 GRANT SELECT,INSERT ON learnlab_research.course_mailing_list_broadcasts TO 'learnlab_app'@'app-host';
 GRANT SELECT,INSERT,UPDATE ON learnlab_research.course_mailing_list_outbox TO 'learnlab_app'@'app-host';
+GRANT SELECT,INSERT ON learnlab_research.course_manual_grade_reviews TO 'learnlab_app'@'app-host';
+GRANT SELECT ON learnlab_research.research_course_manual_grade_reviews TO 'learnlab_app'@'app-host';
 -- No runtime access to migration_source_records, schema_migrations, backup keys
 -- or the source PostgreSQL snapshot. Use TLS REQUIRE SSL for remote identities.
 -- Researchers use the authorized app, never this service identity or phpMyAdmin.

@@ -1,10 +1,16 @@
-export type NativePackageId = 'theoretical_cta_v1' | 'dfa_ai01_v1' | 'writing_los_v1'
+export type NativePackageId =
+  | 'theoretical_cta_v1'
+  | 'dfa_ai01_v1'
+  | 'writing_los_v1'
+  | 'typo_grid_v1'
 
 export type NativeRouteVariant =
   | 'passive_emphasis'
   | 'active_emphasis'
   | 'early_worked'
   | 'socratic'
+  | 'verbal_description'
+  | 'visual_application'
 
 export interface NativeCourseOption {
   packageId: NativePackageId
@@ -50,12 +56,25 @@ export const NATIVE_COURSE_OPTIONS: readonly NativeCourseOption[] = [
     label: 'Writing Learning Objectives v1: Multi-Turn Socratic Error Probing + Worked Objective Rewrite (20-min Gemini)',
     syntheticCourseUrl: 'learnlab://course/writing_los_v1/socratic',
   },
+  {
+    packageId: 'typo_grid_v1',
+    routeVariant: 'verbal_description',
+    label: 'Typography & Grid Systems v1: Verbal-Description MCQs (49 Text Items + Mobile Readability Evaluation)',
+    syntheticCourseUrl: 'learnlab://course/typo_grid_v1/verbal_description',
+  },
+  {
+    packageId: 'typo_grid_v1',
+    routeVariant: 'visual_application',
+    label: 'Typography & Grid Systems v1: Visual-Application MCQs (49 3-Design Visual Items + Mobile Readability Evaluation)',
+    syntheticCourseUrl: 'learnlab://course/typo_grid_v1/visual_application',
+  },
 ] as const
 
 export const REGISTERED_NATIVE_PACKAGES: Record<NativePackageId, readonly NativeRouteVariant[]> = {
   theoretical_cta_v1: ['passive_emphasis', 'active_emphasis'],
   dfa_ai01_v1: ['early_worked', 'socratic'],
   writing_los_v1: ['early_worked', 'socratic'],
+  typo_grid_v1: ['verbal_description', 'visual_application'],
 }
 
 export function isRegisteredNativeRoute(packageId: unknown, routeVariant: unknown): boolean {

@@ -5,6 +5,7 @@ import { useQuizAnswerRecorder } from './useQuizAnswerRecorder'
 import { withBasePath } from '@/lib/base-path'
 import { TimedAiPracticeArena } from './TimedAiPracticeArena'
 import { ProtectedResponseTextarea } from './ProtectedResponseTextarea'
+import { ManualWorksheetQuizSection } from './ManualWorksheetQuizSection'
 import type { CompositionProvenanceMeta } from '@/lib/courses/ai-open-grader'
 import type {
   CarouselCardSpec,
@@ -17,7 +18,9 @@ import type {
   OpenEndedEvaluationMode,
   OptionalDrawerSpec,
   PageBlock,
+  PostQuizMode,
   PracticeFeedbackMode,
+  ReadabilityWorksheetSpec,
   SlideCard,
 } from '@/lib/courses/registry'
 import type {
@@ -65,15 +68,21 @@ interface CourseSessionPayload {
   practiceFeedbackMode: PracticeFeedbackMode
   contactEmail: string
   masteryThresholdPct: number
+  hasPreTest?: boolean
+  requireAllPageActivitiesCompleted?: boolean
+  postQuizMode?: PostQuizMode
+  worksheetSpec?: ReadabilityWorksheetSpec | null
   variant: NativeRouteVariant
   routeLabel: string
   primarySequence: PrimarySequenceItem[]
   visitedSlugs: string[]
+  completedTopicSlugs?: string[]
   isWithdrawn: boolean
   completedCourse: boolean
   preTestCompleted: boolean
   preTestAttempt: PreTestClientView | null
   evaluatedQuizCount: number
+  pendingReviewQuizCount?: number
   bestQuizScorePct: number | null
   activePage: CoursePageSpec
   pageActivities: Record<string, ClientSafeActivity>
@@ -674,6 +683,35 @@ export function NativeCoursePlayer({
     return activePage.primaryAction
   })()
 
+  const requiredPrimaryActivityIds: string[] = (() => {
+    const ids: string[] = []
+    for (const block of activePage.blocks) {
+      if (block.kind === 'activity') {
+        ids.push(block.activityId)
+      } else if (block.kind === 'activity_carousel' && block.mode === 'primary') {
+        for (const card of block.cards) {
+          ids.push(card.activityId)
+        }
+      }
+    }
+    return ids
+  })()
+
+  const completedRequiredCount = requiredPrimaryActivityIds.filter(
+    aid => (sessionData.tutorProgress[aid]?.attempts ?? 0) >= 1
+  ).length
+
+  const enforcePageActivityCompletion =
+    Boolean(sessionData.requireAllPageActivitiesCompleted) &&
+    activePage.routeKind === 'primary_topic' &&
+    requiredPrimaryActivityIds.length > 0 &&
+    mode === 'active_study' &&
+    !sessionData.completedCourse &&
+    !sessionData.isWithdrawn
+
+  const pageRequirementsIncomplete =
+    enforcePageActivityCompletion && completedRequiredCount < requiredPrimaryActivityIds.length
+
   const showPrimaryAction =
     !withinActiveAttempt &&
     !hasActiveTimedArena &&
@@ -842,25 +880,47 @@ export function NativeCoursePlayer({
         />
       )}
 
-      {/* Dedicated Quiz Engine (Form B..F, unlimited attempts, feedback-first review) */}
-      {activePage.routeKind === 'post_quiz' && (
-        <PostModuleQuizSection
-          participantId={participantId}
-          packageId={sessionData.packageId}
-          courseTitle={sessionData.courseTitle}
-          mode={mode}
-          contactEmail={sessionData.contactEmail}
-          masteryThresholdPct={sessionData.masteryThresholdPct}
-          quizAttempts={sessionData.quizAttempts}
-          completedCourse={sessionData.completedCourse}
-          getPageViewId={() => activePageViewIdRef.current}
-          onTelemetryEvent={sendTelemetryEvent}
-          onActiveStateChange={handleActiveAttemptStateChange}
-          onAttemptUpdated={handleQuizAttemptUpdated}
-          onFinishCourse={onFinishCourse ? () => void handleFinishCourseWithTelemetry() : undefined}
-          submittingFinish={submittingFinish}
-        />
-      )}
+      {/* Dedicated Post-Test Engine (Auto-Scored Quiz Forms OR Manually Graded Readability Worksheet) */}
+      {activePage.routeKind === 'post_quiz' &&
+        (sessionData.postQuizMode === 'manual_worksheet' && sessionData.worksheetSpec ? (
+          <ManualWorksheetQuizSection
+            participantId={participantId}
+            courseTitle={sessionData.courseTitle}
+            mode={mode}
+            contactEmail={sessionData.contactEmail}
+            masteryThresholdPct={sessionData.masteryThresholdPct}
+            worksheetSpec={sessionData.worksheetSpec}
+            quizAttempts={sessionData.quizAttempts}
+            completedCourse={sessionData.completedCourse}
+            getPageViewId={() => activePageViewIdRef.current}
+            onTelemetryEvent={sendTelemetryEvent}
+            onActiveStateChange={handleActiveAttemptStateChange}
+            onAttemptUpdated={handleQuizAttemptUpdated}
+            onFinishCourse={
+              onFinishCourse ? () => void handleFinishCourseWithTelemetry() : undefined
+            }
+            submittingFinish={submittingFinish}
+          />
+        ) : (
+          <PostModuleQuizSection
+            participantId={participantId}
+            packageId={sessionData.packageId}
+            courseTitle={sessionData.courseTitle}
+            mode={mode}
+            contactEmail={sessionData.contactEmail}
+            masteryThresholdPct={sessionData.masteryThresholdPct}
+            quizAttempts={sessionData.quizAttempts}
+            completedCourse={sessionData.completedCourse}
+            getPageViewId={() => activePageViewIdRef.current}
+            onTelemetryEvent={sendTelemetryEvent}
+            onActiveStateChange={handleActiveAttemptStateChange}
+            onAttemptUpdated={handleQuizAttemptUpdated}
+            onFinishCourse={
+              onFinishCourse ? () => void handleFinishCourseWithTelemetry() : undefined
+            }
+            submittingFinish={submittingFinish}
+          />
+        ))}
 
       {/* Primary Navigation Bar (Positioned ABOVE Optional Drawer per Choice-Architecture Spec) */}
       {!withinActiveAttempt && (previousTarget || showPrimaryAction || showReferenceFinishButton) && (
@@ -886,11 +946,25 @@ export function NativeCoursePlayer({
           )}
 
           <div className="flex flex-wrap items-center gap-3">
+            {enforcePageActivityCompletion && (
+              <span
+                id="page-required-progress-pill"
+                className={`rounded-full px-3 py-1 text-xs font-semibold border ${
+                  pageRequirementsIncomplete
+                    ? 'bg-amber-50 border-amber-300 text-amber-900'
+                    : 'bg-emerald-50 border-emerald-300 text-emerald-900'
+                }`}
+              >
+                Page Progress: {completedRequiredCount} / {requiredPrimaryActivityIds.length}{' '}
+                required assessments completed
+              </span>
+            )}
+
             {showPrimaryAction && resolvedPrimaryAction && (
               <button
                 id="primary-continue-btn"
                 type="button"
-                disabled={loading}
+                disabled={loading || pageRequirementsIncomplete}
                 onClick={() =>
                   void navigateToPage(
                     resolvedPrimaryAction.targetSlug,
@@ -898,9 +972,18 @@ export function NativeCoursePlayer({
                     { exitEvent: 'nav_continue_click' }
                   )
                 }
+                title={
+                  pageRequirementsIncomplete
+                    ? `Complete all ${requiredPrimaryActivityIds.length} assessments on this page before advancing.`
+                    : undefined
+                }
                 className="inline-flex items-center justify-center gap-1.5 bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white rounded-xl py-2.5 px-6 text-sm font-semibold shadow-2xs transition-colors"
               >
-                {loading ? 'Loading...' : `${resolvedPrimaryAction.label} →`}
+                {loading
+                  ? 'Loading...'
+                  : pageRequirementsIncomplete
+                    ? `Complete All ${requiredPrimaryActivityIds.length} Assessments to Continue (${completedRequiredCount}/${requiredPrimaryActivityIds.length})`
+                    : `${resolvedPrimaryAction.label} →`}
               </button>
             )}
 
@@ -1887,9 +1970,25 @@ function MultipleChoiceTutorCard({
   )
   const [submitting, setSubmitting] = useState(false)
   const [localError, setLocalError] = useState('')
+  const [zoomedChoice, setZoomedChoice] = useState<{
+    letter: string
+    text: string
+    imagePath: string
+    imageAlt: string
+  } | null>(null)
 
+  const hasVisualChoices = activity.choices.some(c => Boolean(c.imagePath))
   const matchesLastSubmitted =
     Boolean(savedProgress) && savedProgress?.lastSelectedChoiceIds?.[0] === selectedId
+
+  useEffect(() => {
+    if (!zoomedChoice) return
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setZoomedChoice(null)
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [zoomedChoice])
 
   async function submitOptionImmediately(choiceId: string) {
     if (submitting) return
@@ -1928,41 +2027,147 @@ function MultipleChoiceTutorCard({
         {activity.stem}
       </p>
 
-      <div className="space-y-2.5">
-        {activity.choices.map((choice, idx) => {
-          const letter = String.fromCharCode(65 + idx)
-          const checked = selectedId === choice.id
-          const evaluatedChecked = checked && matchesLastSubmitted && !hideFeedback
-          return (
-            <label
-              key={choice.id}
-              className={`flex items-start gap-3 rounded-xl border p-3.5 cursor-pointer text-sm transition-colors ${
-                evaluatedChecked
-                  ? savedProgress?.isCorrect
-                    ? 'border-emerald-500 bg-emerald-50/40 text-slate-950'
-                    : 'border-amber-500 bg-amber-50/40 text-slate-950'
-                  : checked
-                    ? 'border-blue-500 bg-blue-50/40 text-slate-900'
-                    : 'border-slate-200 hover:border-slate-300 text-slate-700'
-              } ${submitting ? 'opacity-75 pointer-events-none' : ''}`}
-            >
-              <input
-                type="radio"
-                name={`mcq-${activity.activityId}`}
-                value={choice.id}
-                checked={checked}
-                disabled={submitting}
-                onChange={() => void submitOptionImmediately(choice.id)}
-                className="mt-1"
-              />
-              <span>
-                <strong className="font-semibold mr-1.5">{letter}.</strong>
-                {choice.text}
-              </span>
-            </label>
-          )
-        })}
-      </div>
+      {hasVisualChoices ? (
+        <div className="grid md:grid-cols-3 gap-3.5">
+          {activity.choices.map((choice, idx) => {
+            const letter = String.fromCharCode(65 + idx)
+            const checked = selectedId === choice.id
+            const evaluatedChecked = checked && matchesLastSubmitted && !hideFeedback
+            return (
+              <div
+                key={choice.id}
+                className={`rounded-xl border p-3 flex flex-col justify-between gap-2.5 transition-colors ${
+                  evaluatedChecked
+                    ? savedProgress?.isCorrect
+                      ? 'border-emerald-500 bg-emerald-50/40 ring-1 ring-emerald-500'
+                      : 'border-amber-500 bg-amber-50/40 ring-1 ring-amber-500'
+                    : checked
+                      ? 'border-blue-500 bg-blue-50/40 ring-1 ring-blue-500'
+                      : 'border-slate-200 hover:border-slate-300 bg-slate-50/30'
+                } ${submitting ? 'opacity-75 pointer-events-none' : ''}`}
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <label className="flex items-center gap-2 cursor-pointer text-xs sm:text-sm font-semibold text-slate-900">
+                    <input
+                      type="radio"
+                      name={`mcq-${activity.activityId}`}
+                      value={choice.id}
+                      checked={checked}
+                      disabled={submitting}
+                      onChange={() => void submitOptionImmediately(choice.id)}
+                    />
+                    <span>
+                      {letter}. {choice.text}
+                    </span>
+                  </label>
+                  {choice.imagePath && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setZoomedChoice({
+                          letter,
+                          text: choice.text,
+                          imagePath: choice.imagePath!,
+                          imageAlt: choice.imageAlt ?? choice.text,
+                        })
+                      }
+                      className="rounded-md border border-slate-200 bg-white hover:bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-600"
+                    >
+                      Inspect
+                    </button>
+                  )}
+                </div>
+
+                {choice.imagePath && (
+                  <button
+                    type="button"
+                    onClick={() => void submitOptionImmediately(choice.id)}
+                    disabled={submitting}
+                    className="w-full rounded-lg border border-slate-200 bg-white overflow-hidden cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={withBasePath(choice.imagePath)}
+                      alt={choice.imageAlt ?? choice.text}
+                      className="w-full h-auto block"
+                    />
+                  </button>
+                )}
+              </div>
+            )
+          })}
+        </div>
+      ) : (
+        <div className="space-y-2.5">
+          {activity.choices.map((choice, idx) => {
+            const letter = String.fromCharCode(65 + idx)
+            const checked = selectedId === choice.id
+            const evaluatedChecked = checked && matchesLastSubmitted && !hideFeedback
+            return (
+              <label
+                key={choice.id}
+                className={`flex items-start gap-3 rounded-xl border p-3.5 cursor-pointer text-sm transition-colors ${
+                  evaluatedChecked
+                    ? savedProgress?.isCorrect
+                      ? 'border-emerald-500 bg-emerald-50/40 text-slate-950'
+                      : 'border-amber-500 bg-amber-50/40 text-slate-950'
+                    : checked
+                      ? 'border-blue-500 bg-blue-50/40 text-slate-900'
+                      : 'border-slate-200 hover:border-slate-300 text-slate-700'
+                } ${submitting ? 'opacity-75 pointer-events-none' : ''}`}
+              >
+                <input
+                  type="radio"
+                  name={`mcq-${activity.activityId}`}
+                  value={choice.id}
+                  checked={checked}
+                  disabled={submitting}
+                  onChange={() => void submitOptionImmediately(choice.id)}
+                  className="mt-1"
+                />
+                <span>
+                  <strong className="font-semibold mr-1.5">{letter}.</strong>
+                  {choice.text}
+                </span>
+              </label>
+            )
+          })}
+        </div>
+      )}
+
+      {zoomedChoice && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={`Enlarged preview of ${zoomedChoice.letter}. ${zoomedChoice.text}`}
+          onClick={() => setZoomedChoice(null)}
+          className="fixed inset-0 z-50 bg-slate-950/75 flex items-center justify-center p-4"
+        >
+          <div
+            onClick={e => e.stopPropagation()}
+            className="max-w-2xl w-full rounded-2xl bg-white border border-slate-200 p-4 sm:p-5 space-y-3 shadow-xl"
+          >
+            <div className="flex items-center justify-between gap-3">
+              <p className="text-sm font-bold text-slate-950">
+                {zoomedChoice.letter}. {zoomedChoice.text} — High-Resolution Design Inspection
+              </p>
+              <button
+                type="button"
+                onClick={() => setZoomedChoice(null)}
+                className="rounded-lg border border-slate-300 bg-slate-50 hover:bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-800"
+              >
+                Close (Esc)
+              </button>
+            </div>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={withBasePath(zoomedChoice.imagePath)}
+              alt={zoomedChoice.imageAlt}
+              className="w-full h-auto rounded-xl border border-slate-200 bg-white block"
+            />
+          </div>
+        </div>
+      )}
 
       {submitting && (
         <p className="text-xs text-slate-500">Checking your selection...</p>

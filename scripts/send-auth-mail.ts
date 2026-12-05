@@ -32,20 +32,34 @@ export async function deliverPendingMail() {
         'SELECT * FROM auth_mail_outbox WHERE sent_at IS NULL AND available_at<=UTC_TIMESTAMP(6) AND attempts<8 ORDER BY created_at LIMIT 1 FOR UPDATE SKIP LOCKED'
       )
       if (!entry) return false
-      const message = JSON.parse(unprotectMail(String(entry.payload)))
+      const message = JSON.parse(unprotectMail(String(entry.payload))) as {
+        kind?: string
+        to: string
+        subject: string
+        url?: string
+        text?: string
+        html?: string
+      }
+      const maxAgeMs =
+        message.kind === 'manual_grade_notification' ? 7 * 24 * 3600000 : 3600000
       // Expired links are discarded; a new sign-in/recovery request queues a fresh one.
-      if (Date.now() - Date.parse(String(entry.created_at)) > 3600000) {
+      if (Date.now() - Date.parse(String(entry.created_at)) > maxAgeMs) {
         await db.query('UPDATE auth_mail_outbox SET payload=NULL,sent_at=UTC_TIMESTAMP(6) WHERE id=?', [
           entry.id,
         ])
         return true
       }
       try {
+        const bodyText =
+          typeof message.text === 'string' && message.text.trim()
+            ? message.text
+            : `${message.subject}\n\n${message.url ?? ''}\n\nIf you did not request this, you can ignore this message.`
         await transport.sendMail({
           from: process.env.SMTP_FROM,
           to: message.to,
           subject: message.subject,
-          text: `${message.subject}\n\n${message.url}\n\nIf you did not request this, you can ignore this message.`,
+          text: bodyText,
+          ...(typeof message.html === 'string' && message.html.trim() ? { html: message.html } : {}),
           messageId: `<${entry.message_key}@learnlab.org>`,
         })
         await db.query('UPDATE auth_mail_outbox SET payload=NULL,sent_at=UTC_TIMESTAMP(6) WHERE id=?', [

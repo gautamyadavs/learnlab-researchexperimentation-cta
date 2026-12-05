@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 270" width="360" height="270" role="img">
+  <rect x="0" y="0" width="360" height="270" rx="14" fill="#F8FAFC" />
+  <rect x="18" y="10" width="324" height="250" rx="14" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5" />
+  <rect x="148" y="16" width="64" height="4" rx="2" fill="#CBD5E1" />
+  <line x1="18" y1="26" x2="342" y2="26" stroke="#E2E8F0" stroke-width="1" />
+  <circle cx="32" cy="18" r="2.5" fill="#0F172A" opacity="0.45" />
+  
+  <rect x="44.0" y="38.0" width="272.0" height="206.0" fill="#DBEAFE" opacity="0.28" rx="2" />
+  <rect x="44" y="38" width="272" height="206" rx="4" fill="none" stroke="#93C5FD" stroke-dasharray="3 3" />
+  <text x="54" y="60" font-family="Georgia, 'Times New Roman', Cambria, serif" font-size="15.5" font-weight="700" fill="#0F172A">Chapter 4: Epistemic Virtue</text>
+  <text x="54" y="84.0" font-family="Georgia, 'Times New Roman', Cambria, serif" font-size="10.2" font-weight="400" fill="#334155" text-anchor="start">Aristotle distinguishes intellectual inquiry from</text>
+  <text x="54" y="100.5" font-family="Georgia, 'Times New Roman', Cambria, serif" font-size="10.2" font-weight="400" fill="#334155" text-anchor="start">habitual character, arguing that sound judgment</text>
+  <text x="54" y="117.0" font-family="Georgia, 'Times New Roman', Cambria, serif" font-size="10.2" font-weight="400" fill="#334155" text-anchor="start">grows through sustained deliberation over cases.</text>
+  <text x="54" y="133.5" font-family="Georgia, 'Times New Roman', Cambria, serif" font-size="10.2" font-weight="400" fill="#334155" text-anchor="start"></text>
+  <text x="54" y="150.0" font-family="Georgia, 'Times New Roman', Cambria, serif" font-size="10.2" font-weight="400" fill="#334155" text-anchor="start">Modern epistemology revisits this claim when</text>
+  <text x="54" y="166.5" font-family="Georgia, 'Times New Roman', Cambria, serif" font-size="10.2" font-weight="400" fill="#334155" text-anchor="start">evaluating how communities weigh testimony,</text>
+  <text x="54" y="183.0" font-family="Georgia, 'Times New Roman', Cambria, serif" font-size="10.2" font-weight="400" fill="#334155" text-anchor="start">calibrate uncertainty, and revise shared beliefs</text>
+  <text x="54" y="199.5" font-family="Georgia, 'Times New Roman', Cambria, serif" font-size="10.2" font-weight="400" fill="#334155" text-anchor="start">in light of new empirical observations.</text>
+
+</svg>

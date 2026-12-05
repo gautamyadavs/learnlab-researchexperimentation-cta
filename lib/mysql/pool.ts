@@ -51,7 +51,7 @@ export async function rows(db: Connection, sql: string, values: unknown[] = []):
     // MariaDB exposes its JSON alias as LONGTEXT; decode only declared JSON
     // columns, preserving ordinary text and exact consent snapshots verbatim.
     if(jsonColumns.has(key) && typeof value==='string')return [key,JSON.parse(value)]
-    return [key,value instanceof Date ? value.toISOString() : /^(completed_|has_background_check|is_required|is_correct|reference_visited|optional_section_opened|video_played|video_completed|all_criteria_met|worked_solution_shown|scenario_resolved|fallback_used)/.test(key) ? !!value : value]
+    return [key,value instanceof Date ? value.toISOString() : /^(completed_|has_background_check|is_required|is_correct|reference_visited|optional_section_opened|video_played|video_completed|all_criteria_met|worked_solution_shown|scenario_resolved|fallback_used|blind_graded|notification_queued)/.test(key) ? !!value : value]
   })))
 }
 export async function transaction<T>(work: (db: PoolConnection) => Promise<T>): Promise<T> {
@@ -69,7 +69,7 @@ export async function transaction<T>(work: (db: PoolConnection) => Promise<T>): 
     } finally { db.release() }
   }
 }
-export const jsonColumns = new Set(['variation_ids','learning_features','course_topics','learning_outcomes','eligibility_rules','options_json','affirmations','answers_json','interests','domain_experience','record_json','item_order_json','draft_answers_json','answer_timing_json','selected_choice_ids','kc_labels_json','metadata_json','grading_metadata_json','video_watched_ranges_json','completed_scenario_ids_json','missing_kc_codes_json'])
+export const jsonColumns = new Set(['variation_ids','learning_features','course_topics','learning_outcomes','eligibility_rules','options_json','affirmations','answers_json','interests','domain_experience','record_json','item_order_json','draft_answers_json','answer_timing_json','selected_choice_ids','kc_labels_json','metadata_json','grading_metadata_json','video_watched_ranges_json','completed_scenario_ids_json','missing_kc_codes_json','cell_scores_json','cell_feedback_json'])
 export function sqlValue(key: string, value: unknown) {
   if (value === undefined) return null
   if (jsonColumns.has(key) && value !== null) return JSON.stringify(value)

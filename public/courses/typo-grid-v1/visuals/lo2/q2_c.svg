@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 270" width="360" height="270" role="img">
+  <rect x="0" y="0" width="360" height="270" rx="14" fill="#F8FAFC" />
+  <rect x="14" y="12" width="332" height="246" rx="10" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5" />
+  <rect x="14" y="12" width="332" height="18" rx="10" fill="#F1F5F9" />
+  <line x1="14" y1="30" x2="346" y2="30" stroke="#E2E8F0" stroke-width="1" />
+  <circle cx="26" cy="21" r="2.8" fill="#94A3B8" />
+  <circle cx="35" cy="21" r="2.8" fill="#94A3B8" />
+  <circle cx="44" cy="21" r="2.8" fill="#94A3B8" />
+  
+  <text x="86" y="58" font-family="Georgia, 'Times New Roman', Cambria, serif" font-size="15.5" font-weight="700" fill="#0F172A">kinematics &amp; Projectile Motion</text>
+  <text x="86" y="82.0" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.6" font-weight="400" fill="#334155" text-anchor="start">Horizontal velocity stays constant when air drag</text>
+  <text x="86" y="98.5" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.6" font-weight="400" fill="#334155" text-anchor="start">is negligible, while downward acceleration changes</text>
+  <text x="86" y="115.0" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.6" font-weight="400" fill="#334155" text-anchor="start">vertical speed at 9.8 meters per second squared.</text>
+  <text x="86" y="131.5" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.6" font-weight="400" fill="#334155" text-anchor="start">Combining these independent components produces</text>
+  <text x="86" y="148.0" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.6" font-weight="400" fill="#334155" text-anchor="start">a symmetric parabolic trajectory across level ground.</text>
+
+</svg>

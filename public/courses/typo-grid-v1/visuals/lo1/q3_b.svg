@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 270" width="360" height="270" role="img">
+  <rect x="0" y="0" width="360" height="270" rx="14" fill="#F8FAFC" />
+  <rect x="18" y="10" width="324" height="250" rx="14" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5" />
+  <rect x="148" y="16" width="64" height="4" rx="2" fill="#CBD5E1" />
+  <line x1="18" y1="26" x2="342" y2="26" stroke="#E2E8F0" stroke-width="1" />
+  <circle cx="32" cy="18" r="2.5" fill="#0F172A" opacity="0.45" />
+  
+  <text x="34" y="52" font-family="Georgia, 'Times New Roman', Cambria, serif" font-size="17.5" font-weight="700" fill="#0F172A">2.1 First Law of Thermodynamics</text>
+  <text x="34" y="76" font-family="'Rockwell', 'Courier New', Georgia, serif" font-size="12" font-weight="700" fill="#1E293B">Internal Energy &amp; Heat Transfer</text>
+  <text x="34" y="96.0" font-family="'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace" font-size="9.4" font-weight="400" fill="#334155" text-anchor="start">Energy within an isolated system stays</text>
+  <text x="34" y="111.5" font-family="'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace" font-size="9.4" font-weight="400" fill="#334155" text-anchor="start">constant; heat added to a gas performs</text>
+  <text x="34" y="127.0" font-family="'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace" font-size="9.4" font-weight="400" fill="#334155" text-anchor="start">work or raises thermal energy levels.</text>
+  <rect x="34" y="146" width="292" height="58" rx="6" fill="#E2E8F0" />
+  <circle cx="115" cy="175" r="18" fill="#94A3B8" />
+  <rect x="165" y="160" width="90" height="30" rx="4" fill="#64748B" />
+  <text x="34" y="222" font-family="'Comic Sans MS', ' Bradley Hand', cursive" font-size="10.2" fill="#475569">Figure 2.4: Adiabatic cylinder compression under load.</text>
+
+</svg>

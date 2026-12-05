@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 270" width="360" height="270" role="img">
+  <rect x="0" y="0" width="360" height="270" rx="14" fill="#F8FAFC" />
+  <rect x="18" y="10" width="324" height="250" rx="14" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5" />
+  <rect x="148" y="16" width="64" height="4" rx="2" fill="#CBD5E1" />
+  <line x1="18" y1="26" x2="342" y2="26" stroke="#E2E8F0" stroke-width="1" />
+  <circle cx="32" cy="18" r="2.5" fill="#0F172A" opacity="0.45" />
+  
+  <rect x="34.0" y="36.0" width="65.5" height="210.0" fill="#DBEAFE" opacity="0.32" rx="2" />
+  <rect x="109.5" y="36.0" width="65.5" height="210.0" fill="#DBEAFE" opacity="0.32" rx="2" />
+  <rect x="185.0" y="36.0" width="65.5" height="210.0" fill="#DBEAFE" opacity="0.32" rx="2" />
+  <rect x="260.5" y="36.0" width="65.5" height="210.0" fill="#DBEAFE" opacity="0.32" rx="2" />
+  <text x="34.0" y="52" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#0F172A">Enrolled Courses</text>
+  <rect x="34.0" y="64" width="292.0" height="52" rx="6" fill="#FFFFFF" stroke="#CBD5E1" />
+  <text x="46.0" y="84" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#0F172A">Interaction Design</text>
+  <text x="46.0" y="102" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.2" fill="#475569">Module 2 · Grid Systems</text>
+
+  <rect x="34.0" y="126" width="292.0" height="52" rx="6" fill="#FFFFFF" stroke="#CBD5E1" />
+  <text x="46.0" y="146" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#0F172A">Cognitive Modeling</text>
+  <text x="46.0" y="164" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.2" fill="#475569">Module 4 · Skill Curves</text>
+
+  <rect x="34.0" y="188" width="292.0" height="52" rx="6" fill="#FFFFFF" stroke="#CBD5E1" />
+  <text x="46.0" y="208" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#0F172A">Learning Analytics</text>
+  <text x="46.0" y="226" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.2" fill="#475569">Module 1 · Telemetry</text>
+
+</svg>

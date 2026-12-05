@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 270" width="360" height="270" role="img">
+  <rect x="0" y="0" width="360" height="270" rx="14" fill="#F8FAFC" />
+  <rect x="18" y="10" width="324" height="250" rx="14" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5" />
+  <rect x="148" y="16" width="64" height="4" rx="2" fill="#CBD5E1" />
+  <line x1="18" y1="26" x2="342" y2="26" stroke="#E2E8F0" stroke-width="1" />
+  <circle cx="32" cy="18" r="2.5" fill="#0F172A" opacity="0.45" />
+  
+  <rect x="26.0" y="36.0" width="22.0" height="210.0" fill="#DBEAFE" opacity="0.35" rx="2" />
+  <rect x="52.0" y="36.0" width="22.0" height="210.0" fill="#DBEAFE" opacity="0.35" rx="2" />
+  <rect x="78.0" y="36.0" width="22.0" height="210.0" fill="#DBEAFE" opacity="0.35" rx="2" />
+  <rect x="104.0" y="36.0" width="22.0" height="210.0" fill="#DBEAFE" opacity="0.35" rx="2" />
+  <rect x="130.0" y="36.0" width="22.0" height="210.0" fill="#DBEAFE" opacity="0.35" rx="2" />
+  <rect x="156.0" y="36.0" width="22.0" height="210.0" fill="#DBEAFE" opacity="0.35" rx="2" />
+  <rect x="182.0" y="36.0" width="22.0" height="210.0" fill="#DBEAFE" opacity="0.35" rx="2" />
+  <rect x="208.0" y="36.0" width="22.0" height="210.0" fill="#DBEAFE" opacity="0.35" rx="2" />
+  <rect x="234.0" y="36.0" width="22.0" height="210.0" fill="#DBEAFE" opacity="0.35" rx="2" />
+  <rect x="260.0" y="36.0" width="22.0" height="210.0" fill="#DBEAFE" opacity="0.35" rx="2" />
+  <rect x="286.0" y="36.0" width="22.0" height="210.0" fill="#DBEAFE" opacity="0.35" rx="2" />
+  <rect x="312.0" y="36.0" width="22.0" height="210.0" fill="#DBEAFE" opacity="0.35" rx="2" />
+  <text x="26" y="50" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9" font-weight="700" fill="#0F172A">Enrolled Courses</text>
+  <rect x="26" y="60" width="96" height="58" rx="4" fill="#FFFFFF" stroke="#CBD5E1" />
+  <text x="30" y="76" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="6.2" font-weight="700" fill="#0F172A">Interaction Design</text>
+  <text x="30" y="88" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="5.5" fill="#475569">Module 2 · Grids</text>
+
+  <rect x="132" y="60" width="96" height="58" rx="4" fill="#FFFFFF" stroke="#CBD5E1" />
+  <text x="136" y="76" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="6.2" font-weight="700" fill="#0F172A">Cognitive Model</text>
+  <text x="136" y="88" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="5.5" fill="#475569">Module 4 · Curves</text>
+
+  <rect x="238" y="60" width="96" height="58" rx="4" fill="#FFFFFF" stroke="#CBD5E1" />
+  <text x="242" y="76" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="6.2" font-weight="700" fill="#0F172A">Learning Data</text>
+  <text x="242" y="88" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="5.5" fill="#475569">Module 1 · Logs</text>
+
+</svg>

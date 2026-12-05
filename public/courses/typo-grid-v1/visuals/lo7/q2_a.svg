@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 270" width="360" height="270" role="img">
+  <rect x="0" y="0" width="360" height="270" rx="14" fill="#F8FAFC" />
+  <rect x="18" y="10" width="324" height="250" rx="14" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5" />
+  <rect x="148" y="16" width="64" height="4" rx="2" fill="#CBD5E1" />
+  <line x1="18" y1="26" x2="342" y2="26" stroke="#E2E8F0" stroke-width="1" />
+  <circle cx="32" cy="18" r="2.5" fill="#0F172A" opacity="0.45" />
+  
+  <rect x="34.0" y="44.0" width="65.5" height="194.0" fill="#DBEAFE" opacity="0.25" rx="2" />
+  <rect x="109.5" y="44.0" width="65.5" height="194.0" fill="#DBEAFE" opacity="0.25" rx="2" />
+  <rect x="185.0" y="44.0" width="65.5" height="194.0" fill="#DBEAFE" opacity="0.25" rx="2" />
+  <rect x="260.5" y="44.0" width="65.5" height="194.0" fill="#DBEAFE" opacity="0.25" rx="2" />
+  <line x1="26" y1="68" x2="334" y2="68" stroke="#38BDF8" stroke-dasharray="3 2" />
+  <line x1="26" y1="188" x2="334" y2="188" stroke="#38BDF8" stroke-dasharray="3 2" />
+  <rect x="34.0" y="68" width="141.0" height="120" rx="6" fill="#0F172A" />
+  <circle cx="104.5" cy="128" r="24" fill="#38BDF8" opacity="0.85" />
+
+  <text x="185.0" y="81" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#0F172A">Solar Cell Lab</text>
+  <text x="185.0" y="102" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.2" fill="#475569">Measure open-circuit</text>
+  <text x="185.0" y="117" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.2" fill="#475569">voltage across angles.</text>
+  <rect x="185.0" y="156" width="141.0" height="32" rx="6" fill="#2563EB" />
+  <text x="255.5" y="176" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.5" font-weight="600" fill="#FFFFFF" text-anchor="middle">Launch Lab</text>
+
+</svg>

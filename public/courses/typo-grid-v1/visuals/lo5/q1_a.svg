@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 270" width="360" height="270" role="img">
+  <rect x="0" y="0" width="360" height="270" rx="14" fill="#F8FAFC" />
+  <rect x="18" y="10" width="324" height="250" rx="14" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5" />
+  <rect x="148" y="16" width="64" height="4" rx="2" fill="#CBD5E1" />
+  <line x1="18" y1="26" x2="342" y2="26" stroke="#E2E8F0" stroke-width="1" />
+  <circle cx="32" cy="18" r="2.5" fill="#0F172A" opacity="0.45" />
+  <rect x="36.0" y="38.0" width="139.0" height="61.3" fill="#DBEAFE" opacity="0.32" rx="2" />
+  <rect x="185.0" y="38.0" width="139.0" height="61.3" fill="#DBEAFE" opacity="0.32" rx="2" />
+  <rect x="36.0" y="109.3" width="139.0" height="61.3" fill="#DBEAFE" opacity="0.32" rx="2" />
+  <rect x="185.0" y="109.3" width="139.0" height="61.3" fill="#DBEAFE" opacity="0.32" rx="2" />
+  <rect x="36.0" y="180.7" width="139.0" height="61.3" fill="#DBEAFE" opacity="0.32" rx="2" />
+  <rect x="185.0" y="180.7" width="139.0" height="61.3" fill="#DBEAFE" opacity="0.32" rx="2" />
+  <rect x="36.0" y="38.0" width="139.0" height="61.33" rx="4" fill="#FFFFFF" stroke="#94A3B8" />
+  <text x="44.0" y="58.0" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9" font-weight="700" fill="#0F172A">Chapter 4</text>
+  <text x="44.0" y="74.0" font-family="Georgia, 'Times New Roman', Cambria, serif" font-size="8.5" fill="#475569">Aristotle distinguishes</text>
+  <rect x="185.0" y="38.0" width="139.0" height="61.33" rx="4" fill="#FFFFFF" stroke="#94A3B8" />
+  <text x="193.0" y="58.0" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9" font-weight="700" fill="#0F172A">Part B</text>
+  <text x="193.0" y="74.0" font-family="Georgia, 'Times New Roman', Cambria, serif" font-size="8.5" fill="#475569">intellectual inquiry</text>
+  <rect x="36.0" y="109.33" width="139.0" height="61.33999999999999" rx="4" fill="#FFFFFF" stroke="#94A3B8" />
+  <text x="44.0" y="129.32999999999998" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9" font-weight="700" fill="#0F172A">Part C</text>
+  <text x="44.0" y="145.32999999999998" font-family="Georgia, 'Times New Roman', Cambria, serif" font-size="8.5" fill="#475569">from habitual</text>
+  <rect x="185.0" y="109.33" width="139.0" height="61.33999999999999" rx="4" fill="#FFFFFF" stroke="#94A3B8" />
+  <text x="193.0" y="129.32999999999998" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9" font-weight="700" fill="#0F172A">Part D</text>
+  <text x="193.0" y="145.32999999999998" font-family="Georgia, 'Times New Roman', Cambria, serif" font-size="8.5" fill="#475569">character, arguing</text>
+  <rect x="36.0" y="180.67" width="139.0" height="61.33000000000001" rx="4" fill="#FFFFFF" stroke="#94A3B8" />
+  <text x="44.0" y="200.67" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9" font-weight="700" fill="#0F172A">Part E</text>
+  <text x="44.0" y="216.67" font-family="Georgia, 'Times New Roman', Cambria, serif" font-size="8.5" fill="#475569">that sound judgment</text>
+  <rect x="185.0" y="180.67" width="139.0" height="61.33000000000001" rx="4" fill="#FFFFFF" stroke="#94A3B8" />
+  <text x="193.0" y="200.67" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9" font-weight="700" fill="#0F172A">Part F</text>
+  <text x="193.0" y="216.67" font-family="Georgia, 'Times New Roman', Cambria, serif" font-size="8.5" fill="#475569">grows over time.</text>
+</svg>

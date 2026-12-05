@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 270" width="360" height="270" role="img">
+  <rect x="0" y="0" width="360" height="270" rx="14" fill="#F8FAFC" />
+  <rect x="18" y="10" width="324" height="250" rx="14" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5" />
+  <rect x="148" y="16" width="64" height="4" rx="2" fill="#CBD5E1" />
+  <line x1="18" y1="26" x2="342" y2="26" stroke="#E2E8F0" stroke-width="1" />
+  <circle cx="32" cy="18" r="2.5" fill="#0F172A" opacity="0.45" />
+  
+  <rect x="34.0" y="36.0" width="65.5" height="210.0" fill="#DBEAFE" opacity="0.34" rx="2" />
+  <rect x="109.5" y="36.0" width="65.5" height="210.0" fill="#DBEAFE" opacity="0.34" rx="2" />
+  <rect x="185.0" y="36.0" width="65.5" height="210.0" fill="#DBEAFE" opacity="0.34" rx="2" />
+  <rect x="260.5" y="36.0" width="65.5" height="210.0" fill="#DBEAFE" opacity="0.34" rx="2" />
+  <rect x="34.0" y="44" width="216.5" height="82" rx="7" fill="#0F172A" />
+  <text x="46.0" y="70" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#FFFFFF">Design Studio</text>
+  <text x="46.0" y="90" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9" fill="#CBD5E1">Fall Portfolio Critiques</text>
+  <rect x="260.5" y="44" width="65.5" height="82" rx="7" fill="#2563EB" />
+  <text x="293.2" y="88" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">Join</text>
+
+  <rect x="34.0" y="138" width="141.0" height="94" rx="7" fill="#FFFFFF" stroke="#CBD5E1" />
+  <text x="44.0" y="164" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10" font-weight="700" fill="#0F172A">Typography</text>
+  <text x="44.0" y="182" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="8.8" fill="#475569">5 Lessons</text>
+
+  <rect x="185.0" y="138" width="141.0" height="94" rx="7" fill="#FFFFFF" stroke="#CBD5E1" />
+  <text x="195.0" y="164" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10" font-weight="700" fill="#0F172A">Grid Systems</text>
+  <text x="195.0" y="182" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="8.8" fill="#475569">4 Lessons</text>
+
+</svg>

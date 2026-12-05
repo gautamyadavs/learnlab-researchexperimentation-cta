@@ -28,11 +28,14 @@
     "test:native-cta": "tsx --test tests/datashop-xml-v4.test.ts tests/native-cta-course.test.ts",
     "test:ai01": "tsx --test tests/ai01-gemini-course.test.ts tests/dfa-tutor-rubric.test.ts",
     "test:lo": "tsx --test tests/lo-course-integration.test.ts",
+    "test:typo-grid": "tsx --test tests/typo-grid-study4.test.ts",
     "compile:ai01": "python3 scripts/ai01-compiler/build_learnlab_ai01_json.py",
     "compile:lo": "python3 scripts/lo-compiler/build_learnlab_lo_json.py",
+    "compile:typo-grid": "python3 scripts/typo-grid-compiler/build_learnlab_typo_grid_json.py",
     "seed:cta-preview": "tsx scripts/seed-local-cta-preview.ts",
     "seed:ai01-preview": "tsx scripts/seed-local-ai01-preview.ts",
     "seed:lo-preview": "tsx scripts/seed-local-lo-preview.ts",
+    "seed:typo-grid-preview": "tsx scripts/seed-local-typo-grid-preview.ts",
     "build:dfa-ghpages": "tsx scripts/build-dfa-ghpages-preview.mts"
   },
   "dependencies": {

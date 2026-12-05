@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 270" width="360" height="270" role="img">
+  <rect x="0" y="0" width="360" height="270" rx="14" fill="#F8FAFC" />
+  <rect x="18" y="10" width="324" height="250" rx="14" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5" />
+  <rect x="148" y="16" width="64" height="4" rx="2" fill="#CBD5E1" />
+  <line x1="18" y1="26" x2="342" y2="26" stroke="#E2E8F0" stroke-width="1" />
+  <circle cx="32" cy="18" r="2.5" fill="#0F172A" opacity="0.45" />
+  <rect x="30.0" y="38.0" width="94.7" height="204.0" fill="#DBEAFE" opacity="0.35" rx="2" />
+  <rect x="132.7" y="38.0" width="94.7" height="204.0" fill="#DBEAFE" opacity="0.35" rx="2" />
+  <rect x="235.3" y="38.0" width="94.7" height="204.0" fill="#DBEAFE" opacity="0.35" rx="2" />
+  <text x="34.0" y="58" font-family="Georgia, 'Times New Roman', Cambria, serif" font-size="9.2" font-weight="400" fill="#334155" text-anchor="start">Aristotle</text>
+  <text x="34.0" y="74" font-family="Georgia, 'Times New Roman', Cambria, serif" font-size="9.2" font-weight="400" fill="#334155" text-anchor="start">separates</text>
+  <text x="34.0" y="90" font-family="Georgia, 'Times New Roman', Cambria, serif" font-size="9.2" font-weight="400" fill="#334155" text-anchor="start">inquiry</text>
+  <text x="34.0" y="106" font-family="Georgia, 'Times New Roman', Cambria, serif" font-size="9.2" font-weight="400" fill="#334155" text-anchor="start">from</text>
+  <text x="34.0" y="122" font-family="Georgia, 'Times New Roman', Cambria, serif" font-size="9.2" font-weight="400" fill="#334155" text-anchor="start">habitual</text>
+  <text x="34.0" y="138" font-family="Georgia, 'Times New Roman', Cambria, serif" font-size="9.2" font-weight="400" fill="#334155" text-anchor="start">character</text>
+  <text x="34.0" y="154" font-family="Georgia, 'Times New Roman', Cambria, serif" font-size="9.2" font-weight="400" fill="#334155" text-anchor="start">in ethics.</text>
+  <text x="136.67" y="58" font-family="Georgia, 'Times New Roman', Cambria, serif" font-size="9.2" font-weight="400" fill="#334155" text-anchor="start">Sound</text>
+  <text x="136.67" y="74" font-family="Georgia, 'Times New Roman', Cambria, serif" font-size="9.2" font-weight="400" fill="#334155" text-anchor="start">judgment</text>
+  <text x="136.67" y="90" font-family="Georgia, 'Times New Roman', Cambria, serif" font-size="9.2" font-weight="400" fill="#334155" text-anchor="start">develops</text>
+  <text x="136.67" y="106" font-family="Georgia, 'Times New Roman', Cambria, serif" font-size="9.2" font-weight="400" fill="#334155" text-anchor="start">through</text>
+  <text x="136.67" y="122" font-family="Georgia, 'Times New Roman', Cambria, serif" font-size="9.2" font-weight="400" fill="#334155" text-anchor="start">careful</text>
+  <text x="136.67" y="138" font-family="Georgia, 'Times New Roman', Cambria, serif" font-size="9.2" font-weight="400" fill="#334155" text-anchor="start">practice</text>
+  <text x="136.67" y="154" font-family="Georgia, 'Times New Roman', Cambria, serif" font-size="9.2" font-weight="400" fill="#334155" text-anchor="start">daily.</text>
+  <text x="239.33" y="58" font-family="Georgia, 'Times New Roman', Cambria, serif" font-size="9.2" font-weight="400" fill="#334155" text-anchor="start">Modern</text>
+  <text x="239.33" y="74" font-family="Georgia, 'Times New Roman', Cambria, serif" font-size="9.2" font-weight="400" fill="#334155" text-anchor="start">scholars</text>
+  <text x="239.33" y="90" font-family="Georgia, 'Times New Roman', Cambria, serif" font-size="9.2" font-weight="400" fill="#334155" text-anchor="start">apply</text>
+  <text x="239.33" y="106" font-family="Georgia, 'Times New Roman', Cambria, serif" font-size="9.2" font-weight="400" fill="#334155" text-anchor="start">this rule</text>
+  <text x="239.33" y="122" font-family="Georgia, 'Times New Roman', Cambria, serif" font-size="9.2" font-weight="400" fill="#334155" text-anchor="start">to weigh</text>
+  <text x="239.33" y="138" font-family="Georgia, 'Times New Roman', Cambria, serif" font-size="9.2" font-weight="400" fill="#334155" text-anchor="start">shared</text>
+  <text x="239.33" y="154" font-family="Georgia, 'Times New Roman', Cambria, serif" font-size="9.2" font-weight="400" fill="#334155" text-anchor="start">evidence.</text>
+</svg>
